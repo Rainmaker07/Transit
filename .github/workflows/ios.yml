@@ -40,6 +40,18 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      - name: Keep the committed Xcode project in sync with project.yml
+        if: github.event_name == 'push'
+        run: |
+          git add -A Transit.xcodeproj
+          if git diff --cached --quiet; then
+            echo "Transit.xcodeproj is up to date."
+          else
+            git -c user.name="transit-ci" -c user.email="transit-ci@users.noreply.github.com" \
+              commit -m "Regenerate Transit.xcodeproj from project.yml"
+            git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::Could not push the regenerated project (branch moved on); the next run will retry."
+          fi
+
       - name: Boot simulator
         run: |
           UDID=$(python3 scripts/pick-simulator.py)

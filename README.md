@@ -38,14 +38,16 @@ You need a Mac with Xcode 26 or later and an Apple ID. A free account works, but
 
 ## Building from a clone
 
-The `.xcodeproj` is generated from `project.yml` and isn't committed.
+`Transit.xcodeproj` is committed, so a clone (or GitHub's **Code › Download ZIP**) opens directly in Xcode:
 
 ```bash
-brew install xcodegen
+open Transit.xcodeproj
 ```
 
+The project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). CI regenerates it on every push and commits any change, so it always matches. To change targets or build settings, edit `project.yml` and either let CI update the project or run:
+
 ```bash
-xcodegen generate && open Transit.xcodeproj
+xcodegen generate
 ```
 
 Run the package tests with `swift test` in `Packages/TransitKit`.
