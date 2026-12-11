@@ -57,7 +57,7 @@ public final class BVGClient: Sendable {
         results: Int = 10,
         maxDistance: Int = 1000
     ) async throws -> [Place] {
-        try await get("/stops/nearby", [
+        try await get("/locations/nearby", [
             .init(name: "latitude", value: String(coordinate.latitude)),
             .init(name: "longitude", value: String(coordinate.longitude)),
             .init(name: "results", value: String(results)),

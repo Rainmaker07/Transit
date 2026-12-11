@@ -105,7 +105,7 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
         let type = try c.decodeIfPresent(String.self, forKey: .type) ?? "location"
         kind = Kind(rawValue: type) ?? .location
         address = try c.decodeIfPresent(String.self, forKey: .address)
-        name = try c.decodeIfPresent(String.self, forKey: .name) ?? address ?? "Unknown"
+        name = Self.displayName(try c.decodeIfPresent(String.self, forKey: .name) ?? address ?? "Unknown")
         products = try c.decodeIfPresent(Products.self, forKey: .products)
         distance = try c.decodeIfPresent(Int.self, forKey: .distance)
         isPointOfInterest = try c.decodeIfPresent(Bool.self, forKey: .poi) ?? false
@@ -140,6 +140,11 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
         try c.encodeIfPresent(products, forKey: .products)
         try c.encodeIfPresent(distance, forKey: .distance)
         if isPointOfInterest { try c.encode(true, forKey: .poi) }
+    }
+
+    /// Drops the " (Berlin)" the API appends to every Berlin stop name.
+    static func displayName(_ raw: String) -> String {
+        raw.replacingOccurrences(of: " (Berlin)", with: "")
     }
 
     /// Query parameters naming this place as `from`, `to` or `via` of a journey search.

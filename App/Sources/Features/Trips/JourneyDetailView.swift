@@ -74,7 +74,7 @@ struct LegTimelineView<Extra: View>: View {
                         platform: leg.departurePlatform, bold: !leg.walking)
             }
             HStack(alignment: .top, spacing: 8) {
-                Color.clear.frame(width: 44)
+                Color.clear.frame(width: 62)
                 bar.frame(width: 18)
                 VStack(alignment: .leading, spacing: 8) {
                     if leg.walking {
@@ -139,7 +139,9 @@ struct LegTimelineView<Extra: View>: View {
             Text(Format.time(time))
                 .font(.subheadline.weight(bold ? .bold : .regular))
                 .monospacedDigit()
-                .frame(width: 44, alignment: .leading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: 62, alignment: .leading)
             ZStack {
                 if final {
                     Image(systemName: "mappin.circle.fill").foregroundStyle(.red)

@@ -146,7 +146,9 @@ struct TripPlannerView: View {
                 .accessibilityHint("Leaves out long-distance trains like ICE and IC")
             }
             .padding(.vertical, 4)
+            .padding(.horizontal, 2)
         }
+        .scrollClipDisabled()
     }
 
     private var searchButton: some View {

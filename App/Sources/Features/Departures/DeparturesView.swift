@@ -238,6 +238,8 @@ struct TripDetailView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(GlassBackdrop())
         .navigationTitle("\(line?.name ?? "") \(direction ?? "")")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
