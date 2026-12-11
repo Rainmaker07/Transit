@@ -84,22 +84,34 @@ jobs:
             grep -hE "error:|failed|XCTAssert" uitest.log build.log package-tests.log 2>/dev/null | head -60 || true
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publish screenshots to a hidden ref
+      - name: Commit screenshots to the screenshots branch
         if: always() && github.event_name != 'pull_request'
         run: |
           [ -n "$(ls screenshots 2>/dev/null)" ] || exit 0
-          tmp=$(mktemp -d)
-          cp screenshots/*.png "$tmp"/
-          cp uitest.log "$tmp"/ 2>/dev/null || true
-          cd "$tmp"
-          git init -q
-          git config user.name "transit-ci"
-          git config user.email "transit-ci@users.noreply.github.com"
-          git add -A
-          git commit -qm "Screenshots for ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
-          ref="refs/ci-screenshots/${GITHUB_REF_NAME//\//-}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$ref"
-          echo "Pushed to $ref"
+          src="$PWD"
+          dir="${GITHUB_REF_NAME//\//-}"
+          work=$(mktemp -d)
+          git config --global user.name "transit-ci"
+          git config --global user.email "transit-ci@users.noreply.github.com"
+          url="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3; do
+            rm -rf "$work" && mkdir -p "$work" && cd "$work"
+            if git clone -q --depth 1 --branch screenshots "$url" repo 2>/dev/null; then
+              cd repo
+            else
+              git init -q repo && cd repo && git checkout -q --orphan screenshots
+              printf '# Screenshots\n\nUI test screenshots from CI, one folder per source branch.\n' > README.md
+            fi
+            rm -rf "$dir" && mkdir -p "$dir"
+            cp "$src"/screenshots/*.png "$dir"/
+            cp "$src"/uitest.log "$dir"/ 2>/dev/null || true
+            echo "Commit ${GITHUB_SHA} · run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" > "$dir/RUN.txt"
+            git add -A
+            git commit -qm "Screenshots for ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})" || exit 0
+            git push -q "$url" HEAD:refs/heads/screenshots && exit 0
+            sleep 5
+          done
+          exit 1
 
       - name: Upload screenshots
         if: always()
