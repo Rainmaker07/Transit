@@ -56,7 +56,7 @@ struct ExitEditorView: View {
 
     var body: some View {
         Form {
-            Section("Platform") {
+            Section {
                 Button { picking = .station } label: {
                     LabeledContent("Station", value: stationName.isEmpty ? "Choose…" : stationName)
                 }
@@ -66,6 +66,8 @@ struct ExitEditorView: View {
                 Button { picking = .towards } label: {
                     LabeledContent("Reference end faces", value: towardsName.isEmpty ? "Next station…" : towardsName)
                 }
+            } header: {
+                Text("Platform")
             } footer: {
                 Text("Stand facing the reference station (a neighbouring stop on this line). The far end of the platform in that direction is 100%, the end behind you is 0%.")
             }

@@ -28,7 +28,7 @@ struct JourneyDetailView: View {
                         BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name)
                     } else if leg.isTransit, leg.line?.product?.hasPlatformPositions == true {
                         NavigationLink {
-                            ExitEditorView(prefill: .init(leg: leg))
+                            ExitEditorView(prefill: ExitEditorView.Prefill(leg: leg))
                         } label: {
                             Label("No exit data for \(leg.destination.name). Add it", systemImage: "plus.circle")
                                 .font(.footnote)

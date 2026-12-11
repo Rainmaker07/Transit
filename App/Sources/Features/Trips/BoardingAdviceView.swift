@@ -96,7 +96,7 @@ struct TrainDiagram: View {
                         Image(systemName: icon(for: option.exit.kind))
                             .font(.caption)
                             .foregroundStyle(isHighlighted ? Color.accentColor : Color.secondary)
-                            .position(x: min(max(option.positionAlongTrain * width, 8), width - 8), y: 42)
+                            .position(x: min(max(CGFloat(option.positionAlongTrain) * width, 8), width - 8), y: 42)
                     }
                 }
             }

@@ -9,7 +9,7 @@ struct ExitsView: View {
 
     private var grouped: [(station: String, platforms: [PlatformExitInfo])] {
         Dictionary(grouping: store.all, by: \.stationName)
-            .map { ($0.key, $0.value) }
+            .map { (station: $0.key, platforms: $0.value) }
             .sorted { $0.station.localizedCompare($1.station) == .orderedAscending }
     }
 
