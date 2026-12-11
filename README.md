@@ -54,23 +54,38 @@ Run the package tests with `swift test` in `Packages/TransitKit`.
 
 ## How boarding advice works
 
-No public API publishes where the exits are on Berlin platforms, so the app keeps its own data, one entry per platform:
+The app knows, for each U-Bahn, S-Bahn and regional platform in Berlin and Potsdam, where its stairs, escalators and lifts are. `scripts/exits/import_exits.py` builds that data into `App/Resources/platform_exits.json`:
+
+- **OpenStreetMap** (always). Through the Overpass API it fetches every platform that belongs to a U-Bahn, S-Bahn or regional route, plus the stairs, escalators and lifts whose foot lies on it (on the same level). It measures how far along the platform each one is. Street entrances nearby name the exits ("Stairs to Karl-Marx-Straße"). The exit nearest to another platform of the same station is marked as the transfer to that platform's lines.
+- **Deutsche Bahn FaSta** (optional). It adds lifts and escalators at S-Bahn and regional stations that OpenStreetMap lacks. To turn it on, register at [developers.deutschebahn.com](https://developers.deutschebahn.com), subscribe to the FaSta API, and add the client ID and API key as the repository secrets `DB_CLIENT_ID` and `DB_API_KEY`.
+- **`scripts/exits/manual_exits.json`**: hand corrections. An entry with the same `id` replaces the generated one.
+
+One generated platform looks like this:
 
 ```json
 {
-  "stationId": "900078101",
+  "id": "osm-w123",
   "stationName": "U Hermannplatz",
   "lines": ["U7"],
-  "towardsStopName": "Rathaus Neukölln",
+  "towardsStopName": "U Rathaus Neukölln",
+  "ends": [{"latitude": 52.4869, "longitude": 13.4239}, {"latitude": 52.4863, "longitude": 13.4253}],
   "exits": [
-    { "name": "Transfer U8", "position": 0.55, "kind": "escalator", "transfers": ["U8"] }
+    { "name": "Escalator, middle", "position": 0.52, "kind": "escalator", "transfers": ["U8"] }
   ]
 }
 ```
 
-`position` runs from 0 to 1 along the platform: 1 is the end facing `towardsStopName`, a neighbouring station. For each ride in a trip, the app looks at the stop before the arrival station to tell which way the train runs. From that it knows whether an exit is at the front, middle or back of the train. When the next ride leaves from the same station, the app picks the exit that leads to it. Otherwise you choose the exit you want.
+`position` runs from 0 to 1 along the platform, from `ends[0]` to `ends[1]`. For each ride in a trip, the app checks which end is nearer the stop the train comes from. The train runs away from that end, so the app knows whether each exit is at the front, middle or back. Trip stops are matched to platforms by line and distance, and by platform number when the trip gives one. When the next ride leaves from the same station, the app picks the exit that leads to it. Otherwise you choose the exit you want.
 
-**The bundled entries are examples showing the format; their positions have not been surveyed.** Record real layouts in the app's Exits tab, for instance while standing on the platform, or from a trip that lacks them. The Export button shares them as JSON, ready to add to `platform_exits.json`.
+Coverage and accuracy depend on how well each station is mapped. Wrong data can be corrected in the app's Exits tab ("Correct this platform"), or fixed in OpenStreetMap itself, which helps everyone.
+
+CI rebuilds the data when it is more than a week old or the importer has changed, and commits it. To force a rebuild, run the workflow by hand with "Rebuild the platform exit data". To run the importer locally:
+
+```bash
+python3 scripts/exits/import_exits.py --force
+```
+
+Exit data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Lift and escalator data: Deutsche Bahn AG (CC BY 4.0).
 
 ## CI
 

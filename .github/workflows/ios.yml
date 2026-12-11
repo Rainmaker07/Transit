@@ -5,6 +5,11 @@ on:
     branches: [main, "claude/**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      refresh_exits:
+        description: "Rebuild the platform exit data even if it is less than a week old"
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -21,6 +26,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history, so the promote step can tell whether main is already part of this branch.
+          fetch-depth: 0
 
       - name: Select Xcode
         run: |
@@ -37,19 +45,33 @@ jobs:
         working-directory: Packages/TransitKit
         run: swift test 2>&1 | tee ../../package-tests.log
 
+      - name: Platform exit importer tests
+        run: python3 -m unittest discover -s scripts/exits -v
+
+      - name: Refresh platform exits from OpenStreetMap and Deutsche Bahn
+        # Rebuilt when older than a week or when the importer changed. If the download fails,
+        # the committed data is kept and the build goes on.
+        continue-on-error: true
+        env:
+          DB_CLIENT_ID: ${{ secrets.DB_CLIENT_ID }}
+          DB_API_KEY: ${{ secrets.DB_API_KEY }}
+        run: |
+          python3 scripts/exits/import_exits.py ${{ inputs.refresh_exits && '--force' || '' }} --save-osm "$RUNNER_TEMP/overpass.json"
+          ls -la App/Resources/platform_exits.json
+
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Keep the committed Xcode project in sync with project.yml
-        if: github.event_name == 'push'
+      - name: Keep the committed Xcode project and exit data up to date
+        if: github.event_name != 'pull_request'
         run: |
-          git add -A Transit.xcodeproj
+          git add -A Transit.xcodeproj App/Resources/platform_exits.json
           if git diff --cached --quiet; then
-            echo "Transit.xcodeproj is up to date."
+            echo "Transit.xcodeproj and platform_exits.json are up to date."
           else
             git -c user.name="transit-ci" -c user.email="transit-ci@users.noreply.github.com" \
-              commit -m "Regenerate Transit.xcodeproj from project.yml"
-            git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::Could not push the regenerated project (branch moved on); the next run will retry."
+              commit -m "Update generated files: $(git diff --cached --name-only | tr '\n' ' ')"
+            git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::Could not push the generated files (branch moved on); the next run will retry."
           fi
 
       - name: Boot simulator
@@ -89,7 +111,7 @@ jobs:
 
       - name: Promote the green build to main
         # Runs only when every step above passed: unit tests, build and UI tests.
-        if: success() && github.event_name == 'push' && github.ref_name != 'main'
+        if: success() && github.event_name != 'pull_request' && github.ref_name != 'main'
         run: |
           git fetch origin main
           if git merge-base --is-ancestor FETCH_HEAD HEAD; then

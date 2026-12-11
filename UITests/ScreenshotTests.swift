@@ -93,13 +93,26 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("30-exits-list")
 
+        let search = app.searchFields.firstMatch
+        if search.waitForExistence(timeout: 3) {
+            search.tap()
+            search.typeText("Hermannplatz")
+            sleep(1)
+            snapshot("30b-exits-search")
+        }
+
         let platform = app.buttons["platformRow"].firstMatch
         XCTAssertTrue(platform.waitForExistence(timeout: 5), "no bundled exit data")
         platform.tap()
         sleep(1)
         snapshot("31-exits-detail")
 
+        app.swipeUp()
+        sleep(1)
+        snapshot("31b-exits-detail-exits")
+
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
         app.navigationBars.buttons["Add"].tap()
         sleep(1)
         snapshot("32-exits-editor")

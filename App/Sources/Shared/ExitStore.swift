@@ -9,9 +9,15 @@ final class ExitStore {
     private(set) var bundled: [PlatformExitInfo] = []
     private(set) var userEntries: [PlatformExitInfo] = []
     var loadError: String?
+    /// Credit line for the bundled data.
+    private(set) var attribution: String?
 
-    var database: ExitDatabase { ExitDatabase(platforms: userEntries + bundled) }
-    var all: [PlatformExitInfo] { userEntries + bundled }
+    var database: ExitDatabase { ExitDatabase(platforms: all, attribution: attribution) }
+    /// The user's entries, then bundled platforms the user hasn't corrected.
+    var all: [PlatformExitInfo] {
+        let corrected = Set(userEntries.map(\.id))
+        return userEntries + bundled.filter { !corrected.contains($0.id) }
+    }
 
     private let fileURL: URL = {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -21,7 +27,9 @@ final class ExitStore {
     init() {
         if let url = Bundle.main.url(forResource: "platform_exits", withExtension: "json") {
             do {
-                bundled = try ExitDatabase.load(from: Data(contentsOf: url)).platforms
+                let database = try ExitDatabase.load(from: Data(contentsOf: url))
+                bundled = database.platforms
+                attribution = database.attribution
             } catch {
                 loadError = "Could not read bundled exit data: \(error.localizedDescription)"
             }

@@ -6,9 +6,19 @@ struct ExitsView: View {
     @Environment(ExitStore.self) private var store
     @State private var isAdding = false
     @State private var isExporting = false
+    @State private var query = ""
+
+    private var filtered: [PlatformExitInfo] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return store.all }
+        return store.all.filter { platform in
+            platform.stationName.localizedCaseInsensitiveContains(q)
+                || platform.lines.contains { $0.caseInsensitiveCompare(q) == .orderedSame }
+        }
+    }
 
     private var grouped: [(station: String, platforms: [PlatformExitInfo])] {
-        Dictionary(grouping: store.all, by: \.stationName)
+        Dictionary(grouping: filtered, by: \.stationName)
             .map { (station: $0.key, platforms: $0.value) }
             .sorted { $0.station.localizedCompare($1.station) == .orderedAscending }
     }
@@ -17,7 +27,7 @@ struct ExitsView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("Record where each exit leaves a platform. Trips then tell you whether to board at the front, middle or back of the train.")
+                    Text("Where each exit leaves the platform, for \(store.bundled.count) platforms. Trips use it to tell you whether to board at the front, middle or back. Correct a platform or add your own with +.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -33,6 +43,17 @@ struct ExitsView: View {
                     }
                 }
             }
+            .safeAreaInset(edge: .bottom) {
+                if let attribution = store.attribution {
+                    Text(attribution)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .accessibilityIdentifier("exitAttribution")
+                }
+            }
+            .searchable(text: $query, prompt: "Station or line")
             .navigationTitle("Exits")
             .navigationDestination(for: PlatformExitInfo.self) { PlatformDetailView(platform: $0) }
             .toolbar {
@@ -69,8 +90,12 @@ struct PlatformRow: View {
                 if platform.userContributed {
                     Label("Yours", systemImage: "person.fill").foregroundStyle(.blue)
                 }
-                if !platform.verified && !platform.userContributed {
-                    Label("Unverified", systemImage: "exclamationmark.circle").foregroundStyle(.orange)
+                if !platform.userContributed {
+                    if let source = platform.source {
+                        Label(source, systemImage: "map").foregroundStyle(.secondary)
+                    } else if !platform.verified {
+                        Label("Unverified", systemImage: "exclamationmark.circle").foregroundStyle(.orange)
+                    }
                 }
             }
             .font(.caption)
@@ -96,7 +121,7 @@ struct PlatformDetailView: View {
             Section {
                 ForEach([true, false], id: \.self) { towards in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(towards ? "Towards \(platform.towardsStopName)" : "Away from \(platform.towardsStopName)")
+                        Text(towards ? "Towards \(platform.towardsLabel)" : "Away from \(platform.towardsLabel)")
                             .font(.subheadline.bold())
                         TrainDiagram(options: BoardingAdvisor.options(for: platform, towardsReference: towards))
                         ForEach(BoardingAdvisor.options(for: platform, towardsReference: towards)) { option in
@@ -120,7 +145,7 @@ struct PlatformDetailView: View {
                 ForEach(platform.exits) { exit in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(exit.name).bold()
-                        Text("\(exit.kind.displayName) · \(Int(exit.position * 100))% towards \(platform.towardsStopName)")
+                        Text("\(exit.kind.displayName) · \(Int(exit.position * 100))% towards \(platform.towardsLabel)")
                             .font(.caption).foregroundStyle(.secondary)
                         if !exit.leadsTo.isEmpty {
                             Text("To \(exit.leadsTo.joined(separator: ", "))").font(.caption)
@@ -134,6 +159,15 @@ struct PlatformDetailView: View {
 
             if let notes = platform.notes {
                 Section("Notes") { Text(notes).font(.footnote) }
+            }
+
+            if let source = platform.source {
+                Section("Source") {
+                    Text(source).font(.footnote)
+                    if !platform.userContributed {
+                        NavigationLink("Correct this platform") { ExitEditorView(prefill: nil, editing: platform) }
+                    }
+                }
             }
 
             if platform.userContributed {

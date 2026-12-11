@@ -76,7 +76,7 @@ public enum BoardingAdvisor {
         guard leg.isTransit, let line = leg.line else { return nil }
         if let product = line.product, !product.hasPlatformPositions { return nil }
 
-        let candidates = database.platforms(at: leg.destination, line: line.name)
+        let candidates = database.platforms(at: leg.destination, line: line.name, platformNumber: leg.arrivalPlatform)
         guard !candidates.isEmpty else { return nil }
         let (previous, next) = neighbours(of: leg.destination, in: leg)
 
@@ -87,14 +87,21 @@ public enum BoardingAdvisor {
 
             var recommended: BoardingOption?
             var reason: LegBoardingAdvice.Reason?
-            if let nextLine = connectingLine(after: index, in: legs) {
+            if let connection = connectingLeg(after: index, in: legs), let nextLine = connection.line?.name {
                 let normalized = PlatformExitInfo.normalizeLine(nextLine)
                 if let match = options.first(where: { option in
                     option.exit.transfers.contains { PlatformExitInfo.normalizeLine($0) == normalized }
                 }) {
                     recommended = match
-                    reason = .transfer(line: nextLine)
+                } else if let target = database.platforms(
+                    at: connection.origin, line: nextLine, platformNumber: connection.departurePlatform
+                ).first(where: { $0.id != platform.id })?.center {
+                    // No exit is labelled with the line: take the one nearest to its platform.
+                    recommended = options
+                        .filter { $0.exit.coordinate != nil }
+                        .min { $0.exit.coordinate!.distance(to: target) < $1.exit.coordinate!.distance(to: target) }
                 }
+                if recommended != nil { reason = .transfer(line: nextLine) }
             }
             if recommended == nil, options.count == 1 {
                 recommended = options[0]
@@ -124,6 +131,15 @@ public enum BoardingAdvisor {
     /// Whether a train runs towards the platform's reference station, judged from the stops before
     /// and after this one. Nil when the leg has no stopovers to judge from.
     static func travelsTowards(_ platform: PlatformExitInfo, previousStop: Place?, nextStop: Place?) -> Bool? {
+        // With the platform's ends known, the train runs away from the end nearer the stop it came from.
+        if let ends = platform.ends, ends.count == 2 {
+            if let from = previousStop?.coordinate {
+                return from.distance(to: ends[0]) < from.distance(to: ends[1])
+            }
+            if let to = nextStop?.coordinate {
+                return to.distance(to: ends[1]) < to.distance(to: ends[0])
+            }
+        }
         func isReference(_ place: Place) -> Bool {
             if let id = platform.towardsStopId, StopID.same(id, place.id) { return true }
             return NameMatch.same(place.name, platform.towardsStopName)
@@ -150,12 +166,17 @@ public enum BoardingAdvisor {
     /// The line of the next ride, when it is a transfer at the same station:
     /// it follows directly or after a single short walk.
     static func connectingLine(after index: Int, in legs: [Leg]) -> String? {
+        connectingLeg(after: index, in: legs)?.line?.name
+    }
+
+    /// The next ride, when it is a transfer at the same station.
+    static func connectingLeg(after index: Int, in legs: [Leg]) -> Leg? {
         var i = index + 1
         if i < legs.count, legs[i].walking {
             if let distance = legs[i].distance, distance > 400 { return nil }
             i += 1
         }
         guard i < legs.count, legs[i].isTransit else { return nil }
-        return legs[i].line?.name
+        return legs[i]
     }
 }

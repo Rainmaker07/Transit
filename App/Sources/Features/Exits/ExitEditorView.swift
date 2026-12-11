@@ -167,7 +167,12 @@ struct ExitEditorView: View {
             exits: exits,
             verified: false,
             notes: notes.isEmpty ? nil : notes,
-            userContributed: true
+            userContributed: true,
+            // Keep the platform's geometry when correcting imported data.
+            ends: editing?.ends,
+            center: editing?.center,
+            platformRefs: editing?.platformRefs ?? [],
+            source: editing?.source.map { "\($0), corrected by you" }
         )
         store.save(info)
         dismiss()

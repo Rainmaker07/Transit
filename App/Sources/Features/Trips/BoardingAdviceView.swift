@@ -41,7 +41,11 @@ struct BoardingAdviceView: View {
             }
             .pickerStyle(.menu)
 
-            if !advice.platform.verified {
+            if let source = advice.platform.source {
+                Label("Exit positions from \(source)", systemImage: "map")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if !advice.platform.verified {
                 Label("Exit positions for this platform are unverified.", systemImage: "exclamationmark.circle")
                     .font(.caption)
                     .foregroundStyle(.orange)
