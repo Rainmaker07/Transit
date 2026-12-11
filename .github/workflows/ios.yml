@@ -87,6 +87,18 @@ jobs:
             -resultBundlePath TestResults.xcresult \
             2>&1 | tee uitest.log | xcbeautify --renderer github-actions
 
+      - name: Promote the green build to main
+        # Runs only when every step above passed: unit tests, build and UI tests.
+        if: success() && github.event_name == 'push' && github.ref_name != 'main'
+        run: |
+          git fetch origin main
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            git push origin HEAD:main
+            echo "Promoted $(git rev-parse --short HEAD) to main." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::main has commits this build doesn't contain, so it was not fast-forwarded. Merge main into ${GITHUB_REF_NAME} and the next green build will be promoted."
+          fi
+
       - name: Summary
         if: always()
         run: |

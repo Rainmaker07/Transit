@@ -75,3 +75,5 @@ No public API publishes where the exits are on Berlin platforms, so the app keep
 ## CI
 
 Every push runs `.github/workflows/ios.yml` on a macOS runner. The workflow runs the TransitKit tests, builds the app and runs the UI tests in the iOS simulator against the live API. Screenshots are committed to the [`screenshots` branch](https://github.com/Rainmaker07/transit/tree/screenshots), one folder per source branch. Each successful build also refreshes Transit-Xcode.zip on the `latest-build` release.
+
+When the unit tests, the build and the UI tests all pass on a pushed branch, CI fast-forwards `main` to that exact commit, so `main` always holds the latest green build. If `main` has commits the branch doesn't contain, CI doesn't merge them; it leaves a warning instead.
