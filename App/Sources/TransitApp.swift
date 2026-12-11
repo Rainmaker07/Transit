@@ -19,6 +19,8 @@ struct TransitApp: App {
                 .environment(history)
                 .environment(saved)
                 .environment(router)
+                // A reinstall moves the expiry date, so the reminder is re-scheduled at each launch.
+                .task { await ReinstallReminder.schedule() }
         }
     }
 }

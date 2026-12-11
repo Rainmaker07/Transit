@@ -21,6 +21,14 @@ final class ScreenshotTests: XCTestCase {
     func test0Today() {
         sleep(3)
         snapshot("00-today")
+
+        let settings = app.buttons["settingsButton"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        settings.tap()
+        XCTAssertTrue(app.staticTexts["appVersion"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["installExpiry"].exists)
+        sleep(1)
+        snapshot("05-settings")
     }
 
     func test1TripPlanner() {

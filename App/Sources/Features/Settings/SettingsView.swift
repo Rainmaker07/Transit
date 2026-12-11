@@ -1,0 +1,188 @@
+import SwiftUI
+import TransitKit
+
+/// App version, when an Xcode install has to be renewed, and a few preferences.
+struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(ExitStore.self) private var exits
+    @AppStorage("vbbOnly") private var vbbOnly = true
+    @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
+    @State private var notificationsDenied = false
+
+    private let info = InstallInfo.current
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    HStack(spacing: 14) {
+                        AppIconBadge()
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Flink").font(.title2.bold())
+                            Text("Version \(info.version) (\(info.build))")
+                                .foregroundStyle(.secondary)
+                                .accessibilityIdentifier("appVersion")
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                installSection
+
+                Section {
+                    Toggle("VBB ticket only", isOn: $vbbOnly)
+                } header: {
+                    Text("Trips")
+                } footer: {
+                    Text("Leaves out ICE, IC and other long-distance trains, which a VBB ticket doesn't cover.")
+                }
+
+                Section("Platform exits") {
+                    LabeledContent("Platforms", value: "\(exits.bundled.count)")
+                    if let date = exits.generatedAt {
+                        LabeledContent("Updated", value: date.formatted(date: .abbreviated, time: .omitted))
+                    }
+                    if let attribution = exits.attribution {
+                        Text(attribution).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+
+                Section {
+                    Link(destination: URL(string: "https://github.com/Rainmaker07/transit")!) {
+                        Label("Source code", systemImage: "chevron.left.forwardslash.chevron.right")
+                    }
+                } footer: {
+                    Text("Trips and departures: VBB/BVG timetable data via transport.rest.")
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .alert("Notifications are off", isPresented: $notificationsDenied) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Allow notifications for Flink in the Settings app to get the reminder.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var installSection: some View {
+        if let profile = info.profile {
+            Section {
+                LabeledContent("Works until") {
+                    Text(profile.expires.formatted(date: .abbreviated, time: .shortened))
+                        .accessibilityIdentifier("installExpiry")
+                }
+                LabeledContent("Reinstall") {
+                    ExpiryText(daysLeft: profile.daysLeft())
+                }
+                LabeledContent("Signed with", value: profile.isFreeAccount ? "Free Apple ID" : "Developer account")
+                if let installed = info.installed {
+                    LabeledContent("Installed", value: installed.formatted(date: .abbreviated, time: .shortened))
+                }
+                Toggle("Remind me the day before", isOn: Binding(
+                    get: { reminder },
+                    set: { on in
+                        if on {
+                            Task {
+                                let granted = await ReinstallReminder.enable()
+                                reminder = granted
+                                notificationsDenied = !granted
+                            }
+                        } else {
+                            ReinstallReminder.disable()
+                            reminder = false
+                        }
+                    }
+                ))
+            } header: {
+                Text("Install")
+            } footer: {
+                Text(profile.isFreeAccount
+                     ? "Apps installed with a free Apple ID stop opening after 7 days. To renew, connect your iPhone, open Transit.xcodeproj in Xcode and press Run. Your trips and settings are kept."
+                     : "Apps installed with a developer account stop opening after a year. To renew, connect your iPhone, open Transit.xcodeproj in Xcode and press Run. Your trips and settings are kept.")
+            }
+        } else {
+            Section {
+                LabeledContent("Reinstall", value: "Not needed")
+                    .accessibilityIdentifier("installExpiry")
+            } header: {
+                Text("Install")
+            } footer: {
+                Text("This build has no expiry date: it runs in the simulator or came from TestFlight or the App Store.")
+            }
+        }
+    }
+}
+
+struct ExpiryText: View {
+    let daysLeft: Int
+
+    var body: some View {
+        Group {
+            switch daysLeft {
+            case ..<0: Text("Expired")
+            case 0: Text("Today")
+            case 1: Text("Tomorrow")
+            default: Text("In \(daysLeft) days")
+            }
+        }
+        .fontWeight(daysLeft <= 2 ? .semibold : .regular)
+        .foregroundStyle(daysLeft <= 1 ? Color.red : daysLeft <= 2 ? Color.orange : Color.secondary)
+    }
+}
+
+/// The app icon's motif, drawn in SwiftUI: three train cars with the middle one lit.
+struct AppIconBadge: View {
+    var size: CGFloat = 60
+
+    var body: some View {
+        let unit = size / 180
+        RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
+            .fill(LinearGradient(colors: [Color(hex: 0x0A84FF), Color(hex: 0x5E5CE6)], startPoint: .top, endPoint: .bottom))
+            .overlay {
+                HStack(spacing: 6 * unit) {
+                    ForEach(0..<3) { i in
+                        RoundedRectangle(cornerRadius: 9 * unit, style: .continuous)
+                            .fill(.white.opacity(i == 1 ? 1 : 0.35))
+                            .frame(width: 44 * unit, height: 32 * unit)
+                    }
+                }
+            }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A reminder on the Today screen when the install is about to stop working.
+struct ReinstallBanner: View {
+    var body: some View {
+        if let profile = InstallInfo.current.profile, profile.daysLeft() <= 2 {
+            HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.arrow.triangle.2.circlepath")
+                    .font(.title3)
+                    .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 4) {
+                        Text("Reinstall").bold()
+                        ExpiryText(daysLeft: profile.daysLeft())
+                    }
+                    Text("Press Run in Xcode with your iPhone connected.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .glassPanel(cornerRadius: 22)
+        }
+    }
+}

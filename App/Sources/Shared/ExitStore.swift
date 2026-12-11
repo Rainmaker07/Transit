@@ -11,6 +11,8 @@ final class ExitStore {
     var loadError: String?
     /// Credit line for the bundled data.
     private(set) var attribution: String?
+    /// When the bundled data was generated.
+    private(set) var generatedAt: Date?
 
     var database: ExitDatabase { ExitDatabase(platforms: all, attribution: attribution) }
     /// The user's entries, then bundled platforms the user hasn't corrected.
@@ -30,6 +32,7 @@ final class ExitStore {
                 let database = try ExitDatabase.load(from: Data(contentsOf: url))
                 bundled = database.platforms
                 attribution = database.attribution
+                generatedAt = database.generatedAt
             } catch {
                 loadError = "Could not read bundled exit data: \(error.localizedDescription)"
             }

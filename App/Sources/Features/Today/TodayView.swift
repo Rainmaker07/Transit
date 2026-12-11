@@ -12,12 +12,14 @@ struct TodayView: View {
     @Environment(RecentPlaces.self) private var recents
 
     @State private var editing: Editing?
+    @State private var showingSettings = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     header
+                    ReinstallBanner()
                     if let target = nextTarget {
                         NextTripCard(from: target.from, to: target.to, title: target.title)
                     } else {
@@ -39,6 +41,7 @@ struct TodayView: View {
                     if which == .home { saved.setHome(place) } else { saved.setWork(place) }
                 }
             }
+            .sheet(isPresented: $showingSettings) { SettingsView() }
             .onAppear { location.request() }
         }
     }
@@ -46,12 +49,24 @@ struct TodayView: View {
     // MARK: Pieces
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(.secondary)
-            Text(greeting)
-                .font(.largeTitle.weight(.heavy))
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.secondary)
+                Text(greeting)
+                    .font(.largeTitle.weight(.heavy))
+            }
+            Spacer()
+            Button { showingSettings = true } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.title3)
+                    .foregroundStyle(.primary)
+                    .frame(width: 44, height: 44)
+            }
+            .glassCapsule()
+            .accessibilityLabel("Settings")
+            .accessibilityIdentifier("settingsButton")
         }
         .padding(.top, 8)
         .padding(.horizontal, 4)

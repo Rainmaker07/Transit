@@ -36,6 +36,10 @@ You need a Mac with Xcode 26 or later and an Apple ID. A free account works, but
 5. Choose your iPhone as the run destination and press **Run** (⌘R).
 6. The first time, trust the developer certificate on the iPhone: Settings › General › VPN & Device Management.
 
+### Reinstalling
+
+Apps installed from Xcode stop opening when their signing profile expires: after 7 days with a free Apple ID, after a year with a paid developer account. **Settings** (the gear on the Today screen) shows the app version and the date the install expires, and can remind you the day before. Today also shows a banner in the last two days. To renew, connect the iPhone, open `Transit.xcodeproj` and press Run. Your trips and settings are kept.
+
 ## Building from a clone
 
 `Transit.xcodeproj` is committed, so a clone (or GitHub's **Code › Download ZIP**) opens directly in Xcode:
