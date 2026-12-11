@@ -68,6 +68,8 @@ final class DecodingTests: XCTestCase {
         let json = #"{"type":"stop","id":"900100003","name":"S+U Alexanderplatz Bhf (Berlin)"}"#
         let place = try JSONDecoder().decode(Place.self, from: Data(json.utf8))
         XCTAssertEqual(place.name, "S+U Alexanderplatz Bhf")
+        XCTAssertEqual(Place.displayName("S+U Alexanderpl./Grunerstr.(Bln) [Grunerstr.]"),
+                       "S+U Alexanderpl./Grunerstr. [Grunerstr.]")
     }
 
     func testStopIDNormalization() {

@@ -144,7 +144,12 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
 
     /// Drops the " (Berlin)" the API appends to every Berlin stop name.
     static func displayName(_ raw: String) -> String {
-        raw.replacingOccurrences(of: " (Berlin)", with: "")
+        var name = raw
+        for suffix in [" (Berlin)", " (Bln)", "(Bln)", "(Berlin)"] {
+            name = name.replacingOccurrences(of: suffix, with: "")
+        }
+        return name.replacingOccurrences(of: "  ", with: " ")
+            .trimmingCharacters(in: .whitespaces)
     }
 
     /// Query parameters naming this place as `from`, `to` or `via` of a journey search.
