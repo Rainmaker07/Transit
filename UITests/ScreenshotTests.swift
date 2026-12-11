@@ -101,6 +101,13 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("30-exits-list")
 
+        // The editor first, while the list's toolbar is showing.
+        app.navigationBars.buttons["Add"].tap()
+        sleep(1)
+        snapshot("32-exits-editor")
+        app.buttons["Cancel"].tap()
+        sleep(1)
+
         let search = app.searchFields.firstMatch
         if search.waitForExistence(timeout: 3) {
             search.tap()
@@ -118,15 +125,6 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         sleep(1)
         snapshot("31b-exits-detail-exits")
-
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        let cancel = app.buttons["Cancel"]
-        if cancel.waitForExistence(timeout: 3) { cancel.tap() }
-        let add = app.navigationBars.buttons["Add"]
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
-        add.tap()
-        sleep(1)
-        snapshot("32-exits-editor")
     }
 
     // MARK: Helpers

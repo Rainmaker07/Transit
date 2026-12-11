@@ -126,6 +126,44 @@ class ImportTests(unittest.TestCase):
         platforms = {p["id"]: p for p in ie.build(data)}
         self.assertEqual(len(platforms["osm-w1"]["exits"]), 3)
 
+    def test_routes_with_only_stop_nodes(self):
+        # Many S-Bahn routes list stop positions on the track, not platform outlines.
+        data = fixture()
+        u8 = data["elements"][0]
+        stop_a = {"type": "node", "id": 900, **at(60, 7), "tags": {"public_transport": "stop_position", "name": "U Alpha"}}
+        stop_b = {"type": "node", "id": 901, **at(1060, 7), "tags": {"public_transport": "stop_position"}}
+        u8["members"] = [{"type": "node", "ref": 900, "role": "stop"}, {"type": "node", "ref": 901, "role": "stop"}]
+        data["elements"] += [stop_a, stop_b]
+        platforms = {p["id"]: p for p in ie.build(data)}
+        self.assertEqual(platforms["osm-w1"]["lines"], ["U8"])
+        self.assertEqual(platforms["osm-w1"]["towardsStopName"], "U Beta")
+
+    def test_station_names_and_grouping(self):
+        self.assertEqual(ie.clean_station_name("Berlin, U Alexanderplatz (U5)"), "U Alexanderplatz")
+        self.assertEqual(ie.clean_station_name("S+U Alexanderplatz Bhf (Berlin)"), "S+U Alexanderplatz Bhf")
+        self.assertEqual(ie.station_key("Berlin, U Alexanderplatz (U8)"), ie.station_key("S+U Alexanderplatz Bhf"))
+        self.assertNotEqual(ie.station_key("U Hermannplatz"), ie.station_key("U Hermannstraße"))
+
+    def test_transfers_across_stop_areas(self):
+        # Berlin maps one stop area per line, named "U Alpha (U8)" and "U Alpha (U2)".
+        data = fixture()
+        area = data["elements"][2]
+        area["tags"]["name"] = "Berlin, U Alpha (U8)"
+        area["members"] = [{"type": "way", "ref": 1, "role": "platform"}]
+        data["elements"].append({"type": "relation", "id": 603,
+                                 "tags": {"public_transport": "stop_area", "name": "Berlin, U Alpha (U2)"},
+                                 "members": [{"type": "way", "ref": 3, "role": "platform"}]})
+        platforms = {p["id"]: p for p in ie.build(data)}
+        self.assertEqual(platforms["osm-w1"]["stationName"], "U Alpha")
+        self.assertEqual(platforms["osm-w1"]["exits"][1]["transfers"], ["U2"])
+
+    def test_entrances_named_after_the_station_are_ignored(self):
+        data = fixture()
+        data["elements"][-1]["tags"]["name"] = "U Alpha"
+        platforms = {p["id"]: p for p in ie.build(data)}
+        self.assertEqual(platforms["osm-w1"]["exits"][0]["leadsTo"], [])
+        self.assertEqual(platforms["osm-w1"]["exits"][0]["name"], "Stairs, south end")
+
     def test_levels(self):
         self.assertEqual(ie.parse_levels("-2;-1"), {-2.0, -1.0})
         self.assertEqual(ie.parse_levels("-2--1"), {-2.0, -1.5, -1.0})

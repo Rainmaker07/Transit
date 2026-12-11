@@ -60,6 +60,7 @@ MERGE_DISTANCE_M = 10.0      # stairs and escalators side by side become one exi
 ENTRANCE_RADIUS_M = 120.0
 TRANSFER_RADIUS_M = 150.0
 MIN_PLATFORM_LENGTH_M = 25.0
+STOP_TO_PLATFORM_M = 8.0     # a stop position on the track beside a platform edge
 
 
 # ---------------------------------------------------------------- geometry
@@ -169,10 +170,22 @@ def split_refs(value: str | None) -> list[str]:
 
 
 def clean_station_name(name: str) -> str:
+    """ "Berlin, U Alexanderplatz (U5)" -> "U Alexanderplatz" """
+    name = re.sub(r"^(Berlin|Potsdam)\s*,\s*", "", name)
     name = re.sub(r"\s*\((Berlin|Bln)\)", "", name)
+    name = re.sub(r"\s*\(((S|U|RE|RB)\s?\d+[A-Z]?[,/ ]*)+\)\s*$", "", name)
     name = re.sub(r",?\s*Bahnsteig.*$", "", name, flags=re.I)
     name = re.sub(r"\s*(Gleis|Gl\.)\s*[\d/;\s]+$", "", name, flags=re.I)
     return name.strip()
+
+
+def station_key(name: str) -> str:
+    """The station part of a name, for grouping: "S+U Alexanderplatz Bhf" -> "alexanderplatz"."""
+    key = clean_station_name(name).lower()
+    key = re.sub(r"\(.*?\)", "", key)
+    key = re.sub(r"^(s\+u|s|u)\s+", "", key.strip())
+    key = re.sub(r"\s+(bhf|bahnhof)\.?$", "", key)
+    return key.replace("str.", "straße").replace("strasse", "straße").strip()
 
 
 # ---------------------------------------------------------------- download
@@ -184,12 +197,20 @@ def overpass_query() -> str:
 [out:json][timeout:900][maxsize:1073741824];
 relation["type"="route"]["route"~"^(subway|train|light_rail)$"]({bbox})->.routes;
 .routes out body;
+node(r.routes)({bbox})->.stops;
+.stops out body;
 (
+  way["railway"="platform"]({bbox});
+  way["public_transport"="platform"]["train"="yes"]({bbox});
+  way["public_transport"="platform"]["subway"="yes"]({bbox});
+  way["public_transport"="platform"]["light_rail"="yes"]({bbox});
   way(r.routes)["public_transport"="platform"]({bbox});
-  way(r.routes)["railway"="platform"]({bbox});
 )->.pw;
 .pw out tags geom;
-relation(bw.pw)["public_transport"="stop_area"];
+(
+  relation(bw.pw)["public_transport"="stop_area"];
+  relation(bn.stops)["public_transport"="stop_area"];
+);
 out body;
 (
   way(around.pw:12)["highway"="steps"];
@@ -356,33 +377,85 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
             if platform.length >= MIN_PLATFORM_LENGTH_M:
                 platforms[way["id"]] = platform
 
+    # Each stop node of a route (stop position or platform point) belongs to the platform it
+    # lies on or right beside, so routes that list only nodes still reach their platforms.
+    node_by_id = {n["id"]: n for n in nodes}
+    route_node_ids = {m["ref"] for r in routes for m in r.get("members", []) if m["type"] == "node"}
+    grid: dict[tuple[int, int], list[Platform]] = defaultdict(list)
+    for platform in platforms.values():
+        lat, lon = platform.center
+        grid[(int(lat * 100), int(lon * 100))].append(platform)
+
+    def near(lat: float, lon: float):
+        cell = (int(lat * 100), int(lon * 100))
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yield from grid.get((cell[0] + dy, cell[1] + dx), [])
+
+    node_platform: dict[int, int] = {}
+    for nid in route_node_ids:
+        node = node_by_id.get(nid)
+        if not node or "lat" not in node:
+            continue
+        point = (node["lat"], node["lon"])
+        levels = parse_levels(node.get("tags", {}).get("level"))
+        best = None
+        for platform in near(*point):
+            if not levels_compatible(levels, platform.levels):
+                continue
+            p = platform.frame.xy(*point)
+            if abs(p[0]) > 400 or abs(p[1]) > 400:
+                continue
+            d = 0.0 if platform.closed and point_in_polygon(p, platform.points) else platform.outline_distance(point)
+            if d <= STOP_TO_PLATFORM_M and (best is None or d < best[0]):
+                best = (d, platform.id)
+        if best:
+            node_platform[nid] = best[1]
+
     # Lines and neighbouring platforms, from the ordered members of each route.
+    route_counts: dict[str, int] = defaultdict(int)
     for route in routes:
         line = normalize_line(route["tags"].get("ref", ""))
         if not line:
             continue
-        ordered = [m["ref"] for m in route.get("members", [])
-                   if m["type"] == "way" and m.get("role", "").startswith("platform")]
+        route_counts[route["tags"].get("route", "?")] += 1
+        ordered: list[int] = []
+        for member in route.get("members", []):
+            wid = None
+            if member["type"] == "way" and member.get("role", "").startswith("platform"):
+                wid = member["ref"]
+            elif member["type"] == "node":
+                wid = node_platform.get(member["ref"])
+            if wid in platforms and (not ordered or ordered[-1] != wid):
+                ordered.append(wid)
         for i, wid in enumerate(ordered):
-            if wid in platforms:
-                platforms[wid].lines.add(line)
-                for j in (i - 1, i + 1):
-                    if 0 <= j < len(ordered) and ordered[j] != wid:
-                        platforms[wid].neighbours.add(ordered[j])
+            platforms[wid].lines.add(line)
+            for j in (i - 1, i + 1):
+                if 0 <= j < len(ordered) and ordered[j] != wid:
+                    platforms[wid].neighbours.add(ordered[j])
+    print(f"Routes: {dict(route_counts)}; platform outlines: {len(platforms)}; "
+          f"route stops placed on platforms: {len(node_platform)} of {len(route_node_ids)}", flush=True)
 
     for area in stop_areas:
         name = area.get("tags", {}).get("name")
         for member in area.get("members", []):
-            if member["type"] == "way" and member["ref"] in platforms:
-                platform = platforms[member["ref"]]
+            wid = member["ref"] if member["type"] == "way" else node_platform.get(member["ref"]) if member["type"] == "node" else None
+            if wid in platforms and platforms[wid].station_name is None:
+                platform = platforms[wid]
                 platform.station_id = f"osm-r{area['id']}"
                 if name:
                     platform.station_name = clean_station_name(name)
 
     platforms = {wid: p for wid, p in platforms.items() if p.lines}
+    stop_names: dict[int, str] = {}
+    for nid, wid in node_platform.items():
+        name = node_by_id[nid].get("tags", {}).get("name")
+        if name:
+            stop_names.setdefault(wid, name)
     for platform in platforms.values():
         if not platform.station_name:
-            platform.station_name = clean_station_name(platform.tags.get("name", "")) or None
+            platform.station_name = (clean_station_name(platform.tags.get("name", ""))
+                                     or clean_station_name(stop_names.get(platform.id, "")) or None)
         if not platform.station_id:
             platform.station_id = f"osm-w{platform.id}"
 
@@ -393,8 +466,8 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
         if not found:
             continue
         kind, ends, levels = found
-        for platform in platforms.values():
-            if not levels_compatible(levels, platform.levels):
+        for platform in near(*ends[0]):
+            if platform.id not in platforms or not levels_compatible(levels, platform.levels):
                 continue
             touching = [p for p in ends if platform.touches(p)]
             if not touching or (len(ends) == 2 and len(touching) == 2 and kind != "elevator"):
@@ -419,8 +492,8 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
         if not kind:
             continue
         tracks = set(re.findall(r"\d+", (re.search(r"Gleis[e]?\s*([\d\s/,;und-]+)", facility.get("description") or "") or [None, ""])[1]))
-        for platform in platforms.values():
-            if not any(line.startswith(("S", "R", "F")) for line in platform.lines):
+        for platform in near(*point):
+            if platform.id not in platforms or not any(line.startswith(("S", "R", "F")) for line in platform.lines):
                 continue
             if not platform.touches(point):
                 continue
@@ -456,7 +529,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
         best = None
         for wid in platform.neighbours:
             other = platforms.get(wid)
-            if other is None or other.station_name == platform.station_name:
+            if other is None or station_key(other.station_name or "") == station_key(platform.station_name or ""):
                 continue
             c = other.center
             score = distance_m(c, platform.end(0)) - distance_m(c, platform.end(1))
@@ -473,8 +546,8 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
             continue
         for entrance in entrances:
             label = entrance["tags"].get("name") or entrance["tags"].get("description")
-            if not label:
-                continue
+            if not label or station_key(label) == station_key(platform.station_name or ""):
+                continue  # an entrance named after the station says nothing about where it leads
             point = (entrance["lat"], entrance["lon"])
             nearest = min(platform.exits, key=lambda e: distance_m(e["coordinate"], point))
             if distance_m(nearest["coordinate"], point) <= ENTRANCE_RADIUS_M:
@@ -485,7 +558,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
     # Transfers: the exit closest to another platform of the same station leads to its lines.
     by_station: dict[str, list[Platform]] = defaultdict(list)
     for platform in platforms.values():
-        by_station[platform.station_name or platform.station_id].append(platform)
+        by_station[station_key(platform.station_name or "") or platform.station_id].append(platform)
     for group in by_station.values():
         for platform in group:
             if not platform.exits:

@@ -152,6 +152,8 @@ jobs:
             rm -rf "$dir" && mkdir -p "$dir"
             cp "$src"/screenshots/*.png "$dir"/
             cp "$src"/uitest.log "$dir"/ 2>/dev/null || true
+            # The raw OpenStreetMap answer, when the exit importer downloaded one, for checking the data.
+            [ -f "$RUNNER_TEMP/overpass.json" ] && gzip -9c "$RUNNER_TEMP/overpass.json" > "$dir/overpass.json.gz"
             echo "Commit ${GITHUB_SHA} · run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" > "$dir/RUN.txt"
             git add -A
             git commit -qm "Screenshots for ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})" || exit 0
