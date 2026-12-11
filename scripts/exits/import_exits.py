@@ -205,6 +205,8 @@ node(r.routes)({bbox})->.stops;
   way["public_transport"="platform"]["subway"="yes"]({bbox});
   way["public_transport"="platform"]["light_rail"="yes"]({bbox});
   way(r.routes)["public_transport"="platform"]({bbox});
+  relation(r.routes)["public_transport"="platform"]({bbox});
+  relation["railway"="platform"]({bbox});
 )->.pw;
 .pw out tags geom;
 (
@@ -273,9 +275,33 @@ def fetch_fasta() -> list[dict] | None:
 
 # ---------------------------------------------------------------- model
 
+def relation_geometry(relation: dict) -> list[dict]:
+    """The outline of a multipolygon platform: its outer ways joined end to end."""
+    pieces = [list(m["geometry"]) for m in relation.get("members", [])
+              if m["type"] == "way" and m.get("role", "outer") in ("outer", "") and m.get("geometry")]
+    if not pieces:
+        return []
+    ring = pieces.pop(0)
+    same = lambda a, b: abs(a["lat"] - b["lat"]) < 1e-7 and abs(a["lon"] - b["lon"]) < 1e-7
+    while pieces:
+        for i, piece in enumerate(pieces):
+            if same(piece[0], ring[-1]):
+                ring += piece[1:]
+            elif same(piece[-1], ring[-1]):
+                ring += list(reversed(piece))[1:]
+            else:
+                continue
+            pieces.pop(i)
+            break
+        else:
+            ring += pieces.pop(0)  # not joined up: good enough for the platform's extent
+    return ring
+
+
 class Platform:
     def __init__(self, way: dict):
-        self.id = way["id"]
+        # "w123" for a way, "r123" for a multipolygon relation.
+        self.id = f"{way['type'][0]}{way['id']}"
         self.tags = way.get("tags", {})
         coords = [(g["lat"], g["lon"]) for g in way["geometry"] if g]
         self.latlon = coords
@@ -285,14 +311,16 @@ class Platform:
         self.points = [self.frame.xy(*c) for c in coords]
         # Overpass "out geom" gives coordinates but not always node ids: a closed way repeats its first point.
         nodes = way.get("nodes")
-        self.closed = len(coords) > 3 and (nodes[0] == nodes[-1] if nodes else coords[0] == coords[-1])
+        first, last = coords[0], coords[-1]
+        self.closed = len(coords) > 3 and (nodes[0] == nodes[-1] if nodes else
+                                           abs(first[0] - last[0]) < 1e-7 and abs(first[1] - last[1]) < 1e-7)
         self.axis = principal_axis(self.points)
         ts = [self.project(p) for p in self.points]
         self.tmin, self.tmax = min(ts), max(ts)
         self.levels = parse_levels(self.tags.get("level"))
         self.refs = split_refs(self.tags.get("local_ref") or self.tags.get("ref"))
         self.lines: set[str] = set()
-        self.neighbours: set[int] = set()
+        self.neighbours: set[str] = set()
         self.station_id: str | None = None
         self.station_name: str | None = None
         self.exits: list[dict] = []
@@ -366,16 +394,32 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
     ways = {e["id"]: e for e in elements if e["type"] == "way"}
     nodes = [e for e in elements if e["type"] == "node"]
 
-    def is_platform(way: dict) -> bool:
-        tags = way.get("tags", {})
-        return tags.get("public_transport") == "platform" or tags.get("railway") == "platform"
+    # Platforms that rail routes name directly.
+    route_platforms = {f"{m['type'][0]}{m['ref']}" for r in routes for m in r.get("members", [])
+                       if m["type"] in ("way", "relation") and m.get("role", "").startswith("platform")}
 
-    platforms: dict[int, Platform] = {}
-    for way in ways.values():
-        if is_platform(way) and len(way.get("geometry", [])) >= 2:
-            platform = Platform(way)
+    def is_rail_platform(element: dict) -> bool:
+        tags = element.get("tags", {})
+        if tags.get("public_transport") != "platform" and tags.get("railway") != "platform":
+            return False
+        if f"{element['type'][0]}{element['id']}" in route_platforms:
+            return True
+        if any(tags.get(mode) == "yes" for mode in ("train", "subway", "light_rail")):
+            return True
+        # Street-level tram and bus stops, e.g. under the S-Bahn viaduct at Alexanderplatz.
+        return not (tags.get("tram") == "yes" or tags.get("bus") == "yes" or tags.get("highway") == "platform")
+
+    platforms: dict[str, Platform] = {}
+    candidates = list(ways.values()) + [e for e in elements if e["type"] == "relation"]
+    for element in candidates:
+        if not is_rail_platform(element):
+            continue
+        if element["type"] == "relation":
+            element = {**element, "geometry": relation_geometry(element)}
+        if len(element.get("geometry", [])) >= 2:
+            platform = Platform(element)
             if platform.length >= MIN_PLATFORM_LENGTH_M:
-                platforms[way["id"]] = platform
+                platforms[platform.id] = platform
 
     # Each stop node of a route (stop position or platform point) belongs to the platform it
     # lies on or right beside, so routes that list only nodes still reach their platforms.
@@ -392,7 +436,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
             for dx in (-1, 0, 1):
                 yield from grid.get((cell[0] + dy, cell[1] + dx), [])
 
-    node_platform: dict[int, int] = {}
+    node_platform: dict[int, str] = {}
     for nid in route_node_ids:
         node = node_by_id.get(nid)
         if not node or "lat" not in node:
@@ -419,11 +463,11 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
         if not line:
             continue
         route_counts[route["tags"].get("route", "?")] += 1
-        ordered: list[int] = []
+        ordered: list[str] = []
         for member in route.get("members", []):
             wid = None
-            if member["type"] == "way" and member.get("role", "").startswith("platform"):
-                wid = member["ref"]
+            if member["type"] in ("way", "relation") and member.get("role", "").startswith("platform"):
+                wid = f"{member['type'][0]}{member['ref']}"
             elif member["type"] == "node":
                 wid = node_platform.get(member["ref"])
             if wid in platforms and (not ordered or ordered[-1] != wid):
@@ -439,7 +483,10 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
     for area in stop_areas:
         name = area.get("tags", {}).get("name")
         for member in area.get("members", []):
-            wid = member["ref"] if member["type"] == "way" else node_platform.get(member["ref"]) if member["type"] == "node" else None
+            if member["type"] == "node":
+                wid = node_platform.get(member["ref"])
+            else:
+                wid = f"{member['type'][0]}{member['ref']}"
             if wid in platforms and platforms[wid].station_name is None:
                 platform = platforms[wid]
                 platform.station_id = f"osm-r{area['id']}"
@@ -447,7 +494,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                     platform.station_name = clean_station_name(name)
 
     platforms = {wid: p for wid, p in platforms.items() if p.lines}
-    stop_names: dict[int, str] = {}
+    stop_names: dict[str, str] = {}
     for nid, wid in node_platform.items():
         name = node_by_id[nid].get("tags", {}).get("name")
         if name:
@@ -457,7 +504,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
             platform.station_name = (clean_station_name(platform.tags.get("name", ""))
                                      or clean_station_name(stop_names.get(platform.id, "")) or None)
         if not platform.station_id:
-            platform.station_id = f"osm-w{platform.id}"
+            platform.station_id = f"osm-{platform.id}"
 
     # Stairs, escalators and lifts whose foot lies on a platform.
     raw: dict[int, list[dict]] = defaultdict(list)
@@ -596,7 +643,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
         exits.sort(key=lambda e: e["position"])
         sources = sorted({s for e in platform.exits for s in e["sources"]}, reverse=True)
         result.append({
-            "id": f"osm-w{platform.id}",
+            "id": f"osm-{platform.id}",
             "stationId": platform.station_id,
             "stationName": platform.station_name,
             "lines": sorted(platform.lines, key=line_sort_key),
