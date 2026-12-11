@@ -30,6 +30,7 @@ import math
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -44,8 +45,11 @@ BBOX = (52.30, 12.95, 52.70, 13.80)
 OVERPASS_ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ]
+RETRY_ROUNDS = 3
+RETRY_PAUSE_S = 90  # public Overpass servers shed load when busy; a pause usually helps
 FASTA_URL = "https://apis.deutschebahn.com/db-api-marketplace/apis/fasta/v2/facilities"
 USER_AGENT = "TransitBerlinExitImporter/1.0 (open-source transit app)"
 
@@ -208,17 +212,23 @@ def http(url: str, *, data: bytes | None = None, headers: dict | None = None, ti
 def fetch_osm() -> dict:
     body = urllib.parse.urlencode({"data": overpass_query()}).encode()
     errors = []
-    for endpoint in OVERPASS_ENDPOINTS:
-        try:
-            print(f"Querying {endpoint} …", flush=True)
-            result = json.loads(http(endpoint, data=body))
-            if result.get("remark"):
-                raise RuntimeError(result["remark"])
-            return result
-        except Exception as error:  # noqa: BLE001 - try the next mirror
-            errors.append(f"{endpoint}: {error}")
-            print(f"  failed: {error}", flush=True)
-    raise RuntimeError("All Overpass endpoints failed:\n" + "\n".join(errors))
+    for round_number in range(1, RETRY_ROUNDS + 1):
+        for endpoint in OVERPASS_ENDPOINTS:
+            try:
+                print(f"Querying {endpoint} (round {round_number}) …", flush=True)
+                result = json.loads(http(endpoint, data=body))
+                if result.get("remark") and "error" in result["remark"].lower():
+                    raise RuntimeError(result["remark"])
+                if not result.get("elements"):
+                    raise RuntimeError("empty answer")
+                return result
+            except Exception as error:  # noqa: BLE001 - try the next mirror
+                errors.append(f"{endpoint}: {error}")
+                print(f"  failed: {error}", flush=True)
+        if round_number < RETRY_ROUNDS:
+            print(f"All servers busy; waiting {RETRY_PAUSE_S} s …", flush=True)
+            time.sleep(RETRY_PAUSE_S)
+    raise RuntimeError("All Overpass endpoints failed:\n" + "\n".join(errors[-len(OVERPASS_ENDPOINTS):]))
 
 
 def fetch_fasta() -> list[dict] | None:
