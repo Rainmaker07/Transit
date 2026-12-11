@@ -22,9 +22,11 @@
 		7E1415E6E2A18A43D9C04E5A /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8E9551C3869B8EB8A8BA48 /* TodayView.swift */; };
 		88E9527FD1FEC17A8C28D86C /* BoardingAdviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0E01AA1F236E89497DE4FC /* BoardingAdviceView.swift */; };
 		8A288401E3BD78D551BC5AE3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B56AEDED2E8142EC7882287 /* Assets.xcassets */; };
+		8B33124EA75BA7D9B0D5BB54 /* InstallInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07FD8177850497A7F61FAE8 /* InstallInfo.swift */; };
 		8CDE101151B6D1EAE561D1C0 /* platform_exits.json in Resources */ = {isa = PBXBuildFile; fileRef = DC078519256119560F89F074 /* platform_exits.json */; };
 		A726431FCD55228B0983E874 /* NetworkMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B975323B1F7B093E3AA51 /* NetworkMapView.swift */; };
 		C03546A931EC041B4F336DE7 /* ExitEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7614EF204F225D09043F47 /* ExitEditorView.swift */; };
+		C4FA5E6F584A110E795C5464 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0032E34527F8EEE413EDDB70 /* SettingsView.swift */; };
 		C5718322D5BBC7643F451AEE /* ExitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */; };
 		CA5C91975C1F56277B8F298D /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2E1DE1994915A1567AF20A /* LocationProvider.swift */; };
 		D5C8DB207D3E3036A95F1081 /* Styling.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA788407340325E330F1841 /* Styling.swift */; };
@@ -41,6 +43,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0032E34527F8EEE413EDDB70 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		0535A0A8667C5FBA34D6FFAE /* TransitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitApp.swift; sourceTree = "<group>"; };
 		0B56AEDED2E8142EC7882287 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10108DF990768A43BDA798A7 /* RecentPlaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentPlaces.swift; sourceTree = "<group>"; };
@@ -62,6 +65,7 @@
 		BAA788407340325E330F1841 /* Styling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Styling.swift; sourceTree = "<group>"; };
 		BF2E1DE1994915A1567AF20A /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationProvider.swift; sourceTree = "<group>"; };
 		DC078519256119560F89F074 /* platform_exits.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = platform_exits.json; sourceTree = "<group>"; };
+		E07FD8177850497A7F61FAE8 /* InstallInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallInfo.swift; sourceTree = "<group>"; };
 		F1DFD8622EA93AB001CE7019 /* Transit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Transit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA8E9551C3869B8EB8A8BA48 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -104,6 +108,14 @@
 				DC078519256119560F89F074 /* platform_exits.json */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		1F7E6B52594B15F379C2E79E /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				0032E34527F8EEE413EDDB70 /* SettingsView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		39A0CF2DF72809D8C020D9EB = {
@@ -166,6 +178,7 @@
 				13DBC12A7DE2D281B11695F4 /* Departures */,
 				E2B50780F313C950ABFD0C68 /* Exits */,
 				D78966BC5442F0938E735B10 /* Map */,
+				1F7E6B52594B15F379C2E79E /* Settings */,
 				F1120E7657020CA104CC9D38 /* Today */,
 				0C567EAFC514F6D50E84F6AD /* Trips */,
 			);
@@ -185,6 +198,7 @@
 			children = (
 				7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */,
 				A3327E41B3CCF0A072555933 /* Glass.swift */,
+				E07FD8177850497A7F61FAE8 /* InstallInfo.swift */,
 				BF2E1DE1994915A1567AF20A /* LocationProvider.swift */,
 				9DEA0D92822A26A5CCD6B69E /* PlaceSearchView.swift */,
 				10108DF990768A43BDA798A7 /* RecentPlaces.swift */,
@@ -317,11 +331,13 @@
 				C5718322D5BBC7643F451AEE /* ExitStore.swift in Sources */,
 				3C8ACF24C719FC0DAAF476CD /* ExitsView.swift in Sources */,
 				6B504067E5612D2211983F64 /* Glass.swift in Sources */,
+				8B33124EA75BA7D9B0D5BB54 /* InstallInfo.swift in Sources */,
 				72AD711CE83EC427B608C8CD /* JourneyDetailView.swift in Sources */,
 				CA5C91975C1F56277B8F298D /* LocationProvider.swift in Sources */,
 				A726431FCD55228B0983E874 /* NetworkMapView.swift in Sources */,
 				653BA1AAD5D0C15A95E34B21 /* PlaceSearchView.swift in Sources */,
 				36C22AACDC34BD35D4CB25A5 /* RecentPlaces.swift in Sources */,
+				C4FA5E6F584A110E795C5464 /* SettingsView.swift in Sources */,
 				D5C8DB207D3E3036A95F1081 /* Styling.swift in Sources */,
 				7E1415E6E2A18A43D9C04E5A /* TodayView.swift in Sources */,
 				6C2C0D2190B5E63C07E509D4 /* TransitApp.swift in Sources */,
@@ -440,7 +456,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
@@ -483,7 +499,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
