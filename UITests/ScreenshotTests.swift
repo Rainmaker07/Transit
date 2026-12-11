@@ -50,6 +50,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["searchStops"].tap()
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
         field.typeText("Alexanderplatz")
         let result = app.buttons["placeResult"].firstMatch
         let resultFound = result.waitForExistence(timeout: 20)
@@ -99,6 +100,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons[field].tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
         search.typeText(query)
         let result = app.buttons["placeResult"].firstMatch
         let found = result.waitForExistence(timeout: 20)

@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: macos-15
+    permissions:
+      contents: write
     timeout-minutes: 60
     defaults:
       run:
@@ -81,6 +83,23 @@ jobs:
             echo "## Test failures"
             grep -hE "error:|failed|XCTAssert" uitest.log build.log package-tests.log 2>/dev/null | head -60 || true
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish screenshots to a hidden ref
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          [ -n "$(ls screenshots 2>/dev/null)" ] || exit 0
+          tmp=$(mktemp -d)
+          cp screenshots/*.png "$tmp"/
+          cp uitest.log "$tmp"/ 2>/dev/null || true
+          cd "$tmp"
+          git init -q
+          git config user.name "transit-ci"
+          git config user.email "transit-ci@users.noreply.github.com"
+          git add -A
+          git commit -qm "Screenshots for ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
+          ref="refs/ci-screenshots/${GITHUB_REF_NAME//\//-}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$ref"
+          echo "Pushed to $ref"
 
       - name: Upload screenshots
         if: always()
