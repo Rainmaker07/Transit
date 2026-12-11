@@ -101,9 +101,14 @@ public final class BVGClient: Sendable {
         to destination: Place,
         time: TimeReference? = nil,
         page: Page? = nil,
-        results: Int = 5
+        results: Int = 5,
+        excluding excludedProducts: Set<Product> = []
     ) async throws -> JourneysResponse {
         var query = origin.journeyQueryItems(prefix: "from") + destination.journeyQueryItems(prefix: "to")
+        // Products are all included by default; e.g. exclude .express to stay within VBB fares.
+        for product in Product.allCases where excludedProducts.contains(product) {
+            query.append(.init(name: product.rawValue, value: "false"))
+        }
         query += [
             .init(name: "results", value: String(results)),
             // Stopovers tell the boarding advisor which way the train is running.

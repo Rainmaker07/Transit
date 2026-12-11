@@ -6,6 +6,9 @@ import TransitKit
 struct NetworkMapView: View {
     @Environment(\.bvgClient) private var client
     @Environment(LocationProvider.self) private var location
+    @Environment(SavedPlaces.self) private var saved
+    @Environment(AppRouter.self) private var router
+    @State private var nearestStop: Place?
 
     private static let initialRegion = MKCoordinateRegion(
         center: .berlin, span: MKCoordinateSpan(latitudeDelta: 0.04, longitudeDelta: 0.04)
@@ -74,10 +77,14 @@ struct NetworkMapView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { filterMenu }
             }
-            .navigationTitle("Network")
+            .navigationTitle("Explore")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item: $selectedStop) { StationDeparturesView(stop: $0) }
             .onAppear { location.request() }
+            .task(id: location.coordinate) {
+                guard let coordinate = location.coordinate else { return }
+                nearestStop = try? await client.nearbyStops(near: coordinate, results: 1, maxDistance: 1000).first
+            }
         }
     }
 
@@ -108,16 +115,56 @@ struct NetworkMapView: View {
                 .accessibilityLabel("Close")
             }
             .padding()
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-            .padding()
-        } else if let status {
-            Text(status)
-                .font(.footnote)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(.regularMaterial, in: Capsule())
-                .padding(.bottom, 8)
+            .glassPanel(cornerRadius: 26)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
+        } else {
+            VStack(spacing: 10) {
+                if let status {
+                    Text(status)
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .glassCapsule()
+                }
+                HStack(spacing: 10) {
+                    shortcut("Home", icon: "house.fill", color: .blue, place: saved.home)
+                    shortcut("Work", icon: "briefcase.fill", color: .indigo, place: saved.work)
+                }
+                if let nearestStop {
+                    FavouriteStopCard(stop: nearestStop)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
+    }
+
+    private func shortcut(_ title: String, icon: String, color: Color, place: Place?) -> some View {
+        Button {
+            if let place, let coordinate = location.coordinate {
+                router.plan(from: .currentLocation(coordinate), to: place)
+            } else {
+                router.tab = .today
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.footnote)
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(color, in: Circle())
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).font(.subheadline.bold())
+                    Text(place == nil ? "Set on Today" : "Plan from here").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity)
+            .glassPanel(cornerRadius: 22)
+        }
+        .buttonStyle(.plain)
     }
 
     private var filterMenu: some View {

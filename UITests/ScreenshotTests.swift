@@ -18,7 +18,14 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
     }
 
+    func test0Today() {
+        sleep(3)
+        snapshot("00-today")
+    }
+
     func test1TripPlanner() {
+        app.tabBars.buttons["Routes"].tap()
+        sleep(1)
         snapshot("01-trips-empty")
 
         choosePlace(field: "fromField", query: "Rathaus Neukölln")
@@ -32,7 +39,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(found, "no journeys found")
 
         journey.tap()
-        sleep(3)
+        sleep(4)
         snapshot("04-journey-detail")
         app.swipeUp()
         sleep(1)
@@ -43,7 +50,7 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func test2Departures() {
-        app.tabBars.buttons["Departures"].tap()
+        app.tabBars.buttons["Boards"].tap()
         sleep(4)
         snapshot("10-departures-home")
 
@@ -63,13 +70,17 @@ final class ScreenshotTests: XCTestCase {
         snapshot("12-departures-board")
         XCTAssertTrue(found, "no departures shown")
 
+        app.swipeUp()
+        sleep(1)
+        snapshot("12b-departures-board-scrolled")
+
         departure.tap()
         sleep(5)
         snapshot("13-trip-detail")
     }
 
     func test3Map() {
-        app.tabBars.buttons["Map"].tap()
+        app.tabBars.buttons["Explore"].tap()
         sleep(12)
         snapshot("20-map")
         app.tap() // lets the interruption monitor handle a pending permission alert

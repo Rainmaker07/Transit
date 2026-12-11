@@ -2,105 +2,170 @@ import MapKit
 import SwiftUI
 import TransitKit
 
+/// One journey: route map with the timeline on a glass sheet, and where to board each train.
 struct JourneyDetailView: View {
     let journey: Journey
     @Environment(ExitStore.self) private var exitStore
 
     var body: some View {
         let advice = BoardingAdvisor.advice(for: journey, database: exitStore.database)
-        List {
-            Section {
+        ScrollView {
+            VStack(spacing: 0) {
                 JourneyMap(legs: journey.legs)
-                    .frame(height: 220)
-                    .listRowInsets(EdgeInsets())
-            }
-            Section {
-                HStack {
-                    Text("\(Format.time(journey.departure)) – \(Format.time(journey.arrival))").font(.headline)
-                    Spacer()
-                    Text(Format.duration(journey.duration)).foregroundStyle(.secondary)
-                }
-            }
-            ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
-                Section {
-                    LegView(leg: leg)
-                    if let legAdvice = advice[index] {
-                        BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name)
-                    } else if leg.isTransit, leg.line?.product?.hasPlatformPositions == true {
-                        NavigationLink {
-                            ExitEditorView(prefill: ExitEditorView.Prefill(leg: leg))
-                        } label: {
-                            Label("No exit data for \(leg.destination.name). Add it", systemImage: "plus.circle")
-                                .font(.footnote)
+                    .frame(height: 260)
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(Format.time(journey.departure)) → \(Format.time(journey.arrival))")
+                            .font(.title.weight(.heavy))
+                            .monospacedDigit()
+                        Text(summary).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
+                            LegTimelineView(leg: leg, showOrigin: index == 0 || !leg.walking, isLast: index == journey.legs.count - 1) {
+                                if let legAdvice = advice[index] {
+                                    BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name)
+                                } else if leg.isTransit, leg.line?.product?.hasPlatformPositions == true {
+                                    NavigationLink {
+                                        ExitEditorView(prefill: ExitEditorView.Prefill(leg: leg))
+                                    } label: {
+                                        Label("Add exits for \(leg.destination.name)", systemImage: "plus.circle")
+                                            .font(.caption)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
+                .padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassPanel(cornerRadius: 34)
+                .padding(.horizontal, 8)
+                .offset(y: -30)
             }
         }
-        .navigationTitle("Trip")
+        .background(GlassBackdrop())
+        .ignoresSafeArea(edges: .top)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var summary: String {
+        var parts = [Format.duration(journey.duration)]
+        parts.append(journey.transfers == 0 ? "direct" : "\(journey.transfers) change\(journey.transfers == 1 ? "" : "s")")
+        if let destination = journey.legs.last?.destination.name { parts.append(destination) }
+        return parts.joined(separator: " · ")
     }
 }
 
-struct LegView: View {
+/// A leg drawn as a line diagram: stops as rings on a coloured bar, walks as dotted lines.
+struct LegTimelineView<Extra: View>: View {
     let leg: Leg
+    let showOrigin: Bool
+    let isLast: Bool
+    @ViewBuilder var extra: () -> Extra
+
+    private var color: Color { leg.walking ? Color.gray.opacity(0.5) : LineColors.background(for: leg.line) }
 
     var body: some View {
-        if leg.walking {
-            Label {
-                VStack(alignment: .leading) {
-                    Text(walkTitle)
-                    Text("\(Format.time(leg.departure)) – \(Format.time(leg.arrival))")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            } icon: {
-                Image(systemName: "figure.walk")
+        VStack(alignment: .leading, spacing: 0) {
+            if showOrigin {
+                stopRow(time: leg.departure, delay: leg.departureDelay, name: leg.origin.name,
+                        platform: leg.departurePlatform, bold: !leg.walking)
             }
-        } else {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    LineBadge(line: leg.line)
-                    Text(leg.direction ?? "").font(.subheadline).lineLimit(1)
-                    Spacer()
-                    if leg.cancelled {
-                        Text("Cancelled").font(.caption.bold()).foregroundStyle(.red)
-                    }
-                }
-                stopLine(time: leg.departure, delay: leg.departureDelay, name: leg.origin.name, platform: leg.departurePlatform)
-                if let stopovers = leg.stopovers, stopovers.count > 2 {
-                    DisclosureGroup("\(stopovers.count - 2) stops") {
-                        ForEach(Array(stopovers.dropFirst().dropLast().enumerated()), id: \.offset) { _, stopover in
-                            HStack {
-                                Text(Format.time(stopover.bestTime)).monospacedDigit().foregroundStyle(.secondary)
-                                Text(stopover.stop.name)
+            HStack(alignment: .top, spacing: 8) {
+                Color.clear.frame(width: 44)
+                bar.frame(width: 18)
+                VStack(alignment: .leading, spacing: 8) {
+                    if leg.walking {
+                        Text(walkText).font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        HStack(spacing: 6) {
+                            LineBadge(line: leg.line, compact: true)
+                            Text("to \(leg.direction ?? leg.destination.name)").font(.subheadline).lineLimit(1)
+                            if leg.cancelled { Text("Cancelled").font(.caption.bold()).foregroundStyle(.red) }
+                        }
+                        if let stopovers = leg.stopovers, stopovers.count > 2 {
+                            DisclosureGroup("\(stopovers.count - 2) stops · \(Format.duration(rideTime))") {
+                                ForEach(Array(stopovers.dropFirst().dropLast().enumerated()), id: \.offset) { _, stopover in
+                                    HStack {
+                                        Text(Format.time(stopover.bestTime)).monospacedDigit().foregroundStyle(.secondary)
+                                        Text(stopover.stop.name)
+                                    }
+                                    .font(.caption)
+                                }
                             }
                             .font(.caption)
                         }
+                        extra()
                     }
-                    .font(.caption)
                 }
-                stopLine(time: leg.arrival, delay: leg.arrivalDelay, name: leg.destination.name, platform: leg.arrivalPlatform)
+                .padding(.vertical, 8)
+            }
+            if isLast {
+                stopRow(time: leg.arrival, delay: leg.arrivalDelay, name: leg.destination.name,
+                        platform: leg.arrivalPlatform, bold: true, final: true)
+            } else if !leg.walking {
+                stopRow(time: leg.arrival, delay: leg.arrivalDelay, name: leg.destination.name,
+                        platform: leg.arrivalPlatform, bold: true)
             }
         }
     }
 
-    private var walkTitle: String {
-        if let distance = leg.distance, distance > 0 {
-            return "Walk \(distance) m to \(leg.destination.name)"
-        }
-        return "Change at \(leg.destination.name)"
+    private var rideTime: TimeInterval? {
+        guard let start = leg.departure, let end = leg.arrival else { return nil }
+        return end.timeIntervalSince(start)
     }
 
-    private func stopLine(time: Date?, delay: Int?, name: String, platform: String?) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(Format.time(time)).monospacedDigit().bold()
+    private var walkText: String {
+        let minutes = rideTime.map { " · \(Int($0 / 60)) min" } ?? ""
+        if let distance = leg.distance, distance > 0 { return "Walk \(distance) m\(minutes)" }
+        return "Change\(minutes)"
+    }
+
+    @ViewBuilder private var bar: some View {
+        if leg.walking {
+            Rectangle()
+                .fill(.clear)
+                .overlay(VerticalLine().stroke(Color.gray.opacity(0.6), style: StrokeStyle(lineWidth: 3, dash: [1, 6], dashPhase: 0)).frame(width: 3))
+                .frame(minHeight: 24)
+        } else {
+            HStack { Spacer(); color.frame(width: 6); Spacer() }
+        }
+    }
+
+    private func stopRow(time: Date?, delay: Int?, name: String, platform: String?, bold: Bool, final: Bool = false) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(Format.time(time))
+                .font(.subheadline.weight(bold ? .bold : .regular))
+                .monospacedDigit()
+                .frame(width: 44, alignment: .leading)
+            ZStack {
+                if final {
+                    Image(systemName: "mappin.circle.fill").foregroundStyle(.red)
+                } else {
+                    Circle().fill(.white).frame(width: 14, height: 14)
+                        .overlay(Circle().strokeBorder(color, lineWidth: 4))
+                }
+            }
+            .frame(width: 18)
+            Text(name).font(.subheadline.weight(bold ? .bold : .regular)).lineLimit(1)
             DelayText(seconds: delay)
-            Text(name)
             Spacer()
             if let platform {
                 Text("Pl. \(platform)").font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+/// A vertical line shape for dotted walking segments.
+private struct VerticalLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        return path
     }
 }
 
@@ -117,13 +182,13 @@ struct JourneyMap: View {
                             .stroke(.gray, style: StrokeStyle(lineWidth: 3, dash: [4, 4]))
                     } else {
                         MapPolyline(coordinates: points)
-                            .stroke(LineColors.background(for: leg.line), lineWidth: 5)
+                            .stroke(LineColors.background(for: leg.line), lineWidth: 6)
                     }
                 }
             }
             if let start = legs.first?.origin.coordinate {
                 Marker(legs.first?.origin.name ?? "", systemImage: "circle.fill", coordinate: start.cl)
-                    .tint(.green)
+                    .tint(.blue)
             }
             if let end = legs.last?.destination.coordinate {
                 Marker(legs.last?.destination.name ?? "", systemImage: "flag.fill", coordinate: end.cl)

@@ -1,0 +1,296 @@
+import SwiftUI
+import TransitKit
+
+/// Today at a glance: the next trip you are likely to take, Home and Work, and trips you take often.
+struct TodayView: View {
+    enum Editing: String, Identifiable { case home, work; var id: String { rawValue } }
+
+    @Environment(TripHistory.self) private var history
+    @Environment(SavedPlaces.self) private var saved
+    @Environment(LocationProvider.self) private var location
+    @Environment(AppRouter.self) private var router
+    @Environment(RecentPlaces.self) private var recents
+
+    @State private var editing: Editing?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    header
+                    if let target = nextTarget {
+                        NextTripCard(from: target.from, to: target.to, title: target.title)
+                    } else {
+                        setupCard
+                    }
+                    placesRow
+                    frequentSection
+                    if let stop = recents.stops.first {
+                        FavouriteStopCard(stop: stop)
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 24)
+            }
+            .background(GlassBackdrop())
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(item: $editing) { which in
+                PlaceSearchView(title: which == .home ? "Home" : "Work", offerCurrentLocation: false) { place in
+                    if which == .home { saved.setHome(place) } else { saved.setWork(place) }
+                }
+            }
+            .onAppear { location.request() }
+        }
+    }
+
+    // MARK: Pieces
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.secondary)
+            Text(greeting)
+                .font(.largeTitle.weight(.heavy))
+        }
+        .padding(.top, 8)
+        .padding(.horizontal, 4)
+    }
+
+    private var greeting: String {
+        switch Calendar.current.component(.hour, from: .now) {
+        case 5..<12: return "Good morning"
+        case 12..<18: return "Good afternoon"
+        default: return "Good evening"
+        }
+    }
+
+    private var currentPlace: Place? {
+        location.coordinate.map(Place.currentLocation)
+    }
+
+    /// A frequent trip due soon, else the commute that fits the time of day.
+    private var nextTarget: (from: Place, to: Place, title: String)? {
+        if let trip = history.upcoming() {
+            return (trip.from, trip.to, "To \(trip.to.name)")
+        }
+        let morning = Calendar.current.component(.hour, from: .now) < 12
+        let destination = morning ? (saved.work ?? saved.home) : (saved.home ?? saved.work)
+        guard let destination else { return nil }
+        let origin = currentPlace ?? (destination == saved.home ? saved.work : saved.home)
+        guard let origin, origin.id != destination.id else { return nil }
+        return (origin, destination, destination == saved.home ? "To Home" : "To Work")
+    }
+
+    private var setupCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Your next trip shows up here").font(.headline)
+            Text("Set Home and Work, or plan a few trips. Trips you take often appear on their own.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .glassPanel(cornerRadius: 28)
+    }
+
+    private var placesRow: some View {
+        HStack(spacing: 10) {
+            placeButton(title: "Home", place: saved.home, icon: "house.fill", color: .blue) { editing = .home }
+            placeButton(title: "Work", place: saved.work, icon: "briefcase.fill", color: .indigo) { editing = .work }
+        }
+    }
+
+    private func placeButton(title: String, place: Place?, icon: String, color: Color, edit: @escaping () -> Void) -> some View {
+        Button {
+            if let place, let origin = currentPlace ?? (place == saved.home ? saved.work : saved.home) {
+                router.plan(from: origin, to: place)
+            } else {
+                edit()
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.subheadline)
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(color, in: Circle())
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.subheadline.bold()).foregroundStyle(.primary)
+                    Text(place?.name ?? "Set address")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity)
+            .glassPanel(cornerRadius: 22)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button("Change \(title)", systemImage: "pencil", action: edit)
+        }
+        .accessibilityIdentifier("place\(title)")
+    }
+
+    @ViewBuilder private var frequentSection: some View {
+        let trips = Array(history.frequent.prefix(4))
+        if !trips.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Frequent trips").font(.headline.weight(.heavy))
+                    Spacer()
+                    Text("learned from your trips").font(.caption).foregroundStyle(.secondary)
+                }
+                .padding(.bottom, 6)
+                ForEach(Array(trips.enumerated()), id: \.element.id) { index, trip in
+                    Button { router.plan(from: trip.from, to: trip.to) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "arrow.triangle.turn.up.right.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color.white, [Color.green, .purple, .orange, .pink][index % 4])
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("\(trip.from.name) → \(trip.to.name)")
+                                    .font(.subheadline.bold())
+                                    .lineLimit(1)
+                                Text(trip.pattern).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if index < trips.count - 1 { Divider() }
+                }
+            }
+            .padding(14)
+            .glassPanel(cornerRadius: 28)
+        }
+    }
+}
+
+/// Countdown to the next departure of a trip, with where to board.
+struct NextTripCard: View {
+    let from: Place
+    let to: Place
+    let title: String
+
+    @Environment(\.bvgClient) private var client
+    @Environment(ExitStore.self) private var exitStore
+    @Environment(AppRouter.self) private var router
+
+    @State private var journey: Journey?
+    @State private var failed = false
+
+    private var firstRide: (index: Int, leg: Leg)? {
+        guard let journey, let index = journey.legs.firstIndex(where: \.isTransit) else { return nil }
+        return (index, journey.legs[index])
+    }
+
+    var body: some View {
+        Button { router.plan(from: from, to: to) } label: {
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("NEXT · \(title)").font(.subheadline.weight(.bold)).opacity(0.9).lineLimit(1)
+                        Spacer()
+                        if let line = firstRide?.leg.line {
+                            Text(line.name)
+                                .font(.subheadline.weight(.heavy))
+                                .foregroundStyle(LineColors.background(for: line))
+                                .padding(.horizontal, 7).padding(.vertical, 1)
+                                .background(.white, in: RoundedRectangle(cornerRadius: 6))
+                        }
+                    }
+                    if let ride = firstRide {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(minutes(until: ride.leg.departure ?? ride.leg.plannedDeparture, now: context.date))
+                                .font(.system(size: 58, weight: .heavy))
+                                .monospacedDigit()
+                            Text("min").font(.title3.bold())
+                            Spacer()
+                            Text("\(ride.leg.origin.name)\(ride.leg.departurePlatform.map { " · Pl. \($0)" } ?? "")")
+                                .font(.subheadline)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.trailing)
+                                .opacity(0.9)
+                        }
+                        Text(subtitle(for: ride.index)).font(.subheadline)
+                    } else if failed {
+                        Text("Couldn't load the next connection.").font(.subheadline)
+                    } else {
+                        ProgressView().tint(.white).frame(maxWidth: .infinity, minHeight: 80)
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassPanel(cornerRadius: 30, tint: LineColors.background(for: firstRide?.leg.line ?? Line(name: "", product: .subway)).opacity(0.9))
+            }
+        }
+        .buttonStyle(.plain)
+        .task(id: "\(from.id)->\(to.id)") { await load() }
+    }
+
+    private func minutes(until date: Date?, now: Date) -> String {
+        guard let date else { return "–" }
+        return String(max(0, Int(date.timeIntervalSince(now) / 60)))
+    }
+
+    private func subtitle(for index: Int) -> String {
+        guard let journey else { return "" }
+        var parts: [String] = []
+        if let advice = BoardingAdvisor.advice(forLegAt: index, of: journey.legs, database: exitStore.database),
+           let option = advice.recommended {
+            parts.append(option.section.instruction)
+        }
+        parts.append("arrive \(Format.time(journey.arrival))")
+        return parts.joined(separator: " · ")
+    }
+
+    private func load() async {
+        do {
+            journey = try await client.journeys(from: from, to: to, results: 2).journeys
+                .first { ($0.departure ?? .distantPast) > .now.addingTimeInterval(-60) }
+            failed = journey == nil
+        } catch {
+            failed = true
+        }
+    }
+}
+
+/// The next departures at the stop the user looked at most recently.
+struct FavouriteStopCard: View {
+    let stop: Place
+    @Environment(\.bvgClient) private var client
+    @Environment(AppRouter.self) private var router
+    @State private var departures: [Departure] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(stop.name.uppercased()).font(.caption.weight(.heavy)).foregroundStyle(.secondary)
+            if departures.isEmpty {
+                Text("No departures loaded").font(.subheadline).foregroundStyle(.secondary)
+            }
+            ForEach(departures.prefix(3)) { departure in
+                HStack(spacing: 8) {
+                    LineBadge(line: departure.line, compact: true)
+                    Text(departure.direction ?? "").font(.subheadline).lineLimit(1)
+                    Spacer()
+                    Text(Format.relative(departure.bestTime)).font(.subheadline.bold()).monospacedDigit()
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassPanel(cornerRadius: 24)
+        .onTapGesture { router.tab = .boards }
+        .task(id: stop.id) {
+            departures = (try? await client.departures(stopId: stop.id, duration: 30)) ?? []
+        }
+    }
+}

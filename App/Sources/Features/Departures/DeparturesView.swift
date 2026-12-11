@@ -44,7 +44,9 @@ struct DeparturesView: View {
                     }
                 }
             }
-            .navigationTitle("Departures")
+            .scrollContentBackground(.hidden)
+            .background(GlassBackdrop())
+            .navigationTitle("Boards")
             .navigationDestination(for: Place.self) { StationDeparturesView(stop: $0) }
             .sheet(isPresented: $isSearching) {
                 PlaceSearchView(title: "Departures", stopsOnly: true) { path.append($0) }
@@ -75,56 +77,65 @@ struct StationDeparturesView: View {
     @State private var departures: [Departure] = []
     @State private var error: String?
     @State private var isLoading = true
-    @State private var filter: Set<Product> = []
+    @State private var selectedKind: BoardKind?
 
-    private var availableProducts: [Product] {
-        let present = Set(departures.compactMap(\.line?.product))
-        return Product.allCases.filter(present.contains)
+    private var kinds: [BoardKind] {
+        let present = Set(departures.map { BoardKind(product: $0.line?.product) })
+        return BoardKind.allCases.filter(present.contains)
     }
 
-    private var visible: [Departure] {
-        filter.isEmpty ? departures : departures.filter { $0.line?.product.map(filter.contains) ?? false }
+    private var kind: BoardKind? {
+        if let selectedKind, kinds.contains(selectedKind) { return selectedKind }
+        return kinds.first
     }
 
     var body: some View {
-        List {
-            if availableProducts.count > 1 {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack {
-                        ForEach(availableProducts, id: \.self) { product in
-                            let isOn = filter.contains(product)
-                            Button(product.displayName) {
-                                if isOn { filter.remove(product) } else { filter.insert(product) }
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(isOn ? LineColors.background(for: product) : .gray)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(stop.name).font(.largeTitle.weight(.heavy)).lineLimit(2)
+                    Text("Live departures").font(.subheadline).foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 4)
+
+                if kinds.count > 1 {
+                    HStack(spacing: 4) {
+                        ForEach(kinds) { item in
+                            Button(item.title) { selectedKind = item }
+                                .font(.subheadline.weight(item == kind ? .bold : .semibold))
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .background(item == kind ? Color(.systemBackground) : .clear, in: Capsule())
+                                .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(4)
+                    .glassPanel(cornerRadius: 24)
+                }
+
+                if let error, departures.isEmpty {
+                    ErrorBanner(message: error) { Task { await load() } }
+                } else if !isLoading && departures.isEmpty {
+                    ContentUnavailableView("No departures", systemImage: "clock",
+                                           description: Text("Nothing leaves in the next hour."))
+                }
+
+                if let kind {
+                    TimelineView(.periodic(from: .now, by: 30)) { context in
+                        DepartureBoard(
+                            kind: kind,
+                            departures: Array(departures.filter { BoardKind(product: $0.line?.product) == kind }.prefix(12)),
+                            now: context.date
+                        ) { departure in
+                            AnyView(TripDetailView(tripId: departure.tripId, line: departure.line,
+                                                   direction: departure.direction, highlightStopId: stop.id))
                         }
                     }
                 }
-                .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
             }
-
-            if let error, departures.isEmpty {
-                ErrorBanner(message: error) { Task { await load() } }
-            } else if !isLoading && visible.isEmpty {
-                ContentUnavailableView("No departures", systemImage: "clock",
-                                       description: Text("Nothing leaves in the next hour."))
-            }
-
-            TimelineView(.periodic(from: .now, by: 30)) { context in
-                ForEach(visible) { departure in
-                    NavigationLink {
-                        TripDetailView(tripId: departure.tripId, line: departure.line,
-                                       direction: departure.direction, highlightStopId: stop.id)
-                    } label: {
-                        DepartureRow(departure: departure, now: context.date)
-                    }
-                    .accessibilityIdentifier("departureRow")
-                }
-            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 24)
         }
-        .listStyle(.plain)
-        .navigationTitle(stop.name)
+        .background(GlassBackdrop())
         .navigationBarTitleDisplayMode(.inline)
         .overlay { if isLoading && departures.isEmpty { ProgressView() } }
         .refreshable { await load() }

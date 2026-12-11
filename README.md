@@ -2,10 +2,15 @@
 
 A native iOS app (SwiftUI, iOS 17+) for public transport in Berlin.
 
-- **Trips**: journey planner between stops, addresses and places, with real-time delays, earlier/later results and a route map.
-- **Departures**: live departure boards for any station or stop (S-Bahn, U-Bahn, tram, bus, ferry, regional), nearby stops, filters by mode, and each run's stops on a map.
-- **Map**: the live network. Stops and vehicles in view, refreshed every 15 seconds. Tap a vehicle to draw its line's route.
+- **Today**: the next trip you are likely to take, with a live countdown and where to board. Home/Work, and **frequent trips** learned from the routes you search.
+- **Routes**: journey planner between stops, addresses and places, with real-time delays, earlier/later results and a route map.
+- **Boards**: live departure boards for any station or stop in the VBB area, styled after the displays of each mode: amber LED for bus & tram, U-Bahn, S-Bahn and regional trains (RE/RB).
+- **Explore**: the live network map with stops and vehicles in view, refreshed every 15 seconds. Tap a vehicle to draw its line's route. Home/Work shortcuts and the nearest stop's departures float on top.
 - **Exits**: tells you whether to board at the **front, middle or back** of the train, so that the exit you want is right at your door when you get off.
+
+Coverage is the whole VBB area (Berlin and Brandenburg): S-Bahn, U-Bahn, tram, bus, ferry and regional trains (RE/RB). The "VBB ticket only" switch in Routes, on by default, leaves out ICE/IC/EC trains.
+
+The UI uses Liquid Glass when built with Xcode 26 or later (iOS 26+). It falls back to frosted materials on iOS 17–18.
 
 Timetable and real-time data come from the BVG HAFAS REST API at [v6.bvg.transport.rest](https://v6.bvg.transport.rest), a free community-run API. It has no key and a rate limit of about 100 requests per minute.
 
@@ -20,7 +25,20 @@ UITests                     UI tests that walk through every screen and save scr
 .github/workflows/ios.yml   CI on GitHub's macOS runners
 ```
 
-## Building
+## Install on your iPhone
+
+You need a Mac with Xcode 26 or later and an Apple ID. A free account works, but then the app has to be reinstalled every 7 days.
+
+1. Download **Transit-Xcode.zip** from the [latest-build release](https://github.com/Rainmaker07/transit/releases/tag/latest-build) and unzip it. It contains the source with a ready-made `Transit.xcodeproj`.
+2. Open `Transit/Transit.xcodeproj` in Xcode.
+3. Select the **Transit** target, open **Signing & Capabilities** and choose your **Team**. If Xcode says the bundle identifier is not available, change `de.rainmaker07.transit` to something unique, for example `de.yourname.transit`.
+4. Connect your iPhone with a cable. On the iPhone, enable **Developer Mode** (Settings › Privacy & Security) if asked.
+5. Choose your iPhone as the run destination and press **Run** (⌘R).
+6. The first time, trust the developer certificate on the iPhone: Settings › General › VPN & Device Management.
+
+## Building from a clone
+
+The `.xcodeproj` is generated from `project.yml` and isn't committed.
 
 ```bash
 brew install xcodegen
@@ -54,4 +72,4 @@ No public API publishes where the exits are on Berlin platforms, so the app keep
 
 ## CI
 
-Every push runs `.github/workflows/ios.yml` on a macOS runner. The workflow runs the TransitKit tests, builds the app and runs the UI tests in the iOS simulator against the live API. The screenshots are uploaded as the `screenshots` artifact.
+Every push runs `.github/workflows/ios.yml` on a macOS runner. The workflow runs the TransitKit tests, builds the app and runs the UI tests in the iOS simulator against the live API. Screenshots are committed to the [`screenshots` branch](https://github.com/Rainmaker07/transit/tree/screenshots), one folder per source branch. Each successful build also refreshes Transit-Xcode.zip on the `latest-build` release.

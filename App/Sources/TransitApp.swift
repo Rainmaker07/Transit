@@ -6,6 +6,9 @@ struct TransitApp: App {
     @State private var exitStore = ExitStore()
     @State private var location = LocationProvider()
     @State private var recents = RecentPlaces()
+    @State private var history = TripHistory()
+    @State private var saved = SavedPlaces()
+    @State private var router = AppRouter()
 
     var body: some Scene {
         WindowGroup {
@@ -13,21 +16,34 @@ struct TransitApp: App {
                 .environment(exitStore)
                 .environment(location)
                 .environment(recents)
+                .environment(history)
+                .environment(saved)
+                .environment(router)
         }
     }
 }
 
 struct RootView: View {
+    @Environment(AppRouter.self) private var router
+
     var body: some View {
-        TabView {
-            TripPlannerView()
-                .tabItem { Label("Trips", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
-            DeparturesView()
-                .tabItem { Label("Departures", systemImage: "clock") }
+        @Bindable var router = router
+        TabView(selection: $router.tab) {
+            TodayView()
+                .tabItem { Label("Today", systemImage: "square.grid.2x2") }
+                .tag(AppRouter.Tab.today)
             NetworkMapView()
-                .tabItem { Label("Map", systemImage: "map") }
+                .tabItem { Label("Explore", systemImage: "map") }
+                .tag(AppRouter.Tab.explore)
+            TripPlannerView()
+                .tabItem { Label("Routes", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+                .tag(AppRouter.Tab.routes)
+            DeparturesView()
+                .tabItem { Label("Boards", systemImage: "clock") }
+                .tag(AppRouter.Tab.boards)
             ExitsView()
                 .tabItem { Label("Exits", systemImage: "figure.walk.departure") }
+                .tag(AppRouter.Tab.exits)
         }
     }
 }

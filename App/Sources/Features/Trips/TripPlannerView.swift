@@ -13,102 +13,209 @@ struct TripPlannerView: View {
     }
 
     @Environment(\.bvgClient) private var client
-    @Environment(LocationProvider.self) private var location
+    @Environment(TripHistory.self) private var history
+    @Environment(AppRouter.self) private var router
+    @Environment(ExitStore.self) private var exitStore
 
     @State private var from: Place?
     @State private var to: Place?
     @State private var editing: Field?
     @State private var timeMode: TimeMode = .now
     @State private var date = Date()
+    /// Leave out ICE/IC/EC so every connection is valid with a VBB ticket.
+    @AppStorage("vbbOnly") private var vbbOnly = true
 
     @State private var journeys: [Journey] = []
     @State private var earlierRef: String?
     @State private var laterRef: String?
     @State private var isLoading = false
     @State private var error: String?
+    @State private var path: [Journey] = []
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    endpointRow(label: "From", place: from, field: .from)
-                        .accessibilityIdentifier("fromField")
-                    endpointRow(label: "To", place: to, field: .to)
-                        .accessibilityIdentifier("toField")
-                    Picker("When", selection: $timeMode) {
-                        ForEach(TimeMode.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(spacing: 12) {
+                    searchPanel
+                    optionsRow
                     if timeMode != .now {
                         DatePicker("Time", selection: $date)
+                            .padding(.horizontal, 16).padding(.vertical, 8)
+                            .glassPanel(cornerRadius: 20)
                     }
-                    Button {
-                        Task { await search() }
-                    } label: {
-                        HStack {
-                            Spacer()
-                            if isLoading { ProgressView() } else { Text("Search").bold() }
-                            Spacer()
-                        }
+                    searchButton
+                    if let error {
+                        Text(error)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .glassPanel(cornerRadius: 20)
                     }
-                    .disabled(from == nil || to == nil || isLoading)
-                    .accessibilityIdentifier("searchButton")
+                    results
                 }
-
-                if let error {
-                    Section { ErrorBanner(message: error) { Task { await search() } } }
-                }
-
-                if !journeys.isEmpty {
-                    Section {
-                        if earlierRef != nil {
-                            Button("Earlier") { Task { await page(earlier: true) } }
-                        }
-                        ForEach(journeys) { journey in
-                            NavigationLink(value: journey) { JourneyRow(journey: journey) }
-                                .accessibilityIdentifier("journeyRow")
-                        }
-                        if laterRef != nil {
-                            Button("Later") { Task { await page(earlier: false) } }
-                        }
-                    }
-                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 24)
             }
-            .navigationTitle("Trips")
+            .background(GlassBackdrop())
+            .navigationTitle("Routes")
             .navigationDestination(for: Journey.self) { JourneyDetailView(journey: $0) }
             .sheet(item: $editing) { field in
                 PlaceSearchView(title: field == .from ? "From" : "To") { place in
                     if field == .from { from = place } else { to = place }
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        let previousFrom = from
-                        from = to
-                        to = previousFrom
-                    } label: {
-                        Label("Swap", systemImage: "arrow.up.arrow.down")
-                    }
-                    .disabled(from == nil && to == nil)
-                }
-            }
             .onChange(of: from) { _, _ in clearResults() }
             .onChange(of: to) { _, _ in clearResults() }
+            .onChange(of: vbbOnly) { _, _ in if !journeys.isEmpty { Task { await search() } } }
+            .onChange(of: router.pendingTrip) { _, _ in takePendingTrip() }
+            .onAppear { takePendingTrip() }
         }
     }
 
-    private func endpointRow(label: String, place: Place?, field: Field) -> some View {
+    // MARK: Pieces
+
+    private var searchPanel: some View {
+        VStack(spacing: 0) {
+            endpointRow(place: from, placeholder: "From", field: .from) {
+                Circle().strokeBorder(Color.blue, lineWidth: 3).frame(width: 12, height: 12)
+            }
+            .accessibilityIdentifier("fromField")
+            Divider().padding(.leading, 40)
+            HStack {
+                endpointRow(place: to, placeholder: "To", field: .to) {
+                    Image(systemName: "mappin").foregroundStyle(.red)
+                }
+                .accessibilityIdentifier("toField")
+                Button {
+                    let previousFrom = from
+                    from = to
+                    to = previousFrom
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .frame(width: 40, height: 40)
+                }
+                .buttonStyle(.plain)
+                .glassCapsule()
+                .accessibilityLabel("Swap")
+                .disabled(from == nil && to == nil)
+            }
+        }
+        .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 4)
+        .glassPanel(cornerRadius: 26)
+    }
+
+    private func endpointRow<Icon: View>(place: Place?, placeholder: String, field: Field, @ViewBuilder icon: () -> Icon) -> some View {
         Button {
             editing = field
         } label: {
-            HStack {
-                Text(label).foregroundStyle(.secondary).frame(width: 48, alignment: .leading)
-                Text(place?.name ?? "Choose…")
+            HStack(spacing: 12) {
+                icon().frame(width: 14)
+                Text(place?.name ?? placeholder)
                     .foregroundStyle(place == nil ? Color.secondary : Color.primary)
                     .lineLimit(1)
                 Spacer()
             }
+            .frame(height: 46)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var optionsRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(TimeMode.allCases) { mode in
+                    Button(mode.rawValue) { timeMode = mode }
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 14).frame(height: 36)
+                        .foregroundStyle(timeMode == mode ? Color.white : Color.primary)
+                        .glassCapsule(tint: timeMode == mode ? Color.blue : nil)
+                        .buttonStyle(.plain)
+                }
+                Button {
+                    vbbOnly.toggle()
+                } label: {
+                    Label("VBB ticket only", systemImage: vbbOnly ? "checkmark.circle.fill" : "circle")
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14).frame(height: 36)
+                .glassCapsule()
+                .buttonStyle(.plain)
+                .accessibilityValue(vbbOnly ? "On" : "Off")
+                .accessibilityHint("Leaves out long-distance trains like ICE and IC")
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
+    private var searchButton: some View {
+        Button {
+            Task { await search() }
+        } label: {
+            HStack {
+                Spacer()
+                if isLoading { ProgressView().tint(.white) } else { Text("Search").bold() }
+                Spacer()
+            }
+            .frame(height: 48)
+            .foregroundStyle(.white)
+            .glassCapsule(tint: .blue)
+        }
+        .buttonStyle(.plain)
+        .disabled(from == nil || to == nil || isLoading)
+        .opacity(from == nil || to == nil ? 0.5 : 1)
+        .accessibilityIdentifier("searchButton")
+    }
+
+    @ViewBuilder private var results: some View {
+        if !journeys.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                if let fastest = journeys.compactMap(\.duration).min() {
+                    Text("\(journeys.count) routes · fastest \(Format.duration(fastest))")
+                        .font(.title3.weight(.heavy))
+                        .padding(.horizontal, 6)
+                }
+                if earlierRef != nil {
+                    Button("Earlier") { Task { await page(earlier: true) } }
+                        .frame(maxWidth: .infinity)
+                }
+                ForEach(journeys) { journey in
+                    NavigationLink(value: journey) {
+                        JourneyRow(journey: journey, boardingHint: boardingHint(for: journey))
+                            .padding(14)
+                            .glassPanel(cornerRadius: 22)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("journeyRow")
+                }
+                if laterRef != nil {
+                    Button("Later") { Task { await page(earlier: false) } }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+            }
+        }
+    }
+
+    private func boardingHint(for journey: Journey) -> String? {
+        let advice = BoardingAdvisor.advice(for: journey, database: exitStore.database)
+        guard let first = advice.keys.sorted().first, let option = advice[first]?.recommended else { return nil }
+        return "Board \(option.section.displayName.lowercased())"
+    }
+
+    // MARK: Actions
+
+    private func takePendingTrip() {
+        guard let trip = router.pendingTrip else { return }
+        router.pendingTrip = nil
+        from = trip.from
+        to = trip.to
+        timeMode = .now
+        Task {
+            // Let the onChange(of: from/to) reset run first.
+            await Task.yield()
+            await search()
         }
     }
 
@@ -127,12 +234,15 @@ struct TripPlannerView: View {
         }
     }
 
+    private var excluded: Set<Product> { vbbOnly ? [.express] : [] }
+
     private func search() async {
         guard let from, let to else { return }
         isLoading = true
         defer { isLoading = false }
+        history.record(from: from, to: to)
         do {
-            let response = try await client.journeys(from: from, to: to, time: timeReference)
+            let response = try await client.journeys(from: from, to: to, time: timeReference, excluding: excluded)
             journeys = response.journeys
             earlierRef = response.earlierRef
             laterRef = response.laterRef
@@ -149,7 +259,8 @@ struct TripPlannerView: View {
         do {
             let response = try await client.journeys(
                 from: from, to: to,
-                page: earlier ? .earlier(ref) : .later(ref)
+                page: earlier ? .earlier(ref) : .later(ref),
+                excluding: excluded
             )
             let known = Set(journeys.map(\.id))
             let fresh = response.journeys.filter { !known.contains($0.id) }
@@ -168,41 +279,46 @@ struct TripPlannerView: View {
 
 struct JourneyRow: View {
     let journey: Journey
+    var boardingHint: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("\(Format.time(journey.departure)) – \(Format.time(journey.arrival))")
-                    .font(.headline)
-                    .monospacedDigit()
-                Spacer()
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(Format.duration(journey.duration))
+                    .font(.title2.weight(.heavy))
+                Spacer()
+                Text("\(Format.time(journey.departure)) – \(Format.time(journey.arrival))")
                     .font(.subheadline)
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 4) {
-                    ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
-                        if index > 0 {
-                            Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary)
-                        }
-                        if leg.walking {
-                            Image(systemName: "figure.walk").foregroundStyle(.secondary)
-                        } else {
-                            LineBadge(line: leg.line, compact: true)
-                        }
+            HStack(spacing: 5) {
+                ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
+                    if index > 0 {
+                        Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary)
+                    }
+                    if leg.walking {
+                        Image(systemName: "figure.walk").foregroundStyle(.secondary)
+                    } else {
+                        LineBadge(line: leg.line, compact: true)
                     }
                 }
+                Spacer(minLength: 4)
+                if let boardingHint {
+                    Text(boardingHint).font(.caption.weight(.semibold)).foregroundStyle(.blue)
+                }
             }
-            Text(journey.transfers == 0 ? "Direct" : "\(journey.transfers) transfer\(journey.transfers == 1 ? "" : "s")")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            if journey.legs.contains(where: \.cancelled) {
-                Label("Part of this trip is cancelled", systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.red)
+            HStack {
+                Text(journey.transfers == 0 ? "Direct" : "\(journey.transfers) change\(journey.transfers == 1 ? "" : "s")")
+                if journey.legs.contains(where: \.cancelled) {
+                    Label("Part cancelled", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                } else if let delay = journey.legs.compactMap(\.departureDelay).max(), delay >= 120 {
+                    Text("· delays up to \(delay / 60) min").foregroundStyle(.red)
+                }
             }
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
-        .padding(.vertical, 4)
+        .contentShape(Rectangle())
     }
 }

@@ -15,13 +15,10 @@ struct BoardingAdviceView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Where to board", systemImage: "tram.fill.tunnel")
-                .font(.subheadline.bold())
-
             if let selected {
-                Text(selected.section.instruction)
-                    .font(.title3.bold())
-                    .foregroundStyle(Color.accentColor)
+                Text(selected.section.instruction.uppercased())
+                    .font(.footnote.weight(.heavy))
+                    .foregroundStyle(.blue)
                 Text(explanation(for: selected))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -50,7 +47,10 @@ struct BoardingAdviceView: View {
                     .foregroundStyle(.orange)
             }
         }
-        .padding(.vertical, 4)
+        .padding(12)
+        .background(.background.opacity(0.75), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.8)))
+        .shadow(color: .blue.opacity(0.12), radius: 10, y: 4)
     }
 
     private func explanation(for option: BoardingOption) -> String {
@@ -68,50 +68,61 @@ struct BoardingAdviceView: View {
     }
 }
 
-/// A train seen from the side, running to the right, with the platform exits marked.
+/// A train seen from the side, running to the right: six cars, the recommended ones highlighted,
+/// and the platform exits marked underneath.
 struct TrainDiagram: View {
     let options: [BoardingOption]
     var highlighted: BoardingOption?
+    var cars = 6
 
     var body: some View {
         VStack(spacing: 4) {
             GeometryReader { geometry in
-                let width = geometry.size.width
+                let width = geometry.size.width - 18
                 ZStack(alignment: .topLeading) {
                     HStack(spacing: 3) {
-                        ForEach(TrainSection.allCases, id: \.self) { section in
-                            RoundedRectangle(cornerRadius: section == .front ? 10 : 4)
-                                .fill(section == highlighted?.section ? Color.accentColor : Color.secondary.opacity(0.25))
-                                .overlay(
-                                    Text(section.displayName)
-                                        .font(.caption2.bold())
-                                        .foregroundStyle(section == highlighted?.section ? Color.white : Color.secondary)
-                                )
+                        ForEach(0..<cars, id: \.self) { car in
+                            UnevenRoundedRectangle(
+                                topLeadingRadius: 4, bottomLeadingRadius: 4,
+                                bottomTrailingRadius: car == cars - 1 ? 11 : 4,
+                                topTrailingRadius: car == cars - 1 ? 11 : 4
+                            )
+                            .fill(isHighlighted(car) ? Color.blue : Color.secondary.opacity(0.2))
                         }
+                        Image(systemName: "arrow.right")
+                            .font(.caption.bold())
+                            .foregroundStyle(.secondary)
+                            .frame(width: 15)
                     }
-                    .frame(height: 28)
+                    .frame(height: 22)
 
                     ForEach(options) { option in
-                        let isHighlighted = option.id == highlighted?.id
                         Image(systemName: icon(for: option.exit.kind))
-                            .font(.caption)
-                            .foregroundStyle(isHighlighted ? Color.accentColor : Color.secondary)
-                            .position(x: min(max(CGFloat(option.positionAlongTrain) * width, 8), width - 8), y: 42)
+                            .font(.caption2)
+                            .foregroundStyle(option.id == highlighted?.id ? Color.blue : Color.secondary)
+                            .position(x: min(max(CGFloat(option.positionAlongTrain) * width, 7), width - 7), y: 36)
                     }
                 }
             }
-            .frame(height: 52)
+            .frame(height: 44)
             HStack {
                 Text("Rear").font(.caption2).foregroundStyle(.secondary)
                 Spacer()
-                Label("Direction of travel", systemImage: "arrow.right")
-                    .labelStyle(.titleAndIcon)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                Text("Front").font(.caption2).foregroundStyle(.secondary)
             }
+            .padding(.trailing, 18)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(highlighted.map { "\($0.section.instruction) for \($0.exit.name)" } ?? "Train diagram")
+    }
+
+    /// Cars whose doors are closest to the highlighted exit: the car it is under and its nearest neighbour.
+    private func isHighlighted(_ car: Int) -> Bool {
+        guard let highlighted else { return false }
+        let position = highlighted.positionAlongTrain * Double(cars)
+        let center = min(Int(position), cars - 1)
+        let neighbour = position - Double(center) >= 0.5 ? min(center + 1, cars - 1) : max(center - 1, 0)
+        return car == center || car == neighbour
     }
 
     private func icon(for kind: ExitKind) -> String {
