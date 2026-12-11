@@ -1,0 +1,52 @@
+name: Transit
+options:
+  bundleIdPrefix: com.example.transit
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  TransitKit:
+    path: Packages/TransitKit
+targets:
+  Transit:
+    type: application
+    platform: iOS
+    sources:
+      - App/Sources
+      - App/Resources
+    dependencies:
+      - package: TransitKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.transit.app
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Transit
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Transit uses your location to find nearby stops and to plan trips from where you are."
+  TransitUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Transit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.transit.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Transit
+        SWIFT_VERSION: "5.9"
+schemes:
+  Transit:
+    build:
+      targets:
+        Transit: all
+        TransitUITests: [test]
+    test:
+      targets:
+        - TransitUITests

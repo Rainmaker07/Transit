@@ -1,0 +1,57 @@
+{
+  "earlierRef": "3|OB|MT§14§",
+  "laterRef": "3|OF|MT§14§",
+  "journeys": [
+    {
+      "type": "journey",
+      "refreshToken": "T$A=1@O=Hermannplatz",
+      "legs": [
+        {
+          "origin": { "type": "stop", "id": "900078102", "name": "U Rathaus Neukölln", "location": { "type": "location", "latitude": 52.481, "longitude": 13.435 }, "products": { "subway": true, "bus": true } },
+          "destination": { "type": "stop", "id": "900078101", "name": "U Hermannplatz", "location": { "type": "location", "latitude": 52.487, "longitude": 13.424 } },
+          "departure": "2026-12-11T08:00:00+01:00",
+          "plannedDeparture": "2026-12-11T08:00:00+01:00",
+          "departureDelay": 0,
+          "arrival": "2026-12-11T08:03:00+01:00",
+          "plannedArrival": "2026-12-11T08:02:00+01:00",
+          "arrivalDelay": 60,
+          "departurePlatform": "1",
+          "arrivalPlatform": "2",
+          "tripId": "1|12345|0|86|11122026",
+          "direction": "U Rathaus Spandau",
+          "line": { "type": "line", "id": "u7", "name": "U7", "mode": "train", "product": "subway", "productName": "U" },
+          "stopovers": [
+            { "stop": { "type": "stop", "id": "900078102", "name": "U Rathaus Neukölln" }, "departure": "2026-12-11T08:00:00+01:00", "plannedDeparture": "2026-12-11T08:00:00+01:00" },
+            { "stop": { "type": "stop", "id": "900078101", "name": "U Hermannplatz" }, "arrival": "2026-12-11T08:03:00+01:00", "plannedArrival": "2026-12-11T08:02:00+01:00" }
+          ],
+          "polyline": {
+            "type": "FeatureCollection",
+            "features": [
+              { "type": "Feature", "properties": {}, "geometry": { "type": "Point", "coordinates": [13.435, 52.481] } },
+              { "type": "Feature", "properties": {}, "geometry": { "type": "Point", "coordinates": [13.424, 52.487] } }
+            ]
+          }
+        },
+        {
+          "origin": { "type": "stop", "id": "900078101", "name": "U Hermannplatz" },
+          "destination": { "type": "stop", "id": "900078101", "name": "U Hermannplatz" },
+          "departure": "2026-12-11T08:03:00+01:00",
+          "arrival": "2026-12-11T08:06:00+01:00",
+          "walking": true,
+          "distance": 120
+        },
+        {
+          "origin": { "type": "stop", "id": "900078101", "name": "U Hermannplatz" },
+          "destination": { "type": "location", "address": "Oranienstraße 1", "latitude": 52.501, "longitude": 13.418 },
+          "departure": "2026-12-11T08:07:00+01:00",
+          "plannedDeparture": "2026-12-11T08:07:00+01:00",
+          "arrival": "2026-12-11T08:12:00.000+01:00",
+          "plannedArrival": "2026-12-11T08:12:00+01:00",
+          "tripId": "1|67890|0|86|11122026",
+          "direction": "S+U Wittenau",
+          "line": { "type": "line", "id": "u8", "name": "U8", "mode": "train", "product": "subway" }
+        }
+      ]
+    }
+  ]
+}

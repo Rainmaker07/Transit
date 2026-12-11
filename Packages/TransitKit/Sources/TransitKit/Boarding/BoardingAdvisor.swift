@@ -1,0 +1,161 @@
+import Foundation
+
+public enum TrainSection: String, Codable, CaseIterable, Hashable, Sendable {
+    case back, middle, front
+
+    public var displayName: String {
+        switch self {
+        case .front: return "Front"
+        case .middle: return "Middle"
+        case .back: return "Back"
+        }
+    }
+
+    public var instruction: String {
+        switch self {
+        case .front: return "Board at the front"
+        case .middle: return "Board in the middle"
+        case .back: return "Board at the back"
+        }
+    }
+
+    /// The section for a position along the train, where 0 is its rear and 1 its front.
+    public static func at(_ position: Double) -> TrainSection {
+        switch position {
+        case ..<(1.0 / 3.0): return .back
+        case ..<(2.0 / 3.0): return .middle
+        default: return .front
+        }
+    }
+}
+
+public struct BoardingOption: Hashable, Identifiable, Sendable {
+    public var exit: PlatformExit
+    /// Position of the exit along the arriving train, 0 = rear, 1 = front.
+    public var positionAlongTrain: Double
+    public var section: TrainSection { .at(positionAlongTrain) }
+    public var id: String { exit.id }
+}
+
+public struct LegBoardingAdvice: Hashable, Sendable {
+    public enum Reason: Hashable, Sendable {
+        /// The next leg leaves from the same station; this exit leads to it.
+        case transfer(line: String)
+        /// The platform has a single exit.
+        case onlyExit
+    }
+
+    public var legIndex: Int
+    public var platform: PlatformExitInfo
+    /// The direction the train runs along the platform: towards `platform.towardsStopName` or away from it.
+    public var travelsTowardsReference: Bool
+    /// Every exit of the arrival platform, ordered from the front of the train to the back.
+    public var options: [BoardingOption]
+    public var recommended: BoardingOption?
+    public var reason: Reason?
+
+    public func option(for exitId: String) -> BoardingOption? {
+        options.first { $0.exit.id == exitId }
+    }
+}
+
+public enum BoardingAdvisor {
+    /// Where to board each ride of `journey`, keyed by leg index. Rides without platform data are left out.
+    public static func advice(for journey: Journey, database: ExitDatabase) -> [Int: LegBoardingAdvice] {
+        var result: [Int: LegBoardingAdvice] = [:]
+        for index in journey.legs.indices {
+            if let advice = advice(forLegAt: index, of: journey.legs, database: database) {
+                result[index] = advice
+            }
+        }
+        return result
+    }
+
+    public static func advice(forLegAt index: Int, of legs: [Leg], database: ExitDatabase) -> LegBoardingAdvice? {
+        let leg = legs[index]
+        guard leg.isTransit, let line = leg.line else { return nil }
+        if let product = line.product, !product.hasPlatformPositions { return nil }
+
+        let candidates = database.platforms(at: leg.destination, line: line.name)
+        guard !candidates.isEmpty else { return nil }
+        let (previous, next) = neighbours(of: leg.destination, in: leg)
+
+        for platform in candidates {
+            guard let towards = travelsTowards(platform, previousStop: previous, nextStop: next) else { continue }
+
+            let options = Self.options(for: platform, towardsReference: towards)
+
+            var recommended: BoardingOption?
+            var reason: LegBoardingAdvice.Reason?
+            if let nextLine = connectingLine(after: index, in: legs) {
+                let normalized = PlatformExitInfo.normalizeLine(nextLine)
+                if let match = options.first(where: { option in
+                    option.exit.transfers.contains { PlatformExitInfo.normalizeLine($0) == normalized }
+                }) {
+                    recommended = match
+                    reason = .transfer(line: nextLine)
+                }
+            }
+            if recommended == nil, options.count == 1 {
+                recommended = options[0]
+                reason = .onlyExit
+            }
+
+            return LegBoardingAdvice(
+                legIndex: index,
+                platform: platform,
+                travelsTowardsReference: towards,
+                options: options,
+                recommended: recommended,
+                reason: reason
+            )
+        }
+        return nil
+    }
+
+    /// Positions along the train for a platform when the train runs towards (`true`) or away
+    /// from (`false`) the platform's reference station, front first.
+    public static func options(for platform: PlatformExitInfo, towardsReference: Bool) -> [BoardingOption] {
+        platform.exits
+            .map { BoardingOption(exit: $0, positionAlongTrain: towardsReference ? $0.position : 1 - $0.position) }
+            .sorted { $0.positionAlongTrain > $1.positionAlongTrain }
+    }
+
+    /// Whether a train runs towards the platform's reference station, judged from the stops before
+    /// and after this one. Nil when the leg has no stopovers to judge from.
+    static func travelsTowards(_ platform: PlatformExitInfo, previousStop: Place?, nextStop: Place?) -> Bool? {
+        func isReference(_ place: Place) -> Bool {
+            if let id = platform.towardsStopId, StopID.same(id, place.id) { return true }
+            return NameMatch.same(place.name, platform.towardsStopName)
+        }
+        if let previousStop {
+            // Coming from the reference station means running away from it.
+            return !isReference(previousStop)
+        }
+        if let nextStop {
+            return isReference(nextStop)
+        }
+        return nil
+    }
+
+    /// The stops just before and after `station` on the leg's route.
+    static func neighbours(of station: Place, in leg: Leg) -> (previous: Place?, next: Place?) {
+        guard let stopovers = leg.stopovers, !stopovers.isEmpty else { return (nil, nil) }
+        let index = stopovers.lastIndex { StopID.same($0.stop.id, station.id) } ?? stopovers.count - 1
+        let previous = index > 0 ? stopovers[index - 1].stop : nil
+        let next = index + 1 < stopovers.count ? stopovers[index + 1].stop : nil
+        return (previous, next)
+    }
+
+    /// The line of the next ride, when it is a transfer at the same station:
+    /// it follows directly or after a single short walk.
+    static func connectingLine(after index: Int, in legs: [Leg]) -> String? {
+        var i = index + 1
+        if i < legs.count, legs[i].walking {
+            if let distance = legs[i].distance, distance > 400 { return nil }
+            i += 1
+        }
+        guard i < legs.count, legs[i].isTransit else { return nil }
+        return legs[i].line?.name
+    }
+}

@@ -1,0 +1,102 @@
+name: iOS
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
+
+      - name: Install tools
+        run: |
+          brew install xcodegen
+          command -v xcbeautify || brew install xcbeautify
+
+      - name: TransitKit unit tests
+        working-directory: Packages/TransitKit
+        run: swift test 2>&1 | tee ../../package-tests.log
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Boot simulator
+        run: |
+          UDID=$(python3 scripts/pick-simulator.py)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          # Alexanderplatz
+          xcrun simctl location "$UDID" set 52.5219,13.4132
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project Transit.xcodeproj -scheme Transit \
+            -destination "id=$UDID" -derivedDataPath build \
+            2>&1 | tee build.log | xcbeautify --renderer github-actions
+
+      - name: Install app and grant location
+        run: |
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Transit.app
+          xcrun simctl privacy "$UDID" grant location com.example.transit.app || true
+          xcrun simctl privacy "$UDID" grant location-always com.example.transit.app || true
+
+      - name: UI tests and screenshots
+        run: |
+          set -o pipefail
+          mkdir -p screenshots
+          TEST_RUNNER_SCREENSHOT_DIR="$PWD/screenshots" xcodebuild test-without-building \
+            -project Transit.xcodeproj -scheme Transit \
+            -destination "id=$UDID" -derivedDataPath build \
+            -resultBundlePath TestResults.xcresult \
+            2>&1 | tee uitest.log | xcbeautify --renderer github-actions
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Screenshots"
+            ls screenshots 2>/dev/null | sed 's/^/- /' || echo "none"
+            echo "## Test failures"
+            grep -hE "error:|failed|XCTAssert" uitest.log build.log package-tests.log 2>/dev/null | head -60 || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            build.log
+            uitest.log
+            package-tests.log
+          if-no-files-found: ignore

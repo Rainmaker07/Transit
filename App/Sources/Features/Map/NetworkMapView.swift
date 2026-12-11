@@ -1,0 +1,219 @@
+import MapKit
+import SwiftUI
+import TransitKit
+
+/// The live network: stops and vehicles in view. Selecting a vehicle draws its line's route.
+struct NetworkMapView: View {
+    @Environment(\.bvgClient) private var client
+    @Environment(LocationProvider.self) private var location
+
+    private static let initialRegion = MKCoordinateRegion(
+        center: .berlin, span: MKCoordinateSpan(latitudeDelta: 0.04, longitudeDelta: 0.04)
+    )
+    @State private var position: MapCameraPosition = .region(initialRegion)
+    @State private var region: MKCoordinateRegion? = initialRegion
+    @State private var stops: [Place] = []
+    @State private var vehicles: [Movement] = []
+    @State private var products: Set<Product> = [.suburban, .subway, .tram, .regional]
+    @State private var selectedVehicle: Movement?
+    @State private var selectedRoute: Leg?
+    @State private var selectedStop: Place?
+    @State private var status: String?
+
+    /// Below this span, stops and vehicles are shown; above it, the map is too crowded.
+    private let detailSpan = 0.08
+
+    var body: some View {
+        NavigationStack {
+            Map(position: $position) {
+                UserAnnotation()
+
+                if let route = selectedRoute, let polyline = routeCoordinates(route), polyline.count > 1 {
+                    MapPolyline(coordinates: polyline)
+                        .stroke(LineColors.background(for: route.line), lineWidth: 6)
+                }
+
+                ForEach(stops) { stop in
+                    if let coordinate = stop.coordinate {
+                        Annotation(stop.name, coordinate: coordinate.cl, anchor: .center) {
+                            Button { selectedStop = stop } label: {
+                                Circle()
+                                    .fill(.white)
+                                    .stroke(stopColor(stop), lineWidth: 3)
+                                    .frame(width: 12, height: 12)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .annotationTitles(.hidden)
+                    }
+                }
+
+                ForEach(visibleVehicles) { vehicle in
+                    Annotation(vehicle.line?.name ?? "", coordinate: vehicle.location.cl, anchor: .center) {
+                        Button { select(vehicle) } label: {
+                            LineBadge(line: vehicle.line, compact: true)
+                                .scaleEffect(vehicle.id == selectedVehicle?.id ? 1.3 : 1)
+                                .shadow(radius: 2)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .annotationTitles(.hidden)
+                }
+            }
+            .mapStyle(.standard(pointsOfInterest: .excludingAll))
+            .mapControls {
+                MapUserLocationButton()
+                MapCompass()
+                MapScaleView()
+            }
+            .onMapCameraChange(frequency: .onEnd) { context in
+                region = context.region
+            }
+            .task(id: RegionKey(region)) { await refreshLoop() }
+            .safeAreaInset(edge: .bottom) { bottomCard }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { filterMenu }
+            }
+            .navigationTitle("Network")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(item: $selectedStop) { StationDeparturesView(stop: $0) }
+            .onAppear { location.request() }
+        }
+    }
+
+    // MARK: Pieces
+
+    private var visibleVehicles: [Movement] {
+        vehicles.filter { vehicle in
+            guard let product = vehicle.line?.product else { return false }
+            return products.contains(product)
+        }
+    }
+
+    @ViewBuilder private var bottomCard: some View {
+        if let vehicle = selectedVehicle {
+            HStack {
+                LineBadge(line: vehicle.line)
+                Text(vehicle.direction ?? "").lineLimit(1)
+                Spacer()
+                NavigationLink("Stops") {
+                    TripDetailView(tripId: vehicle.tripId, line: vehicle.line, direction: vehicle.direction)
+                }
+                Button {
+                    selectedVehicle = nil
+                    selectedRoute = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+                .accessibilityLabel("Close")
+            }
+            .padding()
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .padding()
+        } else if let status {
+            Text(status)
+                .font(.footnote)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.regularMaterial, in: Capsule())
+                .padding(.bottom, 8)
+        }
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            ForEach([Product.suburban, .subway, .tram, .bus, .ferry, .regional], id: \.self) { product in
+                Toggle(product.displayName, isOn: Binding(
+                    get: { products.contains(product) },
+                    set: { isOn in
+                        if isOn { products.insert(product) } else { products.remove(product) }
+                    }
+                ))
+            }
+        } label: {
+            Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
+        }
+    }
+
+    private func stopColor(_ stop: Place) -> Color {
+        let product = stop.products?.all.first
+        return LineColors.background(for: product)
+    }
+
+    private func routeCoordinates(_ leg: Leg) -> [CLLocationCoordinate2D]? {
+        if let polyline = leg.polyline, polyline.count > 1 { return polyline.map(\.cl) }
+        return leg.stopovers?.compactMap(\.stop.coordinate).map(\.cl)
+    }
+
+    // MARK: Loading
+
+    private func select(_ vehicle: Movement) {
+        selectedVehicle = vehicle
+        selectedRoute = nil
+        Task {
+            if let trip = try? await client.trip(id: vehicle.tripId), selectedVehicle?.id == vehicle.id {
+                selectedRoute = trip
+            }
+        }
+    }
+
+    /// Loads stops once and vehicles every 15 seconds for the current region.
+    private func refreshLoop() async {
+        guard let region else { return }
+        // Wait for the camera to settle before loading.
+        try? await Task.sleep(for: .milliseconds(400))
+        guard !Task.isCancelled else { return }
+
+        guard region.span.latitudeDelta < detailSpan else {
+            stops = []
+            vehicles = []
+            status = "Zoom in to see stops and vehicles"
+            return
+        }
+        status = nil
+        await loadStops(in: region)
+        while !Task.isCancelled {
+            await loadVehicles(in: region)
+            try? await Task.sleep(for: .seconds(15))
+        }
+    }
+
+    private func loadStops(in region: MKCoordinateRegion) async {
+        let center = Coordinate(latitude: region.center.latitude, longitude: region.center.longitude)
+        // Half the diagonal of the region, in metres (1° latitude ≈ 111 km).
+        let radius = Int(111_000 * hypot(region.span.latitudeDelta, region.span.longitudeDelta * 0.61) / 2)
+        do {
+            stops = try await client.nearbyStops(near: center, results: 80, maxDistance: max(300, radius))
+        } catch is CancellationError {
+        } catch {
+            status = error.localizedDescription
+        }
+    }
+
+    private func loadVehicles(in region: MKCoordinateRegion) async {
+        let halfLat = region.span.latitudeDelta / 2
+        let halfLon = region.span.longitudeDelta / 2
+        do {
+            vehicles = try await client.radar(
+                north: region.center.latitude + halfLat,
+                west: region.center.longitude - halfLon,
+                south: region.center.latitude - halfLat,
+                east: region.center.longitude + halfLon
+            )
+        } catch is CancellationError {
+        } catch {
+            status = error.localizedDescription
+        }
+    }
+}
+
+/// An equatable stand-in for a map region, rounded so tiny camera moves don't reload.
+private struct RegionKey: Equatable {
+    var lat: Int, lon: Int, span: Int
+
+    init(_ region: MKCoordinateRegion?) {
+        lat = Int(((region?.center.latitude ?? 0) * 2000).rounded())
+        lon = Int(((region?.center.longitude ?? 0) * 2000).rounded())
+        span = Int(((region?.span.latitudeDelta ?? 0) * 2000).rounded())
+    }
+}

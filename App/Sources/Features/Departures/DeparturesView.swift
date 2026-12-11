@@ -1,0 +1,243 @@
+import SwiftUI
+import TransitKit
+
+struct DeparturesView: View {
+    @Environment(\.bvgClient) private var client
+    @Environment(LocationProvider.self) private var location
+    @Environment(RecentPlaces.self) private var recents
+
+    @State private var path: [Place] = []
+    @State private var nearby: [Place] = []
+    @State private var nearbyError: String?
+    @State private var isSearching = false
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            List {
+                Section {
+                    Button {
+                        isSearching = true
+                    } label: {
+                        Label("Search stations and stops", systemImage: "magnifyingglass")
+                    }
+                    .accessibilityIdentifier("searchStops")
+                }
+                Section("Nearby") {
+                    if location.isDenied {
+                        Text("Allow location access in Settings to see nearby stops.")
+                            .foregroundStyle(.secondary)
+                    } else if let nearbyError {
+                        Text(nearbyError).foregroundStyle(.secondary)
+                    } else if nearby.isEmpty {
+                        HStack { ProgressView(); Text("Finding stops near you…").foregroundStyle(.secondary) }
+                    } else {
+                        ForEach(nearby) { stop in
+                            NavigationLink(value: stop) { PlaceRow(place: stop) }
+                        }
+                    }
+                }
+                if !recents.stops.isEmpty {
+                    Section("Recent") {
+                        ForEach(recents.stops) { stop in
+                            NavigationLink(value: stop) { PlaceRow(place: stop) }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Departures")
+            .navigationDestination(for: Place.self) { StationDeparturesView(stop: $0) }
+            .sheet(isPresented: $isSearching) {
+                PlaceSearchView(title: "Departures", stopsOnly: true) { path.append($0) }
+            }
+            .refreshable { await loadNearby() }
+            .onAppear { location.request() }
+            .task(id: location.coordinate) { await loadNearby() }
+        }
+    }
+
+    private func loadNearby() async {
+        guard let coordinate = location.coordinate else { return }
+        do {
+            nearby = try await client.nearbyStops(near: coordinate, results: 12, maxDistance: 800)
+            nearbyError = nearby.isEmpty ? "No stops within 800 m." : nil
+        } catch {
+            nearbyError = error.localizedDescription
+        }
+    }
+}
+
+struct StationDeparturesView: View {
+    let stop: Place
+
+    @Environment(\.bvgClient) private var client
+    @Environment(RecentPlaces.self) private var recents
+
+    @State private var departures: [Departure] = []
+    @State private var error: String?
+    @State private var isLoading = true
+    @State private var filter: Set<Product> = []
+
+    private var availableProducts: [Product] {
+        let present = Set(departures.compactMap(\.line?.product))
+        return Product.allCases.filter(present.contains)
+    }
+
+    private var visible: [Departure] {
+        filter.isEmpty ? departures : departures.filter { $0.line?.product.map(filter.contains) ?? false }
+    }
+
+    var body: some View {
+        List {
+            if availableProducts.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        ForEach(availableProducts, id: \.self) { product in
+                            let isOn = filter.contains(product)
+                            Button(product.displayName) {
+                                if isOn { filter.remove(product) } else { filter.insert(product) }
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(isOn ? LineColors.background(for: product) : .gray)
+                        }
+                    }
+                }
+                .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+            }
+
+            if let error, departures.isEmpty {
+                ErrorBanner(message: error) { Task { await load() } }
+            } else if !isLoading && visible.isEmpty {
+                ContentUnavailableView("No departures", systemImage: "clock",
+                                       description: Text("Nothing leaves in the next hour."))
+            }
+
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                ForEach(visible) { departure in
+                    NavigationLink {
+                        TripDetailView(tripId: departure.tripId, line: departure.line,
+                                       direction: departure.direction, highlightStopId: stop.id)
+                    } label: {
+                        DepartureRow(departure: departure, now: context.date)
+                    }
+                    .accessibilityIdentifier("departureRow")
+                }
+            }
+        }
+        .listStyle(.plain)
+        .navigationTitle(stop.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .overlay { if isLoading && departures.isEmpty { ProgressView() } }
+        .refreshable { await load() }
+        .task {
+            recents.add(stop)
+            // Reload every 30 seconds while the screen is visible.
+            while !Task.isCancelled {
+                await load()
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
+    }
+
+    private func load() async {
+        defer { isLoading = false }
+        do {
+            departures = try await client.departures(stopId: stop.id, duration: 60)
+                .sorted { ($0.bestTime ?? .distantFuture) < ($1.bestTime ?? .distantFuture) }
+            error = nil
+        } catch is CancellationError {
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}
+
+struct DepartureRow: View {
+    let departure: Departure
+    var now: Date = .now
+
+    var body: some View {
+        HStack(spacing: 10) {
+            LineBadge(line: departure.line)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(departure.direction ?? "")
+                    .lineLimit(1)
+                    .strikethrough(departure.cancelled)
+                HStack(spacing: 6) {
+                    Text(Format.time(departure.plannedWhen)).monospacedDigit()
+                    DelayText(seconds: departure.delay)
+                    if let platform = departure.platform {
+                        Text("Pl. \(platform)")
+                            .foregroundStyle(departure.platformChanged ? Color.orange : Color.secondary)
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if departure.cancelled {
+                Text("Cancelled").font(.caption.bold()).foregroundStyle(.red)
+            } else {
+                Text(Format.relative(departure.bestTime, now: now))
+                    .font(.headline)
+                    .monospacedDigit()
+            }
+        }
+    }
+}
+
+/// One vehicle run: its stops and route.
+struct TripDetailView: View {
+    let tripId: String
+    let line: Line?
+    let direction: String?
+    var highlightStopId: String?
+
+    @Environment(\.bvgClient) private var client
+    @State private var trip: Leg?
+    @State private var error: String?
+
+    var body: some View {
+        List {
+            if let trip {
+                Section {
+                    JourneyMap(legs: [trip])
+                        .frame(height: 240)
+                        .listRowInsets(EdgeInsets())
+                }
+                Section {
+                    ForEach(Array((trip.stopovers ?? []).enumerated()), id: \.offset) { _, stopover in
+                        let isHere = highlightStopId.map { StopID.same($0, stopover.stop.id) } ?? false
+                        HStack {
+                            Text(Format.time(stopover.bestTime))
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                            Text(stopover.stop.name)
+                                .fontWeight(isHere ? .bold : .regular)
+                                .strikethrough(stopover.cancelled)
+                            Spacer()
+                            if let platform = stopover.departurePlatform ?? stopover.arrivalPlatform {
+                                Text("Pl. \(platform)").font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            } else if let error {
+                ErrorBanner(message: error) { Task { await load() } }
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .navigationTitle("\(line?.name ?? "") \(direction ?? "")")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await load() }
+    }
+
+    private func load() async {
+        do {
+            trip = try await client.trip(id: tripId)
+            error = nil
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}

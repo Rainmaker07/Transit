@@ -1,0 +1,55 @@
+import Foundation
+
+public struct Departure: Decodable, Hashable, Identifiable, Sendable {
+    public var tripId: String
+    public var stop: Place?
+    public var when: Date?
+    public var plannedWhen: Date?
+    /// Delay in seconds.
+    public var delay: Int?
+    public var platform: String?
+    public var plannedPlatform: String?
+    public var direction: String?
+    public var line: Line?
+    public var cancelled: Bool
+
+    public var id: String { "\(tripId)@\(plannedWhen?.timeIntervalSince1970 ?? 0)" }
+    public var bestTime: Date? { when ?? plannedWhen }
+    public var platformChanged: Bool {
+        platform != nil && plannedPlatform != nil && platform != plannedPlatform
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case tripId, stop, when, plannedWhen, delay, platform, plannedPlatform, direction, line, cancelled
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        tripId = try c.decode(String.self, forKey: .tripId)
+        stop = try c.decodeIfPresent(Place.self, forKey: .stop)
+        when = try c.decodeIfPresent(Date.self, forKey: .when)
+        plannedWhen = try c.decodeIfPresent(Date.self, forKey: .plannedWhen)
+        delay = try c.decodeIfPresent(Int.self, forKey: .delay)
+        platform = try c.decodeIfPresent(String.self, forKey: .platform)
+        plannedPlatform = try c.decodeIfPresent(String.self, forKey: .plannedPlatform)
+        direction = try c.decodeIfPresent(String.self, forKey: .direction)
+        line = try c.decodeIfPresent(Line.self, forKey: .line)
+        cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
+    }
+}
+
+/// The departures endpoint answers `{ "departures": [...] }` in v6 and a bare array in older versions.
+struct DeparturesResponse: Decodable {
+    var departures: [Departure]
+
+    private enum CodingKeys: String, CodingKey { case departures }
+
+    init(from decoder: Decoder) throws {
+        if let c = try? decoder.container(keyedBy: CodingKeys.self),
+           let list = try? c.decode([Departure].self, forKey: .departures) {
+            departures = list
+        } else {
+            departures = try decoder.singleValueContainer().decode([Departure].self)
+        }
+    }
+}

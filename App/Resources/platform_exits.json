@@ -1,0 +1,43 @@
+[
+  {
+    "id": "example-alexanderplatz-u8",
+    "stationId": "900100003",
+    "stationName": "S+U Alexanderplatz",
+    "lines": ["U8"],
+    "towardsStopName": "Jannowitzbrücke",
+    "verified": false,
+    "notes": "Example layout to show the format. Positions have not been surveyed; check them on site before relying on them.",
+    "exits": [
+      { "id": "alex-u8-north", "name": "North end", "position": 0.05, "kind": "stairs", "leadsTo": ["Alexanderstraße"], "transfers": [] },
+      { "id": "alex-u8-u2", "name": "Transfer U2 / U5", "position": 0.5, "kind": "escalator", "leadsTo": [], "transfers": ["U2", "U5"] },
+      { "id": "alex-u8-sbahn", "name": "S-Bahn / Regional", "position": 0.9, "kind": "stairs", "leadsTo": ["Alexanderplatz"], "transfers": ["S3", "S5", "S7", "S9", "RE1", "RE2"] }
+    ]
+  },
+  {
+    "id": "example-hermannplatz-u7",
+    "stationId": "900078101",
+    "stationName": "U Hermannplatz",
+    "lines": ["U7"],
+    "towardsStopName": "Rathaus Neukölln",
+    "verified": false,
+    "notes": "Example layout to show the format. Positions have not been surveyed.",
+    "exits": [
+      { "id": "herm-u7-sonnenallee", "name": "Sonnenallee", "position": 0.1, "kind": "stairs", "leadsTo": ["Sonnenallee", "Karl-Marx-Straße"], "transfers": [] },
+      { "id": "herm-u7-u8", "name": "Transfer U8", "position": 0.55, "kind": "escalator", "leadsTo": [], "transfers": ["U8"] },
+      { "id": "herm-u7-hasenheide", "name": "Hasenheide", "position": 0.95, "kind": "elevator", "leadsTo": ["Hasenheide", "Urbanstraße"], "transfers": [] }
+    ]
+  },
+  {
+    "id": "example-friedrichstrasse-u6",
+    "stationId": "900100001",
+    "stationName": "S+U Friedrichstraße",
+    "lines": ["U6"],
+    "towardsStopName": "Französische Straße",
+    "verified": false,
+    "notes": "Example layout to show the format. Positions have not been surveyed.",
+    "exits": [
+      { "id": "fried-u6-sbahn", "name": "S-Bahn", "position": 0.15, "kind": "stairs", "leadsTo": ["Georgenstraße"], "transfers": ["S1", "S2", "S25", "S26", "S3", "S5", "S7", "S9"] },
+      { "id": "fried-u6-linden", "name": "Unter den Linden side", "position": 0.85, "kind": "stairs", "leadsTo": ["Dorotheenstraße", "Unter den Linden"], "transfers": [] }
+    ]
+  }
+]

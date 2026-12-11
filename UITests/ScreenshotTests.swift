@@ -1,0 +1,122 @@
+import XCTest
+
+/// Walks through the main screens against the live timetable API and saves screenshots.
+/// Set SCREENSHOT_DIR (TEST_RUNNER_SCREENSHOT_DIR when run through xcodebuild) to write PNGs to disk.
+final class ScreenshotTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        addUIInterruptionMonitor(withDescription: "Location") { alert in
+            for label in ["Allow While Using App", "Allow Once", "Allow"] where alert.buttons[label].exists {
+                alert.buttons[label].tap()
+                return true
+            }
+            return false
+        }
+        app.launch()
+    }
+
+    func test1TripPlanner() {
+        snapshot("01-trips-empty")
+
+        choosePlace(field: "fromField", query: "Rathaus Neukölln")
+        choosePlace(field: "toField", query: "Alexanderplatz")
+        snapshot("02-trips-filled")
+
+        app.buttons["searchButton"].tap()
+        let journey = app.buttons["journeyRow"].firstMatch
+        let found = journey.waitForExistence(timeout: 30)
+        snapshot("03-trips-results")
+        XCTAssertTrue(found, "no journeys found")
+
+        journey.tap()
+        sleep(3)
+        snapshot("04-journey-detail")
+        app.swipeUp()
+        sleep(1)
+        snapshot("05-journey-detail-scrolled")
+        app.swipeUp()
+        sleep(1)
+        snapshot("06-journey-detail-bottom")
+    }
+
+    func test2Departures() {
+        app.tabBars.buttons["Departures"].tap()
+        sleep(4)
+        snapshot("10-departures-home")
+
+        app.buttons["searchStops"].tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("Alexanderplatz")
+        let result = app.buttons["placeResult"].firstMatch
+        let resultFound = result.waitForExistence(timeout: 20)
+        snapshot("11-departures-search")
+        XCTAssertTrue(resultFound, "station search returned nothing")
+        result.tap()
+
+        let departure = app.buttons["departureRow"].firstMatch
+        let found = departure.waitForExistence(timeout: 30)
+        snapshot("12-departures-board")
+        XCTAssertTrue(found, "no departures shown")
+
+        departure.tap()
+        sleep(5)
+        snapshot("13-trip-detail")
+    }
+
+    func test3Map() {
+        app.tabBars.buttons["Map"].tap()
+        sleep(12)
+        snapshot("20-map")
+        app.tap() // lets the interruption monitor handle a pending permission alert
+        sleep(3)
+        snapshot("21-map-later")
+    }
+
+    func test4Exits() {
+        app.tabBars.buttons["Exits"].tap()
+        sleep(1)
+        snapshot("30-exits-list")
+
+        let platform = app.buttons["platformRow"].firstMatch
+        XCTAssertTrue(platform.waitForExistence(timeout: 5), "no bundled exit data")
+        platform.tap()
+        sleep(1)
+        snapshot("31-exits-detail")
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons["Add"].tap()
+        sleep(1)
+        snapshot("32-exits-editor")
+    }
+
+    // MARK: Helpers
+
+    private func choosePlace(field: String, query: String) {
+        app.buttons[field].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.typeText(query)
+        let result = app.buttons["placeResult"].firstMatch
+        let found = result.waitForExistence(timeout: 20)
+        if !found { snapshot("error-search-\(field)") }
+        XCTAssertTrue(found, "no search results for \(query)")
+        result.tap()
+    }
+
+    private func snapshot(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty else { return }
+        let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name).png")
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? screenshot.pngRepresentation.write(to: url)
+    }
+}

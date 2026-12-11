@@ -1,0 +1,175 @@
+import Foundation
+
+public struct Stopover: Decodable, Hashable, Sendable {
+    public var stop: Place
+    public var arrival: Date?
+    public var plannedArrival: Date?
+    public var departure: Date?
+    public var plannedDeparture: Date?
+    public var arrivalPlatform: String?
+    public var departurePlatform: String?
+    public var cancelled: Bool
+
+    public var bestTime: Date? { departure ?? arrival ?? plannedDeparture ?? plannedArrival }
+
+    private enum CodingKeys: String, CodingKey {
+        case stop, arrival, plannedArrival, departure, plannedDeparture, arrivalPlatform, departurePlatform, cancelled
+    }
+
+    public init(stop: Place, arrival: Date? = nil, departure: Date? = nil) {
+        self.stop = stop
+        self.arrival = arrival
+        self.plannedArrival = arrival
+        self.departure = departure
+        self.plannedDeparture = departure
+        self.cancelled = false
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        stop = try c.decode(Place.self, forKey: .stop)
+        arrival = try c.decodeIfPresent(Date.self, forKey: .arrival)
+        plannedArrival = try c.decodeIfPresent(Date.self, forKey: .plannedArrival)
+        departure = try c.decodeIfPresent(Date.self, forKey: .departure)
+        plannedDeparture = try c.decodeIfPresent(Date.self, forKey: .plannedDeparture)
+        arrivalPlatform = try c.decodeIfPresent(String.self, forKey: .arrivalPlatform)
+        departurePlatform = try c.decodeIfPresent(String.self, forKey: .departurePlatform)
+        cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
+    }
+}
+
+/// One part of a journey: a ride on one vehicle, or a walk. A trip returned by `/trips/:id` has the same shape.
+public struct Leg: Decodable, Hashable, Identifiable, Sendable {
+    public var origin: Place
+    public var destination: Place
+    public var departure: Date?
+    public var plannedDeparture: Date?
+    public var departureDelay: Int?
+    public var arrival: Date?
+    public var plannedArrival: Date?
+    public var arrivalDelay: Int?
+    public var departurePlatform: String?
+    public var plannedDeparturePlatform: String?
+    public var arrivalPlatform: String?
+    public var plannedArrivalPlatform: String?
+    public var line: Line?
+    public var direction: String?
+    public var walking: Bool
+    /// Walking distance in metres.
+    public var distance: Int?
+    public var tripId: String?
+    public var stopovers: [Stopover]?
+    public var polyline: [Coordinate]?
+    public var cancelled: Bool
+
+    public var id: String {
+        "\(tripId ?? origin.id)->\(destination.id)@\((plannedDeparture ?? departure)?.timeIntervalSince1970 ?? 0)"
+    }
+    public var isTransit: Bool { !walking && line != nil }
+
+    private enum CodingKeys: String, CodingKey {
+        case origin, destination, departure, plannedDeparture, departureDelay
+        case arrival, plannedArrival, arrivalDelay
+        case departurePlatform, plannedDeparturePlatform, arrivalPlatform, plannedArrivalPlatform
+        case line, direction, walking, distance, tripId, id, stopovers, polyline, cancelled
+    }
+
+    public init(
+        origin: Place,
+        destination: Place,
+        departure: Date? = nil,
+        arrival: Date? = nil,
+        line: Line? = nil,
+        direction: String? = nil,
+        walking: Bool = false,
+        stopovers: [Stopover]? = nil
+    ) {
+        self.origin = origin
+        self.destination = destination
+        self.departure = departure
+        self.plannedDeparture = departure
+        self.arrival = arrival
+        self.plannedArrival = arrival
+        self.line = line
+        self.direction = direction
+        self.walking = walking
+        self.stopovers = stopovers
+        self.cancelled = false
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        origin = try c.decode(Place.self, forKey: .origin)
+        destination = try c.decode(Place.self, forKey: .destination)
+        departure = try c.decodeIfPresent(Date.self, forKey: .departure)
+        plannedDeparture = try c.decodeIfPresent(Date.self, forKey: .plannedDeparture)
+        departureDelay = try c.decodeIfPresent(Int.self, forKey: .departureDelay)
+        arrival = try c.decodeIfPresent(Date.self, forKey: .arrival)
+        plannedArrival = try c.decodeIfPresent(Date.self, forKey: .plannedArrival)
+        arrivalDelay = try c.decodeIfPresent(Int.self, forKey: .arrivalDelay)
+        departurePlatform = try c.decodeIfPresent(String.self, forKey: .departurePlatform)
+        plannedDeparturePlatform = try c.decodeIfPresent(String.self, forKey: .plannedDeparturePlatform)
+        arrivalPlatform = try c.decodeIfPresent(String.self, forKey: .arrivalPlatform)
+        plannedArrivalPlatform = try c.decodeIfPresent(String.self, forKey: .plannedArrivalPlatform)
+        line = try c.decodeIfPresent(Line.self, forKey: .line)
+        direction = try c.decodeIfPresent(String.self, forKey: .direction)
+        walking = try c.decodeIfPresent(Bool.self, forKey: .walking) ?? false
+        distance = try c.decodeIfPresent(Int.self, forKey: .distance)
+        // Legs carry "tripId"; a trip from /trips/:id carries its own "id".
+        tripId = try c.decodeIfPresent(String.self, forKey: .tripId) ?? c.decodeIfPresent(String.self, forKey: .id)
+        stopovers = try c.decodeIfPresent([Stopover].self, forKey: .stopovers)
+        polyline = (try? c.decodeIfPresent(GeoJSONFeatureCollection.self, forKey: .polyline))?.coordinates
+        cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
+    }
+}
+
+public struct Journey: Decodable, Hashable, Identifiable, Sendable {
+    public var legs: [Leg]
+    public var refreshToken: String?
+
+    public var id: String { refreshToken ?? legs.map(\.id).joined(separator: "|") }
+
+    public var departure: Date? { legs.first?.departure ?? legs.first?.plannedDeparture }
+    public var arrival: Date? { legs.last?.arrival ?? legs.last?.plannedArrival }
+    public var transitLegs: [Leg] { legs.filter(\.isTransit) }
+    public var transfers: Int { max(0, transitLegs.count - 1) }
+    public var duration: TimeInterval? {
+        guard let departure, let arrival else { return nil }
+        return arrival.timeIntervalSince(departure)
+    }
+
+    public init(legs: [Leg], refreshToken: String? = nil) {
+        self.legs = legs
+        self.refreshToken = refreshToken
+    }
+}
+
+public struct JourneysResponse: Decodable, Sendable {
+    public var journeys: [Journey]
+    public var earlierRef: String?
+    public var laterRef: String?
+}
+
+struct TripResponse: Decodable {
+    var trip: Leg
+}
+
+/// The polyline format of the API: a GeoJSON FeatureCollection of points.
+struct GeoJSONFeatureCollection: Decodable {
+    struct Feature: Decodable {
+        struct Geometry: Decodable {
+            var coordinates: [Double]
+        }
+        var geometry: Geometry
+    }
+    var features: [Feature]
+
+    var coordinates: [Coordinate] {
+        features.compactMap { feature in
+            let c = feature.geometry.coordinates
+            guard c.count >= 2 else { return nil }
+            // GeoJSON order is [longitude, latitude].
+            return Coordinate(latitude: c[1], longitude: c[0])
+        }
+    }
+}
