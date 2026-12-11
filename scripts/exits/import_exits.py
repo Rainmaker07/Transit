@@ -252,7 +252,9 @@ class Platform:
         lon0 = sum(c[1] for c in coords) / len(coords)
         self.frame = Frame(lat0, lon0)
         self.points = [self.frame.xy(*c) for c in coords]
-        self.closed = len(coords) > 3 and way["nodes"][0] == way["nodes"][-1]
+        # Overpass "out geom" gives coordinates but not always node ids: a closed way repeats its first point.
+        nodes = way.get("nodes")
+        self.closed = len(coords) > 3 and (nodes[0] == nodes[-1] if nodes else coords[0] == coords[-1])
         self.axis = principal_axis(self.points)
         ts = [self.project(p) for p in self.points]
         self.tmin, self.tmax = min(ts), max(ts)

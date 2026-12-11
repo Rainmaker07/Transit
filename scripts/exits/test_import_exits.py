@@ -118,6 +118,14 @@ class ImportTests(unittest.TestCase):
         platforms = {p["id"]: p for p in ie.build(fixture(), manual=manual)}
         self.assertEqual(platforms["osm-w1"]["stationName"], "Fixed")
 
+    def test_ways_without_node_ids(self):
+        # Overpass "out tags geom" leaves out the node list.
+        data = fixture()
+        for element in data["elements"]:
+            element.pop("nodes", None)
+        platforms = {p["id"]: p for p in ie.build(data)}
+        self.assertEqual(len(platforms["osm-w1"]["exits"]), 3)
+
     def test_levels(self):
         self.assertEqual(ie.parse_levels("-2;-1"), {-2.0, -1.0})
         self.assertEqual(ie.parse_levels("-2--1"), {-2.0, -1.5, -1.0})

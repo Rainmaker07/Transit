@@ -112,8 +112,11 @@ final class ScreenshotTests: XCTestCase {
         snapshot("31b-exits-detail-exits")
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
-        app.navigationBars.buttons["Add"].tap()
+        let cancel = app.buttons["Cancel"]
+        if cancel.waitForExistence(timeout: 3) { cancel.tap() }
+        let add = app.navigationBars.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
         sleep(1)
         snapshot("32-exits-editor")
     }

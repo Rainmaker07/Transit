@@ -51,12 +51,12 @@ jobs:
       - name: Refresh platform exits from OpenStreetMap and Deutsche Bahn
         # Rebuilt when older than a week or when the importer changed. If the download fails,
         # the committed data is kept and the build goes on.
-        continue-on-error: true
         env:
           DB_CLIENT_ID: ${{ secrets.DB_CLIENT_ID }}
           DB_API_KEY: ${{ secrets.DB_API_KEY }}
         run: |
-          python3 scripts/exits/import_exits.py ${{ inputs.refresh_exits && '--force' || '' }} --save-osm "$RUNNER_TEMP/overpass.json"
+          python3 scripts/exits/import_exits.py ${{ inputs.refresh_exits && '--force' || '' }} --save-osm "$RUNNER_TEMP/overpass.json" \
+            || echo "::warning::The platform exit import failed; the app keeps the committed exit data."
           ls -la App/Resources/platform_exits.json
 
       - name: Generate Xcode project
