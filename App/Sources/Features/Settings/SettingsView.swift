@@ -70,6 +70,8 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            // On the list, not the section: a sheet on a section inside a List never opens.
+            .sheet(isPresented: $calibrating) { WalkCalibrationView() }
             .alert("Notifications are off", isPresented: $notificationsDenied) {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -111,7 +113,6 @@ struct SettingsView: View {
         } footer: {
             Text("Walks and changes in connections are timed at your speed. Open a walk in a connection and enter how long it took you, and Flink works your pace out.")
         }
-        .sheet(isPresented: $calibrating) { WalkCalibrationView() }
     }
 
     @ViewBuilder
