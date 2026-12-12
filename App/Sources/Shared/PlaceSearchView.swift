@@ -65,7 +65,12 @@ struct PlaceSearchView: View {
                     let results = ranked
                     if results.isEmpty {
                         if let error {
-                            Text(error).foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(error).foregroundStyle(.secondary)
+                                Button("Try again") { Task { await search(immediately: true) } }
+                                    .buttonStyle(.bordered)
+                                    .accessibilityIdentifier("retrySearch")
+                            }
                         } else if !isSearching && remoteQuery == text {
                             ContentUnavailableView.search(text: query)
                         }
@@ -185,7 +190,7 @@ struct PlaceSearchView: View {
         }
     }
 
-    private func search() async {
+    private func search(immediately: Bool = false) async {
         let text = self.text
         guard text.count >= 2 else {
             remote = []
@@ -194,8 +199,9 @@ struct PlaceSearchView: View {
             return
         }
         // Debounce: a newer keystroke cancels this task during the sleep.
-        try? await Task.sleep(for: .milliseconds(150))
+        if !immediately { try? await Task.sleep(for: .milliseconds(150)) }
         guard !Task.isCancelled else { return }
+        error = nil
         isSearching = true
         defer { isSearching = false }
         do {

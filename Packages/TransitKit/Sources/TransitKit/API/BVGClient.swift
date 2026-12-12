@@ -195,7 +195,7 @@ public final class BVGClient: Sendable {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 20
 
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await Self.fetch(request, using: session)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.message
             throw BVGError.http(status: http.statusCode, message: message)
@@ -208,6 +208,27 @@ public final class BVGClient: Sendable {
     }
 
     private struct ErrorBody: Decodable { var message: String? }
+
+    /// The free timetable service now and then answers 502/503/504 or drops a connection for a
+    /// moment. Asking again a second later usually works, so try up to three times.
+    static func fetch(_ request: URLRequest, using session: URLSession, attempts: Int = 3) async throws -> (Data, URLResponse) {
+        var attempt = 1
+        while true {
+            do {
+                let (data, response) = try await session.data(for: request)
+                if let http = response as? HTTPURLResponse, [502, 503, 504].contains(http.statusCode), attempt < attempts {
+                    try await Task.sleep(for: .milliseconds(600 * attempt))
+                    attempt += 1
+                    continue
+                }
+                return (data, response)
+            } catch let error as URLError where attempt < attempts
+                && [.timedOut, .networkConnectionLost, .cannotConnectToHost, .dnsLookupFailed].contains(error.code) {
+                try await Task.sleep(for: .milliseconds(600 * attempt))
+                attempt += 1
+            }
+        }
+    }
 
     static func timestamp(_ date: Date) -> String {
         String(Int(date.timeIntervalSince1970))
