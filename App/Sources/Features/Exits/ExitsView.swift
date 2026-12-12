@@ -37,8 +37,14 @@ struct ExitsView: View {
             ForEach(grouped, id: \.station) { group in
                 Section(group.station) {
                     ForEach(group.platforms) { platform in
-                        NavigationLink(value: platform) { PlatformRow(platform: platform) }
-                            .accessibilityIdentifier("platformRow")
+                        // A direct link: a value link needs a separate destination registration, and the
+                        // detail was seen to close again right after opening.
+                        NavigationLink {
+                            PlatformDetailView(platform: platform)
+                        } label: {
+                            PlatformRow(platform: platform)
+                        }
+                        .accessibilityIdentifier("platformRow")
                     }
                 }
             }
@@ -56,7 +62,6 @@ struct ExitsView: View {
         .searchable(text: $query, prompt: "Station or line")
         .navigationTitle("Exits")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(for: PlatformExitInfo.self) { PlatformDetailView(platform: $0) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { isAdding = true } label: { Label("Add", systemImage: "plus") }

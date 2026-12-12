@@ -183,6 +183,9 @@ final class ScreenshotTests: XCTestCase {
         platform.tap()
         sleep(1)
         snapshot("31-exits-detail")
+        // The detail must stay open: it once closed again a moment after opening.
+        sleep(3)
+        XCTAssertTrue(app.staticTexts["Where to board"].waitForExistence(timeout: 3), "the exit detail closed again")
 
         app.swipeUp()
         sleep(1)
