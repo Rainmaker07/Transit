@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0D45997822FF319644058AC6 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2E6FA9D052BE13AF62299DD9 /* TransitKit */; };
+		0E03D33BB84F2FBF12B6DDD5 /* LiftStatusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75274DCCD71F954522CE4421 /* LiftStatusStore.swift */; };
 		1238F7E2F44F3D4B6BA32DEC /* FlinkWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		133D691602FE2F0B334DABE5 /* DisruptionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C88413E8EA73723F2E0CDC95 /* DisruptionViews.swift */; };
 		13FD9371EAE1B97260E20D06 /* CreditsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40BAB324F1C234CAE9DEA98F /* CreditsView.swift */; };
@@ -47,6 +48,7 @@
 		B94688976D742311F44579B0 /* FlinkWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9BB709DCF93E4A4396B0A72 /* FlinkWidgets.swift */; };
 		BE2BB1718CF9790E6AE6849F /* Styling.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA788407340325E330F1841 /* Styling.swift */; };
 		C03546A931EC041B4F336DE7 /* ExitEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7614EF204F225D09043F47 /* ExitEditorView.swift */; };
+		C327C5689B189093791A0D65 /* DBKeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */; };
 		C4FA5E6F584A110E795C5464 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0032E34527F8EEE413EDDB70 /* SettingsView.swift */; };
 		C5718322D5BBC7643F451AEE /* ExitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */; };
 		CA5C91975C1F56277B8F298D /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2E1DE1994915A1567AF20A /* LocationProvider.swift */; };
@@ -108,6 +110,7 @@
 		68D0A9705AA93B9ACB330F4B /* TripActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripActivity.swift; sourceTree = "<group>"; };
 		6E0E01AA1F236E89497DE4FC /* BoardingAdviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardingAdviceView.swift; sourceTree = "<group>"; };
 		7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitStore.swift; sourceTree = "<group>"; };
+		75274DCCD71F954522CE4421 /* LiftStatusStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiftStatusStore.swift; sourceTree = "<group>"; };
 		8570D6A79198E27C31193A42 /* CommuteEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteEditorView.swift; sourceTree = "<group>"; };
 		890B975323B1F7B093E3AA51 /* NetworkMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMapView.swift; sourceTree = "<group>"; };
 		8A7614EF204F225D09043F47 /* ExitEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitEditorView.swift; sourceTree = "<group>"; };
@@ -123,6 +126,7 @@
 		BC0CEA89A98457F7F497E760 /* LiveTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTripStore.swift; sourceTree = "<group>"; };
 		BF2E1DE1994915A1567AF20A /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationProvider.swift; sourceTree = "<group>"; };
 		C88413E8EA73723F2E0CDC95 /* DisruptionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionViews.swift; sourceTree = "<group>"; };
+		CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DBKeysView.swift; sourceTree = "<group>"; };
 		CFC8F98E8DCEFA5011227EB2 /* TakenTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripStore.swift; sourceTree = "<group>"; };
 		DC078519256119560F89F074 /* platform_exits.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = platform_exits.json; sourceTree = "<group>"; };
 		DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = FlinkWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -187,6 +191,7 @@
 			isa = PBXGroup;
 			children = (
 				40BAB324F1C234CAE9DEA98F /* CreditsView.swift */,
+				CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */,
 				0518EA2A6305F4ADBA4AD0FE /* GlancePreviewView.swift */,
 				0032E34527F8EEE413EDDB70 /* SettingsView.swift */,
 				3C3BC2A70BD0DC4CD657F2D4 /* WalkCalibrationView.swift */,
@@ -319,6 +324,7 @@
 				7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */,
 				A3327E41B3CCF0A072555933 /* Glass.swift */,
 				E07FD8177850497A7F61FAE8 /* InstallInfo.swift */,
+				75274DCCD71F954522CE4421 /* LiftStatusStore.swift */,
 				BC0CEA89A98457F7F497E760 /* LiveTripStore.swift */,
 				BF2E1DE1994915A1567AF20A /* LocationProvider.swift */,
 				9DEA0D92822A26A5CCD6B69E /* PlaceSearchView.swift */,
@@ -488,6 +494,7 @@
 				4EA4F43A418B137F0CC2B60F /* CommuteEditorView.swift in Sources */,
 				9032784585FB657BCB3C1A19 /* CommuteStore.swift in Sources */,
 				13FD9371EAE1B97260E20D06 /* CreditsView.swift in Sources */,
+				C327C5689B189093791A0D65 /* DBKeysView.swift in Sources */,
 				38AE71598BECF03FBC22C813 /* DeparturesView.swift in Sources */,
 				133D691602FE2F0B334DABE5 /* DisruptionViews.swift in Sources */,
 				C03546A931EC041B4F336DE7 /* ExitEditorView.swift in Sources */,
@@ -500,6 +507,7 @@
 				8B33124EA75BA7D9B0D5BB54 /* InstallInfo.swift in Sources */,
 				72AD711CE83EC427B608C8CD /* JourneyDetailView.swift in Sources */,
 				587CC6181C263CDA868745A8 /* LastTrainCard.swift in Sources */,
+				0E03D33BB84F2FBF12B6DDD5 /* LiftStatusStore.swift in Sources */,
 				D81F1F171C548197E6E22704 /* LiveTripStore.swift in Sources */,
 				17FDFD9E974F27B209E8FE31 /* LiveTripViews.swift in Sources */,
 				CA5C91975C1F56277B8F298D /* LocationProvider.swift in Sources */,
