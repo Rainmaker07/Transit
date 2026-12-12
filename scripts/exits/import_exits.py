@@ -208,7 +208,7 @@ node(r.routes)({bbox})->.stops;
   way["public_transport"="platform"]["light_rail"="yes"]({bbox});
   way["public_transport"="platform"]["train"="yes"]({bbox});
 )->.pw;
-.pw out tags geom;
+.pw out body geom;
 (
   relation(bw.pw)["public_transport"="stop_area"];
   relation(bn.stops)["public_transport"="stop_area"];
