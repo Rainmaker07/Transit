@@ -43,6 +43,8 @@ public struct LegBoardingAdvice: Hashable, Sendable {
         case transfer(line: String)
         /// The platform has a single exit.
         case onlyExit
+        /// This exit is nearest the way on: the walk to the next stop or to the destination.
+        case towards(place: String)
     }
 
     public var legIndex: Int
@@ -102,6 +104,14 @@ public enum BoardingAdvisor {
                         .min { $0.exit.coordinate!.distance(to: target) < $1.exit.coordinate!.distance(to: target) }
                 }
                 if recommended != nil { reason = .transfer(line: nextLine) }
+            }
+            if recommended == nil, let target = onwardTarget(after: index, in: legs) {
+                if let nearest = options
+                    .filter({ $0.exit.coordinate != nil })
+                    .min(by: { $0.exit.coordinate!.distance(to: target.coordinate) < $1.exit.coordinate!.distance(to: target.coordinate) }) {
+                    recommended = nearest
+                    reason = .towards(place: target.name)
+                }
             }
             if recommended == nil, options.count == 1 {
                 recommended = options[0]
@@ -168,6 +178,28 @@ public enum BoardingAdvisor {
     static func connectingLine(after index: Int, in legs: [Leg]) -> String? {
         connectingLeg(after: index, in: legs)?.line?.name
     }
+
+    /// Where the trip goes after leaving the station: a point on the walk that follows (far enough
+    /// along to show which side of the station it heads for), or the next ride's stop.
+    static func onwardTarget(after index: Int, in legs: [Leg]) -> (coordinate: Coordinate, name: String)? {
+        let i = index + 1
+        guard i < legs.count else { return nil }
+        let next = legs[i]
+        guard next.walking else {
+            return next.origin.coordinate.map { (coordinate: $0, name: next.origin.name) }
+        }
+        // The walk ends at the next ride's stop, or at the destination.
+        let name = i + 1 < legs.count ? legs[i + 1].origin.name : next.destination.name
+        if let start = legs[index].destination.coordinate ?? next.origin.coordinate,
+           let path = next.polyline,
+           let point = path.first(where: { $0.distance(to: start) >= walkDirectionDistance }) {
+            return (coordinate: point, name: name)
+        }
+        return next.destination.coordinate.map { (coordinate: $0, name: name) }
+    }
+
+    /// How far along the walk to look to see which way it leaves the station.
+    static let walkDirectionDistance: Double = 150
 
     /// The next ride, when it is a transfer at the same station.
     static func connectingLeg(after index: Int, in legs: [Leg]) -> Leg? {

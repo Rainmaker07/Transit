@@ -72,6 +72,39 @@ final class GeometryBoardingTests: XCTestCase {
         XCTAssertEqual(advice.reason, .transfer(line: "U2"))
     }
 
+    func testRecommendsExitTowardsTheWalkThatFollows() throws {
+        // Leaving on foot to a bus stop 1 km north: the north end is the way out.
+        let busStop = Place(kind: .stop, id: "900000009", name: "Varian-Fry-Str.",
+                            coordinate: Coordinate(latitude: 52.5100, longitude: 13.4010))
+        let walk = Leg(origin: station, destination: busStop, walking: true)
+        let bus = Leg(origin: busStop, destination: fromNorth, line: Line(name: "200", product: .bus))
+        let advice = try XCTUnwrap(BoardingAdvisor.advice(forLegAt: 0, of: [leg(from: fromSouth), walk, bus], database: database))
+        XCTAssertEqual(advice.recommended?.exit.id, "n")
+        XCTAssertEqual(advice.reason, .towards(place: "Varian-Fry-Str."))
+        XCTAssertEqual(advice.recommended?.section, .front)
+    }
+
+    func testWalkPathShowsTheWayOut() throws {
+        // The destination lies north-east, but the footpath leaves the station southwards first.
+        let destination = Place(kind: .location, id: "", name: "Tauentzienstraße 13",
+                                coordinate: Coordinate(latitude: 52.5040, longitude: 13.4060))
+        var walk = Leg(origin: station, destination: destination, walking: true)
+        walk.polyline = [
+            Coordinate(latitude: 52.5006, longitude: 13.4010),
+            Coordinate(latitude: 52.4990, longitude: 13.4005),
+            Coordinate(latitude: 52.4980, longitude: 13.4040),
+            Coordinate(latitude: 52.5040, longitude: 13.4060),
+        ]
+        let advice = try XCTUnwrap(BoardingAdvisor.advice(forLegAt: 0, of: [leg(from: fromNorth), walk], database: database))
+        XCTAssertEqual(advice.recommended?.exit.id, "s")
+        XCTAssertEqual(advice.reason, .towards(place: "Tauentzienstraße 13"))
+    }
+
+    func testNoTargetWhenTheTripEndsAtTheStation() throws {
+        let advice = try XCTUnwrap(BoardingAdvisor.advice(forLegAt: 0, of: [leg(from: fromSouth)], database: database))
+        XCTAssertNil(advice.recommended)
+    }
+
     func testPlatformNumbers() {
         let info = database.platforms[0]
         XCTAssertTrue(info.hasPlatformNumber("2"))

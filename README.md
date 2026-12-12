@@ -79,7 +79,7 @@ One generated platform looks like this:
 }
 ```
 
-`position` runs from 0 to 1 along the platform, from `ends[0]` to `ends[1]`. For each ride in a trip, the app checks which end is nearer the stop the train comes from. The train runs away from that end, so the app knows whether each exit is at the front, middle or back. Trip stops are matched to platforms by line and distance, and by platform number when the trip gives one. When the next ride leaves from the same station, the app picks the exit that leads to it. Otherwise you choose the exit you want.
+`position` runs from 0 to 1 along the platform, from `ends[0]` to `ends[1]`. For each ride in a trip, the app checks which end is nearer the stop the train comes from. The train runs away from that end, so the app knows whether each exit is at the front, middle or back. Trip stops are matched to platforms by line and distance, and by platform number when the trip gives one. When the next ride leaves from the same station, the app picks the exit that leads to it. When you walk on, to another stop or to your destination, it picks the exit on that side of the station, judged from the first stretch of the walking route. You can always choose a different exit.
 
 Coverage and accuracy depend on how well each station is mapped. Wrong data can be corrected in the app's Exits tab ("Correct this platform"), or fixed in OpenStreetMap itself, which helps everyone.
 

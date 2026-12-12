@@ -61,6 +61,8 @@ struct BoardingAdviceView: View {
         var parts: [String] = []
         if case let .transfer(line) = advice.reason, option.id == advice.recommended?.id {
             parts.append("Exit \"\(option.exit.name)\" is closest to the \(line) at \(arrivalStation).")
+        } else if case let .towards(place) = advice.reason, option.id == advice.recommended?.id {
+            parts.append("Exit \"\(option.exit.name)\" is on your way to \(place).")
         } else {
             parts.append("Exit \"\(option.exit.name)\" at \(arrivalStation).")
         }
