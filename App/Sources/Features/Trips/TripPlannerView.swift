@@ -13,6 +13,7 @@ struct TripPlannerView: View {
     }
 
     @Environment(\.bvgClient) private var client
+    @Environment(WalkingStore.self) private var walking
     @Environment(TripHistory.self) private var history
     @Environment(AppRouter.self) private var router
     @Environment(ExitStore.self) private var exitStore
@@ -244,7 +245,8 @@ struct TripPlannerView: View {
         defer { isLoading = false }
         history.record(from: from, to: to)
         do {
-            let response = try await client.journeys(from: from, to: to, time: timeReference, excluding: excluded)
+            let response = try await client.journeys(from: from, to: to, time: timeReference, excluding: excluded,
+                                                     walkingSpeed: walking.speed)
             journeys = response.journeys
             earlierRef = response.earlierRef
             laterRef = response.laterRef
@@ -262,7 +264,8 @@ struct TripPlannerView: View {
             let response = try await client.journeys(
                 from: from, to: to,
                 page: earlier ? .earlier(ref) : .later(ref),
-                excluding: excluded
+                excluding: excluded,
+                walkingSpeed: walking.speed
             )
             let known = Set(journeys.map(\.id))
             let fresh = response.journeys.filter { !known.contains($0.id) }

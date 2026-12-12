@@ -8,6 +8,7 @@ struct TransitApp: App {
     @State private var recents = RecentPlaces()
     @State private var history = TripHistory()
     @State private var takenTrips = TakenTripStore()
+    @State private var walking = WalkingStore()
     @State private var saved = SavedPlaces()
     @State private var router = AppRouter()
 
@@ -19,6 +20,7 @@ struct TransitApp: App {
                 .environment(recents)
                 .environment(history)
                 .environment(takenTrips)
+                .environment(walking)
                 .environment(saved)
                 .environment(router)
                 // A reinstall moves the expiry date, so the reminder is re-scheduled at each launch.

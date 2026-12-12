@@ -155,6 +155,8 @@ struct LegTimelineView<Extra: View>: View {
     let isLast: Bool
     var service: LegService?
     @ViewBuilder var extra: () -> Extra
+    @Environment(WalkingStore.self) private var walking
+    @State private var timing = false
 
     private var color: Color { leg.walking ? Color.gray.opacity(0.5) : LineColors.background(for: leg.line) }
 
@@ -169,7 +171,15 @@ struct LegTimelineView<Extra: View>: View {
                 bar.frame(width: 18)
                 VStack(alignment: .leading, spacing: 8) {
                     if leg.walking {
-                        Text(walkText).font(.caption).foregroundStyle(.secondary)
+                        HStack(spacing: 8) {
+                            Text(walkText).font(.caption).foregroundStyle(.secondary)
+                            if let distance = leg.distance, distance > 0 {
+                                Button("I walked this") { timing = true }
+                                    .font(.caption)
+                                    .accessibilityIdentifier("timeWalkButton")
+                            }
+                        }
+                        .sheet(isPresented: $timing) { WalkCalibrationView(distance: leg.distance) }
                     } else {
                         HStack(spacing: 6) {
                             LineBadge(line: leg.line, compact: true)
@@ -219,7 +229,8 @@ struct LegTimelineView<Extra: View>: View {
 
     private var walkText: String {
         let minutes = rideTime.map { " · \(Int($0 / 60)) min" } ?? ""
-        if let distance = leg.distance, distance > 0 { return "Walk \(distance) m\(minutes)" }
+        // A walk is timed at the user's own speed, not the timetable's.
+        if let distance = leg.distance, distance > 0 { return "Walk \(distance) m · \(walking.minutes(forMeters: distance)) min" }
         return "Change\(minutes)"
     }
 

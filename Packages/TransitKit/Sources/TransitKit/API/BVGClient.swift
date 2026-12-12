@@ -104,7 +104,8 @@ public final class BVGClient: Sendable {
         time: TimeReference? = nil,
         page: Page? = nil,
         results: Int = 5,
-        excluding excludedProducts: Set<Product> = []
+        excluding excludedProducts: Set<Product> = [],
+        walkingSpeed: WalkingSpeed? = nil
     ) async throws -> JourneysResponse {
         var query = origin.journeyQueryItems(prefix: "from") + destination.journeyQueryItems(prefix: "to")
         // Products are all included by default; e.g. exclude .express to stay within VBB fares.
@@ -118,6 +119,7 @@ public final class BVGClient: Sendable {
             .init(name: "polylines", value: "true"),
             .init(name: "remarks", value: "false"),
         ]
+        if let walkingSpeed { query.append(.init(name: "walkingSpeed", value: walkingSpeed.apiPreset)) }
         switch page {
         case let .earlier(ref): query.append(.init(name: "earlierThan", value: ref))
         case let .later(ref): query.append(.init(name: "laterThan", value: ref))

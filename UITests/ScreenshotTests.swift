@@ -28,6 +28,15 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("05-settings")
 
+        let calibrate = app.buttons["calibrateWalk"]
+        if !calibrate.waitForExistence(timeout: 2) { app.swipeUp() }
+        XCTAssertTrue(calibrate.waitForExistence(timeout: 5))
+        snapshot("05a-settings-walking")
+        calibrate.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["calibratedSpeed"].waitForExistence(timeout: 5))
+        snapshot("05a2-walk-calibration")
+        app.buttons["Cancel"].tap()
+
         let credits = app.buttons["creditsLink"]
         if !credits.waitForExistence(timeout: 2) { app.swipeUp() }
         XCTAssertTrue(credits.waitForExistence(timeout: 5))

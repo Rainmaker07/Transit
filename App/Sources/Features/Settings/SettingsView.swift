@@ -4,6 +4,8 @@ import TransitKit
 /// App version, when an Xcode install has to be renewed, and a few preferences.
 struct SettingsView: View {
     @Environment(ExitStore.self) private var exits
+    @Environment(WalkingStore.self) private var walking
+    @State private var calibrating = false
     @AppStorage("vbbOnly") private var vbbOnly = true
     @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
     @State private var notificationsDenied = false
@@ -35,6 +37,8 @@ struct SettingsView: View {
                 } footer: {
                     Text("Leaves out ICE, IC and other long-distance trains, which a VBB ticket doesn't cover.")
                 }
+
+                walkingSection
 
                 Section {
                     NavigationLink {
@@ -75,6 +79,39 @@ struct SettingsView: View {
                 Text("Allow notifications for Flink in the Settings app to get the reminder.")
             }
         }
+    }
+
+    private var walkingSection: some View {
+        @Bindable var walking = walking
+        return Section {
+            HStack(spacing: 8) {
+                ForEach([("Slow", WalkingSpeed.slow), ("Normal", .normal), ("Fast", .fast)], id: \.0) { name, speed in
+                    Button(name) { walking.speed = speed }
+                        .buttonStyle(.bordered)
+                        .tint(abs(walking.speed.kmh - speed.kmh) < 0.05 ? .blue : .gray)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .buttonStyle(.borderless)
+            Stepper(value: Binding(
+                get: { (walking.speed.kmh * 10).rounded() / 10 },
+                set: { walking.speed = WalkingSpeed(kmh: $0) }
+            ), in: WalkingSpeed.range, step: 0.1) {
+                LabeledContent("Speed", value: walking.speed.label)
+                    .accessibilityIdentifier("walkingSpeed")
+            }
+            Button {
+                calibrating = true
+            } label: {
+                Label("Set it from a walk I timed", systemImage: "stopwatch")
+            }
+            .accessibilityIdentifier("calibrateWalk")
+        } header: {
+            Text("Walking")
+        } footer: {
+            Text("Walks and changes in connections are timed at your speed. Open a walk in a connection and enter how long it took you, and Flink works your pace out.")
+        }
+        .sheet(isPresented: $calibrating) { WalkCalibrationView() }
     }
 
     @ViewBuilder

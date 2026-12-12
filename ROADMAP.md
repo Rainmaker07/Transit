@@ -8,7 +8,7 @@ The app learns your routes already; this lets you tell it.
 
 - [ ] **Work schedule.** Enter the days and times you work (shifts, a weekly pattern, or single days). Each entry has a route.
 - [ ] **Usual leave time.** Set when you normally leave for each entry, with a "leave by" time worked out from the connection.
-- [ ] **Customise the connection.** Pick the exact connection you take: via stop, preferred lines, modes to avoid, number of changes, walking speed, step-free only, bike carriage, buffer for changes.
+- [ ] **Customise the connection.** Pick the exact connection you take: via stop, preferred lines, modes to avoid, number of changes, step-free only, bike carriage, buffer for changes. (Walking speed is done, see the README.)
 - [ ] **Disruption and delay notifications for those trips.** A notification before you leave when the connection is late, cancelled or disrupted, with the next best option. Needs background refresh; see "Limits" below.
 
 ## Alerts and live trips
@@ -44,6 +44,12 @@ The app learns your routes already; this lets you tell it.
 - [ ] **Offline network map** for tunnels and no signal.
 - [ ] **Apple Watch:** next departure and "get off now".
 - [ ] **Siri Shortcuts** and share a trip's ETA.
+
+## Later: with a paid Apple developer account
+
+- [ ] **Push notifications.** Real push for delays, cancellations and disruptions on your scheduled trips, delivered on time even when the app has not run. Needs the paid account (APNs), a small server that watches the timetable for your trips, and a way for the app to register its device. This replaces the local, best-effort alerts from "Next: your commute".
+- [ ] **TestFlight** builds and a year-long signing, so no weekly reinstall.
+- [ ] **Live Activities by push**, updating the lock screen without the app running.
 
 ## Limits to know
 
