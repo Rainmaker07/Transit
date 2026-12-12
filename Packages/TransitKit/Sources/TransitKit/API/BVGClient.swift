@@ -7,7 +7,7 @@ public enum BVGError: LocalizedError, Sendable {
     case badURL
     case http(status: Int, message: String?)
     case decoding(String)
-    case noStopNear(String)
+    case noStopNear(String, metres: Int)
     case sameStartAndDestination
 
     /// HAFAS H9220: no stop within walking distance of an address.
@@ -34,8 +34,9 @@ public enum BVGError: LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .badURL: return "Invalid request."
-        case let .noStopNear(name):
-            return "There's no stop within 2 km of \(name). Pick a stop instead."
+        case let .noStopNear(name, metres):
+            let limit = metres >= 1000 ? String(format: metres % 1000 == 0 ? "%.0f km" : "%.1f km", Double(metres) / 1000) : "\(metres) m"
+            return "There's no stop within \(limit) of \(name). Pick a stop instead, or allow a longer walk in Settings › Walking."
         case .sameStartAndDestination:
             return "Start and destination are the same place. Pick a different start or destination."
         case let .http(status, message):
@@ -79,6 +80,11 @@ public final class BVGClient: Sendable {
             .init(name: "fuzzy", value: "true"),
             .init(name: "linesOfStops", value: "true"),
         ])
+    }
+
+    /// One stop with the lines serving it.
+    public func stop(id: String) async throws -> Place {
+        try await get("/stops/\(Self.pathComponent(id))", [.init(name: "linesOfStops", value: "true")])
     }
 
     public func nearbyStops(
@@ -137,7 +143,8 @@ public final class BVGClient: Sendable {
         walkingSpeed: WalkingSpeed? = nil,
         preferences: ConnectionPreferences? = nil,
         remarks: Bool = false,
-        tickets: Bool = false
+        tickets: Bool = false,
+        maxWalkToStop: Int = 2000
     ) async throws -> JourneysResponse {
         // The service answers this with a confusing "no stations found close to the address" (H9220).
         if Self.isSamePlace(origin, destination) { throw BVGError.sameStartAndDestination }
@@ -147,9 +154,9 @@ public final class BVGClient: Sendable {
                                             preferences: preferences, remarks: remarks, tickets: tickets)
         } catch let error as BVGError where error.isNoStopNearAddress {
             // The service only looks for stops a short walk from an address. Start or end at the
-            // nearest stop within 2 km instead, and add the walk to or from it.
-            let start = try await nearestStop(for: origin)
-            let end = try await nearestStop(for: destination)
+            // nearest stop within the walk the user allows instead, and add the walk to or from it.
+            let start = try await nearestStop(for: origin, within: maxWalkToStop)
+            let end = try await nearestStop(for: destination, within: maxWalkToStop)
             guard start != nil || end != nil else { throw error }
             var response = try await searchJourneys(from: start?.stop ?? origin, to: end?.stop ?? destination, time: time,
                                                     page: page, results: results, excluding: excludedProducts,
@@ -165,10 +172,10 @@ public final class BVGClient: Sendable {
     }
 
     /// The nearest stop to an address or position, when the place isn't a stop itself.
-    private func nearestStop(for place: Place) async throws -> (stop: Place, distance: Int)? {
+    private func nearestStop(for place: Place, within metres: Int) async throws -> (stop: Place, distance: Int)? {
         guard !place.isStop, let coordinate = place.coordinate else { return nil }
-        guard let stop = try await nearbyStops(near: coordinate, results: 1, maxDistance: 2000).first else {
-            throw BVGError.noStopNear(place.name)
+        guard let stop = try await nearbyStops(near: coordinate, results: 1, maxDistance: metres).first else {
+            throw BVGError.noStopNear(place.name, metres: metres)
         }
         let distance = stop.distance ?? stop.coordinate.map { Int(Self.metres(coordinate, $0)) } ?? 0
         return (stop, distance)

@@ -109,8 +109,9 @@ final class CommuteStore {
     private func check(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async {
         let status = await lookUp(plan, due: due, client: client, speed: speed)
         statuses[plan.id] = status
-        if plan.alerts, status.journey != nil {
+        if plan.alerts, let journey = status.journey {
             await send(status.alerts, for: plan, due: due)
+            await PushStore.shared.watch(journey, kind: .commute, title: plan.name)
         }
     }
 
@@ -123,7 +124,8 @@ final class CommuteStore {
             let response = try await client.journeys(
                 from: plan.from, to: plan.to, time: time, results: 6,
                 excluding: Self.vbbOnly ? [.express] : [],
-                walkingSpeed: speed, preferences: plan.preferences, remarks: true
+                walkingSpeed: speed, preferences: plan.preferences, remarks: true,
+                maxWalkToStop: WalkingStore.savedMaxWalk
             )
             let journey = plan.pick(from: response.journeys, due: due)
             let alerts = journey.map { CommuteAlert.check(plan, journey: $0, speed: speed) } ?? []

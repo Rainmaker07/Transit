@@ -27,6 +27,16 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
 
     public var duration: TimeInterval? { arrival.map { $0.timeIntervalSince(departure) } }
 
+    /// Takes the latest times and delays from the same journey, e.g. while following it.
+    public mutating func update(from journey: Journey) {
+        guard journey.legs.count == legs.count else { return }
+        for index in legs.indices where legs[index].isTransit {
+            legs[index].update(from: journey.legs[index])
+        }
+        departure = journey.departure ?? departure
+        arrival = journey.arrival ?? arrival
+    }
+
     /// The route by station, from where the first ride starts to where the last one ends
     /// ("Current Location" and street addresses would split the same route).
     public var routeName: String {
@@ -57,6 +67,14 @@ public struct TakenLeg: Codable, Hashable, Sendable {
     public var preferenceKey: String?
     /// Whether the train ran towards the platform's reference end, to place other exits on the train.
     public var travelsTowardsReference: Bool?
+    /// The timetable times and the delays as last seen, for reliability. Missing before 0.7.
+    public var plannedDeparture: Date?
+    public var plannedArrival: Date?
+    public var departureDelay: Int?
+    public var arrivalDelay: Int?
+    public var cancelled: Bool?
+    /// The length of the ride in metres, along its route where known. Missing before 0.7.
+    public var rideDistance: Int?
 
     public init(leg: Leg, advice: LegBoardingAdvice? = nil) {
         lineName = leg.line?.name
@@ -76,6 +94,34 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         section = advice?.recommended?.section
         preferenceKey = advice?.preferenceKey
         travelsTowardsReference = advice?.travelsTowardsReference
+        plannedDeparture = leg.plannedDeparture
+        plannedArrival = leg.plannedArrival
+        departureDelay = leg.departureDelay
+        arrivalDelay = leg.arrivalDelay
+        cancelled = leg.cancelled
+        rideDistance = leg.walking ? nil : Self.length(of: leg)
+    }
+
+    /// Takes the latest times and delays of the same ride.
+    public mutating func update(from leg: Leg) {
+        departure = leg.departure ?? leg.plannedDeparture ?? departure
+        arrival = leg.arrival ?? leg.plannedArrival ?? arrival
+        plannedDeparture = leg.plannedDeparture ?? plannedDeparture
+        plannedArrival = leg.plannedArrival ?? plannedArrival
+        departureDelay = leg.departureDelay ?? departureDelay
+        arrivalDelay = leg.arrivalDelay ?? arrivalDelay
+        cancelled = leg.cancelled
+    }
+
+    /// Metres along the route: the polyline, else the stops, else a straight line with a detour.
+    static func length(of leg: Leg) -> Int? {
+        func along(_ points: [Coordinate]) -> Double {
+            zip(points, points.dropFirst()).reduce(0) { $0 + $1.0.distance(to: $1.1) }
+        }
+        if let polyline = leg.polyline, polyline.count > 1 { return Int(along(polyline)) }
+        if let points = leg.stopovers?.compactMap(\.stop.coordinate), points.count > 1 { return Int(along(points)) }
+        if let a = leg.origin.coordinate, let b = leg.destination.coordinate { return Int(a.distance(to: b) * 1.25) }
+        return nil
     }
 
     /// Where on the train an exit of the arrival platform is, as on the day of the trip.

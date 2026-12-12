@@ -25,6 +25,7 @@ struct TodayView: View {
                     ReinstallBanner()
                     LiveTripCard()
                     CommuteCard()
+                    UsualTripCard(refreshTick: refreshTick)
                     if let home = saved.home, let here = currentPlace, LastTrain.isEvening(.now) {
                         LastTrainCard(from: here, home: home, refreshTick: refreshTick)
                     }
@@ -302,7 +303,8 @@ struct NextTripCard: View {
 
     private func load() async {
         do {
-            journey = try await client.journeys(from: from, to: to, results: 2).journeys
+            journey = try await client.journeys(from: from, to: to, results: 2, walkingSpeed: WalkingStore.savedSpeed,
+                                           maxWalkToStop: WalkingStore.savedMaxWalk).journeys
                 .first { ($0.departure ?? .distantPast) > .now.addingTimeInterval(-60) }
             failed = journey == nil
         } catch {

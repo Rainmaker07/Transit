@@ -26,27 +26,29 @@ The app learns your routes already; this lets you tell it.
 - [x] **Live lift and escalator status** from Deutsche Bahn (FaSta) at S-Bahn and regional stations, with your own API keys entered in Settings and kept in the Keychain.
 - [x] Today's next-trip tile follows your position: it reloads when you open the app, when you move, after the shown connection has left, and on pull to refresh.
 
-## Still to do from these
+## Done in 0.7: learning, offline and ready for push
 
-- [ ] **Bike and e-scooter sharing** as a first or last leg (needs a sharing provider's data).
-- [ ] **Walking time** from the boarding position to the exit, to judge tight changes.
-- [ ] **Suggest fixes to OpenStreetMap** after you correct an exit several times.
-
-## History and learning
-
-- [ ] **Usual trips used.** "Your usual 7:45 to work, 2 min late", suggested at the usual time.
-- [ ] **Reliability per line** from your own trips.
-- [ ] **Export** the history; CO₂ saved against driving.
+- [x] **Walking time** from the doors to the exit at your pace, what boarding in the right place saves, and the platform walk counted in tight changes.
+- [x] **Suggest fixes to OpenStreetMap** after you correct a platform's exits three times: a ready note to paste at the station on openstreetmap.org.
+- [x] **Usual trips.** "Your usual 07:45 to Alexanderplatz · 2 min late" on Today around the time you usually leave, learnt from the trips you ticked.
+- [x] **Reliability per line** from the delays of your own rides.
+- [x] **Export** the history as a spreadsheet (CSV) or data (JSON); **CO₂ saved** against driving, and the kilometres by public transport.
+- [x] **Offline network map** of the S-Bahn, U-Bahn and trams, drawn from OpenStreetMap data in the app, with your position.
+- [x] **Walking limit**: how far Flink walks you to the first stop when an address has no stop close by (Settings › Walking).
+- [x] **Push notifications, prepared**: Settings › Live trips › Push notifications and a small push server (server/README.md). Works once Flink is signed with a paid account.
 
 ## Everywhere
 
-- [ ] **Offline network map** for tunnels and no signal.
 - [ ] **Apple Watch:** next departure and "get off now".
 - [ ] **Siri Shortcuts** and share a trip's ETA.
 
+## Not planned
+
+- Bike and e-scooter sharing.
+
 ## Later: with a paid Apple developer account
 
-- [ ] **Push notifications.** Real push for delays, cancellations and disruptions on your scheduled trips, delivered on time even when the app has not run. Needs the paid account (APNs), a small server that watches the timetable for your trips, and a way for the app to register its device. This replaces the local, best-effort alerts of the commute and of followed trips.
+- [ ] **Turn on push notifications.** The app side and the server are ready (0.7); with the paid account, add the Push Notifications capability, create an APNs key and run the server (server/README.md).
 - [ ] **TestFlight** builds and a year-long signing, so no weekly reinstall.
 - [ ] **Live Activities by push**, updating the lock screen without the app running.
 

@@ -17,7 +17,13 @@ A native iOS app (SwiftUI, iOS 17+) for public transport in Berlin.
 - **Route options** (Routes › Options): step-free only, how many changes, extra time to change, a via stop, modes to leave out, with a bike. Every connection shows its **ticket**: fare zones (AB, BC, ABC) and the single fare, a short-trip ticket where it applies, or whether your Deutschlandticket covers it.
 - **Tight changes**: a connection warns when a change takes longer at your walking speed than the timetable allows.
 - **Walking speed** (Settings › Walking): pick slow, normal or fast, set it in 0.1 km/h steps, or time a walk: enter how far and how long it took you, and Flink works out your pace. Walks in connections are timed at your speed, and the timetable plans changes with the nearest of its three speeds.
-- **Settings**: app version, install expiry, the "VBB ticket only" switch, **Exits by platform**, and **Credits** for the data sources (VBB/BVG via transport.rest, © OpenStreetMap contributors, Deutsche Bahn when used, Apple Maps). Trips use the exit data to tell you whether to board at the **front, middle or back** of the train, so that the exit you want is right at your door when you get off.
+- **Door to exit**: the boarding advice says how long it takes from the doors off the platform at your pace, and what boarding there saves against the middle of the train; tight changes count that walk.
+- **Learns from your trips**: your usual connections show on Today around the usual time with their live delay; the history shows how reliable each line was on your rides, the kilometres you travelled and the CO₂ saved against driving, and exports as CSV or JSON.
+- **Fix OpenStreetMap**: correct a platform's exits three times and Flink offers a ready note for mappers at that station.
+- **Offline network map** (Explore › Offline map): S-Bahn, U-Bahn and trams drawn from OpenStreetMap data bundled in the app, with your position; works without a connection.
+- **Walking limit** (Settings › Walking): how far Flink walks you to the first stop when an address has no stop close by (500 m to 3 km).
+- **Push notifications, ready for a paid account** (Settings › Live trips › Push notifications): with your own push server (`server/`), delays and cancellations arrive on time even when Flink hasn't run.
+- **Settings**: app version, install expiry, the "VBB ticket only" switch (also in Routes › Options), **Exits by platform**, and **Credits** for the data sources (VBB/BVG via transport.rest, © OpenStreetMap contributors, Deutsche Bahn when used, Apple Maps). Trips use the exit data to tell you whether to board at the **front, middle or back** of the train, so that the exit you want is right at your door when you get off.
 
 Coverage is the whole VBB area (Berlin and Brandenburg): S-Bahn, U-Bahn, tram, bus, ferry and regional trains (RE/RB). The "VBB ticket only" switch in Routes, on by default, leaves out ICE/IC/EC trains.
 

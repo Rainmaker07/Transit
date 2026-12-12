@@ -74,9 +74,11 @@ final class LiveTripStore {
         }
         startActivity(journey, speed: speed)
         scheduleBackgroundRefresh()
+        await PushStore.shared.watch(journey, kind: .trip, title: "Your trip to \(journey.legs.last?.destination.name ?? "your destination")")
     }
 
     func stop() {
+        if let journey { Task { await PushStore.shared.unwatch(journey, kind: .trip) } }
         saved = nil
         journey = nil
         persist()
@@ -104,11 +106,13 @@ final class LiveTripStore {
         }
         do {
             let fresh = try await client.refreshJourney(token: saved.token, remarks: true)
-            if let old = journey, Self.alertsOn, let change = TripAlerts.change(from: old, to: fresh) {
+            // With push on, the server tells about delays, even while the app sleeps.
+            if let old = journey, Self.alertsOn, !PushStore.shared.isActive, let change = TripAlerts.change(from: old, to: fresh) {
                 await deliver(change, after: nil)
             }
             journey = fresh
             updated = .now
+            TakenTripStore.shared?.update(journeyId: saved.journeyId, from: fresh)
             error = nil
             self.saved?.arrival = fresh.arrival ?? saved.arrival
             persist()

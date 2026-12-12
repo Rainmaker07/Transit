@@ -14,7 +14,11 @@ final class TakenTripStore {
         return directory.appendingPathComponent("taken_trips.json")
     }()
 
+    /// The store the app uses, so a followed trip can update its delays.
+    static weak var shared: TakenTripStore?
+
     init() {
+        defer { Self.shared = self }
         if let data = try? Data(contentsOf: fileURL),
            let decoded = try? JSONDecoder().decode([TakenTrip].self, from: data) {
             trips = decoded.sorted { $0.departure > $1.departure }
@@ -55,6 +59,16 @@ final class TakenTripStore {
         trips[index].legs[legIndex].section = section
         persist()
     }
+
+    /// Takes the latest delays of a taken trip, e.g. from following it live.
+    func update(journeyId: String, from journey: Journey) {
+        guard let index = trips.firstIndex(where: { $0.journeyId == journeyId }) else { return }
+        trips[index].update(from: journey)
+        persist()
+    }
+
+    /// Usual connections, for Today.
+    var usual: [UsualTrip] { UsualTrips.find(in: trips) }
 
     private func persist() {
         do {

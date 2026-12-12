@@ -279,6 +279,54 @@ final class ScreenshotTests: XCTestCase {
         snapshot("54-today-live")
     }
 
+    func test7OfflineAndHistory() {
+        // The network map drawn from data in the app.
+        app.tabBars.buttons["Explore"].tap()
+        let offline = app.buttons["offlineMapButton"]
+        XCTAssertTrue(offline.waitForExistence(timeout: 10))
+        offline.tap()
+        sleep(3)
+        snapshot("60-offline-network")
+        let map = app.descendants(matching: .any)["offlineNetworkMap"]
+        if map.exists {
+            map.doubleTap()
+            sleep(1)
+            map.doubleTap()
+            sleep(1)
+            snapshot("60b-offline-network-zoomed")
+        }
+        app.buttons["Done"].firstMatch.tap()
+
+        // Walking limit and push notifications in Settings.
+        app.tabBars.buttons["Settings"].tap()
+        let walkLimit = app.descendants(matching: .any)["maxWalkPicker"]
+        for _ in 0..<4 where !walkLimit.exists { app.swipeUp() }
+        sleep(1)
+        snapshot("61-settings-walking-limit")
+        app.swipeDown(); app.swipeDown(); app.swipeDown()
+        let push = app.buttons["pushLink"]
+        for _ in 0..<4 where !push.isHittable { app.swipeUp() }
+        if push.waitForExistence(timeout: 5) {
+            push.tap()
+            sleep(1)
+            snapshot("62-push-settings")
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+
+        // History with reliability, CO₂ and export.
+        app.tabBars.buttons["Today"].tap()
+        let history = app.buttons["historyButton"]
+        for _ in 0..<4 where !history.exists { app.swipeUp() }
+        if history.waitForExistence(timeout: 5) {
+            history.tap()
+            sleep(2)
+            snapshot("63-history-co2")
+            app.swipeUp()
+            sleep(1)
+            snapshot("63b-history-more")
+        }
+    }
+
     // MARK: Helpers
 
     private func choosePlace(field: String, query: String) {

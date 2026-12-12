@@ -268,7 +268,7 @@ struct TripPlannerView: View {
         do {
             let response = try await client.journeys(from: from, to: to, time: timeReference, excluding: excluded,
                                                      walkingSpeed: walking.speed, preferences: preferences.wrappedValue,
-                                                     remarks: true, tickets: true)
+                                                     remarks: true, tickets: true, maxWalkToStop: walking.maxWalkToStop)
             journeys = response.journeys
             earlierRef = response.earlierRef
             laterRef = response.laterRef
@@ -290,7 +290,8 @@ struct TripPlannerView: View {
                 walkingSpeed: walking.speed,
                 preferences: preferences.wrappedValue,
                 remarks: true,
-                tickets: true
+                tickets: true,
+                maxWalkToStop: walking.maxWalkToStop
             )
             let known = Set(journeys.map(\.id))
             let fresh = response.journeys.filter { !known.contains($0.id) }

@@ -9,6 +9,8 @@ struct BoardingAdviceView: View {
     var remarks: [Remark] = []
     /// Live lifts and escalators near the platform from Deutsche Bahn, when the user added keys.
     var facilities: [Facility]?
+    /// How long from the doors to the exit, at the user's pace.
+    var walk: ExitWalk?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -30,6 +32,13 @@ struct BoardingAdviceView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if let walk {
+                    Label(walkText(walk), systemImage: "figure.walk")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("exitWalk")
+                }
                 if let headline = outageHeadline(for: recommended.exit) {
                     VStack(alignment: .leading, spacing: 2) {
                         Label(headline,
@@ -90,6 +99,16 @@ struct BoardingAdviceView: View {
             return remark.headline ?? "\(exit.kind.displayName) reported out of order"
         }
         return nil
+    }
+
+    /// "About 1 min from the doors off the platform by the stairs. From the middle of the train: 2 min."
+    private func walkText(_ walk: ExitWalk) -> String {
+        let way = (advice.recommended?.exit.kind ?? .stairs).displayName.lowercased()
+        var text = "About \(walk.minutes) min from the doors off the platform by the \(way), at your pace."
+        if walk.savedAgainstMiddle >= 30 {
+            text += " From the middle of the train: \(max(1, Int((walk.fromMiddle / 60).rounded()))) min."
+        }
+        return text
     }
 
     private func explanation(for option: BoardingOption) -> String {

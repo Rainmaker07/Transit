@@ -24,7 +24,9 @@ struct JourneyDetailView: View {
     var body: some View {
         let advice = BoardingAdvisor.advice(for: journey, database: exitStore.database)
         let tight = Dictionary(
-            ChangeCheck.tightChanges(in: journey, speed: walking.speed).map { ($0.nextLegIndex, $0) },
+            ChangeCheck.tightChanges(in: journey, speed: walking.speed,
+                                     platformTime: PlatformWalk.platformTimes(advice, in: journey, speed: walking.speed))
+                .map { ($0.nextLegIndex, $0) },
             uniquingKeysWith: { first, _ in first }
         )
         ScrollView {
@@ -73,7 +75,9 @@ struct JourneyDetailView: View {
                                 if let legAdvice = advice[index] {
                                     BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name,
                                                        remarks: journey.legs.dropFirst(index).prefix(3).flatMap { $0.remarks ?? [] },
-                                                       facilities: lifts.facilities(for: legAdvice.platform))
+                                                       facilities: lifts.facilities(for: legAdvice.platform),
+                                                       walk: PlatformWalk.walk(for: legAdvice, product: leg.line?.product,
+                                                                               speed: walking.speed))
                                         .task(id: legAdvice.platform.id) { await lifts.load(legAdvice.platform) }
                                 } else if leg.isTransit, leg.line?.product?.hasPlatformPositions == true {
                                     NavigationLink {

@@ -209,7 +209,10 @@ public struct TightChange: Hashable, Sendable {
 public enum ChangeCheck {
     /// Changes where the walk at `speed`, plus `buffer` minutes, takes longer than the timetable
     /// allows. A change on the same platform with no walk only counts the buffer.
-    public static func tightChanges(in journey: Journey, speed: WalkingSpeed, buffer: Int = 0) -> [TightChange] {
+    /// - Parameter platformTime: seconds from the doors to the exit after a ride, by its leg index
+    ///   (see `PlatformWalk.platformTimes`), added to the walk of the change that follows.
+    public static func tightChanges(in journey: Journey, speed: WalkingSpeed, buffer: Int = 0,
+                                    platformTime: [Int: TimeInterval] = [:]) -> [TightChange] {
         var result: [TightChange] = []
         let legs = journey.legs
         var lastRide: Int?
@@ -220,7 +223,7 @@ public enum ChangeCheck {
                    let arrived = legs[previous].arrival ?? legs[previous].plannedArrival,
                    let leaves = leg.departure ?? leg.plannedDeparture {
                     let available = leaves.timeIntervalSince(arrived)
-                    let needed = speed.duration(forMeters: walked) + Double(buffer * 60)
+                    let needed = speed.duration(forMeters: walked) + Double(buffer * 60) + (platformTime[previous] ?? 0)
                     if needed > available + 15 {
                         result.append(TightChange(nextLegIndex: index, available: available, needed: needed,
                                                   station: leg.origin.name))

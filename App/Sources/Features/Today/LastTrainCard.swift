@@ -66,7 +66,8 @@ struct LastTrainCard: View {
         }
         guard let response = try? await client.journeys(from: from, to: home, results: 8,
                                                         excluding: vbbOnly ? [.express] : [],
-                                                        walkingSpeed: walking.speed) else { return }
+                                                        walkingSpeed: walking.speed,
+                                                        maxWalkToStop: walking.maxWalkToStop) else { return }
         found = LastTrain.find(in: response.journeys)
         await scheduleReminder()
     }

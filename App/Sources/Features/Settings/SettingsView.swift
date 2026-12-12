@@ -59,6 +59,16 @@ struct SettingsView: View {
                         Label("Widgets and lock screen", systemImage: "rectangle.3.group")
                     }
                     .accessibilityIdentifier("glanceLink")
+                    NavigationLink {
+                        PushSettingsView()
+                    } label: {
+                        LabeledContent {
+                            Text(PushStore.shared.enabled ? PushStore.shared.isActive ? "On" : "Set up" : "Off")
+                        } label: {
+                            Label("Push notifications", systemImage: "bell.badge")
+                        }
+                    }
+                    .accessibilityIdentifier("pushLink")
                 } header: {
                     Text("Live trips")
                 } footer: {
@@ -71,7 +81,13 @@ struct SettingsView: View {
                     NavigationLink {
                         ExitsView()
                     } label: {
-                        Label("Exits by platform", systemImage: "figure.walk.departure")
+                        LabeledContent {
+                            if !exits.fixSuggestions.isEmpty {
+                                Text("\(exits.fixSuggestions.count) to fix").foregroundStyle(.green)
+                            }
+                        } label: {
+                            Label("Exits by platform", systemImage: "figure.walk.departure")
+                        }
                     }
                     .accessibilityIdentifier("exitsLink")
                     NavigationLink {
@@ -172,10 +188,18 @@ struct SettingsView: View {
                 Label("Set it from a walk I timed", systemImage: "stopwatch")
             }
             .accessibilityIdentifier("calibrateWalk")
+            Picker(selection: $walking.maxWalkToStop) {
+                ForEach(WalkingStore.maxWalkChoices, id: \.self) { metres in
+                    Text(WalkingStore.label(metres: metres)).tag(metres)
+                }
+            } label: {
+                Label("Walk to the first stop", systemImage: "figure.walk")
+            }
+            .accessibilityIdentifier("maxWalkPicker")
         } header: {
             Text("Walking")
         } footer: {
-            Text("Walks and changes in connections are timed at your speed. Open a walk in a connection and enter how long it took you, and Flink works your pace out.")
+            Text("Walks and changes in connections are timed at your speed. Open a walk in a connection and enter how long it took you, and Flink works your pace out. When an address has no stop close by, Flink walks you to the nearest stop up to the distance you choose.")
         }
     }
 

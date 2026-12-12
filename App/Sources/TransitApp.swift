@@ -3,6 +3,7 @@ import TransitKit
 
 @main
 struct TransitApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var exitStore = ExitStore()
     @State private var location = LocationProvider()
     @State private var recents = RecentPlaces()
@@ -12,6 +13,7 @@ struct TransitApp: App {
     @State private var commute = CommuteStore.shared
     @State private var liveTrip = LiveTripStore.shared
     @State private var lifts = LiftStatusStore()
+    @State private var push = PushStore.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var saved = SavedPlaces()
     @State private var router = AppRouter()
@@ -28,6 +30,7 @@ struct TransitApp: App {
                 .environment(commute)
                 .environment(liveTrip)
                 .environment(lifts)
+                .environment(push)
                 .environment(saved)
                 .environment(router)
                 // A reinstall moves the expiry date, so the reminder is re-scheduled at each launch.

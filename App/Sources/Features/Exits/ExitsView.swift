@@ -30,6 +30,7 @@ struct ExitsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            OSMFixSuggestions()
             if let error = store.loadError {
                 Text(error).foregroundStyle(.red)
             }

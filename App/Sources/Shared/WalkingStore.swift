@@ -14,12 +14,32 @@ final class WalkingStore {
 
     private static let key = "walkingSpeed"
 
+    /// How far the user will walk to the first stop, or from the last, when an address has no stop
+    /// close by. In metres.
+    var maxWalkToStop: Int {
+        didSet { UserDefaults.standard.set(maxWalkToStop, forKey: Self.maxWalkKey) }
+    }
+
+    static let maxWalkKey = "maxWalkToStop"
+    static let maxWalkChoices = [500, 1000, 2000, 3000]
+
+    nonisolated static var savedMaxWalk: Int {
+        let value = UserDefaults.standard.integer(forKey: "maxWalkToStop")
+        return value > 0 ? value : 2000
+    }
+
+    /// "500 m", "1 km".
+    static func label(metres: Int) -> String {
+        metres >= 1000 ? (metres % 1000 == 0 ? "\(metres / 1000) km" : String(format: "%.1f km", Double(metres) / 1000)) : "\(metres) m"
+    }
+
     /// The saved speed, for work done outside the views (background checks).
     nonisolated static var savedSpeed: WalkingSpeed {
         UserDefaults.standard.data(forKey: "walkingSpeed").flatMap { try? JSONDecoder().decode(WalkingSpeed.self, from: $0) } ?? .normal
     }
 
     init() {
+        maxWalkToStop = Self.savedMaxWalk
         if let data = UserDefaults.standard.data(forKey: Self.key),
            let saved = try? JSONDecoder().decode(WalkingSpeed.self, from: data) {
             speed = saved

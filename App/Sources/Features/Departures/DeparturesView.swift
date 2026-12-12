@@ -54,13 +54,14 @@ struct DeparturesView: View {
             .refreshable { await loadNearby() }
             .onAppear { location.request() }
             .task(id: location.coordinate) { await loadNearby() }
+            .task { await recents.fillMissingLines(client: client) }
         }
     }
 
     private func loadNearby() async {
         guard let coordinate = location.coordinate else { return }
         do {
-            nearby = try await client.nearbyStops(near: coordinate, results: 12, maxDistance: 800)
+            nearby = try await client.nearbyStops(near: coordinate, results: 12, maxDistance: 800, withLines: true)
             nearbyError = nearby.isEmpty ? "No stops within 800 m." : nil
         } catch {
             nearbyError = error.localizedDescription

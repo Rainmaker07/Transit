@@ -161,6 +161,12 @@ private struct ExitPicker: View {
     }
 
     private func choose(_ exit: PlatformExit) {
+        if let platformId = leg.platformId, exit.id != leg.exitId, let platform = exits.platform(id: platformId) {
+            let advised = platform.exits.first { $0.id == leg.exitId }
+            let onward = leg.preferenceKey.flatMap { $0.split(separator: "|", maxSplits: 1).last.map(String.init) } ?? "end"
+            exits.recordCorrection(platformId: platformId,
+                                   notes: [OSMFix.preferenceNote(chosen: exit, advised: advised, onward: onward)])
+        }
         store.setExit(exit, section: leg.option(for: exit)?.section, tripId: trip.id, legIndex: legIndex)
         if let key = leg.preferenceKey {
             exits.setPreferredExit(exit.id, for: key)

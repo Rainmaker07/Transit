@@ -48,6 +48,12 @@ jobs:
       - name: Platform exit importer tests
         run: python3 -m unittest discover -s scripts/exits -v
 
+      - name: Network map importer tests
+        run: python3 -m unittest discover -s scripts/network -v
+
+      - name: Push server tests
+        run: python3 -m unittest discover -s server -v
+
       - name: Refresh platform exits from OpenStreetMap and Deutsche Bahn
         # Rebuilt when older than a week or when the importer changed. If the download fails,
         # the committed data is kept and the build goes on.
@@ -59,15 +65,22 @@ jobs:
             || echo "::warning::The platform exit import failed; the app keeps the committed exit data."
           ls -la App/Resources/platform_exits.json
 
+      - name: Refresh the offline network map from OpenStreetMap
+        # Rebuilt when older than 30 days or when the importer changed; kept as committed if the download fails.
+        run: |
+          python3 scripts/network/import_network.py ${{ inputs.refresh_exits && '--force' || '' }} \
+            || echo "::warning::The network map import failed; the app keeps the committed network data."
+          ls -la App/Resources/network.json
+
       - name: Generate Xcode project
         run: xcodegen generate
 
       - name: Keep the committed Xcode project and exit data up to date
         if: github.event_name != 'pull_request'
         run: |
-          git add -A Transit.xcodeproj App/Resources/platform_exits.json
+          git add -A Transit.xcodeproj App/Resources/platform_exits.json App/Resources/network.json
           if git diff --cached --quiet; then
-            echo "Transit.xcodeproj and platform_exits.json are up to date."
+            echo "Transit.xcodeproj and the bundled data are up to date."
           else
             git -c user.name="transit-ci" -c user.email="transit-ci@users.noreply.github.com" \
               commit -m "Update generated files: $(git diff --cached --name-only | tr '\n' ' ')"

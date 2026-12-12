@@ -24,6 +24,7 @@ struct NetworkMapView: View {
     @State private var status: String?
     /// Whether the map was centred on the user since the tab was last opened.
     @State private var centredOnUser = false
+    @State private var showingOffline = false
 
     /// Below this span, stops and vehicles are shown; above it, the map is too crowded.
     private let detailSpan = 0.08
@@ -77,8 +78,15 @@ struct NetworkMapView: View {
             .task(id: RegionKey(region)) { await refreshLoop() }
             .safeAreaInset(edge: .bottom) { bottomCard }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showingOffline = true } label: {
+                        Label("Offline map", systemImage: "point.3.connected.trianglepath.dotted")
+                    }
+                    .accessibilityIdentifier("offlineMapButton")
+                }
                 ToolbarItem(placement: .topBarTrailing) { filterMenu }
             }
+            .fullScreenCover(isPresented: $showingOffline) { OfflineNetworkView() }
             .navigationTitle("Explore")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item: $selectedStop) { StationDeparturesView(stop: $0) }

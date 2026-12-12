@@ -18,6 +18,43 @@ final class ExitStore {
     private(set) var preferences: [String: String] = [:]
     private let preferencesKey = "exitPreferences"
 
+    /// Corrections the user made, by platform id, to suggest fixes to OpenStreetMap.
+    private(set) var corrections: [String: ExitCorrections] = [:]
+    private let correctionsKey = "exitCorrections"
+
+    /// Platforms from OpenStreetMap the user corrected several times, with what they found.
+    var fixSuggestions: [(platform: PlatformExitInfo, corrections: ExitCorrections)] {
+        corrections.values
+            .filter(\.isWorthSuggesting)
+            .sorted { $0.lastAt > $1.lastAt }
+            .compactMap { correction in
+                guard let original = bundled.first(where: { $0.id == correction.platformId }),
+                      OSMFix.isFromOpenStreetMap(original) else { return nil }
+                return (original, correction)
+            }
+    }
+
+    /// Counts a correction of a platform.
+    func recordCorrection(platformId: String, notes: [String]) {
+        guard bundled.contains(where: { $0.id == platformId }) else { return }
+        var entry = corrections[platformId] ?? ExitCorrections(platformId: platformId)
+        entry.add(notes)
+        corrections[platformId] = entry
+        persistCorrections()
+    }
+
+    /// The user sent the note, or doesn't want to.
+    func markFixHandled(platformId: String) {
+        corrections[platformId]?.handled = true
+        persistCorrections()
+    }
+
+    private func persistCorrections() {
+        if let data = try? JSONEncoder().encode(corrections) {
+            UserDefaults.standard.set(data, forKey: correctionsKey)
+        }
+    }
+
     var database: ExitDatabase {
         var database = ExitDatabase(platforms: all, attribution: attribution)
         database.preferences = preferences
@@ -50,6 +87,10 @@ final class ExitStore {
             userEntries = entries
         }
         preferences = UserDefaults.standard.dictionary(forKey: preferencesKey) as? [String: String] ?? [:]
+        if let data = UserDefaults.standard.data(forKey: correctionsKey),
+           let saved = try? JSONDecoder().decode([String: ExitCorrections].self, from: data) {
+            corrections = saved
+        }
     }
 
     /// Remembers the exit to recommend next time for this platform and onward direction.
@@ -65,6 +106,10 @@ final class ExitStore {
     func save(_ info: PlatformExitInfo) {
         var info = info
         info.userContributed = true
+        if let original = bundled.first(where: { $0.id == info.id }) {
+            let notes = OSMFix.differences(original: original, corrected: info)
+            if !notes.isEmpty { recordCorrection(platformId: info.id, notes: notes) }
+        }
         if let index = userEntries.firstIndex(where: { $0.id == info.id }) {
             userEntries[index] = info
         } else {

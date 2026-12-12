@@ -97,6 +97,7 @@ struct PlaceSearchView: View {
             }
             .task(id: query) { await search() }
             .task(id: location.coordinate == nil) { await loadNearby() }
+            .task { await recents.fillMissingLines(client: client) }
             .onChange(of: location.coordinate) { _, coordinate in
                 if waitingForLocation, let coordinate { choose(.currentLocation(coordinate)) }
             }

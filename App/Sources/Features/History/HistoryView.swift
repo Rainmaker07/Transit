@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import TransitKit
 
 /// The connections the user checked off, with statistics: how often, which modes, which lines.
@@ -28,6 +29,23 @@ struct HistoryView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    if !store.trips.isEmpty {
+                        Menu {
+                            ShareLink(item: HistoryFile(trips: store.trips, format: .csv),
+                                      preview: SharePreview("Flink trips (spreadsheet)")) {
+                                Label("Spreadsheet (CSV)", systemImage: "tablecells")
+                            }
+                            ShareLink(item: HistoryFile(trips: store.trips, format: .json),
+                                      preview: SharePreview("Flink trips (JSON)")) {
+                                Label("Data (JSON)", systemImage: "curlybraces")
+                            }
+                        } label: {
+                            Label("Export", systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityIdentifier("exportHistory")
+                    }
+                }
             }
         }
     }
@@ -40,6 +58,10 @@ struct HistoryView: View {
                     StatTile(value: "\(stats.rides)", label: stats.rides == 1 ? "ride" : "rides", icon: "tram.fill", tint: .blue)
                     StatTile(value: hours(stats.timeOnBoard), label: "on board", icon: "clock.fill", tint: .orange)
                     StatTile(value: "\(stats.tripsThisMonth)", label: "this month", icon: "calendar", tint: .purple)
+                    let carbon = CarbonSavings.total(store.trips)
+                    StatTile(value: kilometres(carbon.kilometres), label: "by public transport", icon: "point.topleft.down.to.point.bottomright.curvepath.fill", tint: .teal)
+                    StatTile(value: kilograms(carbon.savedKg), label: "CO₂ saved against driving", icon: "leaf.fill", tint: .green)
+                        .accessibilityIdentifier("co2Saved")
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
@@ -66,6 +88,60 @@ struct HistoryView: View {
                         }
                     }
                 }
+            }
+
+            let usual = store.usual
+            if !usual.isEmpty {
+                Section {
+                    ForEach(usual.prefix(5)) { trip in
+                        HStack(spacing: 10) {
+                            LineBadge(line: Line(name: trip.lineName, product: trip.product), compact: true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(trip.origin) → \(trip.destination)").font(.subheadline)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("\(TripHistory.dayPattern(trip.weekdays, calendar: .current)) at \(trip.time)")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text(times(trip.count)).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                } header: {
+                    Text("Your usual trips")
+                } footer: {
+                    Text("Today shows the next one with its live delay, around its usual time.")
+                }
+                .accessibilityIdentifier("usualTrips")
+            }
+
+            let reliability = LineReliability.of(store.trips)
+            if !reliability.isEmpty {
+                Section {
+                    ForEach(reliability) { line in
+                        HStack(spacing: 10) {
+                            LineBadge(line: Line(name: line.lineName, product: line.product), compact: true)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(line.summary).font(.subheadline)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                GeometryReader { geometry in
+                                    ZStack(alignment: .leading) {
+                                        Capsule().fill(Color.secondary.opacity(0.2))
+                                        Capsule().fill(reliabilityColor(line.onTimeShare))
+                                            .frame(width: max(6, geometry.size.width * line.onTimeShare))
+                                    }
+                                }
+                                .frame(height: 6)
+                            }
+                            Text("\(line.rides) rides").font(.caption).foregroundStyle(.secondary).fixedSize()
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                } header: {
+                    Text("Reliability on your trips")
+                } footer: {
+                    Text("From the delays of the rides you took. A ride counts as late from 3 minutes. Delays are kept from when you tick a trip and while Flink follows it.")
+                }
+                .accessibilityIdentifier("reliability")
             }
 
             Section("Top connections") {
@@ -137,6 +213,18 @@ struct HistoryView: View {
         return result
     }
 
+    private func reliabilityColor(_ share: Double) -> Color {
+        share >= 0.9 ? .green : share >= 0.7 ? .orange : .red
+    }
+
+    private func kilometres(_ km: Double) -> String {
+        km < 10 ? String(format: "%.1f km", km) : "\(Int(km.rounded())) km"
+    }
+
+    private func kilograms(_ kg: Double) -> String {
+        kg < 1 ? "\(Int((kg * 1000).rounded())) g" : kg < 10 ? String(format: "%.1f kg", kg) : "\(Int(kg.rounded())) kg"
+    }
+
     private func times(_ count: Int) -> String { count == 1 ? "1×" : "\(count)×" }
 
     private func hours(_ interval: TimeInterval) -> String {
@@ -200,5 +288,25 @@ struct TakenTripRow: View {
             Text(trip.routeName).font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// The history as a file to share: a spreadsheet or the full data.
+struct HistoryFile: Transferable {
+    enum Kind { case csv, json }
+    let trips: [TakenTrip]
+    let format: Kind
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { file in
+            Data(HistoryExport.csv(file.trips).utf8)
+        }
+        .exportingCondition { $0.format == .csv }
+        .suggestedFileName("Flink trips.csv")
+        DataRepresentation(exportedContentType: .json) { file in
+            HistoryExport.json(file.trips)
+        }
+        .exportingCondition { $0.format == .json }
+        .suggestedFileName("Flink trips.json")
     }
 }
