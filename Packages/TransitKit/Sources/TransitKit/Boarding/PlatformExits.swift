@@ -266,6 +266,8 @@ enum NameMatch {
     static func normalize(_ name: String) -> String {
         var s = name.lowercased()
         if let paren = s.range(of: "(") { s = String(s[..<paren.lowerBound]) }
+        // Bus stop points: "Rathaus Steglitz [Schloßstr.]".
+        if let bracket = s.range(of: "[") { s = String(s[..<bracket.lowerBound]) }
         s = s.trimmingCharacters(in: .whitespaces)
         for prefix in ["s+u ", "s ", "u "] where s.hasPrefix(prefix) {
             s.removeFirst(prefix.count)

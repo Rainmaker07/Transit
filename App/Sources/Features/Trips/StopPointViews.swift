@@ -1,0 +1,110 @@
+import MapKit
+import SwiftUI
+import TransitKit
+
+/// The bus and tram stopping points bundled with the app.
+enum StopPositions {
+    static let index: StopPositionIndex = {
+        guard let url = Bundle.main.url(forResource: "stop_positions", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let index = try? StopPositionIndex.load(from: data) else { return StopPositionIndex(positions: []) }
+        return index
+    }()
+}
+
+/// "Board at Stop B · Schloßstr." under a bus or tram ride.
+struct StopPointLabel: View {
+    let advice: StopPointAdvice
+    let line: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "signpost.right.fill").foregroundStyle(.blue)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(advice.summary.isEmpty ? "Board at the \(line) stop" : "Board at \(advice.summary)")
+                    .font(.caption.weight(.bold))
+                if advice.others > 0 {
+                    Text("This stop has \(advice.others + 1) stopping points; the \(line) leaves from this one.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button {
+                StopChangeCard.openWalkingDirections(to: advice.position.coordinate, name: advice.position.title)
+            } label: {
+                Image(systemName: "map")
+            }
+            .font(.caption)
+            .accessibilityLabel("Show in Maps")
+        }
+        .accessibilityIdentifier("stopPointLabel")
+    }
+}
+
+/// Getting to a bus or tram that leaves from a different spot: which stopping point, how far, which
+/// way, on a small map from where the last ride ends.
+struct StopChangeCard: View {
+    let change: StopChange
+    let speed: WalkingSpeed
+
+    private var minutes: Int { max(1, Int((speed.duration(forMeters: change.metres * 1.3) / 60).rounded())) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                Text(headline).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "figure.walk.motion").foregroundStyle(.blue)
+            }
+            .font(.caption.weight(.bold))
+            Map(initialPosition: .rect(rect), interactionModes: []) {
+                Annotation("", coordinate: change.from.cl) {
+                    Circle().fill(.gray).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2))
+                }
+                Annotation(change.to.position.label ?? change.line, coordinate: change.to.position.coordinate.cl) {
+                    Text(change.to.position.label ?? change.line)
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Color.blue, in: RoundedRectangle(cornerRadius: 5))
+                }
+                MapPolyline(coordinates: [change.from.cl, change.to.position.coordinate.cl])
+                    .stroke(.blue, style: StrokeStyle(lineWidth: 3, dash: [4, 4]))
+            }
+            .mapStyle(.standard(pointsOfInterest: .excludingAll))
+            .frame(height: 130)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .allowsHitTesting(false)
+            Button {
+                Self.openWalkingDirections(to: change.to.position.coordinate, name: "\(change.line) · \(change.to.position.title)")
+            } label: {
+                Label("Walking directions", systemImage: "arrow.triangle.turn.up.right.circle")
+            }
+            .font(.caption.weight(.semibold))
+        }
+        .padding(10)
+        .background(.background.opacity(0.75), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityIdentifier("stopChange")
+    }
+
+    /// "Walk about 2 min (150 m) north-east to Stop B · Schloßstr. for the 186."
+    private var headline: String {
+        let place = change.to.summary.isEmpty ? "the stop" : change.to.summary
+        return "Walk about \(minutes) min (\(Int((change.metres / 10).rounded()) * 10) m) \(change.direction) to \(place) for the \(change.line)."
+    }
+
+    private var rect: MKMapRect {
+        let a = MKMapPoint(change.from.cl), b = MKMapPoint(change.to.position.coordinate.cl)
+        let rect = MKMapRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y))
+        let pad = max(rect.width, rect.height) * 0.6 + 200
+        return rect.insetBy(dx: -pad, dy: -pad)
+    }
+
+    static func openWalkingDirections(to coordinate: Coordinate, name: String) {
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: coordinate.cl))
+        item.name = name
+        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
+    }
+}

@@ -220,3 +220,81 @@ final class NetworkAndPushTests: XCTestCase {
         XCTAssertTrue(BVGError.noStopNear("X", metres: 3000).errorDescription!.contains("within 3 km"))
     }
 }
+
+final class StopPointTests: XCTestCase {
+    private let index = StopPositionIndex(positions: [
+        StopPosition(name: "Hermannplatz", coordinate: Coordinate(latitude: 52.4870, longitude: 13.4240), label: "A",
+                     lines: ["M41": ["Karl-Marx-Str./Werbellinstr."], "171": ["Sonnenallee"]]),
+        StopPosition(name: "Hermannplatz", coordinate: Coordinate(latitude: 52.4868, longitude: 13.4252), label: "B",
+                     lines: ["M41": ["Kottbusser Tor"]], tramLines: []),
+        StopPosition(name: "Rathaus Steglitz", coordinate: Coordinate(latitude: 52.4565, longitude: 13.3210), label: "3",
+                     lines: ["186": ["Kieler Str."]]),
+        StopPosition(name: "Rathaus Steglitz", coordinate: Coordinate(latitude: 52.4560, longitude: 13.3220), label: "4",
+                     lines: ["186": ["Carmerplatz"]]),
+    ])
+
+    private func place(_ name: String, _ lat: Double, _ lon: Double) -> Place {
+        Place(kind: .stop, id: name, name: name, coordinate: Coordinate(latitude: lat, longitude: lon))
+    }
+
+    func testBoardingPointByNextStop() {
+        let origin = place("U Hermannplatz", 52.4869, 13.4245)
+        let next = place("Kottbusser Tor", 52.499, 13.418)
+        let leg = Leg(origin: origin, destination: next, line: Line(name: "M41", product: .bus),
+                      stopovers: [Stopover(stop: origin), Stopover(stop: next)])
+        let point = index.boarding(for: leg)
+        XCTAssertEqual(point?.position.label, "B")
+        XCTAssertEqual(point?.others, 1)
+        XCTAssertEqual(point?.summary, "Stop B")
+        // The U-Bahn has platforms, not stopping points.
+        XCTAssertNil(index.boarding(for: Leg(origin: origin, destination: next, line: Line(name: "U8", product: .subway))))
+    }
+
+    func testStreetInBracketsAndArrivalPoint() {
+        XCTAssertEqual(StopPositionIndex.street(in: "S+U Rathaus Steglitz [Schloßstr.]"), "Schloßstr.")
+        XCTAssertNil(StopPositionIndex.street(in: "U Hermannplatz"))
+        let before = place("Carmerplatz", 52.452, 13.325)
+        let steglitz = place("S+U Rathaus Steglitz [Schloßstr.]", 52.4563, 13.3215)
+        let leg = Leg(origin: before, destination: steglitz, line: Line(name: "186", product: .bus),
+                      stopovers: [Stopover(stop: before), Stopover(stop: steglitz)])
+        // The point towards Carmerplatz is the other direction.
+        XCTAssertEqual(index.alighting(for: leg)?.position.label, "3")
+        XCTAssertEqual(index.alighting(for: leg)?.summary, "Stop 3 · Schloßstr.")
+    }
+
+    func testChangeToADifferentStopPoint() {
+        let a = place("Somewhere", 52.48, 13.43)
+        let hermann = place("U Hermannplatz", 52.4869, 13.4245)
+        let next = place("Kottbusser Tor", 52.499, 13.418)
+        let journey = Journey(legs: [
+            Leg(origin: a, destination: hermann, departure: .now, arrival: .now.addingTimeInterval(300),
+                line: Line(name: "U7", product: .subway)),
+            Leg(origin: hermann, destination: next, departure: .now.addingTimeInterval(600), arrival: .now.addingTimeInterval(1200),
+                line: Line(name: "M41", product: .bus), stopovers: [Stopover(stop: hermann), Stopover(stop: next)]),
+        ])
+        let changes = StopChange.changes(in: journey, index: index)
+        let change = changes[1]
+        XCTAssertNotNil(change)
+        XCTAssertEqual(change?.to.position.label, "B")
+        XCTAssertEqual(change?.direction, "east")
+        XCTAssertGreaterThan(change!.metres, 25)
+    }
+
+    func testStopoverDelayAndOccupancy() throws {
+        let json = """
+        {"stop":{"type":"stop","id":"1","name":"Kieler Str."},"arrival":"2026-12-12T21:41:00+01:00",
+         "plannedArrival":"2026-12-12T21:39:00+01:00","arrivalDelay":120,"departureDelay":null,"loadFactor":"high"}
+        """
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let stopover = try decoder.decode(Stopover.self, from: Data(json.utf8))
+        XCTAssertEqual(stopover.delay, 120)
+        XCTAssertEqual(Occupancy(loadFactor: stopover.loadFactor), .high)
+        XCTAssertEqual(Occupancy(loadFactor: "low-to-medium")?.label, "Seats free")
+        XCTAssertNil(Occupancy(loadFactor: nil))
+        var leg = Leg(origin: stopover.stop, destination: stopover.stop, line: Line(name: "186", product: .bus),
+                      stopovers: [stopover, stopover])
+        leg.loadFactor = "low-to-medium"
+        XCTAssertEqual(leg.occupancy, .high)
+    }
+}

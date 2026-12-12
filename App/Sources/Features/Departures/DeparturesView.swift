@@ -124,6 +124,10 @@ struct StationDeparturesView: View {
                                 lines: departures.compactMap(\.line),
                                 title: "Disruptions here")
 
+                if kind == .busTram {
+                    StopPointsPanel(points: StopPositions.index.points(at: stop))
+                }
+
                 if let kind {
                     TimelineView(.periodic(from: .now, by: 30)) { context in
                         DepartureBoard(
@@ -265,5 +269,67 @@ struct TripDetailView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+}
+
+/// The stopping points of a bus or tram stop with several: their signs and which lines leave from
+/// each, towards which next stop.
+struct StopPointsPanel: View {
+    let points: [StopPosition]
+    @State private var expanded = false
+
+    var body: some View {
+        if points.count > 1 {
+            DisclosureGroup(isExpanded: $expanded) {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(sorted) { point in
+                        HStack(alignment: .top, spacing: 10) {
+                            Text(point.label ?? "·")
+                                .font(.subheadline.weight(.heavy))
+                                .frame(minWidth: 28, minHeight: 28)
+                                .background(Color.blue.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
+                            VStack(alignment: .leading, spacing: 3) {
+                                ForEach(point.lines.keys.sorted(by: lineOrder), id: \.self) { line in
+                                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                        LineBadge(line: Line(name: line, product: point.product(of: line)), compact: true)
+                                        Text(towards(point.lines[line] ?? []))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                            Spacer(minLength: 0)
+                            Button {
+                                StopChangeCard.openWalkingDirections(to: point.coordinate, name: point.title)
+                            } label: {
+                                Image(systemName: "map")
+                            }
+                            .accessibilityLabel("Show \(point.title) in Maps")
+                        }
+                    }
+                }
+                .padding(.top, 8)
+            } label: {
+                Label("\(points.count) stopping points", systemImage: "signpost.right.and.left.fill")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .padding(14)
+            .glassPanel(cornerRadius: 22)
+            .accessibilityIdentifier("stopPointsPanel")
+        }
+    }
+
+    private var sorted: [StopPosition] {
+        points.sorted { ($0.label ?? "~") < ($1.label ?? "~") }
+    }
+
+    private func towards(_ next: [String]) -> String {
+        next.isEmpty ? "Last stop" : "next: " + next.joined(separator: " / ")
+    }
+
+    private func lineOrder(_ a: String, _ b: String) -> Bool {
+        let na = Int(a.filter(\.isNumber)) ?? 0, nb = Int(b.filter(\.isNumber)) ?? 0
+        return na != nb ? na < nb : a < b
     }
 }

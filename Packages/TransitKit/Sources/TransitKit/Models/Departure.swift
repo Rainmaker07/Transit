@@ -14,6 +14,8 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
     public var cancelled: Bool
     /// Notes on the run, including disruptions; only when asked for.
     public var remarks: [Remark]?
+    /// How full the vehicle is expected to be, when the timetable says.
+    public var loadFactor: String?
 
     public var id: String { "\(tripId)@\(plannedWhen?.timeIntervalSince1970 ?? 0)" }
     public var bestTime: Date? { when ?? plannedWhen }
@@ -23,6 +25,7 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case tripId, stop, when, plannedWhen, delay, platform, plannedPlatform, direction, line, cancelled, remarks
+        case loadFactor
     }
 
     public init(
@@ -58,6 +61,7 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
         line = try c.decodeIfPresent(Line.self, forKey: .line)
         cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
         remarks = try? c.decodeIfPresent([Remark].self, forKey: .remarks)
+        loadFactor = try? c.decodeIfPresent(String.self, forKey: .loadFactor)
     }
 }
 

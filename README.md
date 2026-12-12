@@ -21,6 +21,9 @@ A native iOS app (SwiftUI, iOS 17+) for public transport in Berlin.
 - **Learns from your trips**: your usual connections show on Today around the usual time with their live delay; the history shows how reliable each line was on your rides, the kilometres you travelled and the CO₂ saved against driving, and exports as CSV or JSON.
 - **Fix OpenStreetMap**: correct a platform's exits three times and Flink offers a ready note for mappers at that station.
 - **Offline network map** (Explore › Offline map): S-Bahn, U-Bahn and trams drawn from OpenStreetMap data bundled in the app, with your position; works without a connection.
+- **Bus and tram stopping points**: at stops with several stopping points, a ride says which one it leaves from ("Board at Stop B · Schloßstr."), a change onto a bus or tram shows the walk to its stopping point on a small map with the direction and walking directions, and bus boards list each stopping point with its lines and next stops. From OpenStreetMap (signs as `local_ref`).
+- **Every stop on the way** with its timetable time in a column and the live delay next to it; cancelled stops are struck through.
+- **Occupancy**: how full a bus or train is expected to be, on rides, stops and departure boards, wherever the timetable gives it.
 - **Walking limit** (Settings › Walking): how far Flink walks you to the first stop when an address has no stop close by (500 m to 3 km).
 - **Push notifications, ready for a paid account** (Settings › Live trips › Push notifications): with your own push server (`server/`), delays and cancellations arrive on time even when Flink hasn't run.
 - **Settings**: app version, install expiry, the "VBB ticket only" switch (also in Routes › Options), **Exits by platform**, and **Credits** for the data sources (VBB/BVG via transport.rest, © OpenStreetMap contributors, Deutsche Bahn when used, Apple Maps). Trips use the exit data to tell you whether to board at the **front, middle or back** of the train, so that the exit you want is right at your door when you get off.
@@ -41,6 +44,10 @@ App/Sources                 SwiftUI app
 Widgets                     widget extension: Departures and Connection widgets, the trip's Live Activity
 Glance                      views shared by the app and the widgets
 App/Resources/platform_exits.json   bundled platform exit layouts
+App/Resources/network.json          S-Bahn, U-Bahn and tram network for the offline map
+App/Resources/stop_positions.json   bus and tram stopping points with their signs
+scripts/network             importers for the two files above (OpenStreetMap)
+server                      optional push server for a paid Apple developer account
 Packages/TransitKit         API client, models and boarding logic (plain Swift, unit tested)
 UITests                     UI tests that walk through every screen and save screenshots
 .github/workflows/ios.yml   CI on GitHub's macOS runners

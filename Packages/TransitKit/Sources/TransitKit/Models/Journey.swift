@@ -9,11 +9,21 @@ public struct Stopover: Decodable, Hashable, Sendable {
     public var arrivalPlatform: String?
     public var departurePlatform: String?
     public var cancelled: Bool
+    /// Seconds late at this stop, from the live data; nil without it.
+    public var arrivalDelay: Int?
+    public var departureDelay: Int?
+    /// How full the vehicle is expected to be from this stop, when the timetable says.
+    public var loadFactor: String?
 
     public var bestTime: Date? { departure ?? arrival ?? plannedDeparture ?? plannedArrival }
+    public var plannedTime: Date? { plannedDeparture ?? plannedArrival ?? departure ?? arrival }
+
+    /// Seconds late here, from the live data; nil without it.
+    public var delay: Int? { departureDelay ?? arrivalDelay }
 
     private enum CodingKeys: String, CodingKey {
         case stop, arrival, plannedArrival, departure, plannedDeparture, arrivalPlatform, departurePlatform, cancelled
+        case arrivalDelay, departureDelay, loadFactor
     }
 
     public init(stop: Place, arrival: Date? = nil, departure: Date? = nil) {
@@ -35,6 +45,9 @@ public struct Stopover: Decodable, Hashable, Sendable {
         arrivalPlatform = try c.decodeIfPresent(String.self, forKey: .arrivalPlatform)
         departurePlatform = try c.decodeIfPresent(String.self, forKey: .departurePlatform)
         cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
+        arrivalDelay = try? c.decodeIfPresent(Int.self, forKey: .arrivalDelay)
+        departureDelay = try? c.decodeIfPresent(Int.self, forKey: .departureDelay)
+        loadFactor = try? c.decodeIfPresent(String.self, forKey: .loadFactor)
     }
 }
 
@@ -67,6 +80,9 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
     public var alternatives: [Departure]?
     /// Notes on the ride: disruptions ("warning"), hints and status messages.
     public var remarks: [Remark]?
+    /// How full the vehicle is expected to be, when the timetable says: "low-to-medium", "high",
+    /// "very-high" or "exceptionally-high".
+    public var loadFactor: String?
 
     public struct Cycle: Codable, Hashable, Sendable {
         /// Shortest and longest gap between runs, in seconds.
@@ -91,6 +107,7 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         case arrival, plannedArrival, arrivalDelay
         case departurePlatform, plannedDeparturePlatform, arrivalPlatform, plannedArrivalPlatform
         case line, direction, walking, distance, tripId, id, stopovers, polyline, cancelled, cycle, alternatives, remarks
+        case loadFactor
     }
 
     public init(
@@ -142,6 +159,7 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         cycle = try? c.decodeIfPresent(Cycle.self, forKey: .cycle)
         alternatives = try? c.decodeIfPresent([Departure].self, forKey: .alternatives)
         remarks = try? c.decodeIfPresent([Remark].self, forKey: .remarks)
+        loadFactor = try? c.decodeIfPresent(String.self, forKey: .loadFactor)
     }
 }
 

@@ -154,3 +154,33 @@ struct ProductIcons: View {
         }
     }
 }
+
+/// One to three people filled in, for how full a bus or train is expected to be.
+struct OccupancyIcon: View {
+    let occupancy: Occupancy
+    var showsLabel = false
+
+    var body: some View {
+        HStack(spacing: 1) {
+            ForEach(1...3, id: \.self) { index in
+                Image(systemName: index <= occupancy.level ? "person.fill" : "person")
+            }
+            if showsLabel {
+                Text(occupancy.label).padding(.leading, 3)
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(color)
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Occupancy: \(occupancy.label)")
+    }
+
+    private var color: Color {
+        switch occupancy {
+        case .low: return .green
+        case .high: return .orange
+        case .veryHigh, .full: return .red
+        }
+    }
+}

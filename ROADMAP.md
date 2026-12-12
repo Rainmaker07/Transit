@@ -35,6 +35,9 @@ The app learns your routes already; this lets you tell it.
 - [x] **Export** the history as a spreadsheet (CSV) or data (JSON); **CO₂ saved** against driving, and the kilometres by public transport.
 - [x] **Offline network map** of the S-Bahn, U-Bahn and trams, drawn from OpenStreetMap data in the app, with your position.
 - [x] **Walking limit**: how far Flink walks you to the first stop when an address has no stop close by (Settings › Walking).
+- [x] **Bus and tram stopping points**: which one to board at, and the walk to it when changing.
+- [x] **Live delay at every stop** of a ride, in an aligned list.
+- [x] **Occupancy** of buses and trains where the timetable gives it.
 - [x] **Push notifications, prepared**: Settings › Live trips › Push notifications and a small push server (server/README.md). Works once Flink is signed with a paid account.
 
 ## Everywhere

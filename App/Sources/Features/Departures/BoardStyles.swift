@@ -111,6 +111,7 @@ struct DepartureBoard: View {
                 Text(departure.direction ?? "").fixedSize(horizontal: false, vertical: true).strikethrough(departure.cancelled)
                 if !departure.disruptions.isEmpty { Text("!").foregroundStyle(.orange) }
                 Spacer(minLength: 4)
+                if let occupancy = departure.occupancy { OccupancyIcon(occupancy: occupancy) }
                 Text(departure.cancelled ? "fällt aus" : minutes)
             }
             .font(kind.font)
@@ -133,6 +134,7 @@ struct DepartureBoard: View {
                             .accessibilityLabel("Disruption")
                     }
                     Spacer(minLength: 4)
+                    if let occupancy = departure.occupancy { OccupancyIcon(occupancy: occupancy) }
                     if departure.cancelled {
                         Text("Cancelled").font(.caption.bold()).foregroundStyle(Color(hex: 0xFF6B5E))
                     } else {

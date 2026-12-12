@@ -29,6 +29,7 @@ struct JourneyDetailView: View {
                 .map { ($0.nextLegIndex, $0) },
             uniquingKeysWith: { first, _ in first }
         )
+        let stopChanges = StopChange.changes(in: journey, index: StopPositions.index, exits: advice)
         ScrollView {
             VStack(spacing: 0) {
                 JourneyMap(legs: journey.legs)
@@ -71,7 +72,9 @@ struct JourneyDetailView: View {
                         ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
                             LegTimelineView(leg: leg, showOrigin: index == 0 || !leg.walking, isLast: index == journey.legs.count - 1,
                                             service: LegService.of(leg, departures: boards[index] ?? []),
-                                            tightChange: tight[index]) {
+                                            tightChange: tight[index],
+                                            stopPoint: StopPositions.index.boarding(for: leg),
+                                            stopChange: stopChanges[index]) {
                                 if let legAdvice = advice[index] {
                                     BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name,
                                                        remarks: journey.legs.dropFirst(index).prefix(3).flatMap { $0.remarks ?? [] },
@@ -183,6 +186,10 @@ struct LegTimelineView<Extra: View>: View {
     let isLast: Bool
     var service: LegService?
     var tightChange: TightChange?
+    /// For a bus or tram: the stopping point it leaves from, when the stop has several.
+    var stopPoint: StopPointAdvice?
+    /// For a bus or tram after another ride: how to get to its stopping point.
+    var stopChange: StopChange?
     @ViewBuilder var extra: () -> Extra
     @Environment(WalkingStore.self) private var walking
     @State private var timing = false
@@ -215,6 +222,15 @@ struct LegTimelineView<Extra: View>: View {
                             Text("to \(leg.direction ?? leg.destination.name)").font(.subheadline).fixedSize(horizontal: false, vertical: true)
                             if leg.cancelled { Text("Cancelled").font(.caption.bold()).foregroundStyle(.red) }
                         }
+                        if let stopChange {
+                            StopChangeCard(change: stopChange, speed: walking.speed)
+                        } else if let stopPoint {
+                            StopPointLabel(advice: stopPoint, line: leg.line?.name ?? "")
+                        }
+                        if let occupancy = leg.occupancy {
+                            OccupancyIcon(occupancy: occupancy, showsLabel: true)
+                                .accessibilityIdentifier("legOccupancy")
+                        }
                         DisruptionNote(disruptions: leg.disruptions)
                         if let tightChange {
                             Label("Tight change: about \(Int((tightChange.needed / 60).rounded(.up))) min at your pace, \(max(0, Int(tightChange.available / 60))) min in the timetable",
@@ -231,13 +247,14 @@ struct LegTimelineView<Extra: View>: View {
                             // Counted the German way: every stop after boarding, the destination included.
                             let stops = stopovers.count - 1
                             DisclosureGroup("\(stops) \(stops == 1 ? "stop" : "stops") · \(Format.duration(rideTime))") {
-                                ForEach(Array(stopovers.dropFirst().dropLast().enumerated()), id: \.offset) { _, stopover in
-                                    HStack {
-                                        Text(Format.time(stopover.bestTime)).monospacedDigit().foregroundStyle(.secondary)
-                                        Text(stopover.stop.name)
+                                VStack(alignment: .leading, spacing: 5) {
+                                    ForEach(Array(stopovers.dropFirst().dropLast().enumerated()), id: \.offset) { _, stopover in
+                                        StopoverRow(stopover: stopover)
                                     }
-                                    .font(.caption)
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 4)
+                                .accessibilityIdentifier("stopoverList")
                             }
                             .font(.caption)
                         } else if let stopovers = leg.stopovers, stopovers.count == 2 {
@@ -381,5 +398,44 @@ struct JourneyMap: View {
             if points.count > 1 { return points }
         }
         return [leg.origin.coordinate, leg.destination.coordinate].compactMap { $0?.cl }
+    }
+}
+
+/// One stop on the way: the timetable time in a fixed column, the live delay next to it, then the name.
+struct StopoverRow: View {
+    let stopover: Stopover
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(Format.time(stopover.plannedTime))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .strikethrough(stopover.cancelled)
+                .fixedSize()
+                .frame(width: 46, alignment: .leading)
+            Group {
+                if stopover.cancelled {
+                    Image(systemName: "xmark").foregroundStyle(.red)
+                } else if let delay = stopover.delay {
+                    let minutes = delay / 60
+                    Text(minutes == 0 ? "+0" : minutes > 0 ? "+\(minutes)" : "\(minutes)")
+                        .foregroundStyle(minutes >= 3 ? Color.red : minutes >= 1 ? Color.orange : Color.green)
+                        .bold()
+                        .monospacedDigit()
+                }
+            }
+            .fixedSize()
+            .frame(width: 30, alignment: .leading)
+            Text(stopover.stop.name)
+                .strikethrough(stopover.cancelled)
+                .foregroundStyle(stopover.cancelled ? .secondary : .primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let occupancy = Occupancy(loadFactor: stopover.loadFactor) {
+                OccupancyIcon(occupancy: occupancy)
+            }
+        }
+        .font(.caption)
+        .accessibilityElement(children: .combine)
     }
 }

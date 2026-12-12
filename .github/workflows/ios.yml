@@ -45,6 +45,30 @@ jobs:
         working-directory: Packages/TransitKit
         run: swift test 2>&1 | tee ../../package-tests.log
 
+      - name: Check which live data the timetable gives (occupancy, bus stop positions)
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          def get(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "FlinkCI/1.0"})
+              return json.loads(urllib.request.urlopen(req, timeout=30).read())
+          base = "https://v6.bvg.transport.rest"
+          try:
+              j = get(base + "/journeys?from=900078101&to=900003201&results=4&stopovers=true")
+              legs = [l for jn in j["journeys"] for l in jn["legs"] if not l.get("walking")]
+              stops = [s for l in legs for s in (l.get("stopovers") or [])]
+              print("legs:", len(legs), "with loadFactor:", sum(1 for l in legs if l.get("loadFactor")),
+                    "stopovers with loadFactor:", sum(1 for s in stops if s.get("loadFactor")))
+              d = get(base + "/stops/900078101/departures?duration=20&results=30")
+              deps = d.get("departures", d)
+              print("departures:", len(deps), "with loadFactor:", sum(1 for x in deps if x.get("loadFactor")),
+                    "bus with platform:", [(x["line"]["name"], x.get("platform")) for x in deps
+                                           if x.get("line", {}).get("product") == "bus"][:8])
+          except Exception as e:
+              print("check failed:", e)
+          PY
+
       - name: Platform exit importer tests
         run: python3 -m unittest discover -s scripts/exits -v
 
@@ -72,13 +96,19 @@ jobs:
             || echo "::warning::The network map import failed; the app keeps the committed network data."
           ls -la App/Resources/network.json
 
+      - name: Refresh bus and tram stopping points from OpenStreetMap
+        run: |
+          python3 scripts/network/import_stop_positions.py ${{ inputs.refresh_exits && '--force' || '' }} \
+            || echo "::warning::The stopping point import failed; the app keeps the committed data."
+          ls -la App/Resources/stop_positions.json
+
       - name: Generate Xcode project
         run: xcodegen generate
 
       - name: Keep the committed Xcode project and exit data up to date
         if: github.event_name != 'pull_request'
         run: |
-          git add -A Transit.xcodeproj App/Resources/platform_exits.json App/Resources/network.json
+          git add -A Transit.xcodeproj App/Resources/platform_exits.json App/Resources/network.json App/Resources/stop_positions.json
           if git diff --cached --quiet; then
             echo "Transit.xcodeproj and the bundled data are up to date."
           else
