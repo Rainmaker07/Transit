@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-11T23:31:57Z",
- "importerVersion": "0fc0f62dd3d8",
+ "generatedAt": "2026-12-12T00:10:21Z",
+ "importerVersion": "4622722edec8",
  "sources": [
   "OpenStreetMap"
  ],
@@ -58,20 +58,20 @@
    "lines": [
     "RE1"
    ],
-   "towardsStopName": "",
+   "towardsStopName": "Fangschleuse",
    "ends": [
     {
      "latitude": 52.427656,
-     "longitude": 13.752185
+     "longitude": 13.752184
     },
     {
-     "latitude": 52.426579,
-     "longitude": 13.753104
+     "latitude": 52.426583,
+     "longitude": 13.753107
     }
    ],
    "center": {
-    "latitude": 52.427268,
-    "longitude": 13.752516
+    "latitude": 52.427269,
+    "longitude": 13.752517
    },
    "platformRefs": [
     "2"
@@ -83,13 +83,103 @@
     {
      "id": "osm-w1506219799",
      "name": "Stairs, north part",
-     "position": 0.234,
+     "position": 0.235,
      "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.427405,
       "longitude": 13.752406
+     },
+     "source": "OpenStreetMap"
+    }
+   ]
+  },
+  {
+   "id": "osm-w1433620554",
+   "stationId": "osm-r6181597",
+   "stationName": "Fangschleuse",
+   "lines": [
+    "RE1"
+   ],
+   "towardsStopName": "Erkner, Bahnhof",
+   "ends": [
+    {
+     "latitude": 52.408005,
+     "longitude": 13.795603
+    },
+    {
+     "latitude": 52.408128,
+     "longitude": 13.792292
+    }
+   ],
+   "center": {
+    "latitude": 52.408071,
+    "longitude": 13.793833
+   },
+   "platformRefs": [
+    "3",
+    "4"
+   ],
+   "lengthMeters": 225,
+   "verified": false,
+   "source": "OpenStreetMap",
+   "exits": [
+    {
+     "id": "osm-n13983931711",
+     "name": "Lift, middle",
+     "position": 0.434,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.408091,
+      "longitude": 13.794169
+     },
+     "source": "OpenStreetMap"
+    }
+   ]
+  },
+  {
+   "id": "osm-w1433620555",
+   "stationId": "osm-r6181597",
+   "stationName": "Fangschleuse",
+   "lines": [
+    "RE1"
+   ],
+   "towardsStopName": "Erkner, Bahnhof",
+   "ends": [
+    {
+     "latitude": 52.407799,
+     "longitude": 13.795578
+    },
+    {
+     "latitude": 52.407962,
+     "longitude": 13.792275
+    }
+   ],
+   "center": {
+    "latitude": 52.407863,
+    "longitude": 13.794284
+   },
+   "platformRefs": [
+    "1",
+    "2"
+   ],
+   "lengthMeters": 225,
+   "verified": false,
+   "source": "OpenStreetMap",
+   "exits": [
+    {
+     "id": "osm-n13983931723",
+     "name": "Lift, middle",
+     "position": 0.436,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.407851,
+      "longitude": 13.794136
      },
      "source": "OpenStreetMap"
     }
@@ -578,7 +668,7 @@
     {
      "id": "osm-n315294362",
      "name": "Lift, middle",
-     "position": 0.4,
+     "position": 0.399,
      "kind": "elevator",
      "leadsTo": [],
      "transfers": [
@@ -586,8 +676,8 @@
       "U5"
      ],
      "coordinate": {
-      "latitude": 52.521058,
-      "longitude": 13.41261
+      "latitude": 52.521068,
+      "longitude": 13.412628
      },
      "source": "OpenStreetMap"
     }
@@ -2648,7 +2738,7 @@
   {
    "id": "osm-w49038362",
    "stationId": "osm-r5717197",
-   "stationName": "U Görlitzer Bahnhof",
+   "stationName": "U Görlitzer Bahnhof [U-Bahn]",
    "lines": [
     "U1",
     "U3"
@@ -2691,7 +2781,7 @@
   {
    "id": "osm-w49038363",
    "stationId": "osm-r5717197",
-   "stationName": "U Görlitzer Bahnhof",
+   "stationName": "U Görlitzer Bahnhof [U-Bahn]",
    "lines": [
     "U1",
     "U3"
@@ -3469,20 +3559,20 @@
    "towardsStopName": "U Halemweg",
    "ends": [
     {
-     "latitude": 52.536168,
-     "longitude": 13.294449
+     "latitude": 52.536177,
+     "longitude": 13.294452
     },
     {
-     "latitude": 52.536313,
+     "latitude": 52.536314,
      "longitude": 13.29285
     }
    ],
    "center": {
-    "latitude": 52.536243,
-    "longitude": 13.293619
+    "latitude": 52.536244,
+    "longitude": 13.293671
    },
    "platformRefs": [],
-   "lengthMeters": 109,
+   "lengthMeters": 110,
    "verified": false,
    "source": "OpenStreetMap",
    "exits": [
@@ -3516,11 +3606,11 @@
     },
     {
      "latitude": 52.51504,
-     "longitude": 13.41814
+     "longitude": 13.418141
     }
    ],
    "center": {
-    "latitude": 52.515643,
+    "latitude": 52.515626,
     "longitude": 13.418174
    },
    "platformRefs": [],
@@ -6623,20 +6713,20 @@
     "U1",
     "U3"
    ],
-   "towardsStopName": "U Görlitzer Bahnhof",
+   "towardsStopName": "U Görlitzer Bahnhof [U-Bahn]",
    "ends": [
     {
-     "latitude": 52.501018,
-     "longitude": 13.44187
+     "latitude": 52.501016,
+     "longitude": 13.441872
     },
     {
-     "latitude": 52.500624,
-     "longitude": 13.440408
+     "latitude": 52.50063,
+     "longitude": 13.440402
     }
    ],
    "center": {
-    "latitude": 52.500858,
-    "longitude": 13.441275
+    "latitude": 52.500849,
+    "longitude": 13.441236
    },
    "platformRefs": [],
    "lengthMeters": 108,
@@ -6666,20 +6756,20 @@
     "U1",
     "U3"
    ],
-   "towardsStopName": "U Görlitzer Bahnhof",
+   "towardsStopName": "U Görlitzer Bahnhof [U-Bahn]",
    "ends": [
     {
-     "latitude": 52.500929,
-     "longitude": 13.441969
+     "latitude": 52.500924,
+     "longitude": 13.441972
     },
     {
-     "latitude": 52.500544,
-     "longitude": 13.440438
+     "latitude": 52.500552,
+     "longitude": 13.440432
     }
    ],
    "center": {
-    "latitude": 52.500768,
-    "longitude": 13.441328
+    "latitude": 52.500756,
+    "longitude": 13.441276
    },
    "platformRefs": [],
    "lengthMeters": 112,
@@ -6689,7 +6779,7 @@
     {
      "id": "osm-n11010234272",
      "name": "Lift, middle",
-     "position": 0.55,
+     "position": 0.548,
      "kind": "elevator",
      "leadsTo": [],
      "transfers": [],
@@ -7122,12 +7212,12 @@
     {
      "id": "osm-w293293613",
      "name": "Stairs, south end",
-     "position": 0.99,
+     "position": 0.991,
      "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
-      "latitude": 52.509906,
+      "latitude": 52.509905,
       "longitude": 13.389976
      },
      "source": "OpenStreetMap"
@@ -7186,17 +7276,17 @@
    "towardsStopName": "U Alt-Tempelhof",
    "ends": [
     {
-     "latitude": 52.470345,
-     "longitude": 13.385549
+     "latitude": 52.470343,
+     "longitude": 13.385552
     },
     {
-     "latitude": 52.469162,
-     "longitude": 13.385684
+     "latitude": 52.469161,
+     "longitude": 13.385676
     }
    ],
    "center": {
-    "latitude": 52.469902,
-    "longitude": 13.3856
+    "latitude": 52.469857,
+    "longitude": 13.385603
    },
    "platformRefs": [],
    "lengthMeters": 131,
@@ -7219,12 +7309,12 @@
     {
      "id": "osm-w521231220",
      "name": "Stairs, north end",
-     "position": 0.003,
+     "position": 0.001,
      "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
-      "latitude": 52.470341,
+      "latitude": 52.470342,
       "longitude": 13.385543
      },
      "source": "OpenStreetMap"
@@ -8435,7 +8525,7 @@
   {
    "id": "osm-w1374958544",
    "stationId": "osm-r4728416",
-   "stationName": "Wilhelmshorst, Bahnhof",
+   "stationName": "Wilhelmshorst",
    "lines": [
     "RE7",
     "RB37"
@@ -8443,17 +8533,17 @@
    "towardsStopName": "Medienstadt Babelsberg Bahnhof",
    "ends": [
     {
-     "latitude": 52.331361,
-     "longitude": 13.067276
+     "latitude": 52.331359,
+     "longitude": 13.067278
     },
     {
-     "latitude": 52.332045,
-     "longitude": 13.069018
+     "latitude": 52.332046,
+     "longitude": 13.069017
     }
    ],
    "center": {
-    "latitude": 52.331681,
-    "longitude": 13.06809
+    "latitude": 52.331642,
+    "longitude": 13.067993
    },
    "platformRefs": [
     "4"
@@ -8463,15 +8553,15 @@
    "source": "OpenStreetMap",
    "exits": [
     {
-     "id": "osm-w986458527",
+     "id": "osm-n14287344900",
      "name": "Lift, west end",
-     "position": 0.016,
+     "position": 0.012,
      "kind": "elevator",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
-      "latitude": 52.33134,
-      "longitude": 13.067338
+      "latitude": 52.331332,
+      "longitude": 13.067334
      },
      "source": "OpenStreetMap"
     }
@@ -8480,7 +8570,7 @@
   {
    "id": "osm-w1374958545",
    "stationId": "osm-r4728416",
-   "stationName": "Wilhelmshorst, Bahnhof",
+   "stationName": "Wilhelmshorst",
    "lines": [
     "RE7",
     "RB37"
@@ -8488,17 +8578,17 @@
    "towardsStopName": "Medienstadt Babelsberg Bahnhof",
    "ends": [
     {
-     "latitude": 52.331565,
-     "longitude": 13.067344
+     "latitude": 52.331564,
+     "longitude": 13.067343
     },
     {
      "latitude": 52.332197,
-     "longitude": 13.069177
+     "longitude": 13.069176
     }
    ],
    "center": {
-    "latitude": 52.331786,
-    "longitude": 13.067984
+    "latitude": 52.33178,
+    "longitude": 13.067969
    },
    "platformRefs": [
     "1"
@@ -8516,7 +8606,7 @@
      "transfers": [],
      "coordinate": {
       "latitude": 52.331556,
-      "longitude": 13.067353
+      "longitude": 13.06735
      },
      "source": "OpenStreetMap"
     }
