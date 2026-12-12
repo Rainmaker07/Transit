@@ -31,4 +31,20 @@ final class AddressFallbackTests: XCTestCase {
         XCTAssertEqual(journey.legs.last?.destination.name, "Am Feld 3")
         XCTAssertEqual(journey.transfers, 0)
     }
+
+    func testSamePlace() {
+        let here = Coordinate(latitude: 52.5219, longitude: 13.4132)
+        let a = Place(kind: .location, id: "current-location", name: "My location", coordinate: here)
+        let alex = Place(kind: .stop, id: "900100003", name: "S+U Alexanderplatz",
+                         coordinate: Coordinate(latitude: 52.5216, longitude: 13.4122))
+        let zoo = Place(kind: .stop, id: "900023201", name: "S+U Zoologischer Garten",
+                        coordinate: Coordinate(latitude: 52.5066, longitude: 13.3326))
+        XCTAssertTrue(BVGClient.isSamePlace(alex, alex))
+        XCTAssertTrue(BVGClient.isSamePlace(a, alex))
+        XCTAssertFalse(BVGClient.isSamePlace(alex, zoo))
+        let blank = Place(kind: .location, id: "", name: "")
+        XCTAssertFalse(BVGClient.isSamePlace(blank, blank))
+        XCTAssertEqual(BVGError.sameStartAndDestination.errorDescription,
+                       "Start and destination are the same place. Pick a different start or destination.")
+    }
 }

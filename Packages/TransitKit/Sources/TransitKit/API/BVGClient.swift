@@ -8,6 +8,7 @@ public enum BVGError: LocalizedError, Sendable {
     case http(status: Int, message: String?)
     case decoding(String)
     case noStopNear(String)
+    case sameStartAndDestination
 
     /// HAFAS H9220: no stop within walking distance of an address.
     public var isNoStopNearAddress: Bool {
@@ -35,6 +36,8 @@ public enum BVGError: LocalizedError, Sendable {
         case .badURL: return "Invalid request."
         case let .noStopNear(name):
             return "There's no stop within 2 km of \(name). Pick a stop instead."
+        case .sameStartAndDestination:
+            return "Start and destination are the same place. Pick a different start or destination."
         case let .http(status, message):
             if let message, let plain = Self.explain(message) { return plain }
             if let message, !message.isEmpty { return message }
@@ -136,6 +139,8 @@ public final class BVGClient: Sendable {
         remarks: Bool = false,
         tickets: Bool = false
     ) async throws -> JourneysResponse {
+        // The service answers this with a confusing "no stations found close to the address" (H9220).
+        if Self.isSamePlace(origin, destination) { throw BVGError.sameStartAndDestination }
         do {
             return try await searchJourneys(from: origin, to: destination, time: time, page: page, results: results,
                                             excluding: excludedProducts, walkingSpeed: walkingSpeed,
@@ -167,6 +172,13 @@ public final class BVGClient: Sendable {
         }
         let distance = stop.distance ?? stop.coordinate.map { Int(Self.metres(coordinate, $0)) } ?? 0
         return (stop, distance)
+    }
+
+    /// Whether two places are the same: the same stop, or within 100 m of each other.
+    static func isSamePlace(_ a: Place, _ b: Place) -> Bool {
+        if a.id == b.id, !a.id.isEmpty { return true }
+        guard let ca = a.coordinate, let cb = b.coordinate else { return false }
+        return metres(ca, cb) < 100
     }
 
     static func metres(_ a: Coordinate, _ b: Coordinate) -> Double {
