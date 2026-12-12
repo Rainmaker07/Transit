@@ -6,6 +6,7 @@ import TransitKit
 struct JourneyDetailView: View {
     let journey: Journey
     @Environment(ExitStore.self) private var exitStore
+    @Environment(TakenTripStore.self) private var takenTrips
 
     var body: some View {
         let advice = BoardingAdvisor.advice(for: journey, database: exitStore.database)
@@ -14,11 +15,17 @@ struct JourneyDetailView: View {
                 JourneyMap(legs: journey.legs)
                     .frame(height: 260)
                 VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(Format.time(journey.departure)) → \(Format.time(journey.arrival))")
-                            .font(.title.weight(.heavy))
-                            .monospacedDigit()
-                        Text(summary).font(.subheadline).foregroundStyle(.secondary)
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(Format.time(journey.departure)) → \(Format.time(journey.arrival))")
+                                .font(.title.weight(.heavy))
+                                .monospacedDigit()
+                            Text(summary).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        TookTripButton(isTaken: takenTrips.isTaken(journey)) {
+                            takenTrips.toggle(journey, advice: advice)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
@@ -55,6 +62,27 @@ struct JourneyDetailView: View {
         parts.append(journey.transfers == 0 ? "direct" : "\(journey.transfers) change\(journey.transfers == 1 ? "" : "s")")
         if let destination = journey.legs.last?.destination.name { parts.append(destination) }
         return parts.joined(separator: " · ")
+    }
+}
+
+/// A small check mark: "I took this connection".
+struct TookTripButton: View {
+    let isTaken: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(isTaken ? "Taken" : "I took this", systemImage: isTaken ? "checkmark.circle.fill" : "checkmark.circle")
+                .font(.footnote.weight(.semibold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .foregroundStyle(isTaken ? Color.white : Color.green)
+                .background(isTaken ? Color.green : Color.green.opacity(0.12), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.success, trigger: isTaken) { _, taken in taken }
+        .accessibilityIdentifier("tookTripButton")
+        .accessibilityValue(isTaken ? "Taken" : "Not taken")
     }
 }
 

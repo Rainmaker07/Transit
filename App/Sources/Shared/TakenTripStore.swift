@@ -1,0 +1,67 @@
+import Foundation
+import Observation
+import TransitKit
+
+/// The connections the user checked off as taken, newest first.
+@MainActor
+@Observable
+final class TakenTripStore {
+    private(set) var trips: [TakenTrip] = []
+    var saveError: String?
+
+    private let fileURL: URL = {
+        let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return directory.appendingPathComponent("taken_trips.json")
+    }()
+
+    init() {
+        if let data = try? Data(contentsOf: fileURL),
+           let decoded = try? JSONDecoder().decode([TakenTrip].self, from: data) {
+            trips = decoded.sorted { $0.departure > $1.departure }
+        }
+    }
+
+    var stats: TripStats { TripStats(trips: trips) }
+
+    func isTaken(_ journey: Journey) -> Bool {
+        trips.contains { $0.journeyId == journey.id }
+    }
+
+    /// Checks the journey off as taken, or removes it again.
+    func toggle(_ journey: Journey, advice: [Int: LegBoardingAdvice]) {
+        if isTaken(journey) {
+            trips.removeAll { $0.journeyId == journey.id }
+        } else {
+            trips.append(TakenTrip(journey: journey, advice: advice))
+            trips.sort { $0.departure > $1.departure }
+        }
+        persist()
+    }
+
+    func delete(_ trip: TakenTrip) {
+        trips.removeAll { $0.id == trip.id }
+        persist()
+    }
+
+    func trip(id: UUID) -> TakenTrip? {
+        trips.first { $0.id == id }
+    }
+
+    /// Records the exit the user actually wanted for one ride of a trip.
+    func setExit(_ exit: PlatformExit, section: TrainSection?, tripId: UUID, legIndex: Int) {
+        guard let index = trips.firstIndex(where: { $0.id == tripId }), trips[index].legs.indices.contains(legIndex) else { return }
+        trips[index].legs[legIndex].exitId = exit.id
+        trips[index].legs[legIndex].exitName = exit.name
+        trips[index].legs[legIndex].section = section
+        persist()
+    }
+
+    private func persist() {
+        do {
+            try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(trips).write(to: fileURL, options: .atomic)
+        } catch {
+            saveError = "Could not save your trips: \(error.localizedDescription)"
+        }
+    }
+}

@@ -45,6 +45,8 @@ public struct LegBoardingAdvice: Hashable, Sendable {
         case onlyExit
         /// This exit is nearest the way on: the walk to the next stop or to the destination.
         case towards(place: String)
+        /// The user picked this exit after an earlier trip.
+        case yourChoice
     }
 
     public var legIndex: Int
@@ -55,6 +57,10 @@ public struct LegBoardingAdvice: Hashable, Sendable {
     public var options: [BoardingOption]
     public var recommended: BoardingOption?
     public var reason: Reason?
+    /// Where the trip goes after this ride: "line:U8", "to:Varian-Fry-Str." or "end".
+    public var onward: String = "end"
+    /// Identifies this platform and onward direction, for remembering the exit the user prefers.
+    public var preferenceKey: String { "\(platform.id)|\(onward)" }
 
     public func option(for exitId: String) -> BoardingOption? {
         options.first { $0.exit.id == exitId }
@@ -118,14 +124,20 @@ public enum BoardingAdvisor {
                 reason = .onlyExit
             }
 
-            return LegBoardingAdvice(
+            var advice = LegBoardingAdvice(
                 legIndex: index,
                 platform: platform,
                 travelsTowardsReference: towards,
                 options: options,
                 recommended: recommended,
-                reason: reason
+                reason: reason,
+                onward: onward(after: index, in: legs)
             )
+            if let preferred = database.preferences[advice.preferenceKey], let option = advice.option(for: preferred) {
+                advice.recommended = option
+                advice.reason = .yourChoice
+            }
+            return advice
         }
         return nil
     }
@@ -196,6 +208,13 @@ public enum BoardingAdvisor {
             return (coordinate: point, name: name)
         }
         return next.destination.coordinate.map { (coordinate: $0, name: name) }
+    }
+
+    /// A stable name for where the trip goes after the ride at `index`.
+    static func onward(after index: Int, in legs: [Leg]) -> String {
+        if let line = connectingLeg(after: index, in: legs)?.line?.name { return "line:\(line)" }
+        if let target = onwardTarget(after: index, in: legs) { return "to:\(target.name)" }
+        return "end"
     }
 
     /// How far along the walk to look to see which way it leaves the station.

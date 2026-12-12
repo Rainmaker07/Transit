@@ -13,6 +13,7 @@ struct TodayView: View {
 
     @State private var editing: Editing?
     @State private var showingSettings = false
+    @State private var showingHistory = false
 
     var body: some View {
         NavigationStack {
@@ -42,6 +43,7 @@ struct TodayView: View {
                 }
             }
             .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(isPresented: $showingHistory) { HistoryView() }
             .onAppear { location.request() }
         }
     }
@@ -58,6 +60,15 @@ struct TodayView: View {
                     .font(.largeTitle.weight(.heavy))
             }
             Spacer()
+            Button { showingHistory = true } label: {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.title3)
+                    .foregroundStyle(.primary)
+                    .frame(width: 44, height: 44)
+            }
+            .glassCapsule()
+            .accessibilityLabel("Your trips")
+            .accessibilityIdentifier("historyButton")
             Button { showingSettings = true } label: {
                 Image(systemName: "gearshape.fill")
                     .font(.title3)

@@ -14,7 +14,15 @@ final class ExitStore {
     /// When the bundled data was generated.
     private(set) var generatedAt: Date?
 
-    var database: ExitDatabase { ExitDatabase(platforms: all, attribution: attribution) }
+    /// Exits the user picked in the history, keyed by platform and onward direction.
+    private(set) var preferences: [String: String] = [:]
+    private let preferencesKey = "exitPreferences"
+
+    var database: ExitDatabase {
+        var database = ExitDatabase(platforms: all, attribution: attribution)
+        database.preferences = preferences
+        return database
+    }
     /// The user's entries, then bundled platforms the user hasn't corrected.
     var all: [PlatformExitInfo] {
         let corrected = Set(userEntries.map(\.id))
@@ -41,6 +49,17 @@ final class ExitStore {
            let entries = try? JSONDecoder().decode([PlatformExitInfo].self, from: data) {
             userEntries = entries
         }
+        preferences = UserDefaults.standard.dictionary(forKey: preferencesKey) as? [String: String] ?? [:]
+    }
+
+    /// Remembers the exit to recommend next time for this platform and onward direction.
+    func setPreferredExit(_ exitId: String?, for key: String) {
+        preferences[key] = exitId
+        UserDefaults.standard.set(preferences, forKey: preferencesKey)
+    }
+
+    func platform(id: String) -> PlatformExitInfo? {
+        all.first { $0.id == id }
     }
 
     func save(_ info: PlatformExitInfo) {

@@ -174,6 +174,9 @@ public struct ExitDatabase: Sendable {
     /// Credit line for the data sources, e.g. "© OpenStreetMap contributors".
     public var attribution: String?
     public var generatedAt: Date?
+    /// Exits the user picked after a trip, keyed by `LegBoardingAdvice.preferenceKey`. They win over
+    /// the computed recommendation.
+    public var preferences: [String: String] = [:]
 
     /// How far a stop's position may be from a platform's middle for the two to match.
     static let matchRadius: Double = 350

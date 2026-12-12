@@ -55,6 +55,39 @@ final class ScreenshotTests: XCTestCase {
         app.swipeUp()
         sleep(1)
         snapshot("06-journey-detail-bottom")
+
+        // Check the connection off as taken, then look at it in the history.
+        app.swipeDown()
+        app.swipeDown()
+        let took = app.buttons["tookTripButton"]
+        XCTAssertTrue(took.waitForExistence(timeout: 5))
+        took.tap()
+        sleep(1)
+        snapshot("07-journey-taken")
+
+        app.tabBars.buttons["Today"].tap()
+        let history = app.buttons["historyButton"]
+        XCTAssertTrue(history.waitForExistence(timeout: 5))
+        history.tap()
+        sleep(2)
+        snapshot("08-history")
+        app.swipeUp()
+        sleep(1)
+        snapshot("08b-history-more")
+
+        let trip = app.buttons["takenTripRow"].firstMatch
+        if !trip.exists { app.swipeUp() }
+        XCTAssertTrue(trip.waitForExistence(timeout: 5), "taken trip not listed")
+        trip.tap()
+        sleep(1)
+        snapshot("09-history-trip")
+
+        let change = app.buttons["changeExitButton"].firstMatch
+        if change.waitForExistence(timeout: 3) {
+            change.tap()
+            sleep(1)
+            snapshot("09b-history-change-exit")
+        }
     }
 
     func test2Departures() {

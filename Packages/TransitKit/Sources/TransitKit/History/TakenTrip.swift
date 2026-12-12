@@ -1,0 +1,140 @@
+import Foundation
+
+/// A connection the user said they took, kept for the history and its statistics.
+public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    /// The journey this was recorded from, so the same connection isn't recorded twice.
+    public var journeyId: String
+    public var departure: Date
+    public var arrival: Date?
+    public var recordedAt: Date
+    public var origin: String
+    public var destination: String
+    public var legs: [TakenLeg]
+
+    public init(journey: Journey, advice: [Int: LegBoardingAdvice] = [:], recordedAt: Date = .now) {
+        id = UUID()
+        journeyId = journey.id
+        departure = journey.departure ?? recordedAt
+        arrival = journey.arrival
+        self.recordedAt = recordedAt
+        origin = journey.legs.first?.origin.name ?? ""
+        destination = journey.legs.last?.destination.name ?? ""
+        legs = journey.legs.enumerated().map { index, leg in TakenLeg(leg: leg, advice: advice[index]) }
+    }
+
+    public var rides: [TakenLeg] { legs.filter(\.isTransit) }
+
+    public var duration: TimeInterval? { arrival.map { $0.timeIntervalSince(departure) } }
+
+    /// The route by station, from where the first ride starts to where the last one ends
+    /// ("Current Location" and street addresses would split the same route).
+    public var routeName: String {
+        guard let first = rides.first, let last = rides.last else { return "\(origin) → \(destination)" }
+        return "\(first.origin) → \(last.destination)"
+    }
+}
+
+/// One part of a taken trip: a ride or a walk.
+public struct TakenLeg: Codable, Hashable, Sendable {
+    public var lineName: String?
+    public var product: Product?
+    public var direction: String?
+    public var origin: String
+    public var destination: String
+    public var departure: Date?
+    public var arrival: Date?
+    public var walking: Bool
+    public var distance: Int?
+    /// The arrival platform and the exit that was recommended or chosen there.
+    public var platformId: String?
+    public var exitId: String?
+    public var exitName: String?
+    public var section: TrainSection?
+    public var preferenceKey: String?
+    /// Whether the train ran towards the platform's reference end, to place other exits on the train.
+    public var travelsTowardsReference: Bool?
+
+    public init(leg: Leg, advice: LegBoardingAdvice? = nil) {
+        lineName = leg.line?.name
+        product = leg.line?.product
+        direction = leg.direction
+        origin = leg.origin.name
+        destination = leg.destination.name
+        departure = leg.departure ?? leg.plannedDeparture
+        arrival = leg.arrival ?? leg.plannedArrival
+        walking = leg.walking
+        distance = leg.distance
+        platformId = advice?.platform.id
+        exitId = advice?.recommended?.exit.id
+        exitName = advice?.recommended?.exit.name
+        section = advice?.recommended?.section
+        preferenceKey = advice?.preferenceKey
+        travelsTowardsReference = advice?.travelsTowardsReference
+    }
+
+    /// Where on the train an exit of the arrival platform is, as on the day of the trip.
+    public func option(for exit: PlatformExit) -> BoardingOption? {
+        guard let travelsTowardsReference else { return nil }
+        return BoardingOption(exit: exit, positionAlongTrain: travelsTowardsReference ? exit.position : 1 - exit.position)
+    }
+
+    public var isTransit: Bool { !walking && lineName != nil }
+
+    public var duration: TimeInterval? {
+        guard let departure, let arrival else { return nil }
+        return arrival.timeIntervalSince(departure)
+    }
+}
+
+/// Counts over the taken trips.
+public struct TripStats: Sendable {
+    public struct Count<Key: Hashable & Sendable>: Hashable, Sendable {
+        public var key: Key
+        public var count: Int
+    }
+
+    public struct LineKey: Hashable, Sendable {
+        public var name: String
+        public var product: Product?
+    }
+
+    public var trips: Int
+    public var rides: Int
+    public var timeOnBoard: TimeInterval
+    public var tripsThisMonth: Int
+    /// Most used first.
+    public var modes: [Count<Product>]
+    public var lines: [Count<LineKey>]
+    public var routes: [Count<String>]
+    public var stations: [Count<String>]
+
+    public init(trips: [TakenTrip], now: Date = .now, calendar: Calendar = .current) {
+        let rides = trips.flatMap(\.rides)
+        self.trips = trips.count
+        self.rides = rides.count
+        timeOnBoard = rides.compactMap(\.duration).reduce(0, +)
+        tripsThisMonth = trips.filter { calendar.isDate($0.departure, equalTo: now, toGranularity: .month) }.count
+        modes = Self.ranked(rides.compactMap(\.product))
+        lines = Self.ranked(rides.compactMap { ride in ride.lineName.map { LineKey(name: $0, product: ride.product) } })
+        routes = Self.ranked(trips.map(\.routeName))
+        stations = Self.ranked(rides.flatMap { [$0.origin, $0.destination] })
+    }
+
+    /// The most used line of a mode, e.g. the most used bus.
+    public func topLine(of product: Product) -> Count<LineKey>? {
+        lines.first { $0.key.product == product }
+    }
+
+    static func ranked<Key: Hashable & Sendable>(_ values: [Key]) -> [Count<Key>] {
+        var counts: [Key: Int] = [:]
+        var firstSeen: [Key: Int] = [:]
+        for (index, value) in values.enumerated() {
+            counts[value, default: 0] += 1
+            if firstSeen[value] == nil { firstSeen[value] = index }
+        }
+        return counts
+            .map { Count(key: $0.key, count: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : firstSeen[$0.key]! < firstSeen[$1.key]! }
+    }
+}

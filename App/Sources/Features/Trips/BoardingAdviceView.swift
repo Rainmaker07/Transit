@@ -1,45 +1,29 @@
 import SwiftUI
 import TransitKit
 
-/// Where to board so that the chosen exit is close when getting off.
+/// Where to board so that the recommended exit is close when getting off.
 struct BoardingAdviceView: View {
     let advice: LegBoardingAdvice
     let arrivalStation: String
 
-    @State private var selectedExitId: String?
-
-    private var selected: BoardingOption? {
-        if let selectedExitId, let option = advice.option(for: selectedExitId) { return option }
-        return advice.recommended
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let selected {
-                Text(selected.section.instruction.uppercased())
+            if let recommended = advice.recommended {
+                Text(recommended.section.instruction.uppercased())
                     .font(.footnote.weight(.heavy))
                     .foregroundStyle(.blue)
-                Text(explanation(for: selected))
+                Text(explanation(for: recommended))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Which exit do you want at \(arrivalStation)?")
+                Text("No exit stands out at \(arrivalStation). The exits are marked below.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
-            TrainDiagram(options: advice.options, highlighted: selected)
-
-            Picker("Exit at \(arrivalStation)", selection: Binding(
-                get: { selected?.exit.id },
-                set: { selectedExitId = $0 }
-            )) {
-                if selected == nil { Text("Choose an exit").tag(String?.none) }
-                ForEach(advice.options) { option in
-                    Text("\(option.exit.name) · \(option.section.displayName)").tag(Optional(option.exit.id))
-                }
-            }
-            .pickerStyle(.menu)
+            TrainDiagram(options: advice.options, highlighted: advice.recommended)
 
             if let source = advice.platform.source {
                 Label("Exit positions from \(source)", systemImage: "map")
@@ -55,15 +39,19 @@ struct BoardingAdviceView: View {
         .background(.background.opacity(0.75), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.8)))
         .shadow(color: .blue.opacity(0.12), radius: 10, y: 4)
+        .accessibilityIdentifier("boardingAdvice")
     }
 
     private func explanation(for option: BoardingOption) -> String {
         var parts: [String] = []
-        if case let .transfer(line) = advice.reason, option.id == advice.recommended?.id {
+        switch advice.reason {
+        case let .transfer(line):
             parts.append("Exit \"\(option.exit.name)\" is closest to the \(line) at \(arrivalStation).")
-        } else if case let .towards(place) = advice.reason, option.id == advice.recommended?.id {
+        case let .towards(place):
             parts.append("Exit \"\(option.exit.name)\" is on your way to \(place).")
-        } else {
+        case .yourChoice:
+            parts.append("Exit \"\(option.exit.name)\" at \(arrivalStation), as you chose in your history.")
+        default:
             parts.append("Exit \"\(option.exit.name)\" at \(arrivalStation).")
         }
         if !option.exit.leadsTo.isEmpty {

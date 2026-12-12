@@ -1,0 +1,122 @@
+import XCTest
+@testable import TransitKit
+
+final class TakenTripTests: XCTestCase {
+    private let home = Place(kind: .location, id: "", name: "Home")
+    private let a = Place(kind: .stop, id: "1", name: "Sonnenscheinpfad")
+    private let b = Place(kind: .stop, id: "2", name: "S Marienfelde")
+    private let c = Place(kind: .stop, id: "3", name: "S+U Potsdamer Platz")
+
+    private func trip(_ departure: Date, bus: String = "283", train: String = "S2") -> TakenTrip {
+        let legs = [
+            Leg(origin: home, destination: a, departure: departure, arrival: departure.addingTimeInterval(240), walking: true),
+            Leg(origin: a, destination: b, departure: departure.addingTimeInterval(240), arrival: departure.addingTimeInterval(360),
+                line: Line(name: bus, product: .bus)),
+            Leg(origin: b, destination: c, departure: departure.addingTimeInterval(660), arrival: departure.addingTimeInterval(1560),
+                line: Line(name: train, product: .suburban)),
+        ]
+        return TakenTrip(journey: Journey(legs: legs), recordedAt: departure)
+    }
+
+    func testRecordsRidesAndRoute() {
+        let t = trip(Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(t.legs.count, 3)
+        XCTAssertEqual(t.rides.map(\.lineName), ["283", "S2"])
+        XCTAssertEqual(t.routeName, "Sonnenscheinpfad → S+U Potsdamer Platz")
+        XCTAssertEqual(t.duration, 1560)
+        XCTAssertEqual(t.rides[1].product, .suburban)
+    }
+
+    func testStats() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let trips = [trip(now), trip(now.addingTimeInterval(-3600)), trip(now.addingTimeInterval(-7200), bus: "M11")]
+        let stats = TripStats(trips: trips, now: now)
+        XCTAssertEqual(stats.trips, 3)
+        XCTAssertEqual(stats.rides, 6)
+        XCTAssertEqual(stats.timeOnBoard, 3 * (120 + 900))
+        XCTAssertEqual(stats.modes.map(\.key), [.bus, .suburban])
+        XCTAssertEqual(stats.modes.map(\.count), [3, 3])
+        XCTAssertEqual(stats.lines.first?.key.name, "S2")
+        XCTAssertEqual(stats.lines.first?.count, 3)
+        XCTAssertEqual(stats.topLine(of: .bus)?.key.name, "283")
+        XCTAssertEqual(stats.topLine(of: .bus)?.count, 2)
+        XCTAssertNil(stats.topLine(of: .tram))
+        XCTAssertEqual(stats.routes.first?.count, 3)
+        XCTAssertEqual(stats.stations.first?.key, "S Marienfelde")
+    }
+
+    func testCodableRoundTrip() throws {
+        let t = trip(Date(timeIntervalSince1970: 1_800_000_000))
+        let data = try JSONEncoder().encode([t])
+        let decoded = try JSONDecoder().decode([TakenTrip].self, from: data)
+        XCTAssertEqual(decoded, [t])
+    }
+
+    func testEmptyStats() {
+        let stats = TripStats(trips: [])
+        XCTAssertEqual(stats.trips, 0)
+        XCTAssertTrue(stats.modes.isEmpty)
+    }
+}
+
+final class ExitPreferenceTests: XCTestCase {
+    private let south = Coordinate(latitude: 52.5000, longitude: 13.4000)
+    private let north = Coordinate(latitude: 52.5011, longitude: 13.4000)
+
+    private var platform: PlatformExitInfo {
+        PlatformExitInfo(
+            id: "osm-w1", stationId: "osm-r1", stationName: "U Alpha", lines: ["U8"],
+            towardsStopId: nil, towardsStopName: "",
+            exits: [
+                PlatformExit(id: "s", name: "South", position: 0.05, coordinate: south),
+                PlatformExit(id: "n", name: "North", position: 0.95, coordinate: north),
+            ],
+            ends: [south, north], center: Coordinate(latitude: 52.50055, longitude: 13.4)
+        )
+    }
+
+    private var legs: [Leg] {
+        let station = Place(kind: .stop, id: "9", name: "U Alpha", coordinate: Coordinate(latitude: 52.5005, longitude: 13.4))
+        let from = Place(kind: .stop, id: "8", name: "U Gamma", coordinate: Coordinate(latitude: 52.49, longitude: 13.4))
+        let target = Place(kind: .stop, id: "7", name: "Bus stop", coordinate: Coordinate(latitude: 52.51, longitude: 13.4))
+        return [
+            Leg(origin: from, destination: station, line: Line(name: "U8", product: .subway),
+                stopovers: [Stopover(stop: from), Stopover(stop: station)]),
+            Leg(origin: station, destination: target, walking: true),
+        ]
+    }
+
+    func testPreferredExitWins() throws {
+        var database = ExitDatabase(platforms: [platform])
+        let computed = try XCTUnwrap(BoardingAdvisor.advice(forLegAt: 0, of: legs, database: database))
+        XCTAssertEqual(computed.recommended?.exit.id, "n")
+        XCTAssertEqual(computed.onward, "to:Bus stop")
+        XCTAssertEqual(computed.preferenceKey, "osm-w1|to:Bus stop")
+
+        database.preferences[computed.preferenceKey] = "s"
+        let preferred = try XCTUnwrap(BoardingAdvisor.advice(forLegAt: 0, of: legs, database: database))
+        XCTAssertEqual(preferred.recommended?.exit.id, "s")
+        XCTAssertEqual(preferred.reason, .yourChoice)
+        XCTAssertEqual(preferred.recommended?.section, .back)
+    }
+
+    func testPreferenceForAnotherDirectionIsIgnored() throws {
+        var database = ExitDatabase(platforms: [platform])
+        database.preferences["osm-w1|to:Elsewhere"] = "s"
+        let advice = try XCTUnwrap(BoardingAdvisor.advice(forLegAt: 0, of: legs, database: database))
+        XCTAssertEqual(advice.recommended?.exit.id, "n")
+    }
+
+    func testTakenLegRecordsTheExit() throws {
+        let database = ExitDatabase(platforms: [platform])
+        let advice = BoardingAdvisor.advice(for: Journey(legs: legs), database: database)
+        let trip = TakenTrip(journey: Journey(legs: legs), advice: advice)
+        XCTAssertEqual(trip.legs[0].exitId, "n")
+        XCTAssertEqual(trip.legs[0].platformId, "osm-w1")
+        XCTAssertEqual(trip.legs[0].preferenceKey, "osm-w1|to:Bus stop")
+        XCTAssertEqual(trip.legs[0].section, .front)
+        XCTAssertNil(trip.legs[1].exitId)
+        // Changing the exit later still knows which end was the front.
+        XCTAssertEqual(trip.legs[0].option(for: platform.exits[0])?.section, .back)
+    }
+}

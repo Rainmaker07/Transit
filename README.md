@@ -6,6 +6,7 @@ A native iOS app (SwiftUI, iOS 17+) for public transport in Berlin.
 - **Routes**: journey planner between stops, addresses and places, with real-time delays, earlier/later results and a route map.
 - **Boards**: live departure boards for any station or stop in the VBB area, styled after the displays of each mode: amber LED for bus & tram, U-Bahn, S-Bahn and regional trains (RE/RB).
 - **Explore**: the live network map with stops and vehicles in view, refreshed every 15 seconds. Tap a vehicle to draw its line's route. Home/Work shortcuts and the nearest stop's departures float on top.
+- **Your trips** (clock button on Today): tap "I took this" on a connection to keep it. The history shows trips, rides, time on board, your modes of transport, the most used line of each mode (bus, tram, U-Bahn, S-Bahn, regional), and your top connections, lines and stations. Open a trip to change the exit if the recommended one was wrong.
 - **Exits**: tells you whether to board at the **front, middle or back** of the train, so that the exit you want is right at your door when you get off.
 
 Coverage is the whole VBB area (Berlin and Brandenburg): S-Bahn, U-Bahn, tram, bus, ferry and regional trains (RE/RB). The "VBB ticket only" switch in Routes, on by default, leaves out ICE/IC/EC trains.
@@ -79,7 +80,7 @@ One generated platform looks like this:
 }
 ```
 
-`position` runs from 0 to 1 along the platform, from `ends[0]` to `ends[1]`. For each ride in a trip, the app checks which end is nearer the stop the train comes from. The train runs away from that end, so the app knows whether each exit is at the front, middle or back. Trip stops are matched to platforms by line and distance, and by platform number when the trip gives one. When the next ride leaves from the same station, the app picks the exit that leads to it. When you walk on, to another stop or to your destination, it picks the exit on that side of the station, judged from the first stretch of the walking route. You can always choose a different exit.
+`position` runs from 0 to 1 along the platform, from `ends[0]` to `ends[1]`. For each ride in a trip, the app checks which end is nearer the stop the train comes from. The train runs away from that end, so the app knows whether each exit is at the front, middle or back. Trip stops are matched to platforms by line and distance, and by platform number when the trip gives one. When the next ride leaves from the same station, the app picks the exit that leads to it. When you walk on, to another stop or to your destination, it picks the exit on that side of the station, judged from the first stretch of the walking route. If the exit was wrong, open the trip in **Your trips** and choose the one you wanted. Flink then recommends that exit whenever you arrive on that platform and go on the same way (the same connecting line or the same walking destination).
 
 Coverage and accuracy depend on how well each station is mapped. Wrong data can be corrected in the app's Exits tab ("Correct this platform"), or fixed in OpenStreetMap itself, which helps everyone.
 
