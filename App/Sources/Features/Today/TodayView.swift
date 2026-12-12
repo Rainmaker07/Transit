@@ -20,6 +20,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     header
                     ReinstallBanner()
+                    CommuteCard()
                     if let target = nextTarget {
                         NextTripCard(from: target.from, to: target.to, title: target.title)
                     } else {

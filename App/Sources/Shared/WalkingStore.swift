@@ -14,6 +14,11 @@ final class WalkingStore {
 
     private static let key = "walkingSpeed"
 
+    /// The saved speed, for work done outside the views (background checks).
+    nonisolated static var savedSpeed: WalkingSpeed {
+        UserDefaults.standard.data(forKey: "walkingSpeed").flatMap { try? JSONDecoder().decode(WalkingSpeed.self, from: $0) } ?? .normal
+    }
+
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.key),
            let saved = try? JSONDecoder().decode(WalkingSpeed.self, from: data) {

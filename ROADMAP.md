@@ -2,14 +2,14 @@
 
 What is planned, in the order it is likely to be built. Done items move to the README.
 
-## Next: your commute
+## Done in 0.5: your commute
 
 The app learns your routes already; this lets you tell it.
 
-- [ ] **Work schedule.** Enter the days and times you work (shifts, a weekly pattern, or single days). Each entry has a route.
-- [ ] **Usual leave time.** Set when you normally leave for each entry, with a "leave by" time worked out from the connection.
-- [ ] **Customise the connection.** Pick the exact connection you take: via stop, preferred lines, modes to avoid, number of changes, step-free only, bike carriage, buffer for changes. (Walking speed is done, see the README.)
-- [ ] **Disruption and delay notifications for those trips.** A notification before you leave when the connection is late, cancelled or disrupted, with the next best option. Needs background refresh; see "Limits" below.
+- [x] **Work schedule.** Enter the days and times you work (shifts, a weekly pattern, or single days). Each entry has a route.
+- [x] **Usual leave time.** Set when you normally leave for each entry, with a "leave by" time worked out from the connection.
+- [x] **Customise the connection.** Pick the exact connection you take: via stop, preferred lines, modes to avoid, number of changes, step-free only, bike carriage, buffer for changes. (Walking speed is done, see the README.)
+- [x] **Disruption and delay notifications for those trips.** A notification before you leave when the connection is late, cancelled or disrupted, with the next best option. Needs background refresh; see "Limits" below.
 
 ## Alerts and live trips
 

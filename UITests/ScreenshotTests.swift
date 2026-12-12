@@ -185,6 +185,40 @@ final class ScreenshotTests: XCTestCase {
         snapshot("31b-exits-detail-exits")
     }
 
+    func test5Commute() {
+        app.tabBars.buttons["Settings"].tap()
+        let add = app.buttons["addCommute"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        sleep(1)
+        snapshot("40-commute-new")
+
+        choosePlace(field: "commute-from", query: "Rathaus Neukölln")
+        choosePlace(field: "commute-to", query: "Alexanderplatz")
+        sleep(6) // the preview looks up the next connection
+        snapshot("41-commute-editor")
+        app.swipeUp()
+        sleep(1)
+        snapshot("41b-commute-editor-connection")
+        app.swipeUp()
+        sleep(1)
+        snapshot("41c-commute-editor-alerts")
+
+        app.buttons["saveCommute"].tap()
+        // Saving with alerts on asks for notifications.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        sleep(1)
+        snapshot("42-commute-settings")
+
+        app.tabBars.buttons["Today"].tap()
+        let card = app.descendants(matching: .any)["commuteCard"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "no commute card on Today")
+        sleep(6)
+        snapshot("43-commute-today")
+    }
+
     // MARK: Helpers
 
     private func choosePlace(field: String, query: String) {

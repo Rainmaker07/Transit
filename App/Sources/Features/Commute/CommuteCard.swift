@@ -1,0 +1,112 @@
+import SwiftUI
+import TransitKit
+
+enum CommuteText {
+    /// "Mon–Fri · leave 07:40" or "Mon, Wed · arrive by 09:00".
+    static func schedule(_ plan: CommutePlan) -> String {
+        let order = [2, 3, 4, 5, 6, 7, 1]
+        let symbols = Calendar.current.shortWeekdaySymbols
+        let days = order.filter(plan.weekdays.contains)
+        let dayText: String
+        if days == [2, 3, 4, 5, 6] {
+            dayText = "\(symbols[1])–\(symbols[5])"
+        } else if days.count == 7 {
+            dayText = "Every day"
+        } else if days.isEmpty {
+            dayText = "Extra days only"
+        } else {
+            dayText = days.map { symbols[$0 - 1] }.joined(separator: ", ")
+        }
+        let time = plan.timing == .leaveAt ? "leave \(plan.time.label)" : "arrive by \(plan.time.label)"
+        return "\(dayText) · \(time)"
+    }
+}
+
+/// On Today: the next scheduled trip, when to leave, and whether anything is wrong.
+struct CommuteCard: View {
+    @Environment(CommuteStore.self) private var store
+    @Environment(\.bvgClient) private var client
+    @Environment(WalkingStore.self) private var walking
+
+    var body: some View {
+        if let next = store.next {
+            let status = store.statuses[next.plan.id]
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Label(next.plan.name.uppercased(), systemImage: "briefcase.fill")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Text(dayLabel(next.due)).font(.footnote).foregroundStyle(.secondary)
+                }
+                if let journey = status?.journey {
+                    NavigationLink {
+                        JourneyDetailView(journey: journey)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text("Leave \(Format.time(journey.departure))")
+                                    .font(.title2.weight(.heavy))
+                                    .monospacedDigit()
+                                Spacer()
+                                Text(statusText(status))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(statusColor(status))
+                            }
+                            HStack(spacing: 4) {
+                                ForEach(Array(journey.transitLegs.enumerated()), id: \.offset) { _, leg in
+                                    LineBadge(line: leg.line, compact: true)
+                                }
+                                Text("arrive \(Format.time(journey.arrival))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            ForEach(status?.alerts ?? [], id: \.self) { alert in
+                                Label(alert.title, systemImage: "exclamationmark.triangle.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(alert.kind == .cancelled ? .red : .orange)
+                                    .multilineTextAlignment(.leading)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                } else if let error = status?.error {
+                    Text(error).font(.subheadline).foregroundStyle(.secondary)
+                } else {
+                    HStack {
+                        Text(CommuteText.schedule(next.plan)).font(.subheadline).foregroundStyle(.secondary)
+                        Spacer()
+                        if store.isChecking { ProgressView() }
+                    }
+                }
+            }
+            .padding(16)
+            .glassPanel(cornerRadius: 26)
+            .accessibilityIdentifier("commuteCard")
+            .task { await store.checkIfStale(client: client, speed: walking.speed) }
+        }
+    }
+
+    private func dayLabel(_ date: Date) -> String {
+        if Calendar.current.isDateInToday(date) { return "Today \(TimeOfDay(date).label)" }
+        if Calendar.current.isDateInTomorrow(date) { return "Tomorrow \(TimeOfDay(date).label)" }
+        return date.formatted(.dateTime.weekday(.wide).hour().minute())
+    }
+
+    private func statusText(_ status: CommuteStore.Status?) -> String {
+        guard let status else { return "" }
+        if status.alerts.contains(where: { $0.kind == .cancelled }) { return "Cancelled" }
+        let delay = (status.journey?.transitLegs.compactMap { $0.departureDelay }.max() ?? 0) / 60
+        if delay >= 3 { return "+\(delay) min" }
+        if !status.alerts.isEmpty { return "Check" }
+        return "On time"
+    }
+
+    private func statusColor(_ status: CommuteStore.Status?) -> Color {
+        switch statusText(status) {
+        case "On time": return .green
+        case "Cancelled": return .red
+        default: return .orange
+        }
+    }
+}

@@ -1,0 +1,294 @@
+import Foundation
+
+/// A time of day, e.g. 07:45.
+public struct TimeOfDay: Codable, Hashable, Sendable, Comparable {
+    public var hour: Int
+    public var minute: Int
+
+    public init(hour: Int, minute: Int) {
+        self.hour = min(max(hour, 0), 23)
+        self.minute = min(max(minute, 0), 59)
+    }
+
+    public init(_ date: Date, calendar: Calendar = .current) {
+        let c = calendar.dateComponents([.hour, .minute], from: date)
+        self.init(hour: c.hour ?? 0, minute: c.minute ?? 0)
+    }
+
+    public var minutesSinceMidnight: Int { hour * 60 + minute }
+
+    /// This time on the day of `date`.
+    public func on(_ date: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: hour, minute: minute, second: 0, of: date) ?? date
+    }
+
+    /// "07:45".
+    public var label: String { String(format: "%02d:%02d", hour, minute) }
+
+    public static func < (a: TimeOfDay, b: TimeOfDay) -> Bool { a.minutesSinceMidnight < b.minutesSinceMidnight }
+}
+
+/// How the user wants their connection: the knobs the timetable service understands, plus
+/// lines to prefer.
+public struct ConnectionPreferences: Codable, Hashable, Sendable {
+    /// Travel through this stop.
+    public var via: Place?
+    /// Modes to leave out.
+    public var avoid: Set<Product>
+    /// At most this many changes; nil for any.
+    public var maxTransfers: Int?
+    /// Extra minutes at each change.
+    public var transferBuffer: Int
+    /// Only step-free connections (lifts or ramps everywhere).
+    public var stepFree: Bool
+    /// Only connections that take bikes.
+    public var bike: Bool
+    /// Lines to prefer, e.g. ["U8", "M41"]. Connections using them rank first.
+    public var preferredLines: [String]
+
+    public init(
+        via: Place? = nil,
+        avoid: Set<Product> = [],
+        maxTransfers: Int? = nil,
+        transferBuffer: Int = 0,
+        stepFree: Bool = false,
+        bike: Bool = false,
+        preferredLines: [String] = []
+    ) {
+        self.via = via
+        self.avoid = avoid
+        self.maxTransfers = maxTransfers
+        self.transferBuffer = transferBuffer
+        self.stepFree = stepFree
+        self.bike = bike
+        self.preferredLines = preferredLines
+    }
+
+    /// Query parameters for /journeys, apart from the modes to avoid (the client merges those
+    /// with its own exclusions).
+    public var queryItems: [URLQueryItem] {
+        var items: [URLQueryItem] = []
+        if let via, via.isStop { items.append(.init(name: "via", value: via.id)) }
+        if let maxTransfers { items.append(.init(name: "transfers", value: String(maxTransfers))) }
+        if transferBuffer > 0 { items.append(.init(name: "transferTime", value: String(transferBuffer))) }
+        if stepFree { items.append(.init(name: "accessibility", value: "complete")) }
+        if bike { items.append(.init(name: "bike", value: "true")) }
+        return items
+    }
+
+    /// Whether the journey uses every preferred line (true when none are set).
+    public func usesPreferredLines(_ journey: Journey) -> Bool {
+        guard !preferredLines.isEmpty else { return true }
+        let used = Set(journey.transitLegs.compactMap { $0.line?.name.uppercased().replacingOccurrences(of: " ", with: "") })
+        return preferredLines.allSatisfy { used.contains($0.uppercased().replacingOccurrences(of: " ", with: "")) }
+    }
+}
+
+/// A trip the user makes on a schedule, e.g. to work on weekdays, leaving at 07:40.
+public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
+    public enum Timing: String, Codable, Sendable, CaseIterable {
+        /// Leave at `time`.
+        case leaveAt
+        /// Arrive by `time` (when the shift starts).
+        case arriveBy
+    }
+
+    public var id: UUID
+    public var name: String
+    public var from: Place
+    public var to: Place
+    /// Weekdays as in `Calendar`: 1 = Sunday … 7 = Saturday.
+    public var weekdays: Set<Int>
+    public var timing: Timing
+    public var time: TimeOfDay
+    /// Extra days, e.g. a Saturday shift; and days off, e.g. holidays. Both as yyyy-MM-dd.
+    public var extraDays: Set<String>
+    public var skippedDays: Set<String>
+    public var preferences: ConnectionPreferences
+    /// Notify this many minutes before leaving, and about delays and disruptions.
+    public var alerts: Bool
+    public var reminderMinutes: Int
+
+    public init(
+        id: UUID = UUID(),
+        name: String,
+        from: Place,
+        to: Place,
+        weekdays: Set<Int> = [2, 3, 4, 5, 6],
+        timing: Timing = .leaveAt,
+        time: TimeOfDay = TimeOfDay(hour: 7, minute: 30),
+        extraDays: Set<String> = [],
+        skippedDays: Set<String> = [],
+        preferences: ConnectionPreferences = ConnectionPreferences(),
+        alerts: Bool = true,
+        reminderMinutes: Int = 10
+    ) {
+        self.id = id
+        self.name = name
+        self.from = from
+        self.to = to
+        self.weekdays = weekdays
+        self.timing = timing
+        self.time = time
+        self.extraDays = extraDays
+        self.skippedDays = skippedDays
+        self.preferences = preferences
+        self.alerts = alerts
+        self.reminderMinutes = reminderMinutes
+    }
+
+    public static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// Whether the plan runs on the day of `date`.
+    public func runs(on date: Date, calendar: Calendar = .current) -> Bool {
+        let key = Self.dayKey(date, calendar: calendar)
+        if skippedDays.contains(key) { return false }
+        if extraDays.contains(key) { return true }
+        return weekdays.contains(calendar.component(.weekday, from: date))
+    }
+
+    /// The next times the plan is due (its `time` on the days it runs), from `now` on,
+    /// including one that started up to `grace` ago.
+    public func occurrences(after now: Date, count: Int = 3, grace: TimeInterval = 30 * 60,
+                            calendar: Calendar = .current) -> [Date] {
+        var result: [Date] = []
+        var day = calendar.startOfDay(for: now)
+        for _ in 0..<60 where result.count < count {
+            if runs(on: day, calendar: calendar) {
+                let due = time.on(day, calendar: calendar)
+                if due >= now.addingTimeInterval(-grace) { result.append(due) }
+            }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return result
+    }
+
+    /// The connection to take from a search for `due`: one using the preferred lines if there is
+    /// one, then the one leaving soonest after `due` (leave at), or arriving latest before it
+    /// (arrive by). Cancelled connections are skipped.
+    public func pick(from journeys: [Journey], due: Date) -> Journey? {
+        let usable = journeys.filter { journey in !journey.legs.contains(where: \.cancelled) }
+        let preferred = usable.filter(preferences.usesPreferredLines)
+        let pool = preferred.isEmpty ? usable : preferred
+        switch timing {
+        case .leaveAt:
+            let leaving = pool.filter { ($0.plannedDeparture ?? .distantPast) >= due.addingTimeInterval(-60) }
+            return leaving.min { ($0.plannedDeparture ?? .distantFuture) < ($1.plannedDeparture ?? .distantFuture) }
+                ?? pool.first
+        case .arriveBy:
+            let inTime = pool.filter { ($0.plannedArrival ?? .distantFuture) <= due }
+            return inTime.max { ($0.plannedArrival ?? .distantPast) < ($1.plannedArrival ?? .distantPast) }
+                ?? pool.first
+        }
+    }
+}
+
+extension Journey {
+    /// When the journey leaves according to the timetable, ignoring delays.
+    public var plannedDeparture: Date? { legs.first?.plannedDeparture ?? legs.first?.departure }
+    public var plannedArrival: Date? { legs.last?.plannedArrival ?? legs.last?.arrival }
+}
+
+/// A change between two rides where the time is short for the user's walking speed.
+public struct TightChange: Hashable, Sendable {
+    /// Index of the ride after the change.
+    public var nextLegIndex: Int
+    /// Seconds available between arriving and the next departure.
+    public var available: TimeInterval
+    /// Seconds the user needs: the walk at their speed plus their buffer.
+    public var needed: TimeInterval
+    public var station: String
+
+    public var shortBy: TimeInterval { needed - available }
+}
+
+public enum ChangeCheck {
+    /// Changes where the walk at `speed`, plus `buffer` minutes, takes longer than the timetable
+    /// allows. A change on the same platform with no walk only counts the buffer.
+    public static func tightChanges(in journey: Journey, speed: WalkingSpeed, buffer: Int = 0) -> [TightChange] {
+        var result: [TightChange] = []
+        let legs = journey.legs
+        var lastRide: Int?
+        var walked: Double = 0
+        for (index, leg) in legs.enumerated() {
+            if leg.isTransit {
+                if let previous = lastRide,
+                   let arrived = legs[previous].arrival ?? legs[previous].plannedArrival,
+                   let leaves = leg.departure ?? leg.plannedDeparture {
+                    let available = leaves.timeIntervalSince(arrived)
+                    let needed = speed.duration(forMeters: walked) + Double(buffer * 60)
+                    if needed > available + 15 {
+                        result.append(TightChange(nextLegIndex: index, available: available, needed: needed,
+                                                  station: leg.origin.name))
+                    }
+                }
+                lastRide = index
+                walked = 0
+            } else if leg.walking {
+                walked += Double(leg.distance ?? 0)
+            }
+        }
+        return result
+    }
+}
+
+/// What changed for a planned commute trip, worth a notification.
+public struct CommuteAlert: Hashable, Sendable {
+    public enum Kind: String, Hashable, Sendable {
+        case cancelled, delayed, disruption, tightChange
+    }
+
+    public var kind: Kind
+    public var title: String
+    public var body: String
+
+    /// Compares what the timetable says now with the plan. `minDelay` minutes and more count.
+    public static func check(_ plan: CommutePlan, journey: Journey, speed: WalkingSpeed,
+                             minDelay: Int = 3) -> [CommuteAlert] {
+        var alerts: [CommuteAlert] = []
+        let rides = journey.transitLegs
+        if let cancelled = rides.first(where: \.cancelled) {
+            alerts.append(CommuteAlert(
+                kind: .cancelled,
+                title: "\(plan.name): \(cancelled.line?.name ?? "A ride") is cancelled",
+                body: "Your \(Self.time(journey.plannedDeparture)) connection to \(plan.to.name) doesn't run. Open Flink for the next one."
+            ))
+        }
+        let delays = rides.compactMap { ride -> (Leg, Int)? in
+            let delay = max(ride.departureDelay ?? 0, ride.arrivalDelay ?? 0) / 60
+            return delay >= minDelay ? (ride, delay) : nil
+        }
+        if let worst = delays.max(by: { $0.1 < $1.1 }), !rides.contains(where: \.cancelled) {
+            alerts.append(CommuteAlert(
+                kind: .delayed,
+                title: "\(plan.name): \(worst.0.line?.name ?? "Ride") +\(worst.1) min",
+                body: "Your \(Self.time(journey.plannedDeparture)) connection arrives at \(Self.time(journey.arrival))."
+            ))
+        }
+        let warnings = rides.flatMap { $0.remarks ?? [] }.filter { $0.type == "warning" }
+        if let warning = warnings.first {
+            alerts.append(CommuteAlert(
+                kind: .disruption,
+                title: "\(plan.name): \(warning.summary ?? "Disruption on your route")",
+                body: warning.text ?? "Check your connection in Flink."
+            ))
+        }
+        if let tight = ChangeCheck.tightChanges(in: journey, speed: speed, buffer: plan.preferences.transferBuffer).first {
+            alerts.append(CommuteAlert(
+                kind: .tightChange,
+                title: "\(plan.name): tight change at \(tight.station)",
+                body: "You have \(Int(tight.available / 60)) min; at your pace you need about \(Int((tight.needed / 60).rounded(.up))) min."
+            ))
+        }
+        return alerts
+    }
+
+    private static func time(_ date: Date?) -> String {
+        guard let date else { return "–" }
+        return TimeOfDay(date).label
+    }
+}

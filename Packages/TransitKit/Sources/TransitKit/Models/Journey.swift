@@ -65,6 +65,8 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
     public var cycle: Cycle?
     /// Other runs of the same line from the same stop, e.g. the next one.
     public var alternatives: [Departure]?
+    /// Notes on the ride: disruptions ("warning"), hints and status messages.
+    public var remarks: [Remark]?
 
     public struct Cycle: Codable, Hashable, Sendable {
         /// Shortest and longest gap between runs, in seconds.
@@ -88,7 +90,7 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         case origin, destination, departure, plannedDeparture, departureDelay
         case arrival, plannedArrival, arrivalDelay
         case departurePlatform, plannedDeparturePlatform, arrivalPlatform, plannedArrivalPlatform
-        case line, direction, walking, distance, tripId, id, stopovers, polyline, cancelled, cycle, alternatives
+        case line, direction, walking, distance, tripId, id, stopovers, polyline, cancelled, cycle, alternatives, remarks
     }
 
     public init(
@@ -139,6 +141,22 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
         cycle = try? c.decodeIfPresent(Cycle.self, forKey: .cycle)
         alternatives = try? c.decodeIfPresent([Departure].self, forKey: .alternatives)
+        remarks = try? c.decodeIfPresent([Remark].self, forKey: .remarks)
+    }
+}
+
+/// A note from the timetable: "warning" for disruptions, "hint" for things like bike carriage.
+public struct Remark: Codable, Hashable, Sendable {
+    public var type: String?
+    public var code: String?
+    public var summary: String?
+    public var text: String?
+
+    public init(type: String? = nil, code: String? = nil, summary: String? = nil, text: String? = nil) {
+        self.type = type
+        self.code = code
+        self.summary = summary
+        self.text = text
     }
 }
 

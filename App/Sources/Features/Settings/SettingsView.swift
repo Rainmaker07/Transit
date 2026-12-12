@@ -5,6 +5,8 @@ import TransitKit
 struct SettingsView: View {
     @Environment(ExitStore.self) private var exits
     @Environment(WalkingStore.self) private var walking
+    @Environment(CommuteStore.self) private var commute
+    @Environment(SavedPlaces.self) private var saved
     @State private var calibrating = false
     @AppStorage("vbbOnly") private var vbbOnly = true
     @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
@@ -27,6 +29,8 @@ struct SettingsView: View {
                     }
                     .padding(.vertical, 4)
                 }
+
+                commuteSection
 
                 installSection
 
@@ -80,6 +84,33 @@ struct SettingsView: View {
             } message: {
                 Text("Allow notifications for Flink in the Settings app to get the reminder.")
             }
+        }
+    }
+
+    private var commuteSection: some View {
+        Section {
+            ForEach(commute.plans) { plan in
+                NavigationLink {
+                    CommuteEditorView(plan: plan)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(plan.name)
+                        Text(CommuteText.schedule(plan))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            NavigationLink {
+                CommuteEditorView(plan: nil, defaultFrom: saved.home, defaultTo: saved.work)
+            } label: {
+                Label("Add a trip", systemImage: "plus.circle")
+            }
+            .accessibilityIdentifier("addCommute")
+        } header: {
+            Text("Your commute")
+        } footer: {
+            Text("Your work schedule and the connection you take. Flink shows when to leave and warns you about delays and disruptions.")
         }
     }
 

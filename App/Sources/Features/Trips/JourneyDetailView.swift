@@ -13,6 +13,7 @@ struct JourneyDetailView: View {
     @Environment(ExitStore.self) private var exitStore
     @Environment(TakenTripStore.self) private var takenTrips
     @Environment(\.bvgClient) private var client
+    @Environment(WalkingStore.self) private var walking
 
     init(journey: Journey) {
         _journey = State(initialValue: journey)
@@ -20,6 +21,10 @@ struct JourneyDetailView: View {
 
     var body: some View {
         let advice = BoardingAdvisor.advice(for: journey, database: exitStore.database)
+        let tight = Dictionary(
+            ChangeCheck.tightChanges(in: journey, speed: walking.speed).map { ($0.nextLegIndex, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
         ScrollView {
             VStack(spacing: 0) {
                 JourneyMap(legs: journey.legs)
@@ -50,7 +55,8 @@ struct JourneyDetailView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
                             LegTimelineView(leg: leg, showOrigin: index == 0 || !leg.walking, isLast: index == journey.legs.count - 1,
-                                            service: LegService.of(leg, departures: boards[index] ?? [])) {
+                                            service: LegService.of(leg, departures: boards[index] ?? []),
+                                            tightChange: tight[index]) {
                                 if let legAdvice = advice[index] {
                                     BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name)
                                 } else if leg.isTransit, leg.line?.product?.hasPlatformPositions == true {
@@ -154,6 +160,7 @@ struct LegTimelineView<Extra: View>: View {
     let showOrigin: Bool
     let isLast: Bool
     var service: LegService?
+    var tightChange: TightChange?
     @ViewBuilder var extra: () -> Extra
     @Environment(WalkingStore.self) private var walking
     @State private var timing = false
@@ -185,6 +192,14 @@ struct LegTimelineView<Extra: View>: View {
                             LineBadge(line: leg.line, compact: true)
                             Text("to \(leg.direction ?? leg.destination.name)").font(.subheadline).lineLimit(1)
                             if leg.cancelled { Text("Cancelled").font(.caption.bold()).foregroundStyle(.red) }
+                        }
+                        if let tightChange {
+                            Label("Tight change: about \(Int((tightChange.needed / 60).rounded(.up))) min at your pace, \(max(0, Int(tightChange.available / 60))) min in the timetable",
+                                  systemImage: "exclamationmark.triangle.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("tightChange")
                         }
                         if let service, !service.isEmpty {
                             ServiceLine(service: service)

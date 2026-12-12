@@ -1,0 +1,203 @@
+import BackgroundTasks
+import Foundation
+import Observation
+import TransitKit
+import UserNotifications
+
+/// The user's scheduled trips (to work and back), the connection each one takes next, and the
+/// notifications about them.
+@MainActor
+@Observable
+final class CommuteStore {
+    struct Status: Hashable {
+        var due: Date
+        var journey: Journey?
+        var alerts: [CommuteAlert]
+        var checkedAt: Date
+        var error: String?
+
+        /// When to leave the start: the connection's planned departure, or the plan's time.
+        var leaveBy: Date? { journey?.plannedDeparture }
+    }
+
+    private(set) var plans: [CommutePlan] = []
+    private(set) var statuses: [UUID: Status] = [:]
+    private(set) var isChecking = false
+    private var lastCheck: Date?
+
+    static let refreshTaskId = "de.rainmaker07.transit.commute"
+    /// One store for the app and for background checks.
+    static let shared = CommuteStore()
+
+    /// Entry point for the background refresh task.
+    static func backgroundCheck() async {
+        await shared.checkAll(client: BVGClient(), speed: WalkingStore.savedSpeed)
+    }
+    private static let plansKey = "commutePlans"
+    private static let sentKey = "commuteAlertsSent"
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.plansKey),
+           let decoded = try? JSONDecoder().decode([CommutePlan].self, from: data) {
+            plans = decoded
+        }
+    }
+
+    // MARK: Plans
+
+    func save(_ plan: CommutePlan) {
+        if let index = plans.firstIndex(where: { $0.id == plan.id }) {
+            plans[index] = plan
+        } else {
+            plans.append(plan)
+        }
+        statuses[plan.id] = nil
+        persist()
+    }
+
+    func delete(_ plan: CommutePlan) {
+        plans.removeAll { $0.id == plan.id }
+        statuses[plan.id] = nil
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.reminderId(plan)])
+        persist()
+    }
+
+    private func persist() {
+        if let data = try? JSONEncoder().encode(plans) { UserDefaults.standard.set(data, forKey: Self.plansKey) }
+    }
+
+    /// The plan due next, with its status if checked.
+    var next: (plan: CommutePlan, due: Date)? {
+        plans
+            .compactMap { plan in plan.occurrences(after: .now, count: 1).first.map { (plan: plan, due: $0) } }
+            .min { $0.due < $1.due }
+    }
+
+    // MARK: Checking
+
+    /// Checks again when the last check is more than five minutes old.
+    func checkIfStale(client: BVGClient, speed: WalkingSpeed) async {
+        if let lastCheck, Date.now.timeIntervalSince(lastCheck) < 5 * 60 { return }
+        await checkAll(client: client, speed: speed)
+    }
+
+    /// Looks up the connection for each plan due in the next `window`, works out alerts and sends
+    /// the new ones, then schedules the reminders and the next background check.
+    func checkAll(client: BVGClient, speed: WalkingSpeed, window: TimeInterval = 18 * 3600) async {
+        guard !isChecking else { return }
+        isChecking = true
+        defer { isChecking = false }
+        lastCheck = .now
+        for plan in plans {
+            guard let due = plan.occurrences(after: .now, count: 1).first,
+                  due.timeIntervalSinceNow < window else {
+                statuses[plan.id] = nil
+                continue
+            }
+            await check(plan, due: due, client: client, speed: speed)
+        }
+        await scheduleReminders()
+        scheduleBackgroundCheck()
+    }
+
+    /// The connection for one plan at `due`, without sending anything; for the editor's preview.
+    func preview(_ plan: CommutePlan, client: BVGClient, speed: WalkingSpeed) async -> Status? {
+        guard let due = plan.occurrences(after: .now, count: 1).first else { return nil }
+        return await lookUp(plan, due: due, client: client, speed: speed)
+    }
+
+    private func check(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async {
+        let status = await lookUp(plan, due: due, client: client, speed: speed)
+        statuses[plan.id] = status
+        if plan.alerts, status.journey != nil {
+            await send(status.alerts, for: plan, due: due)
+        }
+    }
+
+    private func lookUp(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async -> Status {
+        // Search a little before the time, so the first connection from it is among the results.
+        let time: BVGClient.TimeReference = plan.timing == .leaveAt
+            ? .departure(due.addingTimeInterval(-5 * 60))
+            : .arrival(due)
+        do {
+            let response = try await client.journeys(
+                from: plan.from, to: plan.to, time: time, results: 6,
+                excluding: Self.vbbOnly ? [.express] : [],
+                walkingSpeed: speed, preferences: plan.preferences, remarks: true
+            )
+            let journey = plan.pick(from: response.journeys, due: due)
+            let alerts = journey.map { CommuteAlert.check(plan, journey: $0, speed: speed) } ?? []
+            return Status(due: due, journey: journey, alerts: alerts, checkedAt: .now,
+                          error: journey == nil ? "No connection found for these settings." : nil)
+        } catch {
+            return Status(due: due, journey: nil, alerts: [], checkedAt: .now, error: error.localizedDescription)
+        }
+    }
+
+    private static var vbbOnly: Bool { UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true }
+
+    // MARK: Notifications
+
+    /// Asks for permission to notify. False if the user said no.
+    static func requestPermission() async -> Bool {
+        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+    }
+
+    /// Sends alerts not sent before for this trip (one of each kind per plan and day).
+    private func send(_ alerts: [CommuteAlert], for plan: CommutePlan, due: Date) async {
+        var sent = Set(UserDefaults.standard.stringArray(forKey: Self.sentKey) ?? [])
+        let center = UNUserNotificationCenter.current()
+        for alert in alerts {
+            let key = "\(plan.id)|\(CommutePlan.dayKey(due))|\(alert.kind.rawValue)"
+            guard !sent.contains(key) else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = alert.title
+            content.body = alert.body
+            content.sound = .default
+            content.threadIdentifier = plan.id.uuidString
+            try? await center.add(UNNotificationRequest(identifier: key, content: content, trigger: nil))
+            sent.insert(key)
+        }
+        // Keep the list from growing for ever.
+        let today = CommutePlan.dayKey(.now)
+        let recent = sent.filter { key in key.split(separator: "|").dropFirst().first.map { $0 >= Substring(today) } ?? false }
+        UserDefaults.standard.set(Array(recent), forKey: Self.sentKey)
+    }
+
+    private static func reminderId(_ plan: CommutePlan) -> String { "commute-reminder-\(plan.id)" }
+
+    /// "Leave in 10 min" before each checked trip.
+    private func scheduleReminders() async {
+        let center = UNUserNotificationCenter.current()
+        for plan in plans {
+            center.removePendingNotificationRequests(withIdentifiers: [Self.reminderId(plan)])
+            guard plan.alerts, plan.reminderMinutes > 0,
+                  let status = statuses[plan.id], let journey = status.journey,
+                  let leave = journey.departure ?? journey.plannedDeparture else { continue }
+            let fire = leave.addingTimeInterval(-Double(plan.reminderMinutes * 60))
+            guard fire > .now else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = "\(plan.name): leave at \(TimeOfDay(leave).label)"
+            let lines = journey.transitLegs.compactMap { $0.line?.name }.joined(separator: " → ")
+            content.body = lines.isEmpty ? "To \(plan.to.name)." : "\(lines) to \(plan.to.name)."
+            content.sound = .default
+            content.threadIdentifier = plan.id.uuidString
+            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: Self.reminderId(plan), content: content, trigger: trigger))
+        }
+    }
+
+    // MARK: Background
+
+    /// Asks iOS to wake the app before the next trip: every 15 minutes in the two hours before
+    /// one, otherwise 90 minutes ahead of it. iOS decides when it actually runs.
+    func scheduleBackgroundCheck() {
+        guard plans.contains(where: \.alerts), let next else { return }
+        let lead = next.due.timeIntervalSinceNow
+        let earliest = lead < 2 * 3600 ? Date.now.addingTimeInterval(15 * 60) : next.due.addingTimeInterval(-90 * 60)
+        let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskId)
+        request.earliestBeginDate = earliest
+        try? BGTaskScheduler.shared.submit(request)
+    }
+}
