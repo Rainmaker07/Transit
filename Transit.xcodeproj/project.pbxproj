@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		13FD9371EAE1B97260E20D06 /* CreditsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40BAB324F1C234CAE9DEA98F /* CreditsView.swift */; };
 		267E26CB3BFB31C783FFD039 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = BA9DA96AE6D6260611EC18A7 /* TransitKit */; };
 		27A843445D05090F6408B38C /* TakenTripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */; };
 		36C22AACDC34BD35D4CB25A5 /* RecentPlaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10108DF990768A43BDA798A7 /* RecentPlaces.swift */; };
@@ -52,6 +53,7 @@
 		10108DF990768A43BDA798A7 /* RecentPlaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentPlaces.swift; sourceTree = "<group>"; };
 		28F58A39E8E2AA1C82DE4B04 /* ExitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitsView.swift; sourceTree = "<group>"; };
 		377E3377D21701EAAF11C90F /* DeparturesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeparturesView.swift; sourceTree = "<group>"; };
+		40BAB324F1C234CAE9DEA98F /* CreditsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditsView.swift; sourceTree = "<group>"; };
 		490F4366C527C2AECAF39855 /* TransitKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TransitKit; path = Packages/TransitKit; sourceTree = SOURCE_ROOT; };
 		4D3B9B30C9A9EC8A59C98AB0 /* TripPlannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlannerView.swift; sourceTree = "<group>"; };
 		5A197D9EC6F27C42B69F733D /* JourneyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyDetailView.swift; sourceTree = "<group>"; };
@@ -119,6 +121,7 @@
 		1F7E6B52594B15F379C2E79E /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				40BAB324F1C234CAE9DEA98F /* CreditsView.swift */,
 				0032E34527F8EEE413EDDB70 /* SettingsView.swift */,
 			);
 			path = Settings;
@@ -343,6 +346,7 @@
 			files = (
 				50993C832455AFD4689BF1A9 /* BoardStyles.swift in Sources */,
 				88E9527FD1FEC17A8C28D86C /* BoardingAdviceView.swift in Sources */,
+				13FD9371EAE1B97260E20D06 /* CreditsView.swift in Sources */,
 				38AE71598BECF03FBC22C813 /* DeparturesView.swift in Sources */,
 				C03546A931EC041B4F336DE7 /* ExitEditorView.swift in Sources */,
 				C5718322D5BBC7643F451AEE /* ExitStore.swift in Sources */,
