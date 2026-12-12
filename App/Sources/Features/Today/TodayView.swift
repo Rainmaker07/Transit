@@ -106,7 +106,13 @@ struct TodayView: View {
     /// A frequent trip due soon, else the commute that fits the time of day.
     private var nextTarget: (from: Place, to: Place, title: String)? {
         if let trip = history.upcoming() {
-            return (trip.from, trip.to, "To \(trip.to.name)")
+            // Start from where you are now; the start you used before is only a fallback without a position.
+            let atDestination = location.coordinate.flatMap { here in
+                trip.to.coordinate.map { here.distance(to: $0) < 150 }
+            } ?? false
+            if !atDestination {
+                return (currentPlace ?? trip.from, trip.to, "To \(trip.to.name)")
+            }
         }
         let morning = Calendar.current.component(.hour, from: .now) < 12
         let destination = morning ? (saved.work ?? saved.home) : (saved.home ?? saved.work)
