@@ -3,10 +3,18 @@ import SwiftUI
 import TransitKit
 
 /// One journey: route map with the timeline on a glass sheet, and where to board each train.
+/// Pull down to refresh delays, platforms and cancellations.
 struct JourneyDetailView: View {
-    let journey: Journey
+    @State private var journey: Journey
+    @State private var updated: Date?
+    @State private var refreshError: String?
     @Environment(ExitStore.self) private var exitStore
     @Environment(TakenTripStore.self) private var takenTrips
+    @Environment(\.bvgClient) private var client
+
+    init(journey: Journey) {
+        _journey = State(initialValue: journey)
+    }
 
     var body: some View {
         let advice = BoardingAdvisor.advice(for: journey, database: exitStore.database)
@@ -21,6 +29,16 @@ struct JourneyDetailView: View {
                                 .font(.title.weight(.heavy))
                                 .monospacedDigit()
                             Text(summary).font(.subheadline).foregroundStyle(.secondary)
+                            if let refreshError {
+                                Label(refreshError, systemImage: "exclamationmark.triangle")
+                                    .font(.caption)
+                                    .foregroundStyle(.orange)
+                            } else if let updated {
+                                Text("Updated \(Format.time(updated))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityIdentifier("journeyUpdated")
+                            }
                         }
                         Spacer()
                         TookTripButton(isTaken: takenTrips.isTaken(journey)) {
@@ -51,10 +69,27 @@ struct JourneyDetailView: View {
                 .offset(y: -30)
             }
         }
+        .refreshable { await refresh() }
         .background(GlassBackdrop())
         .ignoresSafeArea(edges: .top)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func refresh() async {
+        guard let token = journey.refreshToken else {
+            refreshError = "This connection can't be refreshed."
+            return
+        }
+        do {
+            journey = try await client.refreshJourney(token: token)
+            updated = .now
+            refreshError = nil
+        } catch is CancellationError {
+        } catch let error as URLError where error.code == .cancelled {
+        } catch {
+            refreshError = "Couldn't refresh: \(error.localizedDescription)"
+        }
     }
 
     private var summary: String {

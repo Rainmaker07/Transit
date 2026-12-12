@@ -24,53 +24,52 @@ struct ExitsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Text("Where each exit leaves the platform, for \(store.bundled.count) platforms. Trips use it to tell you whether to board at the front, middle or back. Correct a platform or add your own with +.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                if let error = store.loadError {
-                    Text(error).foregroundStyle(.red)
-                }
-                ForEach(grouped, id: \.station) { group in
-                    Section(group.station) {
-                        ForEach(group.platforms) { platform in
-                            NavigationLink(value: platform) { PlatformRow(platform: platform) }
-                                .accessibilityIdentifier("platformRow")
-                        }
+        List {
+            Section {
+                Text("Where each exit leaves the platform, for \(store.bundled.count) platforms. Trips use it to tell you whether to board at the front, middle or back. Correct a platform or add your own with +.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            if let error = store.loadError {
+                Text(error).foregroundStyle(.red)
+            }
+            ForEach(grouped, id: \.station) { group in
+                Section(group.station) {
+                    ForEach(group.platforms) { platform in
+                        NavigationLink(value: platform) { PlatformRow(platform: platform) }
+                            .accessibilityIdentifier("platformRow")
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
-                if let attribution = store.attribution {
-                    Text(attribution)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                        .accessibilityIdentifier("exitAttribution")
-                }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if let attribution = store.attribution {
+                Text(attribution)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                    .accessibilityIdentifier("exitAttribution")
             }
-            .searchable(text: $query, prompt: "Station or line")
-            .navigationTitle("Exits")
-            .navigationDestination(for: PlatformExitInfo.self) { PlatformDetailView(platform: $0) }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { isAdding = true } label: { Label("Add", systemImage: "plus") }
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    if !store.userEntries.isEmpty {
-                        ShareLink(item: store.exportUserEntries(), preview: SharePreview("Platform exits")) {
-                            Label("Export", systemImage: "square.and.arrow.up")
-                        }
+        }
+        .searchable(text: $query, prompt: "Station or line")
+        .navigationTitle("Exits")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: PlatformExitInfo.self) { PlatformDetailView(platform: $0) }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { isAdding = true } label: { Label("Add", systemImage: "plus") }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                if !store.userEntries.isEmpty {
+                    ShareLink(item: store.exportUserEntries(), preview: SharePreview("Platform exits")) {
+                        Label("Export", systemImage: "square.and.arrow.up")
                     }
                 }
             }
-            .sheet(isPresented: $isAdding) {
-                NavigationStack { ExitEditorView(prefill: nil) }
-            }
+        }
+        .sheet(isPresented: $isAdding) {
+            NavigationStack { ExitEditorView(prefill: nil) }
         }
     }
 }

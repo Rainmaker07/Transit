@@ -129,6 +129,19 @@ public final class BVGClient: Sendable {
         return try await get("/journeys", query)
     }
 
+    /// The same journey with current delays, platforms and cancellations.
+    public func refreshJourney(token: String) async throws -> Journey {
+        let response: JourneyResponse = try await get("/journeys/\(Self.pathComponent(token))", [
+            .init(name: "stopovers", value: "true"),
+            .init(name: "polylines", value: "true"),
+            .init(name: "remarks", value: "false"),
+        ])
+        var journey = response.journey
+        // Keep the token the journey was found with, so it stays the same journey for the history.
+        journey.refreshToken = token
+        return journey
+    }
+
     // MARK: Trips & map
 
     /// A single vehicle run with all its stops and its route shape.

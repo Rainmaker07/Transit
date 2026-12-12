@@ -3,7 +3,6 @@ import TransitKit
 
 /// App version, when an Xcode install has to be renewed, and a few preferences.
 struct SettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(ExitStore.self) private var exits
     @AppStorage("vbbOnly") private var vbbOnly = true
     @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
@@ -37,7 +36,13 @@ struct SettingsView: View {
                     Text("Leaves out ICE, IC and other long-distance trains, which a VBB ticket doesn't cover.")
                 }
 
-                Section("Platform exits") {
+                Section {
+                    NavigationLink {
+                        ExitsView()
+                    } label: {
+                        Label("Exits by platform", systemImage: "figure.walk.departure")
+                    }
+                    .accessibilityIdentifier("exitsLink")
                     LabeledContent("Platforms", value: "\(exits.bundled.count)")
                     if let date = exits.generatedAt {
                         LabeledContent("Updated", value: date.formatted(date: .abbreviated, time: .omitted))
@@ -45,6 +50,10 @@ struct SettingsView: View {
                     if let attribution = exits.attribution {
                         Text(attribution).font(.footnote).foregroundStyle(.secondary)
                     }
+                } header: {
+                    Text("Platform exits")
+                } footer: {
+                    Text("Where each exit leaves the platform. Trips use it to tell you where to board. Correct a platform or add your own here.")
                 }
 
                 Section {
@@ -56,12 +65,6 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
             .alert("Notifications are off", isPresented: $notificationsDenied) {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

@@ -22,9 +22,7 @@ final class ScreenshotTests: XCTestCase {
         sleep(3)
         snapshot("00-today")
 
-        let settings = app.buttons["settingsButton"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 5))
-        settings.tap()
+        app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.staticTexts["appVersion"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["installExpiry"].exists)
         sleep(1)
@@ -56,9 +54,13 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("06-journey-detail-bottom")
 
+        // Back at the top, pull down to refresh the connection.
+        app.swipeDown()
+        app.swipeDown()
+        sleep(3)
+        snapshot("06b-journey-refreshed")
+
         // Check the connection off as taken, then look at it in the history.
-        app.swipeDown()
-        app.swipeDown()
         let took = app.buttons["tookTripButton"]
         XCTAssertTrue(took.waitForExistence(timeout: 5))
         took.tap()
@@ -130,7 +132,11 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func test4Exits() {
-        app.tabBars.buttons["Exits"].tap()
+        app.tabBars.buttons["Settings"].tap()
+        let exits = app.buttons["exitsLink"]
+        if !exits.waitForExistence(timeout: 3) { app.swipeUp() }
+        XCTAssertTrue(exits.waitForExistence(timeout: 5))
+        exits.tap()
         sleep(1)
         snapshot("30-exits-list")
 

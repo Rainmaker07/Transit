@@ -7,6 +7,15 @@ final class DecodingTests: XCTestCase {
         return try Data(contentsOf: url)
     }
 
+    func testDecodesRefreshedJourney() throws {
+        // /journeys/:ref answers {"journey": {...}} with the same journey shape.
+        let list = try JSONSerialization.jsonObject(with: fixture("journeys")) as? [String: Any]
+        let first = try XCTUnwrap((list?["journeys"] as? [Any])?.first)
+        let data = try JSONSerialization.data(withJSONObject: ["journey": first])
+        let response = try JSONDecoder.transit.decode(JourneyResponse.self, from: data)
+        XCTAssertEqual(response.journey.legs.count, 3)
+    }
+
     func testDecodesJourneys() throws {
         let response = try JSONDecoder.transit.decode(JourneysResponse.self, from: fixture("journeys"))
         XCTAssertEqual(response.journeys.count, 1)

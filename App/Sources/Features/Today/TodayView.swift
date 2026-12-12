@@ -12,7 +12,6 @@ struct TodayView: View {
     @Environment(RecentPlaces.self) private var recents
 
     @State private var editing: Editing?
-    @State private var showingSettings = false
     @State private var showingHistory = false
 
     var body: some View {
@@ -42,7 +41,6 @@ struct TodayView: View {
                     if which == .home { saved.setHome(place) } else { saved.setWork(place) }
                 }
             }
-            .sheet(isPresented: $showingSettings) { SettingsView() }
             .sheet(isPresented: $showingHistory) { HistoryView() }
             .onAppear { location.request() }
         }
@@ -69,15 +67,6 @@ struct TodayView: View {
             .glassCapsule()
             .accessibilityLabel("Your trips")
             .accessibilityIdentifier("historyButton")
-            Button { showingSettings = true } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.title3)
-                    .foregroundStyle(.primary)
-                    .frame(width: 44, height: 44)
-            }
-            .glassCapsule()
-            .accessibilityLabel("Settings")
-            .accessibilityIdentifier("settingsButton")
         }
         .padding(.top, 8)
         .padding(.horizontal, 4)

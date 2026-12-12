@@ -45,9 +45,9 @@ struct RootView: View {
             DeparturesView()
                 .tabItem { Label("Boards", systemImage: "clock") }
                 .tag(AppRouter.Tab.boards)
-            ExitsView()
-                .tabItem { Label("Exits", systemImage: "figure.walk.departure") }
-                .tag(AppRouter.Tab.exits)
+            SettingsView()
+                .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(AppRouter.Tab.settings)
         }
     }
 }

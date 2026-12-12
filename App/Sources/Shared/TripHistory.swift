@@ -131,7 +131,7 @@ final class SavedPlaces {
 @MainActor
 @Observable
 final class AppRouter {
-    enum Tab: Hashable { case today, explore, routes, boards, exits }
+    enum Tab: Hashable { case today, explore, routes, boards, settings }
 
     struct PendingTrip: Equatable {
         var id = UUID()

@@ -150,6 +150,10 @@ public struct JourneysResponse: Decodable, Sendable {
     public var laterRef: String?
 }
 
+struct JourneyResponse: Decodable {
+    var journey: Journey
+}
+
 struct TripResponse: Decodable {
     var trip: Leg
 }
