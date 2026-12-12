@@ -172,6 +172,8 @@ def split_refs(value: str | None) -> list[str]:
 def clean_station_name(name: str) -> str:
     """ "Berlin, U Alexanderplatz (U5)" -> "U Alexanderplatz" """
     name = re.sub(r"^(Berlin|Potsdam)\s*,\s*", "", name)
+    name = re.sub(r",\s*Bahnhof$", "", name)  # "Berlin Ostkreuz, Bahnhof" -> "Berlin Ostkreuz"
+    name = re.sub(r"^Berlin[ -](?=[A-ZÄÖÜ])", "", name)  # -> "Ostkreuz", "Berlin-Spandau" -> "Spandau"
     name = re.sub(r"\s*\((Berlin|Bln)\)", "", name)
     name = re.sub(r"\s*\(((S|U|RE|RB)\s?\d+[A-Z]?[,/ ]*)+\)\s*$", "", name)
     name = re.sub(r",?\s*Bahnsteig.*$", "", name, flags=re.I)
@@ -183,8 +185,10 @@ def station_key(name: str) -> str:
     """The station part of a name, for grouping: "S+U Alexanderplatz Bhf" -> "alexanderplatz"."""
     key = clean_station_name(name).lower()
     key = re.sub(r"\(.*?\)", "", key)
+    key = re.sub(r",\s*(bahnhof|bhf)\.?$", "", key.strip())   # "Berlin Ostkreuz, Bahnhof"
+    key = re.sub(r"^berlin[- ]", "", key.strip())               # "Berlin-Spandau" -> "spandau"
     key = re.sub(r"^(s\+u|s|u)\s+", "", key.strip())
-    key = re.sub(r"\s+(bhf|bahnhof)\.?$", "", key)
+    key = re.sub(r"\s+(bhf|bahnhof|hbf)\.?$", "", key)
     return key.replace("str.", "straße").replace("strasse", "straße").strip()
 
 
@@ -517,10 +521,17 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
             if platform.id not in platforms or not levels_compatible(levels, platform.levels):
                 continue
             touching = [p for p in ends if platform.touches(p)]
-            if not touching or (len(ends) == 2 and len(touching) == 2 and kind != "elevator"):
-                # Both ends on the platform: a short flight within the platform, not a way off it.
+            if not touching:
                 continue
-            foot = touching[0]
+            # A flight that reaches another level leaves the platform, even when, seen from above,
+            # both its ends lie within the outline (stairs straight down from an elevated platform).
+            leaves_level = bool(levels) and bool(platform.levels) and bool(levels - platform.levels)
+            if len(ends) == 2 and len(touching) == 2 and kind != "elevator" and not leaves_level:
+                continue  # both ends on the platform: a short flight within it, not a way off it
+            if len(touching) == 2:
+                foot = ((touching[0][0] + touching[1][0]) / 2, (touching[0][1] + touching[1][1]) / 2)
+            else:
+                foot = touching[0]
             raw[platform.id].append({
                 "kind": kind,
                 "coordinate": foot,

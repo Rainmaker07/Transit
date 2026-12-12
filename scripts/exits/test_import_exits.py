@@ -143,6 +143,21 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(ie.clean_station_name("S+U Alexanderplatz Bhf (Berlin)"), "S+U Alexanderplatz Bhf")
         self.assertEqual(ie.station_key("Berlin, U Alexanderplatz (U8)"), ie.station_key("S+U Alexanderplatz Bhf"))
         self.assertNotEqual(ie.station_key("U Hermannplatz"), ie.station_key("U Hermannstraße"))
+        self.assertEqual(ie.station_key("Berlin Ostkreuz, Bahnhof"), ie.station_key("S Ostkreuz (Ost-West)"))
+        self.assertEqual(ie.station_key("Berlin-Spandau, Bahnhof"), ie.station_key("S+U Spandau"))
+        self.assertEqual(ie.clean_station_name("Berlin Ostkreuz, Bahnhof"), "Ostkreuz")
+        self.assertEqual(ie.clean_station_name("Berlin Hauptbahnhof"), "Hauptbahnhof")
+
+    def test_stairs_down_from_an_elevated_platform(self):
+        # Seen from above, both ends of a flight under an elevated platform lie inside its outline.
+        data = fixture()
+        data["elements"].append(line(15, [(80, -2), (80, 2)], {"highway": "steps", "level": "-3;-2"}, 1050))
+        exits = {p["id"]: p for p in ie.build(data)}["osm-w1"]["exits"]
+        self.assertIn(round(80 / 120, 2), [round(e["position"], 2) for e in exits])
+        # Without level tags it is a flight within the platform and is left out.
+        data["elements"][-1]["tags"].pop("level")
+        exits = {p["id"]: p for p in ie.build(data)}["osm-w1"]["exits"]
+        self.assertNotIn(round(80 / 120, 2), [round(e["position"], 2) for e in exits])
 
     def test_transfers_across_stop_areas(self):
         # Berlin maps one stop area per line, named "U Alpha (U8)" and "U Alpha (U2)".
