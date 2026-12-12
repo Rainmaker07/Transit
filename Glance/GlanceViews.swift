@@ -18,7 +18,7 @@ struct DeparturesWidgetView: View {
         switch size {
         case .systemSmall: return 3
         case .systemMedium: return 4
-        case .systemLarge: return 9
+        case .systemLarge: return 7
         case .accessoryRectangular: return 2
         default: return 3
         }
@@ -27,11 +27,11 @@ struct DeparturesWidgetView: View {
     var body: some View {
         if size == .accessoryRectangular {
             VStack(alignment: .leading, spacing: 1) {
-                Text(stopName).font(.caption2.bold()).lineLimit(1)
+                Text(stopName).font(.caption2.bold()).fixedSize(horizontal: false, vertical: true)
                 ForEach(departures.prefix(rows)) { departure in
                     HStack(spacing: 4) {
                         Text(departure.line?.name ?? "").bold()
-                        Text(departure.direction ?? "").lineLimit(1)
+                        Text(departure.direction ?? "").fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 2)
                         Text(Format.relative(departure.bestTime, now: now)).monospacedDigit()
                     }
@@ -42,7 +42,7 @@ struct DeparturesWidgetView: View {
             VStack(alignment: .leading, spacing: size == .systemSmall ? 5 : 6) {
                 HStack {
                     Image(systemName: "clock.fill").foregroundStyle(.blue)
-                    Text(stopName).font(.caption.bold()).lineLimit(1)
+                    Text(stopName).font(.caption.bold()).fixedSize(horizontal: false, vertical: true)
                 }
                 if failed && departures.isEmpty {
                     Text("Couldn't load departures.").font(.caption).foregroundStyle(.secondary)
@@ -53,7 +53,7 @@ struct DeparturesWidgetView: View {
                     HStack(spacing: 6) {
                         LineBadge(line: departure.line, compact: true)
                         if size != .systemSmall {
-                            Text(departure.direction ?? "").font(.subheadline).lineLimit(1)
+                            Text(departure.direction ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
                                 .strikethrough(departure.cancelled)
                         }
                         Spacer(minLength: 2)
@@ -88,11 +88,11 @@ struct ConnectionWidgetView: View {
     var body: some View {
         if size == .accessoryRectangular {
             VStack(alignment: .leading, spacing: 1) {
-                Text("To \(to)").font(.caption2.bold()).lineLimit(1)
+                Text("To \(to)").font(.caption2.bold()).fixedSize(horizontal: false, vertical: true)
                 ForEach(journeys.prefix(2)) { journey in
                     HStack(spacing: 4) {
                         Text(Format.relative(journey.departure, now: now)).bold().monospacedDigit()
-                        Text(journey.transitLegs.compactMap { $0.line?.name }.joined(separator: " › ")).lineLimit(1)
+                        Text(journey.transitLegs.compactMap { $0.line?.name }.joined(separator: " › ")).fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.caption)
                 }
@@ -100,8 +100,8 @@ struct ConnectionWidgetView: View {
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(from).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                    Text("→ \(to)").font(.caption.bold()).lineLimit(1)
+                    Text(from).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text("→ \(to)").font(.caption.bold()).fixedSize(horizontal: false, vertical: true)
                 }
                 if journeys.isEmpty {
                     Text(failed ? "Couldn't load connections." : "No connection found.")

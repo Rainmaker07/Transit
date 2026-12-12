@@ -122,7 +122,7 @@ struct NetworkMapView: View {
         if let vehicle = selectedVehicle {
             HStack {
                 LineBadge(line: vehicle.line)
-                Text(vehicle.direction ?? "").lineLimit(1)
+                Text(vehicle.direction ?? "").fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 NavigationLink("Stops") {
                     TripDetailView(tripId: vehicle.tripId, line: vehicle.line, direction: vehicle.direction)

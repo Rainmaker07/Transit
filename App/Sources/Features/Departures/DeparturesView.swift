@@ -93,7 +93,7 @@ struct StationDeparturesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(stop.name).font(.largeTitle.weight(.heavy)).lineLimit(2)
+                    Text(stop.name).font(.largeTitle.weight(.heavy)).fixedSize(horizontal: false, vertical: true)
                     Text("Live departures").font(.subheadline).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 4)
@@ -176,7 +176,7 @@ struct DepartureRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(departure.direction ?? "")
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                         .strikethrough(departure.cancelled)
                     if !departure.disruptions.isEmpty {
                         Image(systemName: "exclamationmark.triangle.fill")

@@ -189,7 +189,7 @@ struct LegTimelineView<Extra: View>: View {
                         platform: leg.departurePlatform, bold: !leg.walking)
             }
             HStack(alignment: .top, spacing: 8) {
-                Color.clear.frame(width: 62)
+                Color.clear.frame(width: 84)
                 bar.frame(width: 18)
                 VStack(alignment: .leading, spacing: 8) {
                     if leg.walking {
@@ -205,7 +205,7 @@ struct LegTimelineView<Extra: View>: View {
                     } else {
                         HStack(spacing: 6) {
                             LineBadge(line: leg.line, compact: true)
-                            Text("to \(leg.direction ?? leg.destination.name)").font(.subheadline).lineLimit(1)
+                            Text("to \(leg.direction ?? leg.destination.name)").font(.subheadline).fixedSize(horizontal: false, vertical: true)
                             if leg.cancelled { Text("Cancelled").font(.caption.bold()).foregroundStyle(.red) }
                         }
                         DisruptionNote(disruptions: leg.disruptions)
@@ -281,9 +281,8 @@ struct LegTimelineView<Extra: View>: View {
             Text(Format.time(time))
                 .font(.subheadline.weight(bold ? .bold : .regular))
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: 62, alignment: .leading)
+                .fixedSize()
+                .frame(width: 84, alignment: .leading)
             ZStack {
                 if final {
                     Image(systemName: "mappin.circle.fill").foregroundStyle(.red)
@@ -293,7 +292,7 @@ struct LegTimelineView<Extra: View>: View {
                 }
             }
             .frame(width: 18)
-            Text(name).font(.subheadline.weight(bold ? .bold : .regular)).lineLimit(1)
+            Text(name).font(.subheadline.weight(bold ? .bold : .regular)).fixedSize(horizontal: false, vertical: true)
             DelayText(seconds: delay)
             Spacer()
             if let platform {

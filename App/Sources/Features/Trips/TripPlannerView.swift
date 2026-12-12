@@ -122,7 +122,7 @@ struct TripPlannerView: View {
                 icon().frame(width: 14)
                 Text(place?.name ?? placeholder)
                     .foregroundStyle(place == nil ? Color.secondary : Color.primary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
             }
             .frame(height: 46)

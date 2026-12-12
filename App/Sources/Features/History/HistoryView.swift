@@ -170,7 +170,7 @@ private struct ModeBar: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(product.displayName).font(.subheadline).frame(width: 96, alignment: .leading)
+            Text(product.displayName).font(.subheadline).fixedSize().frame(minWidth: 96, alignment: .leading)
             GeometryReader { geometry in
                 Capsule()
                     .fill(LineColors.background(for: product))
@@ -197,7 +197,7 @@ struct TakenTripRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Text(trip.routeName).font(.subheadline).lineLimit(2)
+            Text(trip.routeName).font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 2)
     }

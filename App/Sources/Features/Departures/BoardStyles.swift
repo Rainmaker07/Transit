@@ -107,8 +107,8 @@ struct DepartureBoard: View {
         let minutes = minutesText(departure)
         if kind == .busTram {
             HStack(spacing: 10) {
-                Text(departure.line?.name ?? "").frame(width: 46, alignment: .leading)
-                Text(departure.direction ?? "").lineLimit(1).strikethrough(departure.cancelled)
+                Text(departure.line?.name ?? "").fixedSize().frame(minWidth: 46, alignment: .leading)
+                Text(departure.direction ?? "").fixedSize(horizontal: false, vertical: true).strikethrough(departure.cancelled)
                 if !departure.disruptions.isEmpty { Text("!").foregroundStyle(.orange) }
                 Spacer(minLength: 4)
                 Text(departure.cancelled ? "fällt aus" : minutes)
@@ -124,7 +124,7 @@ struct DepartureBoard: View {
                     badge(departure.line, large: featured)
                     Text(departure.direction ?? "")
                         .font(featured ? .system(size: 24, weight: .bold) : kind.font)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                         .strikethrough(departure.cancelled)
                     if !departure.disruptions.isEmpty {
                         Image(systemName: "exclamationmark.triangle.fill")

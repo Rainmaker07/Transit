@@ -60,7 +60,7 @@ struct LineBadge: View {
         Text(line?.name ?? "?")
             .font(compact ? .caption.bold() : .subheadline.bold())
             .monospacedDigit()
-            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, compact ? 5 : 7)
             .padding(.vertical, compact ? 1 : 3)
             .frame(minWidth: compact ? 30 : 40)

@@ -31,7 +31,7 @@ struct LastTrainCard: View {
                                 ForEach(Array(last.transitLegs.enumerated()), id: \.offset) { _, leg in
                                     LineBadge(line: leg.line, compact: true)
                                 }
-                                Text("from \(last.transitLegs.first?.origin.name ?? "")").font(.caption).lineLimit(1)
+                                Text("from \(last.transitLegs.first?.origin.name ?? "")").font(.caption).fixedSize(horizontal: false, vertical: true)
                             }
                         } else {
                             Text("The last train home has gone").font(.headline)

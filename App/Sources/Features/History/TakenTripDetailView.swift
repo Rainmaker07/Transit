@@ -57,7 +57,7 @@ struct TakenTripDetailView: View {
             HStack(spacing: 8) {
                 LineBadge(line: Line(name: leg.lineName ?? "?", product: leg.product), compact: true)
                 if let direction = leg.direction {
-                    Text("to \(direction)").font(.subheadline).lineLimit(1)
+                    Text("to \(direction)").font(.subheadline).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Text("\(Format.time(leg.departure)) – \(Format.time(leg.arrival))")

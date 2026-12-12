@@ -84,7 +84,7 @@ struct TripLockScreenView: View {
             HStack(alignment: .firstTextBaseline) {
                 Label("To \(destination)", systemImage: "tram.fill")
                     .font(.subheadline.weight(.bold))
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Text("arrive \(state.arrival.formatted(date: .omitted, time: .shortened))")
                     .font(.subheadline.weight(.semibold))
@@ -104,12 +104,12 @@ struct TripLockScreenView: View {
                         } else if ride.departure > now {
                             Text("\(ride.from) · \(ride.departure.formatted(date: .omitted, time: .shortened))\(ride.platform.map { " · Pl. \($0)" } ?? "")")
                                 .font(.headline)
-                                .lineLimit(1)
-                            Text(ride.hint ?? "to \(ride.direction)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(ride.hint ?? "to \(ride.direction)").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         } else {
-                            Text("Get off at \(ride.to)").font(.headline).lineLimit(1)
+                            Text("Get off at \(ride.to)").font(.headline).fixedSize(horizontal: false, vertical: true)
                             Text(ride.exit.map { "Exit: \($0)" } ?? "at \(ride.arrival.formatted(date: .omitted, time: .shortened))")
-                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Spacer(minLength: 4)
@@ -117,14 +117,15 @@ struct TripLockScreenView: View {
                         .font(.title2.weight(.heavy))
                         .monospacedDigit()
                         .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 90)
+                        .frame(maxWidth: 110)
+                        .minimumScaleFactor(0.6)
                 }
                 if let next = state.ride(after: ride) {
                     HStack(spacing: 6) {
                         Text("then").foregroundStyle(.secondary)
                         LineBadge(line: next.lineValue, compact: true)
                         Text("at \(next.departure.formatted(date: .omitted, time: .shortened)) to \(next.direction)")
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.caption)
                 }

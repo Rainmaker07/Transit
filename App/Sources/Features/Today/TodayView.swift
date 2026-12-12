@@ -153,7 +153,7 @@ struct TodayView: View {
                     Text(place?.name ?? "Set address")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
@@ -187,7 +187,7 @@ struct TodayView: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text("\(trip.from.name) → \(trip.to.name)")
                                     .font(.subheadline.bold())
-                                    .lineLimit(1)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(trip.pattern).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
@@ -230,7 +230,7 @@ struct NextTripCard: View {
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("NEXT · \(title)").font(.subheadline.weight(.bold)).opacity(0.9).lineLimit(1)
+                        Text("NEXT · \(title)").font(.subheadline.weight(.bold)).opacity(0.9).fixedSize(horizontal: false, vertical: true)
                         Spacer()
                         if let line = firstRide?.leg.line {
                             Text(line.name)
@@ -249,7 +249,7 @@ struct NextTripCard: View {
                             Spacer()
                             Text("\(ride.leg.origin.name)\(ride.leg.departurePlatform.map { " · Pl. \($0)" } ?? "")")
                                 .font(.subheadline)
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .multilineTextAlignment(.trailing)
                                 .opacity(0.9)
                         }
@@ -327,7 +327,7 @@ struct FavouriteStopCard: View {
             ForEach(departures.prefix(3)) { departure in
                 HStack(spacing: 8) {
                     LineBadge(line: departure.line, compact: true)
-                    Text(departure.direction ?? "").font(.subheadline).lineLimit(1)
+                    Text(departure.direction ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Text(Format.relative(departure.bestTime)).font(.subheadline.bold()).monospacedDigit()
                 }

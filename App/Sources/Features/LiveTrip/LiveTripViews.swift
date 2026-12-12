@@ -66,7 +66,7 @@ struct LiveTripCard: View {
                         Text("Updated \(Format.time(updated))")
                     }
                     if let error = liveTrip.error {
-                        Text(error).foregroundStyle(.orange).lineLimit(1)
+                        Text(error).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
                     Button("Stop following") { liveTrip.stop() }

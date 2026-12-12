@@ -216,7 +216,8 @@ struct TripLiveActivity: Widget {
                 if let ride {
                     Text(timerInterval: Date.now...max(.now, ride.departure > .now ? ride.departure : ride.arrival), countsDown: true)
                         .monospacedDigit()
-                        .frame(maxWidth: 46)
+                        .frame(maxWidth: 52)
+                        .minimumScaleFactor(0.5)
                 }
             } minimal: {
                 Image(systemName: "tram.fill")
