@@ -7,11 +7,36 @@ public enum BVGError: LocalizedError, Sendable {
     case badURL
     case http(status: Int, message: String?)
     case decoding(String)
+    case noStopNear(String)
+
+    /// HAFAS H9220: no stop within walking distance of an address.
+    public var isNoStopNearAddress: Bool {
+        if case let .http(_, message) = self { return message?.contains("H9220") ?? false }
+        return false
+    }
+
+    /// Plain words for the timetable service's error codes, e.g. "H890: journeys search unsuccessful".
+    static func explain(_ message: String) -> String? {
+        let codes: [(String, String)] = [
+            ("H9220", "There's no stop within walking distance of this address. Pick a stop nearby instead."),
+            ("H890", "No connection found for this time. Try a later time or other options."),
+            ("H9240", "No connection found. Try other options, like more changes or other modes."),
+            ("H9230", "The timetable service couldn't plan this trip right now. Try again in a moment."),
+            ("H9250", "The timetable service couldn't plan this trip right now. Try again in a moment."),
+            ("H9260", "The start or destination isn't known to the timetable. Pick it again from the search."),
+            ("H895", "Start and destination are too close together for a connection."),
+            ("H899", "There's no timetable data for this date."),
+        ]
+        return codes.first { message.contains($0.0) }?.1
+    }
 
     public var errorDescription: String? {
         switch self {
         case .badURL: return "Invalid request."
+        case let .noStopNear(name):
+            return "There's no stop within 2 km of \(name). Pick a stop instead."
         case let .http(status, message):
+            if let message, let plain = Self.explain(message) { return plain }
             if let message, !message.isEmpty { return message }
             if status == 429 { return "Too many requests. Please wait a moment and try again." }
             if status >= 500 { return "The timetable service is unavailable right now (\(status))." }
@@ -110,6 +135,78 @@ public final class BVGClient: Sendable {
         preferences: ConnectionPreferences? = nil,
         remarks: Bool = false,
         tickets: Bool = false
+    ) async throws -> JourneysResponse {
+        do {
+            return try await searchJourneys(from: origin, to: destination, time: time, page: page, results: results,
+                                            excluding: excludedProducts, walkingSpeed: walkingSpeed,
+                                            preferences: preferences, remarks: remarks, tickets: tickets)
+        } catch let error as BVGError where error.isNoStopNearAddress {
+            // The service only looks for stops a short walk from an address. Start or end at the
+            // nearest stop within 2 km instead, and add the walk to or from it.
+            let start = try await nearestStop(for: origin)
+            let end = try await nearestStop(for: destination)
+            guard start != nil || end != nil else { throw error }
+            var response = try await searchJourneys(from: start?.stop ?? origin, to: end?.stop ?? destination, time: time,
+                                                    page: page, results: results, excluding: excludedProducts,
+                                                    walkingSpeed: walkingSpeed, preferences: preferences,
+                                                    remarks: remarks, tickets: tickets)
+            let speed = walkingSpeed ?? .normal
+            response.journeys = response.journeys.map { journey in
+                Self.addingWalks(to: journey, from: start.map { (origin, $0.stop, $0.distance) },
+                                 to: end.map { ($0.stop, destination, $0.distance) }, speed: speed)
+            }
+            return response
+        }
+    }
+
+    /// The nearest stop to an address or position, when the place isn't a stop itself.
+    private func nearestStop(for place: Place) async throws -> (stop: Place, distance: Int)? {
+        guard !place.isStop, let coordinate = place.coordinate else { return nil }
+        guard let stop = try await nearbyStops(near: coordinate, results: 1, maxDistance: 2000).first else {
+            throw BVGError.noStopNear(place.name)
+        }
+        let distance = stop.distance ?? stop.coordinate.map { Int(Self.metres(coordinate, $0)) } ?? 0
+        return (stop, distance)
+    }
+
+    static func metres(_ a: Coordinate, _ b: Coordinate) -> Double {
+        let dy = (b.latitude - a.latitude) * 110_540
+        let dx = (b.longitude - a.longitude) * 111_320 * cos(a.latitude * .pi / 180)
+        return (dx * dx + dy * dy).squareRoot()
+    }
+
+    /// The journey with a walk from the address to its first stop and from its last stop to the
+    /// address, timed at `speed`.
+    static func addingWalks(to journey: Journey, from start: (Place, Place, Int)?, to end: (Place, Place, Int)?,
+                            speed: WalkingSpeed) -> Journey {
+        var journey = journey
+        if let start, let departs = journey.departure {
+            var walk = Leg(origin: start.0, destination: start.1,
+                           departure: departs.addingTimeInterval(-speed.duration(forMeters: Double(start.2))),
+                           arrival: departs, walking: true)
+            walk.distance = start.2
+            journey.legs.insert(walk, at: 0)
+        }
+        if let end, let arrives = journey.arrival {
+            var walk = Leg(origin: end.0, destination: end.1, departure: arrives,
+                           arrival: arrives.addingTimeInterval(speed.duration(forMeters: Double(end.2))), walking: true)
+            walk.distance = end.2
+            journey.legs.append(walk)
+        }
+        return journey
+    }
+
+    private func searchJourneys(
+        from origin: Place,
+        to destination: Place,
+        time: TimeReference?,
+        page: Page?,
+        results: Int,
+        excluding excludedProducts: Set<Product>,
+        walkingSpeed: WalkingSpeed?,
+        preferences: ConnectionPreferences?,
+        remarks: Bool,
+        tickets: Bool
     ) async throws -> JourneysResponse {
         var query = origin.journeyQueryItems(prefix: "from") + destination.journeyQueryItems(prefix: "to")
         // Products are all included by default; e.g. exclude .express to stay within VBB fares.
