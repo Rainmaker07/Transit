@@ -62,6 +62,8 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
     /// Distance in metres, only set by the nearby-stops endpoint.
     public var distance: Int?
     public var isPointOfInterest: Bool
+    /// The lines serving a stop, when the search asked for them.
+    public var lines: [Line]?
 
     public var isStop: Bool { kind != .location }
 
@@ -97,7 +99,7 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case type, id, name, address, location, latitude, longitude, products, distance, poi
+        case type, id, name, address, location, latitude, longitude, products, distance, poi, lines
     }
 
     public init(from decoder: Decoder) throws {
@@ -109,6 +111,7 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
         products = try c.decodeIfPresent(Products.self, forKey: .products)
         distance = try c.decodeIfPresent(Int.self, forKey: .distance)
         isPointOfInterest = try c.decodeIfPresent(Bool.self, forKey: .poi) ?? false
+        lines = try? c.decodeIfPresent([Line].self, forKey: .lines)
 
         // Stops nest their position under "location"; addresses carry it at the top level.
         if let nested = try? c.decodeIfPresent(Coordinate.self, forKey: .location) {
@@ -140,6 +143,7 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
         try c.encodeIfPresent(products, forKey: .products)
         try c.encodeIfPresent(distance, forKey: .distance)
         if isPointOfInterest { try c.encode(true, forKey: .poi) }
+        try c.encodeIfPresent(lines, forKey: .lines)
     }
 
     /// Drops the " (Berlin)" the API appends to every Berlin stop name.

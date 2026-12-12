@@ -3,6 +3,7 @@
 A native iOS app (SwiftUI, iOS 17+) for public transport in Berlin.
 
 - **Today**: the next trip you are likely to take, with a live countdown and where to board. Home/Work, and **frequent trips** learned from the routes you search.
+- **Search**: stops show the lines that serve them (S1, U2, M41…). Places you use often (Home/Work, recent picks, searched and taken trips) come first, then stops within 1.5 km, then the rest. Matches from those show as you type, before the server answers.
 - **Routes**: journey planner between stops, addresses and places, with real-time delays, earlier/later results and a route map.
 - **Boards**: live departure boards for any station or stop in the VBB area, styled after the displays of each mode: amber LED for bus & tram, U-Bahn, S-Bahn and regional trains (RE/RB).
 - **Explore**: the live network map with stops and vehicles in view, refreshed every 15 seconds. Tap a vehicle to draw its line's route. Home/Work shortcuts and the nearest stop's departures float on top.

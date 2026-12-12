@@ -1,7 +1,8 @@
 import SwiftUI
 import TransitKit
 
-/// A sheet to find a stop, address or point of interest.
+/// A sheet to find a stop, address or point of interest. Places the user goes to often and stops
+/// nearby come first, and known places show while the server is still searching.
 struct PlaceSearchView: View {
     let title: String
     var stopsOnly = false
@@ -12,17 +13,25 @@ struct PlaceSearchView: View {
     @Environment(\.bvgClient) private var client
     @Environment(LocationProvider.self) private var location
     @Environment(RecentPlaces.self) private var recents
+    @Environment(TripHistory.self) private var history
+    @Environment(TakenTripStore.self) private var takenTrips
+    @Environment(SavedPlaces.self) private var saved
 
     @State private var query = ""
-    @State private var results: [Place] = []
+    /// The server's latest answer, and the text it answered.
+    @State private var remote: [Place] = []
+    @State private var remoteQuery = ""
+    @State private var nearby: [Place] = []
     @State private var error: String?
     @State private var isSearching = false
     @State private var waitingForLocation = false
 
+    private var text: String { query.trimmingCharacters(in: .whitespaces) }
+
     var body: some View {
         NavigationStack {
             List {
-                if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                if text.isEmpty {
                     if offerCurrentLocation && !stopsOnly {
                         Button {
                             location.request()
@@ -41,18 +50,30 @@ struct PlaceSearchView: View {
                     if !recentPlaces.isEmpty {
                         Section("Recent") {
                             ForEach(recentPlaces) { place in
-                                Button { choose(place) } label: { PlaceRow(place: place) }
+                                Button { choose(place) } label: { row(withLines(place)) }
                             }
                         }
                     }
-                } else if let error {
-                    Text(error).foregroundStyle(.secondary)
-                } else if results.isEmpty && !isSearching {
-                    ContentUnavailableView.search(text: query)
+                    if !nearby.isEmpty {
+                        Section("Nearby") {
+                            ForEach(nearby.prefix(6)) { place in
+                                Button { choose(place) } label: { row(place) }
+                            }
+                        }
+                    }
                 } else {
-                    ForEach(results) { place in
-                        Button { choose(place) } label: { PlaceRow(place: place) }
-                            .accessibilityIdentifier("placeResult")
+                    let results = ranked
+                    if results.isEmpty {
+                        if let error {
+                            Text(error).foregroundStyle(.secondary)
+                        } else if !isSearching && remoteQuery == text {
+                            ContentUnavailableView.search(text: query)
+                        }
+                    } else {
+                        ForEach(results) { place in
+                            Button { choose(place) } label: { row(place) }
+                                .accessibilityIdentifier("placeResult")
+                        }
                     }
                 }
             }
@@ -62,7 +83,7 @@ struct PlaceSearchView: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: stopsOnly ? "Station or stop" : "Stop, address or place")
             .overlay(alignment: .top) {
-                if isSearching { ProgressView().padding() }
+                if isSearching && ranked.isEmpty { ProgressView().padding() }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -70,12 +91,85 @@ struct PlaceSearchView: View {
                 }
             }
             .task(id: query) { await search() }
+            .task(id: location.coordinate == nil) { await loadNearby() }
             .onChange(of: location.coordinate) { _, coordinate in
                 if waitingForLocation, let coordinate { choose(.currentLocation(coordinate)) }
             }
-            .onAppear { if offerCurrentLocation && !stopsOnly { location.request() } }
+            .onAppear { location.request() }
         }
     }
+
+    private func row(_ place: Place) -> PlaceRow {
+        PlaceRow(place: place, distance: distance(to: place))
+    }
+
+    private func distance(to place: Place) -> Int? {
+        guard place.id != "current-location" else { return nil }
+        if let here = location.coordinate, let there = place.coordinate {
+            return Int(here.distance(to: there))
+        }
+        return place.distance
+    }
+
+    /// A stored place with the lines a fresher copy (nearby or just found) knows.
+    private func withLines(_ place: Place) -> Place {
+        guard place.lines == nil else { return place }
+        let key = PlaceRanking.usageKey(place)
+        if let fresh = (remote + nearby).first(where: { PlaceRanking.usageKey($0) == key }) {
+            var place = place
+            place.lines = fresh.lines
+            return place
+        }
+        return place
+    }
+
+    // MARK: Ranking
+
+    private var ranked: [Place] {
+        guard !text.isEmpty else { return [] }
+        // While the server is busy with the newest letters, keep its last answer where it still fits.
+        let current = remoteQuery == text ? remote : remote.filter { PlaceRanking.matches($0, query: text) }
+        let results = PlaceRanking.rank(
+            query: text,
+            remote: current,
+            known: known,
+            usage: usage,
+            nearby: nearby,
+            location: location.coordinate
+        )
+        return stopsOnly ? results.filter(\.isStop) : results
+    }
+
+    /// Places the user has used, each once.
+    private var known: [Place] {
+        var seen = Set<String>()
+        let all = [saved.home, saved.work].compactMap { $0 } + recents.places + history.entries.reversed().flatMap { [$0.from, $0.to] }
+        return all.filter { place in
+            place.id != "current-location" && (!stopsOnly || place.isStop) && seen.insert(PlaceRanking.usageKey(place)).inserted
+        }
+    }
+
+    /// How often each place was used: saved as Home or Work, picked, searched, or travelled through.
+    private var usage: [String: Int] {
+        var counts: [String: Int] = [:]
+        for place in [saved.home, saved.work].compactMap({ $0 }) { counts[PlaceRanking.usageKey(place), default: 0] += 3 }
+        for place in recents.places { counts[PlaceRanking.usageKey(place), default: 0] += 1 }
+        for entry in history.entries {
+            for place in [entry.from, entry.to] where place.id != "current-location" {
+                counts[PlaceRanking.usageKey(place), default: 0] += 1
+            }
+        }
+        for trip in takenTrips.trips {
+            for leg in trip.legs where leg.isTransit {
+                for id in [leg.originId, leg.destinationId].compactMap({ $0 }) {
+                    counts["stop:" + StopID.normalize(id), default: 0] += 1
+                }
+            }
+        }
+        return counts
+    }
+
+    // MARK: Loading
 
     private func choose(_ place: Place) {
         recents.add(place)
@@ -83,22 +177,32 @@ struct PlaceSearchView: View {
         dismiss()
     }
 
+    private func loadNearby() async {
+        guard let coordinate = location.coordinate else { return }
+        if let stops = try? await client.nearbyStops(near: coordinate, results: 20,
+                                                     maxDistance: Int(PlaceRanking.nearbyRadius), withLines: true) {
+            nearby = stops
+        }
+    }
+
     private func search() async {
-        let text = query.trimmingCharacters(in: .whitespaces)
+        let text = self.text
         guard text.count >= 2 else {
-            results = []
+            remote = []
+            remoteQuery = text
             error = nil
             return
         }
         // Debounce: a newer keystroke cancels this task during the sleep.
-        try? await Task.sleep(for: .milliseconds(300))
+        try? await Task.sleep(for: .milliseconds(150))
         guard !Task.isCancelled else { return }
         isSearching = true
         defer { isSearching = false }
         do {
             let found = try await client.searchLocations(text, results: 15, stopsOnly: stopsOnly)
             guard !Task.isCancelled else { return }
-            results = found
+            remote = found
+            remoteQuery = text
             error = nil
         } catch is CancellationError {
         } catch let urlError as URLError where urlError.code == .cancelled {
@@ -110,6 +214,7 @@ struct PlaceSearchView: View {
 
 struct PlaceRow: View {
     let place: Place
+    var distance: Int?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -118,15 +223,21 @@ struct PlaceRow: View {
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(place.name).foregroundStyle(.primary)
-                if place.isStop {
+                if let lines = place.lines, !lines.isEmpty {
+                    StopLines(lines: lines)
+                } else if place.isStop {
                     ProductIcons(products: place.products)
                 }
             }
             Spacer()
-            if let distance = place.distance {
-                Text("\(distance) m").font(.caption).foregroundStyle(.secondary)
+            if let meters = distance ?? place.distance {
+                Text(Self.format(meters)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
             }
         }
+    }
+
+    static func format(_ meters: Int) -> String {
+        meters < 1000 ? "\(meters) m" : String(format: "%.1f km", Double(meters) / 1000)
     }
 
     private var icon: String {
@@ -134,5 +245,27 @@ struct PlaceRow: View {
         if place.isStop { return "tram.fill" }
         if place.isPointOfInterest { return "star" }
         return "mappin"
+    }
+}
+
+/// The lines of a stop as badges, S-Bahn first, with "+N" for the rest.
+struct StopLines: View {
+    let lines: [Line]
+    var limit = 8
+
+    var body: some View {
+        let sorted = PlaceRanking.sortedLines(lines)
+        HStack(spacing: 3) {
+            ForEach(sorted.prefix(limit), id: \.name) { line in
+                LineBadge(line: line, compact: true)
+            }
+            if sorted.count > limit {
+                Text("+\(sorted.count - limit)")
+                    .font(.caption2.bold())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(sorted.map(\.name).joined(separator: ", "))
     }
 }

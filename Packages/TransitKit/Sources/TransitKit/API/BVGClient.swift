@@ -49,20 +49,22 @@ public final class BVGClient: Sendable {
             .init(name: "addresses", value: stopsOnly ? "false" : "true"),
             .init(name: "poi", value: stopsOnly ? "false" : "true"),
             .init(name: "fuzzy", value: "true"),
+            .init(name: "linesOfStops", value: "true"),
         ])
     }
 
     public func nearbyStops(
         near coordinate: Coordinate,
         results: Int = 10,
-        maxDistance: Int = 1000
+        maxDistance: Int = 1000,
+        withLines: Bool = false
     ) async throws -> [Place] {
         try await get("/locations/nearby", [
             .init(name: "latitude", value: String(coordinate.latitude)),
             .init(name: "longitude", value: String(coordinate.longitude)),
             .init(name: "results", value: String(results)),
             .init(name: "distance", value: String(maxDistance)),
-            .init(name: "linesOfStops", value: "false"),
+            .init(name: "linesOfStops", value: withLines ? "true" : "false"),
         ])
     }
 

@@ -42,6 +42,9 @@ public struct TakenLeg: Codable, Hashable, Sendable {
     public var direction: String?
     public var origin: String
     public var destination: String
+    /// Stop ids, for ranking often used stops in search. Missing in trips recorded before 0.4.
+    public var originId: String?
+    public var destinationId: String?
     public var departure: Date?
     public var arrival: Date?
     public var walking: Bool
@@ -61,6 +64,8 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         direction = leg.direction
         origin = leg.origin.name
         destination = leg.destination.name
+        originId = leg.origin.isStop ? leg.origin.id : nil
+        destinationId = leg.destination.isStop ? leg.destination.id : nil
         departure = leg.departure ?? leg.plannedDeparture
         arrival = leg.arrival ?? leg.plannedArrival
         walking = leg.walking
