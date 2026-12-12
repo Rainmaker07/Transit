@@ -13,807 +13,624 @@ Writing result bundle at path:
 --- xcodebuild: WARNING: Using the first of multiple matching destinations:
 { platform:iOS Simulator, arch:arm64, id:AD54B4A4-1DA5-4A6E-9046-C4506DFA7559, OS:26.2, name:iPhone 17 Pro }
 { platform:iOS Simulator, arch:x86_64, id:AD54B4A4-1DA5-4A6E-9046-C4506DFA7559, OS:26.2, name:iPhone 17 Pro }
-2026-12-12 19:38:17.886482+0000 TransitUITests-Runner[9108:30470] [Default] Running tests...
+2026-12-12 22:36:32.420766+0000 TransitUITests-Runner[24342:69905] [Default] Running tests...
     t =      nans Interface orientation changed to Portrait
-Test Suite 'All tests' started at 2026-12-12 19:38:24.771.
-Test Suite 'TransitUITests.xctest' started at 2026-12-12 19:38:24.771.
-Test Suite 'ScreenshotTests' started at 2026-12-12 19:38:24.772.
+Test Suite 'All tests' started at 2026-12-12 22:37:07.536.
+Test Suite 'TransitUITests.xctest' started at 2026-12-12 22:37:07.538.
+Test Suite 'ScreenshotTests' started at 2026-12-12 22:37:07.538.
 Test Case '-[TransitUITests.ScreenshotTests test0Today]' started.
-    t =     0.00s Start Test at 2026-12-12 19:38:24.773
-    t =     0.44s Set Up
-    t =     0.45s     Open de.rainmaker07.transit
-    t =     0.45s         Launch de.rainmaker07.transit
-    t =     7.69s             Setting up automation session
-    t =     9.44s             Wait for de.rainmaker07.transit to idle
-    t =    14.82s Added attachment named '00-today'
-    t =    14.83s Tap "Settings" Button
-    t =    14.83s     Wait for de.rainmaker07.transit to idle
-    t =    14.83s     Find the "Settings" Button
-    t =    15.02s     Check for interrupting elements affecting "Settings" Button
-    t =    15.09s     Synthesize event
-    t =    15.51s     Wait for de.rainmaker07.transit to idle
-    t =    17.31s Waiting 5.0s for "appVersion" StaticText to exist
-    t =    18.34s     Checking `Expect predicate `existsNoRetry == 1` for object "appVersion" StaticText`
-    t =    18.34s         Checking existence of `"appVersion" StaticText`
-    t =    18.46s Checking existence of `"installExpiry" Any`
-    t =    19.66s Added attachment named '05-settings'
-    t =    19.66s Waiting 2.0s for "calibrateWalk" Button to exist
-    t =    20.70s     Checking `Expect predicate `existsNoRetry == 1` for object "calibrateWalk" Button`
-    t =    20.70s         Checking existence of `"calibrateWalk" Button`
-    t =    20.77s         Capturing element debug description
-    t =    21.67s     Checking `Expect predicate `existsNoRetry == 1` for object "calibrateWalk" Button`
-    t =    21.67s         Checking existence of `"calibrateWalk" Button`
-    t =    21.72s         Capturing element debug description
-    t =    21.72s     Checking existence of `"calibrateWalk" Button`
-    t =    21.77s Collecting debug information to assist test failure triage
-    t =    21.77s     Requesting snapshot of accessibility hierarchy for app with pid 9746
-    t =    21.86s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    21.86s     Wait for de.rainmaker07.transit to idle
-    t =    21.87s     Find the Target Application 'de.rainmaker07.transit'
-    t =    21.91s     Check for interrupting elements affecting "Flink" Application
-    t =    21.96s     Synthesize event
-    t =    22.40s     Wait for de.rainmaker07.transit to idle
-    t =    24.57s Waiting 5.0s for "calibrateWalk" Button to exist
-    t =    25.60s     Checking `Expect predicate `existsNoRetry == 1` for object "calibrateWalk" Button`
-    t =    25.60s         Checking existence of `"calibrateWalk" Button`
-    t =    25.83s Added attachment named '05a-settings-walking'
-    t =    25.83s Tap "calibrateWalk" Button
-    t =    25.83s     Wait for de.rainmaker07.transit to idle
-    t =    25.84s     Find the "calibrateWalk" Button
-    t =    25.91s     Check for interrupting elements affecting "calibrateWalk" Button
-    t =    25.97s     Synthesize event
-    t =    26.27s     Wait for de.rainmaker07.transit to idle
-    t =    26.51s Waiting 5.0s for "Time a walk" NavigationBar to exist
-    t =    27.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Time a walk" NavigationBar`
-    t =    27.54s         Checking existence of `"Time a walk" NavigationBar`
-    t =    27.85s Added attachment named '05a2-walk-calibration'
-    t =    27.85s Checking existence of `"Your speed" StaticText`
-    t =    27.96s Tap "Cancel" Button
-    t =    27.96s     Wait for de.rainmaker07.transit to idle
-    t =    27.96s     Find the "Cancel" Button
-    t =    28.07s     Check for interrupting elements affecting "Cancel" Button
-    t =    28.16s     Synthesize event
-    t =    28.46s     Wait for de.rainmaker07.transit to idle
-    t =    29.13s Waiting 2.0s for "creditsLink" Button to exist
-    t =    30.17s     Checking `Expect predicate `existsNoRetry == 1` for object "creditsLink" Button`
-    t =    30.17s         Checking existence of `"creditsLink" Button`
-    t =    30.22s         Capturing element debug description
-    t =    31.14s     Checking `Expect predicate `existsNoRetry == 1` for object "creditsLink" Button`
-    t =    31.14s         Checking existence of `"creditsLink" Button`
-    t =    31.20s         Capturing element debug description
-    t =    31.20s     Checking existence of `"creditsLink" Button`
-    t =    31.25s Collecting debug information to assist test failure triage
-    t =    31.25s     Requesting snapshot of accessibility hierarchy for app with pid 9746
-    t =    31.36s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    31.36s     Wait for de.rainmaker07.transit to idle
-    t =    31.36s     Find the Target Application 'de.rainmaker07.transit'
-    t =    31.40s     Check for interrupting elements affecting "Flink" Application
-    t =    31.45s     Synthesize event
-    t =    31.89s     Wait for de.rainmaker07.transit to idle
-    t =    32.65s Waiting 5.0s for "creditsLink" Button to exist
-    t =    33.70s     Checking `Expect predicate `existsNoRetry == 1` for object "creditsLink" Button`
-    t =    33.70s         Checking existence of `"creditsLink" Button`
-    t =    33.77s Tap "creditsLink" Button
-    t =    33.77s     Wait for de.rainmaker07.transit to idle
-    t =    33.77s     Find the "creditsLink" Button
-    t =    33.84s     Check for interrupting elements affecting "creditsLink" Button
-    t =    33.89s     Synthesize event
-    t =    34.20s     Wait for de.rainmaker07.transit to idle
-    t =    36.26s Added attachment named '05b-credits'
-    t =    36.26s Tap Button (First Match)
-    t =    36.26s     Wait for de.rainmaker07.transit to idle
-    t =    36.26s     Find the Button (First Match)
-    t =    36.30s     Check for interrupting elements affecting "BackButton" Button
-    t =    36.36s     Synthesize event
-    t =    36.66s     Wait for de.rainmaker07.transit to idle
-    t =    37.10s Tear Down
-Test Case '-[TransitUITests.ScreenshotTests test0Today]' passed (37.445 seconds).
+    t =     0.00s Start Test at 2026-12-12 22:37:07.539
+    t =     1.11s Set Up
+    t =     1.22s     Open de.rainmaker07.transit
+    t =     1.22s         Launch de.rainmaker07.transit
+    t =    12.87s             Setting up automation session
+    t =    16.48s             Wait for de.rainmaker07.transit to idle
+    t =    22.90s Added attachment named '00-today'
+    t =    22.92s Tap "Settings" Button
+    t =    22.92s     Wait for de.rainmaker07.transit to idle
+    t =    22.93s     Find the "Settings" Button
+    t =    23.18s     Check for interrupting elements affecting "Settings" Button
+    t =    23.30s     Synthesize event
+    t =    23.84s     Wait for de.rainmaker07.transit to idle
+    t =    26.14s Waiting 5.0s for "appVersion" StaticText to exist
+    t =    27.19s     Checking `Expect predicate `existsNoRetry == 1` for object "appVersion" StaticText`
+    t =    27.19s         Checking existence of `"appVersion" StaticText`
+    t =    27.44s Checking existence of `"installExpiry" Any`
+    t =    28.69s Added attachment named '05-settings'
+    t =    28.70s Waiting 2.0s for "calibrateWalk" Button to exist
+    t =    29.74s     Checking `Expect predicate `existsNoRetry == 1` for object "calibrateWalk" Button`
+    t =    29.75s         Checking existence of `"calibrateWalk" Button`
+    t =    29.79s         Capturing element debug description
+    t =    30.71s     Checking `Expect predicate `existsNoRetry == 1` for object "calibrateWalk" Button`
+    t =    30.71s         Checking existence of `"calibrateWalk" Button`
+    t =    30.76s         Capturing element debug description
+    t =    30.76s     Checking existence of `"calibrateWalk" Button`
+    t =    30.81s Collecting debug information to assist test failure triage
+    t =    30.82s     Requesting snapshot of accessibility hierarchy for app with pid 25175
+    t =    30.91s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    30.91s     Wait for de.rainmaker07.transit to idle
+    t =    30.91s     Find the Target Application 'de.rainmaker07.transit'
+    t =    30.97s     Check for interrupting elements affecting "Flink" Application
+    t =    31.03s     Synthesize event
+    t =    31.49s     Wait for de.rainmaker07.transit to idle
+    t =    33.70s Waiting 5.0s for "calibrateWalk" Button to exist
+    t =    34.77s     Checking `Expect predicate `existsNoRetry == 1` for object "calibrateWalk" Button`
+    t =    34.77s         Checking existence of `"calibrateWalk" Button`
+    t =    35.11s Added attachment named '05a-settings-walking'
+    t =    35.11s Tap "calibrateWalk" Button
+    t =    35.11s     Wait for de.rainmaker07.transit to idle
+    t =    35.12s     Find the "calibrateWalk" Button
+    t =    35.21s     Check for interrupting elements affecting "calibrateWalk" Button
+    t =    35.30s     Synthesize event
+    t =    35.62s     Wait for de.rainmaker07.transit to idle
+    t =    35.92s Waiting 5.0s for "Time a walk" NavigationBar to exist
+    t =    36.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Time a walk" NavigationBar`
+    t =    36.97s         Checking existence of `"Time a walk" NavigationBar`
+    t =    37.57s Added attachment named '05a2-walk-calibration'
+    t =    37.57s Checking existence of `"Your speed" StaticText`
+    t =    37.77s Tap "Cancel" Button
+    t =    37.77s     Wait for de.rainmaker07.transit to idle
+    t =    37.78s     Find the "Cancel" Button
+    t =    37.90s     Check for interrupting elements affecting "Cancel" Button
+    t =    38.05s     Synthesize event
+    t =    38.37s     Wait for de.rainmaker07.transit to idle
+    t =    39.09s Waiting 2.0s for "creditsLink" Button to exist
+    t =    40.09s     Checking `Expect predicate `existsNoRetry == 1` for object "creditsLink" Button`
+    t =    40.10s         Checking existence of `"creditsLink" Button`
+    t =    41.36s         Capturing element debug description
+    t =    41.36s     Checking existence of `"creditsLink" Button`
+    t =    43.11s Collecting debug information to assist test failure triage
+    t =    43.12s     Requesting snapshot of accessibility hierarchy for app with pid 25175
+    t =    43.58s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    43.58s     Wait for de.rainmaker07.transit to idle
+    t =    43.58s     Find the Target Application 'de.rainmaker07.transit'
+    t =    44.69s     Check for interrupting elements affecting "Flink" Application
+    t =    46.16s     Synthesize event
+    t =    46.82s     Wait for de.rainmaker07.transit to idle
+    t =    47.63s Waiting 5.0s for "creditsLink" Button to exist
+    t =    48.70s     Checking `Expect predicate `existsNoRetry == 1` for object "creditsLink" Button`
+    t =    48.71s         Checking existence of `"creditsLink" Button`
+    t =    49.76s Tap "creditsLink" Button
+    t =    49.76s     Wait for de.rainmaker07.transit to idle
+    t =    49.94s     Find the "creditsLink" Button
+    t =    51.68s     Check for interrupting elements affecting "creditsLink" Button
+    t =    54.83s     Synthesize event
+    t =    56.45s     Wait for de.rainmaker07.transit to idle
+    t =    58.30s Added attachment named '05b-credits'
+    t =    58.30s Tap Button (First Match)
+    t =    58.31s     Wait for de.rainmaker07.transit to idle
+    t =    58.55s     Find the Button (First Match)
+    t =    84.92s     Check for interrupting elements affecting "BackButton" Button
+    t =    85.99s     Synthesize event
+    t =    86.59s     Wait for de.rainmaker07.transit to idle
+    t =    87.34s Tear Down
+Test Case '-[TransitUITests.ScreenshotTests test0Today]' passed (88.726 seconds).
 Test Case '-[TransitUITests.ScreenshotTests test1TripPlanner]' started.
-    t =     0.00s Start Test at 2026-12-12 19:39:02.218
-    t =     0.05s Set Up
-    t =     0.05s     Open de.rainmaker07.transit
-    t =     0.05s         Launch de.rainmaker07.transit
-    t =     0.05s             Terminate de.rainmaker07.transit:9746
-    t =     1.67s             Setting up automation session
-    t =     3.80s             Wait for de.rainmaker07.transit to idle
-    t =     5.82s Tap "Routes" Button
-    t =     5.82s     Wait for de.rainmaker07.transit to idle
-    t =     5.82s     Find the "Routes" Button
-    t =     5.99s     Check for interrupting elements affecting "Routes" Button
-    t =     6.05s     Synthesize event
-    t =     6.36s     Wait for de.rainmaker07.transit to idle
-    t =     9.10s Added attachment named '01-trips-empty'
-    t =     9.10s Tap "fromField" Button
-    t =     9.10s     Wait for de.rainmaker07.transit to idle
-    t =     9.10s     Find the "fromField" Button
-    t =     9.21s     Check for interrupting elements affecting "fromField" Button
-    t =     9.25s     Synthesize event
-    t =     9.55s     Wait for de.rainmaker07.transit to idle
-    t =     9.94s Waiting 5.0s for SearchField (First Match) to exist
-    t =    10.99s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    10.99s         Checking existence of `SearchField (First Match)`
-    t =    11.24s Tap SearchField (First Match)
-    t =    11.24s     Wait for de.rainmaker07.transit to idle
-    t =    11.25s     Find the SearchField (First Match)
-    t =    11.36s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    11.48s     Synthesize event
-    t =    11.78s     Wait for de.rainmaker07.transit to idle
-    t =    13.12s Type 'Rathaus Neukölln' into "Stop, address or place" SearchField
-    t =    13.12s     Wait for de.rainmaker07.transit to idle
-    t =    14.02s     Find the "Stop, address or place" SearchField
-    t =    14.22s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    14.33s     Synthesize event
-    t =    14.79s     Wait for de.rainmaker07.transit to idle
-    t =    14.80s Waiting 20.0s for "placeResult" Button to exist
-    t =    15.82s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
-    t =    15.82s         Checking existence of `"placeResult" Button`
-    t =    16.31s Tap "placeResult" Button
-    t =    16.31s     Wait for de.rainmaker07.transit to idle
-    t =    16.32s     Find the "placeResult" Button
-    t =    16.72s     Check for interrupting elements affecting "placeResult" Button
-    t =    16.83s     Synthesize event
-    t =    17.21s     Wait for de.rainmaker07.transit to idle
-    t =    17.80s Tap "toField" Button
-    t =    17.80s     Wait for de.rainmaker07.transit to idle
-    t =    17.82s     Find the "toField" Button
-    t =    17.97s     Check for interrupting elements affecting "toField" Button
-    t =    18.07s     Synthesize event
-    t =    18.58s     Wait for de.rainmaker07.transit to idle
-    t =    19.13s Waiting 5.0s for SearchField (First Match) to exist
-    t =    20.15s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    20.16s         Checking existence of `SearchField (First Match)`
-    t =    20.23s Tap SearchField (First Match)
-    t =    20.23s     Wait for de.rainmaker07.transit to idle
-    t =    20.24s     Find the SearchField (First Match)
-    t =    20.36s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    20.47s     Synthesize event
-    t =    20.92s     Wait for de.rainmaker07.transit to idle
-    t =    21.49s Type 'Alexanderplatz' into "Stop, address or place" SearchField
-    t =    21.49s     Wait for de.rainmaker07.transit to idle
-    t =    21.81s     Find the "Stop, address or place" SearchField
-    t =    22.92s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    23.02s     Synthesize event
-    t =    23.45s     Wait for de.rainmaker07.transit to idle
-    t =    23.46s Waiting 20.0s for "placeResult" Button to exist
-    t =    24.48s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
-    t =    24.48s         Checking existence of `"placeResult" Button`
-    t =    24.80s Tap "placeResult" Button
-    t =    24.81s     Wait for de.rainmaker07.transit to idle
-    t =    24.81s     Find the "placeResult" Button
-    t =    25.13s     Check for interrupting elements affecting "placeResult" Button
-    t =    25.22s     Synthesize event
-    t =    25.53s     Wait for de.rainmaker07.transit to idle
-    t =    26.52s Added attachment named '02-trips-filled'
-    t =    26.53s Tap "searchButton" Button
-    t =    26.53s     Wait for de.rainmaker07.transit to idle
-    t =    26.53s     Find the "searchButton" Button
-    t =    27.56s     Check for interrupting elements affecting "searchButton" Button
-    t =    28.00s     Synthesize event
-    t =    28.33s     Wait for de.rainmaker07.transit to idle
-    t =    28.96s Waiting 30.0s for "journeyRow" Button to exist
-    t =    29.99s     Checking `Expect predicate `existsNoRetry == 1` for object "journeyRow" Button`
-    t =    29.99s         Checking existence of `"journeyRow" Button`
-    t =    30.37s Added attachment named '03-trips-results'
-    t =    30.37s Tap "journeyRow" Button
-    t =    30.37s     Wait for de.rainmaker07.transit to idle
-    t =    30.38s     Find the "journeyRow" Button
-    t =    30.49s     Check for interrupting elements affecting "journeyRow" Button
-    t =    30.55s     Synthesize event
-    t =    30.85s     Wait for de.rainmaker07.transit to idle
-    t =    36.60s Added attachment named '04-journey-detail'
-    t =    36.61s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    36.61s     Wait for de.rainmaker07.transit to idle
-    t =    36.80s     Find the Target Application 'de.rainmaker07.transit'
-    t =    36.95s     Check for interrupting elements affecting "Flink" Application
-    t =    37.10s     Synthesize event
-    t =    37.52s     Wait for de.rainmaker07.transit to idle
-    t =    39.61s Added attachment named '05-journey-detail-scrolled'
-    t =    39.61s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    39.61s     Wait for de.rainmaker07.transit to idle
-    t =    39.62s     Find the Target Application 'de.rainmaker07.transit'
-    t =    39.66s     Check for interrupting elements affecting "Flink" Application
-    t =    39.72s     Synthesize event
-    t =    40.14s     Wait for de.rainmaker07.transit to idle
-    t =    42.07s Added attachment named '06-journey-detail-bottom'
-    t =    42.07s Swipe down Target Application 'de.rainmaker07.transit'
-    t =    42.07s     Wait for de.rainmaker07.transit to idle
-    t =    42.07s     Find the Target Application 'de.rainmaker07.transit'
-    t =    42.12s     Check for interrupting elements affecting "Flink" Application
-    t =    42.20s     Synthesize event
-    t =    42.63s     Wait for de.rainmaker07.transit to idle
-    t =    43.55s Swipe down Target Application 'de.rainmaker07.transit'
-    t =    43.55s     Wait for de.rainmaker07.transit to idle
-    t =    43.55s     Find the Target Application 'de.rainmaker07.transit'
-    t =    43.67s     Check for interrupting elements affecting "Flink" Application
-    t =    43.79s     Synthesize event
-    t =    44.24s     Wait for de.rainmaker07.transit to idle
-    t =    48.57s Added attachment named '06b-journey-refreshed'
-    t =    48.58s Waiting 5.0s for "tookTripButton" Button to exist
-    t =    49.65s     Checking `Expect predicate `existsNoRetry == 1` for object "tookTripButton" Button`
-    t =    49.66s         Checking existence of `"tookTripButton" Button`
-    t =    49.75s Tap "tookTripButton" Button
-    t =    49.75s     Wait for de.rainmaker07.transit to idle
-    t =    49.75s     Find the "tookTripButton" Button
-    t =    49.82s     Check for interrupting elements affecting "tookTripButton" Button
-    t =    49.89s     Synthesize event
-    t =    50.21s     Wait for de.rainmaker07.transit to idle
-    t =    50.69s Waiting 4.0s for "Allow" Button to exist
-    t =    51.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
-    t =    51.76s         Checking existence of `"Allow" Button`
-    t =    52.31s Tap "Allow" Button
-    t =    52.31s     Wait for com.apple.springboard to idle
-    t =    52.32s     Find the "Allow" Button
-    t =    52.38s     Check for interrupting elements affecting "Allow" Button
-    t =    52.46s     Synthesize event
-    t =    52.79s     Wait for com.apple.springboard to idle
-    t =    54.48s Added attachment named '07-journey-taken'
-    t =    54.48s Tap "Today" Button
-    t =    54.48s     Wait for de.rainmaker07.transit to idle
-    t =    54.49s     Find the "Today" Button
-    t =    54.71s     Check for interrupting elements affecting "square.grid.2x2" Button
-    t =    54.96s     Synthesize event
-    t =    55.40s     Wait for de.rainmaker07.transit to idle
-    t =    56.73s Waiting 5.0s for "historyButton" Button to exist
-    t =    57.76s     Checking `Expect predicate `existsNoRetry == 1` for object "historyButton" Button`
-    t =    57.76s         Checking existence of `"historyButton" Button`
-    t =    57.91s Tap "historyButton" Button
-    t =    57.91s     Wait for de.rainmaker07.transit to idle
-    t =    57.91s     Find the "historyButton" Button
-    t =    58.03s     Check for interrupting elements affecting "historyButton" Button
-    t =    58.08s     Synthesize event
-    t =    58.38s     Wait for de.rainmaker07.transit to idle
-    t =    62.01s Added attachment named '08-history'
-    t =    62.01s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    62.01s     Wait for de.rainmaker07.transit to idle
-    t =    62.02s     Find the Target Application 'de.rainmaker07.transit'
-    t =    62.13s     Check for interrupting elements affecting "Flink" Application
-    t =    62.21s     Synthesize event
-    t =    62.63s     Wait for de.rainmaker07.transit to idle
-    t =    64.54s Added attachment named '08b-history-more'
-    t =    64.55s Checking existence of `"takenTripRow" Button`
-    t =    64.74s Waiting 5.0s for "takenTripRow" Button to exist
-    t =    65.74s     Checking `Expect predicate `existsNoRetry == 1` for object "takenTripRow" Button`
-    t =    65.74s         Checking existence of `"takenTripRow" Button`
-    t =    65.90s Tap "takenTripRow" Button
-    t =    65.90s     Wait for de.rainmaker07.transit to idle
-    t =    65.90s     Find the "takenTripRow" Button
-    t =    66.05s     Check for interrupting elements affecting "takenTripRow" Button
-    t =    66.12s     Synthesize event
-    t =    66.41s     Wait for de.rainmaker07.transit to idle
-    t =    68.49s Added attachment named '09-history-trip'
-    t =    68.50s Waiting 3.0s for "changeExitButton" Button to exist
-    t =    69.54s     Checking `Expect predicate `existsNoRetry == 1` for object "changeExitButton" Button`
-    t =    69.54s         Checking existence of `"changeExitButton" Button`
-    t =    69.66s Tap "changeExitButton" Button
-    t =    69.66s     Wait for de.rainmaker07.transit to idle
-    t =    69.66s     Find the "changeExitButton" Button
-    t =    69.80s     Check for interrupting elements affecting "changeExitButton" Button
-    t =    69.87s     Synthesize event
-    t =    70.17s     Wait for de.rainmaker07.transit to idle
-    t =    71.85s Added attachment named '09b-history-change-exit'
-    t =    71.86s Tear Down
-Test Case '-[TransitUITests.ScreenshotTests test1TripPlanner]' passed (72.198 seconds).
-Test Case '-[TransitUITests.ScreenshotTests test2Departures]' started.
-    t =     0.00s Start Test at 2026-12-12 19:40:14.417
-    t =     0.06s Set Up
-    t =     0.06s     Open de.rainmaker07.transit
-    t =     0.06s         Launch de.rainmaker07.transit
-    t =     0.07s             Terminate de.rainmaker07.transit:11779
-    t =     5.32s             Setting up automation session
-    t =     7.04s             Wait for de.rainmaker07.transit to idle
-    t =     9.05s Tap "Boards" Button
-    t =     9.05s     Wait for de.rainmaker07.transit to idle
-    t =     9.06s     Find the "Boards" Button
-    t =     9.83s     Check for interrupting elements affecting "Boards" Button
-    t =     9.91s     Synthesize event
-    t =    10.25s     Wait for de.rainmaker07.transit to idle
-    t =    16.06s Added attachment named '10-departures-home'
-    t =    16.07s Tap "searchStops" Button
-    t =    16.07s     Wait for de.rainmaker07.transit to idle
-    t =    16.07s     Find the "searchStops" Button
-    t =    16.22s     Check for interrupting elements affecting "searchStops" Button
-    t =    16.27s     Synthesize event
-    t =    16.56s     Wait for de.rainmaker07.transit to idle
-    t =    16.84s Waiting 5.0s for SearchField (First Match) to exist
-    t =    17.88s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    17.88s         Checking existence of `SearchField (First Match)`
-    t =    17.93s Tap SearchField (First Match)
-    t =    17.93s     Wait for de.rainmaker07.transit to idle
-    t =    17.94s     Find the SearchField (First Match)
-    t =    17.98s     Check for interrupting elements affecting "Station or stop" SearchField
-    t =    18.09s     Synthesize event
-    t =    18.38s     Wait for de.rainmaker07.transit to idle
-    t =    19.16s Type 'Alexanderplatz' into "Station or stop" SearchField
-    t =    19.17s     Wait for de.rainmaker07.transit to idle
-    t =    19.49s     Find the "Station or stop" SearchField
-    t =    20.79s     Check for interrupting elements affecting "Station or stop" SearchField
-    t =    20.90s     Synthesize event
-    t =    21.34s     Wait for de.rainmaker07.transit to idle
-    t =    21.34s Waiting 20.0s for "placeResult" Button to exist
-    t =    22.40s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
-    t =    22.40s         Checking existence of `"placeResult" Button`
-    t =    22.74s Added attachment named '11-departures-search'
-    t =    22.74s Tap "placeResult" Button
-    t =    22.74s     Wait for de.rainmaker07.transit to idle
-    t =    22.74s     Find the "placeResult" Button
-    t =    22.94s     Check for interrupting elements affecting "placeResult" Button
-    t =    23.07s     Synthesize event
-    t =    23.43s     Wait for de.rainmaker07.transit to idle
-    t =    26.36s Waiting 30.0s for "departureRow" Button to exist
-    t =    27.44s     Checking `Expect predicate `existsNoRetry == 1` for object "departureRow" Button`
-    t =    27.44s         Checking existence of `"departureRow" Button`
-    t =    28.38s Added attachment named '12-departures-board'
-    t =    28.39s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    28.39s     Wait for de.rainmaker07.transit to idle
-    t =    28.39s     Find the Target Application 'de.rainmaker07.transit'
-    t =    28.45s     Check for interrupting elements affecting "Flink" Application
-    t =    28.51s     Synthesize event
-    t =    28.95s     Wait for de.rainmaker07.transit to idle
-    t =    31.95s Added attachment named '12b-departures-board-scrolled'
-    t =    31.95s Tap "departureRow" Button
-    t =    31.95s     Wait for de.rainmaker07.transit to idle
-    t =    31.96s     Find the "departureRow" Button
-    t =    32.07s     Check for interrupting elements affecting "departureRow" Button
-    t =    32.12s     Synthesize event
-    t =    32.43s     Wait for de.rainmaker07.transit to idle
-    t =    38.59s Added attachment named '13-trip-detail'
-    t =    38.60s Tear Down
-Test Case '-[TransitUITests.ScreenshotTests test2Departures]' passed (38.923 seconds).
-Test Case '-[TransitUITests.ScreenshotTests test3Map]' started.
-    t =     0.00s Start Test at 2026-12-12 19:40:53.340
-    t =     0.06s Set Up
-    t =     0.06s     Open de.rainmaker07.transit
-    t =     0.06s         Launch de.rainmaker07.transit
-    t =     0.06s             Terminate de.rainmaker07.transit:15233
-    t =     2.66s             Setting up automation session
-    t =     4.58s             Wait for de.rainmaker07.transit to idle
-    t =     6.72s Tap "Explore" Button
-    t =     6.72s     Wait for de.rainmaker07.transit to idle
-    t =     6.97s     Find the "Explore" Button
-    t =     7.61s     Check for interrupting elements affecting "Explore" Button
-    t =     7.70s     Synthesize event
-    t =     8.01s     Wait for de.rainmaker07.transit to idle
-    t =    24.09s Added attachment named '20-map'
-    t =    24.10s Tap Target Application 'de.rainmaker07.transit'
-    t =    24.10s     Wait for de.rainmaker07.transit to idle
-    t =    24.10s     Find the Target Application 'de.rainmaker07.transit'
-    t =    24.43s     Check for interrupting elements affecting "Flink" Application
-    t =    24.60s     Synthesize event
-    t =    24.92s     Wait for de.rainmaker07.transit to idle
-    t =    28.14s Added attachment named '21-map-later'
-    t =    28.15s Tear Down
-Test Case '-[TransitUITests.ScreenshotTests test3Map]' passed (28.440 seconds).
-Test Case '-[TransitUITests.ScreenshotTests test4Exits]' started.
-    t =     0.00s Start Test at 2026-12-12 19:41:21.781
-    t =     0.06s Set Up
-    t =     0.06s     Open de.rainmaker07.transit
-    t =     0.06s         Launch de.rainmaker07.transit
-    t =     0.06s             Terminate de.rainmaker07.transit:16568
-    t =     2.43s             Setting up automation session
-    t =     4.38s             Wait for de.rainmaker07.transit to idle
-    t =     6.46s Tap "Settings" Button
-    t =     6.46s     Wait for de.rainmaker07.transit to idle
-    t =     6.47s     Find the "Settings" Button
-    t =     6.67s     Check for interrupting elements affecting "Settings" Button
-    t =     6.73s     Synthesize event
-    t =     7.05s     Wait for de.rainmaker07.transit to idle
-    t =     8.85s Waiting 3.0s for "exitsLink" Button to exist
-    t =     9.89s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
-    t =     9.89s         Checking existence of `"exitsLink" Button`
-    t =    10.00s         Capturing element debug description
-    t =    10.91s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
-    t =    10.91s         Checking existence of `"exitsLink" Button`
-    t =    10.95s         Capturing element debug description
-    t =    11.85s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
-    t =    11.85s         Checking existence of `"exitsLink" Button`
-    t =    11.91s         Capturing element debug description
-    t =    11.91s     Checking existence of `"exitsLink" Button`
-    t =    11.95s Collecting debug information to assist test failure triage
-    t =    11.95s     Requesting snapshot of accessibility hierarchy for app with pid 18129
-    t =    12.03s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    12.03s     Wait for de.rainmaker07.transit to idle
-    t =    12.03s     Find the Target Application 'de.rainmaker07.transit'
-    t =    12.06s     Check for interrupting elements affecting "Flink" Application
-    t =    12.10s     Synthesize event
-    t =    12.61s     Wait for de.rainmaker07.transit to idle
-    t =    14.68s Waiting 5.0s for "exitsLink" Button to exist
-    t =    15.71s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
-    t =    15.71s         Checking existence of `"exitsLink" Button`
-    t =    15.80s Tap "exitsLink" Button
-    t =    15.80s     Wait for de.rainmaker07.transit to idle
-    t =    15.93s     Find the "exitsLink" Button
-    t =    15.99s     Check for interrupting elements affecting "exitsLink" Button
-    t =    16.04s     Synthesize event
-    t =    16.34s     Wait for de.rainmaker07.transit to idle
-    t =    17.88s Added attachment named '30-exits-list'
-    t =    17.88s Tap "Add" Button
-    t =    17.88s     Wait for de.rainmaker07.transit to idle
-    t =    17.89s     Find the "Add" Button
-    t =    18.03s     Check for interrupting elements affecting "Add" Button
-    t =    18.10s     Synthesize event
-    t =    18.41s     Wait for de.rainmaker07.transit to idle
-    t =    20.57s Added attachment named '32-exits-editor'
-    t =    20.57s Tap "Cancel" Button
-    t =    20.57s     Wait for de.rainmaker07.transit to idle
-    t =    20.58s     Find the "Cancel" Button
-    t =    20.74s     Check for interrupting elements affecting "Cancel" Button
-    t =    20.83s     Synthesize event
-    t =    21.14s     Wait for de.rainmaker07.transit to idle
-    t =    22.81s Waiting 3.0s for SearchField (First Match) to exist
-    t =    23.82s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    23.83s         Checking existence of `SearchField (First Match)`
-    t =    23.98s         Capturing element debug description
-    t =    24.81s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    24.81s         Checking existence of `SearchField (First Match)`
-    t =    25.05s         Capturing element debug description
-    t =    25.81s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    25.81s         Checking existence of `SearchField (First Match)`
-    t =    26.00s         Capturing element debug description
-    t =    26.00s     Checking existence of `SearchField (First Match)`
-    t =    26.17s Collecting debug information to assist test failure triage
-    t =    26.17s     Requesting snapshot of accessibility hierarchy for app with pid 18129
-    t =    26.29s Waiting 5.0s for "platformRow" Button to exist
-    t =    27.29s     Checking `Expect predicate `existsNoRetry == 1` for object "platformRow" Button`
-    t =    27.29s         Checking existence of `"platformRow" Button`
-    t =    27.44s Tap "platformRow" Button
-    t =    27.44s     Wait for de.rainmaker07.transit to idle
-    t =    27.45s     Find the "platformRow" Button
-    t =    27.61s     Check for interrupting elements affecting "platformRow" Button
-    t =    27.69s     Synthesize event
-    t =    28.00s     Wait for de.rainmaker07.transit to idle
-    t =    29.42s Added attachment named '31-exits-detail'
-    t =    29.43s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    29.43s     Wait for de.rainmaker07.transit to idle
-    t =    29.43s     Find the Target Application 'de.rainmaker07.transit'
-    t =    29.52s     Check for interrupting elements affecting "Flink" Application
-    t =    29.58s     Synthesize event
-    t =    30.01s     Wait for de.rainmaker07.transit to idle
-    t =    33.57s Added attachment named '31b-exits-detail-exits'
-    t =    33.58s Tear Down
-Test Case '-[TransitUITests.ScreenshotTests test4Exits]' passed (33.843 seconds).
-Test Case '-[TransitUITests.ScreenshotTests test5Commute]' started.
-    t =     0.00s Start Test at 2026-12-12 19:41:55.624
-    t =     0.03s Set Up
-    t =     0.03s     Open de.rainmaker07.transit
-    t =     0.03s         Launch de.rainmaker07.transit
-    t =     0.03s             Terminate de.rainmaker07.transit:18129
-    t =     1.60s             Setting up automation session
-    t =     3.33s             Wait for de.rainmaker07.transit to idle
-    t =     5.13s Tap "Settings" Button
-    t =     5.13s     Wait for de.rainmaker07.transit to idle
-    t =     5.13s     Find the "Settings" Button
-    t =     5.38s     Check for interrupting elements affecting "Settings" Button
-    t =     5.48s     Synthesize event
-    t =     5.79s     Wait for de.rainmaker07.transit to idle
-    t =     7.44s Waiting 5.0s for "addCommute" Button to exist
-    t =     8.45s     Checking `Expect predicate `existsNoRetry == 1` for object "addCommute" Button`
-    t =     8.45s         Checking existence of `"addCommute" Button`
-    t =     8.54s Tap "addCommute" Button
-    t =     8.54s     Wait for de.rainmaker07.transit to idle
-    t =     8.54s     Find the "addCommute" Button
-    t =     8.59s     Check for interrupting elements affecting "addCommute" Button
-    t =     8.63s     Synthesize event
-    t =     8.92s     Wait for de.rainmaker07.transit to idle
-    t =    10.36s Added attachment named '40-commute-new'
-    t =    10.36s Tap "commute-from" Button
-    t =    10.36s     Wait for de.rainmaker07.transit to idle
-    t =    10.36s     Find the "commute-from" Button
-    t =    10.50s     Check for interrupting elements affecting "commute-from" Button
-    t =    10.59s     Synthesize event
-    t =    10.89s     Wait for de.rainmaker07.transit to idle
-    t =    11.10s Waiting 5.0s for SearchField (First Match) to exist
-    t =    12.11s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    12.11s         Checking existence of `SearchField (First Match)`
-    t =    12.16s Tap SearchField (First Match)
-    t =    12.16s     Wait for de.rainmaker07.transit to idle
-    t =    12.17s     Find the SearchField (First Match)
-    t =    12.20s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    12.32s     Synthesize event
-    t =    12.63s     Wait for de.rainmaker07.transit to idle
-    t =    13.21s Type 'Rathaus Neukölln' into "Stop, address or place" SearchField
-    t =    13.21s     Wait for de.rainmaker07.transit to idle
-    t =    13.67s     Find the "Stop, address or place" SearchField
-    t =    13.88s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    13.99s     Synthesize event
-    t =    14.46s     Wait for de.rainmaker07.transit to idle
-    t =    14.46s Waiting 20.0s for "placeResult" Button to exist
-    t =    15.49s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
-    t =    15.50s         Checking existence of `"placeResult" Button`
-    t =    15.72s Tap "placeResult" Button
-    t =    15.72s     Wait for de.rainmaker07.transit to idle
-    t =    15.72s     Find the "placeResult" Button
-    t =    15.94s     Check for interrupting elements affecting "placeResult" Button
-    t =    16.04s     Synthesize event
-    t =    16.34s     Wait for de.rainmaker07.transit to idle
-    t =    17.10s Tap "commute-to" Button
-    t =    17.10s     Wait for de.rainmaker07.transit to idle
-    t =    17.13s     Find the "commute-to" Button
-    t =    17.21s     Check for interrupting elements affecting "commute-to" Button
-    t =    17.28s     Synthesize event
-    t =    17.57s     Wait for de.rainmaker07.transit to idle
-    t =    17.69s Waiting 5.0s for SearchField (First Match) to exist
-    t =    18.73s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    18.73s         Checking existence of `SearchField (First Match)`
-    t =    18.79s Tap SearchField (First Match)
-    t =    18.79s     Wait for de.rainmaker07.transit to idle
-    t =    18.79s     Find the SearchField (First Match)
-    t =    18.84s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    18.95s     Synthesize event
-    t =    19.40s     Wait for de.rainmaker07.transit to idle
-    t =    19.82s Type 'Alexanderplatz' into "Stop, address or place" SearchField
-    t =    19.82s     Wait for de.rainmaker07.transit to idle
-    t =    19.84s     Find the "Stop, address or place" SearchField
-    t =    19.96s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    20.06s     Synthesize event
-    t =    20.50s     Wait for de.rainmaker07.transit to idle
-    t =    20.50s Waiting 20.0s for "placeResult" Button to exist
-    t =    21.53s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
-    t =    21.53s         Checking existence of `"placeResult" Button`
-    t =    21.78s Tap "placeResult" Button
-    t =    21.78s     Wait for de.rainmaker07.transit to idle
-    t =    21.78s     Find the "placeResult" Button
-    t =    22.01s     Check for interrupting elements affecting "placeResult" Button
-    t =    22.13s     Synthesize event
-    t =    22.43s     Wait for de.rainmaker07.transit to idle
-    t =    28.81s Added attachment named '41-commute-editor'
-    t =    28.81s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    28.81s     Wait for de.rainmaker07.transit to idle
-    t =    28.81s     Find the Target Application 'de.rainmaker07.transit'
-    t =    28.88s     Check for interrupting elements affecting "Flink" Application
-    t =    28.95s     Synthesize event
-    t =    29.38s     Wait for de.rainmaker07.transit to idle
-    t =    32.70s Added attachment named '41b-commute-editor-connection'
-    t =    32.70s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    32.70s     Wait for de.rainmaker07.transit to idle
-    t =    32.79s     Find the Target Application 'de.rainmaker07.transit'
-    t =    32.90s     Check for interrupting elements affecting "Flink" Application
-    t =    32.98s     Synthesize event
-    t =    33.43s     Wait for de.rainmaker07.transit to idle
-    t =    35.23s Added attachment named '41c-commute-editor-alerts'
-    t =    35.23s Tap "saveCommute" Button
-    t =    35.23s     Wait for de.rainmaker07.transit to idle
-    t =    35.24s     Find the "saveCommute" Button
-    t =    35.33s     Check for interrupting elements affecting "saveCommute" Button
-    t =    35.40s     Synthesize event
-    t =    35.70s     Wait for de.rainmaker07.transit to idle
-    t =    36.37s Waiting 5.0s for "Allow" Button to exist
-    t =    37.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
-    t =    37.42s         Checking existence of `"Allow" Button`
-    t =    37.48s         Capturing element debug description
-    t =    38.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
-    t =    38.41s         Checking existence of `"Allow" Button`
-    t =    38.44s         Capturing element debug description
-    t =    39.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
-    t =    39.45s         Checking existence of `"Allow" Button`
-    t =    39.48s         Capturing element debug description
-    t =    40.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
-    t =    40.41s         Checking existence of `"Allow" Button`
-    t =    40.44s         Capturing element debug description
-    t =    41.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
-    t =    41.37s         Checking existence of `"Allow" Button`
-    t =    41.39s         Capturing element debug description
-    t =    41.39s     Checking existence of `"Allow" Button`
-    t =    41.42s Collecting debug information to assist test failure triage
-    t =    41.42s     Requesting snapshot of accessibility hierarchy for app with pid 2023
-    t =    42.61s Added attachment named '42-commute-settings'
-    t =    42.61s Tap "Today" Button
+    t =     0.00s Start Test at 2026-12-12 22:38:36.267
+    t =     0.23s Set Up
+    t =     0.25s     Open de.rainmaker07.transit
+    t =     0.25s         Launch de.rainmaker07.transit
+    t =     0.25s             Terminate de.rainmaker07.transit:25175
+    t =     3.64s             Setting up automation session
+    t =     7.41s             Wait for de.rainmaker07.transit to idle
+    t =    10.82s Tap "Routes" Button
+    t =    10.82s     Wait for de.rainmaker07.transit to idle
+    t =    10.83s     Find the "Routes" Button
+    t =    11.19s     Check for interrupting elements affecting "Routes" Button
+    t =    11.30s     Synthesize event
+    t =    11.63s     Wait for de.rainmaker07.transit to idle
+    t =    14.76s Added attachment named '01-trips-empty'
+    t =    14.77s Tap "fromField" Button
+    t =    14.77s     Wait for de.rainmaker07.transit to idle
+    t =    14.77s     Find the "fromField" Button
+    t =    14.86s     Check for interrupting elements affecting "fromField" Button
+    t =    14.93s     Synthesize event
+    t =    15.27s     Wait for de.rainmaker07.transit to idle
+    t =    15.88s Waiting 5.0s for SearchField (First Match) to exist
+    t =    16.92s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    16.93s         Checking existence of `SearchField (First Match)`
+    t =    17.09s Tap SearchField (First Match)
+    t =    17.09s     Wait for de.rainmaker07.transit to idle
+    t =    17.12s     Find the SearchField (First Match)
+    t =    17.50s     Check for interrupting elements affecting "Stop, address or place" SearchField
+    t =    17.85s     Synthesize event
+    t =    18.18s     Wait for de.rainmaker07.transit to idle
+    t =    21.16s Type 'Rathaus Neukölln' into "Stop, address or place" SearchField
+    t =    21.17s     Wait for de.rainmaker07.transit to idle
+    t =    21.76s     Find the "Stop, address or place" SearchField
+    t =    22.98s     Check for interrupting elements affecting "Stop, address or place" SearchField
+    t =    23.15s     Synthesize event
+    t =    23.65s     Wait for de.rainmaker07.transit to idle
+    t =    24.16s Waiting 20.0s for "placeResult" Button to exist
+    t =    25.17s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
+    t =    25.17s         Checking existence of `"placeResult" Button`
+    t =    26.86s Tap "placeResult" Button
+    t =    26.87s     Wait for de.rainmaker07.transit to idle
+    t =    26.88s     Find the "placeResult" Button
+    t =    27.58s     Check for interrupting elements affecting "placeResult" Button
+    t =    27.79s     Synthesize event
+    t =    28.26s     Wait for de.rainmaker07.transit to idle
+    t =    28.48s Tap "toField" Button
+    t =    28.48s     Wait for de.rainmaker07.transit to idle
+    t =    29.05s     Find the "toField" Button
+    t =    29.41s     Check for interrupting elements affecting "toField" Button
+    t =    29.52s     Synthesize event
+    t =    29.85s     Wait for de.rainmaker07.transit to idle
+    t =    30.13s Waiting 5.0s for SearchField (First Match) to exist
+    t =    31.14s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    31.14s         Checking existence of `SearchField (First Match)`
+    t =    31.43s Tap SearchField (First Match)
+    t =    31.43s     Wait for de.rainmaker07.transit to idle
+    t =    31.46s     Find the SearchField (First Match)
+    t =    31.78s     Check for interrupting elements affecting "Stop, address or place" SearchField
+    t =    32.23s     Synthesize event
+    t =    32.79s     Wait for de.rainmaker07.transit to idle
+    t =    33.22s Type 'Alexanderplatz' into "Stop, address or place" SearchField
+    t =    33.22s     Wait for de.rainmaker07.transit to idle
+    t =    33.65s     Find the "Stop, address or place" SearchField
+    t =    35.23s     Check for interrupting elements affecting "Stop, address or place" SearchField
+    t =    35.39s     Synthesize event
+    t =    35.84s     Wait for de.rainmaker07.transit to idle
+    t =    35.92s Waiting 20.0s for "placeResult" Button to exist
+    t =    36.98s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
+    t =    36.98s         Checking existence of `"placeResult" Button`
+    t =    37.62s Tap "placeResult" Button
+    t =    37.62s     Wait for de.rainmaker07.transit to idle
+    t =    37.64s     Find the "placeResult" Button
+    t =    38.13s     Check for interrupting elements affecting "placeResult" Button
+    t =    38.30s     Synthesize event
+    t =    38.64s     Wait for de.rainmaker07.transit to idle
+    t =    39.51s Added attachment named '02-trips-filled'
+    t =    39.52s Tap "searchButton" Button
+    t =    39.52s     Wait for de.rainmaker07.transit to idle
+    t =    39.59s     Find the "searchButton" Button
+    t =    39.70s     Check for interrupting elements affecting "searchButton" Button
+    t =    39.83s     Synthesize event
+    t =    40.19s     Wait for de.rainmaker07.transit to idle
+    t =    41.05s Waiting 30.0s for "journeyRow" Button to exist
+    t =    42.08s     Checking `Expect predicate `existsNoRetry == 1` for object "journeyRow" Button`
+    t =    42.09s         Checking existence of `"journeyRow" Button`
+    t =    42.61s Added attachment named '03-trips-results'
+    t =    42.61s Tap "journeyRow" Button
     t =    42.61s     Wait for de.rainmaker07.transit to idle
-    t =    42.61s     Find the "Today" Button
-    t =    42.68s     Check for interrupting elements affecting "square.grid.2x2" Button
-    t =    42.75s     Synthesize event
-    t =    43.14s     Wait for de.rainmaker07.transit to idle
-    t =    44.41s Waiting 10.0s for "commuteCard" Any to exist
-    t =    45.45s     Checking `Expect predicate `existsNoRetry == 1` for object "commuteCard" Any`
-    t =    45.45s         Checking existence of `"commuteCard" Any`
-    t =    51.71s Added attachment named '43-commute-today'
-    t =    51.71s Tear Down
-Test Case '-[TransitUITests.ScreenshotTests test5Commute]' passed (52.027 seconds).
+    t =    42.62s     Find the "journeyRow" Button
+    t =    42.78s     Check for interrupting elements affecting "journeyRow" Button
+    t =    42.91s     Synthesize event
+    t =    43.25s     Wait for de.rainmaker07.transit to idle
+    t =    49.28s Added attachment named '04-journey-detail'
+    t =    49.30s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    49.30s     Wait for de.rainmaker07.transit to idle
+    t =    49.33s     Find the Target Application 'de.rainmaker07.transit'
+    t =    50.48s     Check for interrupting elements affecting "Flink" Application
+    t =    50.84s     Synthesize event
+    t =    51.33s     Wait for de.rainmaker07.transit to idle
+    t =    54.10s Added attachment named '05-journey-detail-scrolled'
+    t =    54.11s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    54.11s     Wait for de.rainmaker07.transit to idle
+    t =    54.11s     Find the Target Application 'de.rainmaker07.transit'
+    t =    54.23s     Check for interrupting elements affecting "Flink" Application
+    t =    54.36s     Synthesize event
+    t =    54.80s     Wait for de.rainmaker07.transit to idle
+    t =    57.22s Added attachment named '06-journey-detail-bottom'
+    t =    57.23s Swipe down Target Application 'de.rainmaker07.transit'
+    t =    57.23s     Wait for de.rainmaker07.transit to idle
+    t =    57.23s     Find the Target Application 'de.rainmaker07.transit'
+    t =    57.31s     Check for interrupting elements affecting "Flink" Application
+    t =    57.38s     Synthesize event
+    t =    57.82s     Wait for de.rainmaker07.transit to idle
+    t =    58.99s Swipe down Target Application 'de.rainmaker07.transit'
+    t =    58.99s     Wait for de.rainmaker07.transit to idle
+    t =    59.29s     Find the Target Application 'de.rainmaker07.transit'
+    t =    59.43s     Check for interrupting elements affecting "Flink" Application
+    t =    59.51s     Synthesize event
+    t =    59.96s     Wait for de.rainmaker07.transit to idle
+    t =    63.80s Added attachment named '06b-journey-refreshed'
+    t =    63.80s Waiting 5.0s for "tookTripButton" Button to exist
+    t =    64.86s     Checking `Expect predicate `existsNoRetry == 1` for object "tookTripButton" Button`
+    t =    64.86s         Checking existence of `"tookTripButton" Button`
+    t =    65.00s Tap "tookTripButton" Button
+    t =    65.00s     Wait for de.rainmaker07.transit to idle
+    t =    65.02s     Find the "tookTripButton" Button
+    t =    65.14s     Check for interrupting elements affecting "tookTripButton" Button
+    t =    65.25s     Synthesize event
+    t =    65.60s     Wait for de.rainmaker07.transit to idle
+    t =    66.35s Waiting 4.0s for "Allow" Button to exist
+    t =    67.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    67.40s         Checking existence of `"Allow" Button`
+    t =    67.97s Tap "Allow" Button
+    t =    67.97s     Wait for com.apple.springboard to idle
+    t =    67.98s     Find the "Allow" Button
+    t =    68.07s     Check for interrupting elements affecting "Allow" Button
+    t =    68.21s     Synthesize event
+    t =    68.55s     Wait for com.apple.springboard to idle
+    t =    70.54s Added attachment named '07-journey-taken'
+    t =    70.55s Tap "Today" Button
+    t =    70.55s     Wait for de.rainmaker07.transit to idle
+    t =    70.60s     Find the "Today" Button
+    t =    71.53s     Check for interrupting elements affecting "square.grid.2x2" Button
+    t =    72.36s     Synthesize event
+    t =    72.94s     Wait for de.rainmaker07.transit to idle
+    t =    74.46s Waiting 5.0s for "historyButton" Button to exist
+    t =    75.48s     Checking `Expect predicate `existsNoRetry == 1` for object "historyButton" Button`
+    t =    75.49s         Checking existence of `"historyButton" Button`
+    t =    75.73s Tap "historyButton" Button
+    t =    75.73s     Wait for de.rainmaker07.transit to idle
+    t =    76.14s     Find the "historyButton" Button
+    t =    76.48s     Check for interrupting elements affecting "historyButton" Button
+    t =    76.61s     Synthesize event
+    t =    76.98s     Wait for de.rainmaker07.transit to idle
+    t =    80.40s Added attachment named '08-history'
+    t =    80.42s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    80.42s     Wait for de.rainmaker07.transit to idle
+    t =    80.42s     Find the Target Application 'de.rainmaker07.transit'
+    t =    80.74s     Check for interrupting elements affecting "Flink" Application
+    t =    80.95s     Synthesize event
+    t =    81.43s     Wait for de.rainmaker07.transit to idle
+    t =    83.66s Added attachment named '08b-history-more'
+    t =    83.66s Checking existence of `"takenTripRow" Button`
+    t =    85.01s Waiting 5.0s for "takenTripRow" Button to exist
+    t =    86.10s     Checking `Expect predicate `existsNoRetry == 1` for object "takenTripRow" Button`
+    t =    86.10s         Checking existence of `"takenTripRow" Button`
+    t =    90.31s         Capturing element debug description
+    t =    90.31s     Checking existence of `"takenTripRow" Button`
+    t =    92.63s Tap "takenTripRow" Button
+    t =    92.63s     Wait for de.rainmaker07.transit to idle
+    t =    92.64s     Find the "takenTripRow" Button
+    t =    93.06s     Check for interrupting elements affecting "takenTripRow" Button
+    t =    93.25s     Synthesize event
+    t =    93.59s     Wait for de.rainmaker07.transit to idle
+    t =    95.41s Added attachment named '09-history-trip'
+    t =    95.42s Waiting 3.0s for "changeExitButton" Button to exist
+    t =    96.44s     Checking `Expect predicate `existsNoRetry == 1` for object "changeExitButton" Button`
+    t =    96.44s         Checking existence of `"changeExitButton" Button`
+    t =    96.86s Tap "changeExitButton" Button
+    t =    96.86s     Wait for de.rainmaker07.transit to idle
+    t =    96.87s     Find the "changeExitButton" Button
+    t =    97.10s     Check for interrupting elements affecting "changeExitButton" Button
+    t =    97.22s     Synthesize event
+    t =    97.55s     Wait for de.rainmaker07.transit to idle
+    t =    99.28s Added attachment named '09b-history-change-exit'
+    t =    99.30s Tear Down
+Test Case '-[TransitUITests.ScreenshotTests test1TripPlanner]' passed (99.891 seconds).
+Test Case '-[TransitUITests.ScreenshotTests test2Departures]' started.
+    t =     0.00s Start Test at 2026-12-12 22:40:16.161
+    t =     0.20s Set Up
+    t =     0.20s     Open de.rainmaker07.transit
+    t =     0.20s         Launch de.rainmaker07.transit
+    t =     0.20s             Terminate de.rainmaker07.transit:26090
+    t =     7.37s             Setting up automation session
+    t =    10.16s             Wait for de.rainmaker07.transit to idle
+    t =    13.25s Tap "Boards" Button
+    t =    13.25s     Wait for de.rainmaker07.transit to idle
+    t =    13.79s     Find the "Boards" Button
+    t =    15.24s     Check for interrupting elements affecting "Boards" Button
+    t =    15.61s     Synthesize event
+    t =    16.09s     Wait for de.rainmaker07.transit to idle
+    t =    22.24s Added attachment named '10-departures-home'
+    t =    22.25s Tap "searchStops" Button
+    t =    22.25s     Wait for de.rainmaker07.transit to idle
+    t =    22.25s     Find the "searchStops" Button
+    t =    22.60s     Check for interrupting elements affecting "searchStops" Button
+    t =    22.76s     Synthesize event
+    t =    23.10s     Wait for de.rainmaker07.transit to idle
+    t =    23.88s Waiting 5.0s for SearchField (First Match) to exist
+    t =    24.92s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    24.93s         Checking existence of `SearchField (First Match)`
+    t =    25.04s Tap SearchField (First Match)
+    t =    25.04s     Wait for de.rainmaker07.transit to idle
+    t =    25.06s     Find the SearchField (First Match)
+    t =    25.14s     Check for interrupting elements affecting "Station or stop" SearchField
+    t =    25.34s     Synthesize event
+    t =    25.69s     Wait for de.rainmaker07.transit to idle
+    t =    27.36s Type 'Alexanderplatz' into "Station or stop" SearchField
+    t =    27.36s     Wait for de.rainmaker07.transit to idle
+    t =    27.73s     Find the "Station or stop" SearchField
+    t =    28.23s     Check for interrupting elements affecting "Station or stop" SearchField
+    t =    28.40s     Synthesize event
+    t =    28.86s     Wait for de.rainmaker07.transit to idle
+    t =    29.04s Waiting 20.0s for "placeResult" Button to exist
+    t =    30.07s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
+    t =    30.08s         Checking existence of `"placeResult" Button`
+    t =    30.98s Added attachment named '11-departures-search'
+    t =    30.98s Tap "placeResult" Button
+    t =    30.98s     Wait for de.rainmaker07.transit to idle
+    t =    30.98s     Find the "placeResult" Button
+    t =    31.33s     Check for interrupting elements affecting "placeResult" Button
+    t =    31.59s     Synthesize event
+    t =    31.96s     Wait for de.rainmaker07.transit to idle
+    t =    33.31s Waiting 30.0s for "departureRow" Button to exist
+    t =    34.41s     Checking `Expect predicate `existsNoRetry == 1` for object "departureRow" Button`
+    t =    34.41s         Checking existence of `"departureRow" Button`
+    t =    38.41s Added attachment named '12-departures-board'
+    t =    38.43s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    38.43s     Wait for de.rainmaker07.transit to idle
+    t =    38.86s     Find the Target Application 'de.rainmaker07.transit'
+    t =    39.00s     Check for interrupting elements affecting "Flink" Application
+    t =    39.35s     Synthesize event
+    t =    39.78s     Wait for de.rainmaker07.transit to idle
+    t =    42.89s Added attachment named '12b-departures-board-scrolled'
+    t =    42.90s Tap "departureRow" Button
+    t =    42.90s     Wait for de.rainmaker07.transit to idle
+    t =    42.92s     Find the "departureRow" Button
+    t =    43.26s     Check for interrupting elements affecting "departureRow" Button
+    t =    43.40s     Synthesize event
+    t =    43.74s     Wait for de.rainmaker07.transit to idle
+    t =    51.05s Added attachment named '13-trip-detail'
+    t =    51.06s Tear Down
+Test Case '-[TransitUITests.ScreenshotTests test2Departures]' passed (51.575 seconds).
+Test Case '-[TransitUITests.ScreenshotTests test3Map]' started.
+    t =     0.00s Start Test at 2026-12-12 22:41:07.738
+    t =     0.14s Set Up
+    t =     0.16s     Open de.rainmaker07.transit
+    t =     0.16s         Launch de.rainmaker07.transit
+    t =     0.16s             Terminate de.rainmaker07.transit:27715
+    t =     5.52s             Setting up automation session
+    t =     9.18s             Wait for de.rainmaker07.transit to idle
+    t =    12.21s Tap "Explore" Button
+    t =    12.21s     Wait for de.rainmaker07.transit to idle
+    t =    13.01s     Find the "Explore" Button
+    t =    13.91s     Check for interrupting elements affecting "Explore" Button
+    t =    14.03s     Synthesize event
+    t =    14.36s     Wait for de.rainmaker07.transit to idle
+    t =    32.03s Added attachment named '20-map'
+    t =    32.03s Tap Target Application 'de.rainmaker07.transit'
+    t =    32.03s     Wait for de.rainmaker07.transit to idle
+    t =    32.04s     Find the Target Application 'de.rainmaker07.transit'
+    t =    32.52s     Check for interrupting elements affecting "Flink" Application
+    t =    32.96s     Synthesize event
+    t =    33.35s     Wait for de.rainmaker07.transit to idle
+    t =    36.74s Added attachment named '21-map-later'
+    t =    36.76s Tear Down
+Test Case '-[TransitUITests.ScreenshotTests test3Map]' passed (37.280 seconds).
+Test Case '-[TransitUITests.ScreenshotTests test4Exits]' started.
+    t =     0.00s Start Test at 2026-12-12 22:41:45.020
+    t =     0.10s Set Up
+    t =     0.10s     Open de.rainmaker07.transit
+    t =     0.11s         Launch de.rainmaker07.transit
+    t =     0.11s             Terminate de.rainmaker07.transit:28985
+    t =     3.00s             Setting up automation session
+    t =     4.90s             Wait for de.rainmaker07.transit to idle
+    t =     7.41s Tap "Settings" Button
+    t =     7.41s     Wait for de.rainmaker07.transit to idle
+    t =     7.83s     Find the "Settings" Button
+    t =     9.37s     Check for interrupting elements affecting "Settings" Button
+    t =     9.50s     Synthesize event
+    t =     9.90s     Wait for de.rainmaker07.transit to idle
+    t =    11.99s Waiting 3.0s for "exitsLink" Button to exist
+    t =    13.02s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
+    t =    13.03s         Checking existence of `"exitsLink" Button`
+    t =    13.22s         Capturing element debug description
+    t =    14.03s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
+    t =    14.03s         Checking existence of `"exitsLink" Button`
+    t =    14.10s         Capturing element debug description
+    t =    15.00s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
+    t =    15.00s         Checking existence of `"exitsLink" Button`
+    t =    15.17s         Capturing element debug description
+    t =    15.17s     Checking existence of `"exitsLink" Button`
+    t =    15.26s Collecting debug information to assist test failure triage
+    t =    15.26s     Requesting snapshot of accessibility hierarchy for app with pid 30138
+    t =    15.41s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    15.41s     Wait for de.rainmaker07.transit to idle
+    t =    15.42s     Find the Target Application 'de.rainmaker07.transit'
+    t =    15.65s     Check for interrupting elements affecting "Flink" Application
+    t =    15.76s     Synthesize event
+    t =    16.24s     Wait for de.rainmaker07.transit to idle
+    t =    18.41s Waiting 5.0s for "exitsLink" Button to exist
+    t =    19.41s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
+    t =    19.42s         Checking existence of `"exitsLink" Button`
+    t =    19.59s         Capturing element debug description
+    t =    20.41s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
+    t =    20.42s         Checking existence of `"exitsLink" Button`
+    t =    20.52s         Capturing element debug description
+    t =    21.42s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
+    t =    21.42s         Checking existence of `"exitsLink" Button`
+    t =    21.49s         Capturing element debug description
+    t =    22.42s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
+    t =    22.42s         Checking existence of `"exitsLink" Button`
+    t =    22.52s         Capturing element debug description
+    t =    23.42s     Checking `Expect predicate `existsNoRetry == 1` for object "exitsLink" Button`
+    t =    23.42s         Checking existence of `"exitsLink" Button`
+    t =    23.52s         Capturing element debug description
+    t =    23.52s     Checking existence of `"exitsLink" Button`
+    t =    23.62s Collecting debug information to assist test failure triage
+    t =    23.62s     Requesting snapshot of accessibility hierarchy for app with pid 30138
+/Users/runner/work/Transit/Transit/UITests/ScreenshotTests.swift:161: error: -[TransitUITests.ScreenshotTests test4Exits] : XCTAssertTrue failed
+    t =    24.55s Tear Down
+Test Case '-[TransitUITests.ScreenshotTests test4Exits]' failed (24.844 seconds).
+Test Case '-[TransitUITests.ScreenshotTests test5Commute]' started.
+    t =     0.00s Start Test at 2026-12-12 22:42:09.863
+    t =     0.04s Set Up
+    t =     0.04s     Open de.rainmaker07.transit
+    t =     0.04s         Launch de.rainmaker07.transit
+    t =     0.04s             Terminate de.rainmaker07.transit:30138
+    t =     5.00s             Setting up automation session
+    t =     7.31s             Wait for de.rainmaker07.transit to idle
+    t =     9.59s Tap "Settings" Button
+    t =     9.59s     Wait for de.rainmaker07.transit to idle
+    t =     9.59s     Find the "Settings" Button
+    t =    10.40s     Check for interrupting elements affecting "Settings" Button
+    t =    10.74s     Synthesize event
+    t =    11.10s     Wait for de.rainmaker07.transit to idle
+    t =    12.98s Waiting 5.0s for "addCommute" Button to exist
+    t =    14.02s     Checking `Expect predicate `existsNoRetry == 1` for object "addCommute" Button`
+    t =    14.02s         Checking existence of `"addCommute" Button`
+    t =    14.23s Tap "addCommute" Button
+    t =    14.23s     Wait for de.rainmaker07.transit to idle
+    t =    14.24s     Find the "addCommute" Button
+    t =    14.35s     Check for interrupting elements affecting "addCommute" Button
+    t =    14.41s     Synthesize event
+    t =    14.71s     Wait for de.rainmaker07.transit to idle
+    t =    16.67s Added attachment named '40-commute-new'
+    t =    16.68s Tap "commute-from" Button
+    t =    16.68s     Wait for de.rainmaker07.transit to idle
+    t =    16.68s     Find the "commute-from" Button
+    t =    16.99s     Check for interrupting elements affecting "commute-from" Button
+    t =    17.11s     Synthesize event
+    t =    17.45s     Wait for de.rainmaker07.transit to idle
+    t =    18.07s Waiting 5.0s for SearchField (First Match) to exist
+    t =    19.10s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    19.11s         Checking existence of `SearchField (First Match)`
+    t =    19.26s Tap SearchField (First Match)
+    t =    19.26s     Wait for de.rainmaker07.transit to idle
+    t =    19.29s     Find the SearchField (First Match)
+    t =    19.44s     Check for interrupting elements affecting "Stop, address or place" SearchField
+    t =    19.68s     Synthesize event
+    t =    20.03s     Wait for de.rainmaker07.transit to idle
+    t =    21.59s Type 'Rathaus Neukölln' into "Stop, address or place" SearchField
+    t =    21.59s     Wait for de.rainmaker07.transit to idle
+    t =    21.89s     Find the "Stop, address or place" SearchField
+    t =    22.36s     Check for interrupting elements affecting "Stop, address or place" SearchField
+    t =    22.58s     Synthesize event
+    t =    23.10s     Wait for de.rainmaker07.transit to idle
+    t =    23.21s Waiting 20.0s for "placeResult" Button to exist
+    t =    24.24s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
+    t =    24.24s         Checking existence of `"placeResult" Button`
+    t =    24.89s Tap "placeResult" Button
+    t =    24.89s     Wait for de.rainmaker07.transit to idle
+    t =    24.90s     Find the "placeResult" Button
+    t =    26.01s     Check for interrupting elements affecting "placeResult" Button
+    t =    26.23s     Synthesize event
+    t =    26.60s     Wait for de.rainmaker07.transit to idle
+    t =    27.69s Tap "commute-to" Button
+    t =    27.69s     Wait for de.rainmaker07.transit to idle
+    t =    27.75s     Find the "commute-to" Button
+    t =    27.88s     Check for interrupting elements affecting "commute-to" Button
+    t =    27.97s     Synthesize event
+    t =    28.29s     Wait for de.rainmaker07.transit to idle
+    t =    28.73s Waiting 5.0s for SearchField (First Match) to exist
+    t =    29.79s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    29.79s         Checking existence of `SearchField (First Match)`
+    t =    29.90s Tap SearchField (First Match)
+    t =    29.90s     Wait for de.rainmaker07.transit to idle
+    t =    29.94s     Find the SearchField (First Match)
+    t =    30.04s     Check for interrupting elements affecting "Stop, address or place" SearchField
+    t =    30.28s     Synthesize event
+    t =    30.61s     Wait for de.rainmaker07.transit to idle
+    t =    30.91s Type 'Alexanderplatz' into "Stop, address or place" SearchField
+    t =    30.92s     Wait for de.rainmaker07.transit to idle
+    t =    31.29s     Find the "Stop, address or place" SearchField
+    t =    31.62s     Check for interrupting elements affecting "Stop, address or place" SearchField
+    t =    31.82s     Synthesize event
+    t =    32.32s     Wait for de.rainmaker07.transit to idle
+    t =    32.35s Waiting 20.0s for "placeResult" Button to exist
+    t =    33.39s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
+    t =    33.39s         Checking existence of `"placeResult" Button`
+    t =    34.07s Tap "placeResult" Button
+    t =    34.07s     Wait for de.rainmaker07.transit to idle
+    t =    34.08s     Find the "placeResult" Button
+    t =    34.54s     Check for interrupting elements affecting "placeResult" Button
+    t =    34.72s     Synthesize event
+    t =    35.09s     Wait for de.rainmaker07.transit to idle
+    t =    41.87s Added attachment named '41-commute-editor'
+    t =    41.88s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    41.88s     Wait for de.rainmaker07.transit to idle
+    t =    41.88s     Find the Target Application 'de.rainmaker07.transit'
+    t =    42.27s     Check for interrupting elements affecting "Flink" Application
+    t =    42.44s     Synthesize event
+    t =    42.94s     Wait for de.rainmaker07.transit to idle
+    t =    46.42s Added attachment named '41b-commute-editor-connection'
+    t =    46.43s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    46.43s     Wait for de.rainmaker07.transit to idle
+    t =    46.48s     Find the Target Application 'de.rainmaker07.transit'
+    t =    46.66s     Check for interrupting elements affecting "Flink" Application
+    t =    46.79s     Synthesize event
+    t =    47.22s     Wait for de.rainmaker07.transit to idle
+    t =    49.12s Added attachment named '41c-commute-editor-alerts'
+    t =    49.12s Tap "saveCommute" Button
+    t =    49.12s     Wait for de.rainmaker07.transit to idle
+    t =    49.13s     Find the "saveCommute" Button
+    t =    49.26s     Check for interrupting elements affecting "saveCommute" Button
+    t =    49.37s     Synthesize event
+    t =    49.72s     Wait for de.rainmaker07.transit to idle
+    t =    50.67s Waiting 5.0s for "Allow" Button to exist
+    t =    51.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    51.71s         Checking existence of `"Allow" Button`
+    t =    51.80s         Capturing element debug description
+    t =    52.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    52.71s         Checking existence of `"Allow" Button`
+    t =    52.75s         Capturing element debug description
+    t =    53.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    53.71s         Checking existence of `"Allow" Button`
+    t =    53.74s         Capturing element debug description
+    t =    54.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    54.69s         Checking existence of `"Allow" Button`
+    t =    54.74s         Capturing element debug description
+    t =    55.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    55.68s         Checking existence of `"Allow" Button`
+    t =    55.73s         Capturing element debug description
+    t =    55.73s     Checking existence of `"Allow" Button`
+    t =    55.77s Collecting debug information to assist test failure triage
+    t =    55.77s     Requesting snapshot of accessibility hierarchy for app with pid 4252
+    t =    57.08s Added attachment named '42-commute-settings'
+    t =    57.08s Tap "Today" Button
+    t =    57.08s     Wait for de.rainmaker07.transit to idle
+    t =    57.08s     Find the "Today" Button
+    t =    57.32s     Check for interrupting elements affecting "square.grid.2x2" Button
+    t =    57.43s     Synthesize event
+    t =    57.86s     Wait for de.rainmaker07.transit to idle
+    t =    59.53s Waiting 10.0s for "commuteCard" Any to exist
+    t =    60.56s     Checking `Expect predicate `existsNoRetry == 1` for object "commuteCard" Any`
+    t =    60.57s         Checking existence of `"commuteCard" Any`
+    t =    67.05s Added attachment named '43-commute-today'
+    t =    67.06s Tear Down
+Test Case '-[TransitUITests.ScreenshotTests test5Commute]' passed (67.562 seconds).
 Test Case '-[TransitUITests.ScreenshotTests test6LiveTrips]' started.
-    t =     0.00s Start Test at 2026-12-12 19:42:47.652
-    t =     0.06s Set Up
-    t =     0.06s     Open de.rainmaker07.transit
-    t =     0.06s         Launch de.rainmaker07.transit
-    t =     0.06s             Terminate de.rainmaker07.transit:19995
-    t =     2.31s             Setting up automation session
-    t =     4.48s             Wait for de.rainmaker07.transit to idle
-    t =     6.68s Tap "Settings" Button
-    t =     6.69s     Wait for de.rainmaker07.transit to idle
-    t =     6.92s     Find the "Settings" Button
-    t =     7.43s     Check for interrupting elements affecting "Settings" Button
-    t =     7.53s     Synthesize event
-    t =     7.85s     Wait for de.rainmaker07.transit to idle
-    t =     9.68s Checking existence of `"glanceLink" Button`
-    t =     9.83s Swipe up Target Application 'de.rainmaker07.transit'
-    t =     9.83s     Wait for de.rainmaker07.transit to idle
-    t =     9.84s     Find the Target Application 'de.rainmaker07.transit'
-    t =     9.93s     Check for interrupting elements affecting "Flink" Application
-    t =     9.98s     Synthesize event
-    t =    10.41s     Wait for de.rainmaker07.transit to idle
-    t =    12.54s Checking existence of `"glanceLink" Button`
-    t =    12.72s Checking existence of `"glanceLink" Button`
-    t =    12.82s Waiting 5.0s for "glanceLink" Button to exist
-    t =    13.84s     Checking `Expect predicate `existsNoRetry == 1` for object "glanceLink" Button`
-    t =    13.84s         Checking existence of `"glanceLink" Button`
-    t =    14.08s Added attachment named '50-settings-live-trips'
-    t =    14.08s Tap "glanceLink" Button
-    t =    14.08s     Wait for de.rainmaker07.transit to idle
-    t =    14.08s     Find the "glanceLink" Button
-    t =    14.14s     Check for interrupting elements affecting "glanceLink" Button
-    t =    14.21s     Synthesize event
-    t =    14.51s     Wait for de.rainmaker07.transit to idle
-    t =    15.51s Waiting 5.0s for "liveActivityPreview" Any to exist
-    t =    16.56s     Checking `Expect predicate `existsNoRetry == 1` for object "liveActivityPreview" Any`
-    t =    16.56s         Checking existence of `"liveActivityPreview" Any`
-    t =    17.83s Added attachment named '50b-widgets-preview'
-    t =    17.84s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    17.84s     Wait for de.rainmaker07.transit to idle
-    t =    17.84s     Find the Target Application 'de.rainmaker07.transit'
-    t =    17.89s     Check for interrupting elements affecting "Flink" Application
-    t =    17.94s     Synthesize event
-    t =    18.36s     Wait for de.rainmaker07.transit to idle
-    t =    20.37s Added attachment named '50c-widgets-preview-more'
-    t =    20.37s Tap Button (First Match)
-    t =    20.38s     Wait for de.rainmaker07.transit to idle
-    t =    20.38s     Find the Button (First Match)
-    t =    20.42s     Check for interrupting elements affecting "BackButton" Button
-    t =    20.47s     Synthesize event
-    t =    20.77s     Wait for de.rainmaker07.transit to idle
-    t =    21.20s Checking existence of `"liftStatusLink" Button`
-    t =    21.37s Checking existence of `"liftStatusLink" Button`
-    t =    21.45s Checking existence of `"liftStatusLink" Button`
-    t =    21.51s Waiting 5.0s for "liftStatusLink" Button to exist
-    t =    22.56s     Checking `Expect predicate `existsNoRetry == 1` for object "liftStatusLink" Button`
-    t =    22.56s         Checking existence of `"liftStatusLink" Button`
-    t =    22.62s Tap "liftStatusLink" Button
-    t =    22.62s     Wait for de.rainmaker07.transit to idle
-    t =    22.62s     Find the "liftStatusLink" Button
-    t =    22.68s     Check for interrupting elements affecting "liftStatusLink" Button
-    t =    22.73s     Synthesize event
-    t =    22.76s         Scroll element to visible
-    t =    22.77s         Find the "liftStatusLink" Button
-    t =    22.88s         Computed hit point {201, 458} after scrolling to visible
-    t =    23.18s     Wait for de.rainmaker07.transit to idle
-    t =    24.18s Waiting 5.0s for "dbClientId" Any to exist
-    t =    25.22s     Checking `Expect predicate `existsNoRetry == 1` for object "dbClientId" Any`
-    t =    25.22s         Checking existence of `"dbClientId" Any`
-    t =    26.45s Added attachment named '50d-lift-status-keys'
-    t =    26.45s Tap Button (First Match)
-    t =    26.45s     Wait for de.rainmaker07.transit to idle
-    t =    26.46s     Find the Button (First Match)
-    t =    26.51s     Check for interrupting elements affecting "BackButton" Button
-    t =    26.57s     Synthesize event
-    t =    26.86s     Wait for de.rainmaker07.transit to idle
-    t =    27.31s Tap "Routes" Button
-    t =    27.31s     Wait for de.rainmaker07.transit to idle
-    t =    27.32s     Find the "Routes" Button
-    t =    27.48s     Check for interrupting elements affecting "point.topleft.down.to.point.bottomright.curvepath" Button
-    t =    27.53s     Synthesize event
-    t =    27.83s     Wait for de.rainmaker07.transit to idle
-    t =    28.69s Waiting 5.0s for "routeOptionsButton" Button to exist
-    t =    29.72s     Checking `Expect predicate `existsNoRetry == 1` for object "routeOptionsButton" Button`
-    t =    29.72s         Checking existence of `"routeOptionsButton" Button`
-    t =    29.78s Tap "routeOptionsButton" Button
-    t =    29.78s     Wait for de.rainmaker07.transit to idle
-    t =    29.78s     Find the "routeOptionsButton" Button
-    t =    29.82s     Check for interrupting elements affecting "routeOptionsButton" Button
-    t =    29.85s     Synthesize event
-    t =    30.16s     Wait for de.rainmaker07.transit to idle
-    t =    31.58s Waiting 5.0s for "Route options" NavigationBar to exist
-    t =    32.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Route options" NavigationBar`
-    t =    32.62s         Checking existence of `"Route options" NavigationBar`
-    t =    33.92s Added attachment named '51-route-options'
-    t =    33.93s Swipe up Target Application 'de.rainmaker07.transit'
-    t =    33.93s     Wait for de.rainmaker07.transit to idle
-    t =    33.93s     Find the Target Application 'de.rainmaker07.transit'
-    t =    34.00s     Check for interrupting elements affecting "Flink" Application
-    t =    34.07s     Synthesize event
-    t =    34.49s     Wait for de.rainmaker07.transit to idle
-    t =    36.35s Added attachment named '51b-route-options-more'
-    t =    36.35s Tap "routeOptionsDone" Button
-    t =    36.35s     Wait for de.rainmaker07.transit to idle
-    t =    36.46s     Find the "routeOptionsDone" Button
-    t =    36.56s     Check for interrupting elements affecting "routeOptionsDone" Button
-    t =    36.63s     Synthesize event
-    t =    36.95s     Wait for de.rainmaker07.transit to idle
-    t =    37.73s Tap "fromField" Button
-    t =    37.73s     Wait for de.rainmaker07.transit to idle
-    t =    37.74s     Find the "fromField" Button
-    t =    37.82s     Check for interrupting elements affecting "fromField" Button
-    t =    37.88s     Synthesize event
-    t =    38.20s     Wait for de.rainmaker07.transit to idle
-    t =    38.63s Waiting 5.0s for SearchField (First Match) to exist
-    t =    39.69s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    39.69s         Checking existence of `SearchField (First Match)`
-    t =    40.04s Tap SearchField (First Match)
-    t =    40.04s     Wait for de.rainmaker07.transit to idle
-    t =    40.05s     Find the SearchField (First Match)
-    t =    40.18s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    40.31s     Synthesize event
-    t =    40.62s     Wait for de.rainmaker07.transit to idle
-    t =    41.28s Type 'Hermannplatz' into "Stop, address or place" SearchField
-    t =    41.28s     Wait for de.rainmaker07.transit to idle
-    t =    41.74s     Find the "Stop, address or place" SearchField
-    t =    42.11s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    42.23s     Synthesize event
-    t =    42.64s     Wait for de.rainmaker07.transit to idle
-    t =    42.70s Waiting 20.0s for "placeResult" Button to exist
-    t =    43.75s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
-    t =    43.76s         Checking existence of `"placeResult" Button`
-    t =    44.13s Tap "placeResult" Button
-    t =    44.13s     Wait for de.rainmaker07.transit to idle
-    t =    44.13s     Find the "placeResult" Button
-    t =    44.51s     Check for interrupting elements affecting "placeResult" Button
-    t =    44.61s     Synthesize event
-    t =    44.91s     Wait for de.rainmaker07.transit to idle
-    t =    45.11s Tap "toField" Button
-    t =    45.11s     Wait for de.rainmaker07.transit to idle
-    t =    45.59s     Find the "toField" Button
-    t =    45.70s     Check for interrupting elements affecting "toField" Button
-    t =    45.76s     Synthesize event
-    t =    46.11s     Wait for de.rainmaker07.transit to idle
-    t =    46.40s Waiting 5.0s for SearchField (First Match) to exist
-    t =    47.44s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
-    t =    47.44s         Checking existence of `SearchField (First Match)`
-    t =    47.62s Tap SearchField (First Match)
-    t =    47.62s     Wait for de.rainmaker07.transit to idle
-    t =    47.62s     Find the SearchField (First Match)
-    t =    47.68s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    47.79s     Synthesize event
-    t =    48.13s     Wait for de.rainmaker07.transit to idle
-    t =    48.61s Type 'Hauptbahnhof' into "Stop, address or place" SearchField
-    t =    48.61s     Wait for de.rainmaker07.transit to idle
-    t =    48.62s     Find the "Stop, address or place" SearchField
-    t =    48.97s     Check for interrupting elements affecting "Stop, address or place" SearchField
-    t =    49.09s     Synthesize event
-    t =    49.49s     Wait for de.rainmaker07.transit to idle
-    t =    49.50s Waiting 20.0s for "placeResult" Button to exist
-    t =    50.56s     Checking `Expect predicate `existsNoRetry == 1` for object "placeResult" Button`
-    t =    50.56s         Checking existence of `"placeResult" Button`
-    t =    50.75s Tap "placeResult" Button
-    t =    50.75s     Wait for de.rainmaker07.transit to idle
-    t =    50.75s     Find the "placeResult" Button
-    t =    50.97s     Check for interrupting elements affecting "placeResult" Button
-    t =    51.06s     Synthesize event
-    t =    51.38s     Wait for de.rainmaker07.transit to idle
-    t =    51.50s Tap "searchButton" Button
-    t =    51.50s     Wait for de.rainmaker07.transit to idle
-    t =    51.99s     Find the "searchButton" Button
-    t =    52.07s     Check for interrupting elements affecting "searchButton" Button
-    t =    52.15s     Synthesize event
-    t =    52.52s     Wait for de.rainmaker07.transit to idle
-    t =    53.17s Waiting 30.0s for "journeyRow" Button to exist
-    t =    54.22s     Checking `Expect predicate `existsNoRetry == 1` for object "journeyRow" Button`
-    t =    54.22s         Checking existence of `"journeyRow" Button`
-    t =    55.52s Added attachment named '52-results-fares'
-    t =    55.52s Tap "journeyRow" Button
-    t =    55.52s     Wait for de.rainmaker07.transit to idle
-    t =    55.53s     Find the "journeyRow" Button
-    t =    55.60s     Check for interrupting elements affecting "journeyRow" Button
-    t =    55.66s     Synthesize event
-    t =    55.99s     Wait for de.rainmaker07.transit to idle
-    t =    60.69s Added attachment named '53-journey-fare'
-    t =    60.69s Tap "Today" Button
-    t =    60.69s     Wait for de.rainmaker07.transit to idle
-    t =    60.69s     Find the "Today" Button
-    t =    60.81s     Check for interrupting elements affecting "square.grid.2x2" Button
-    t =    60.88s     Synthesize event
-    t =    61.25s     Wait for de.rainmaker07.transit to idle
-    t =    66.91s Added attachment named '54-today-live'
-    t =    66.91s Tear Down
-Test Case '-[TransitUITests.ScreenshotTests test6LiveTrips]' passed (67.305 seconds).
-Test Suite 'ScreenshotTests' passed at 2026-12-12 19:43:54.958.
-	 Executed 7 tests, with 0 failures (0 unexpected) in 330.181 (330.186) seconds
-Test Suite 'TransitUITests.xctest' passed at 2026-12-12 19:43:54.960.
-	 Executed 7 tests, with 0 failures (0 unexpected) in 330.181 (330.189) seconds
-Test Suite 'All tests' passed at 2026-12-12 19:43:54.961.
-	 Executed 7 tests, with 0 failures (0 unexpected) in 330.181 (330.190) seconds
-2026-12-12 19:43:56.653 xcodebuild[8564:28824] [MT] IDETestOperationsObserverDebug: 345.524 elapsed -- Testing started completed.
-2026-12-12 19:43:56.653 xcodebuild[8564:28824] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-12 19:43:56.653 xcodebuild[8564:28824] [MT] IDETestOperationsObserverDebug: 345.524 sec, +345.524 sec -- end
-
-Test session results, code coverage, and logs:
-	/Users/runner/work/Transit/Transit/TestResults.xcresult
-
-** TEST EXECUTE SUCCEEDED **
-
-Testing started
+    t =     0.00s Start Test at 2026-12-12 22:43:17.427
+    t =     0.15s Set Up
+    t =     0.16s     Open de.rainmaker07.transit
+    t =     0.16s         Launch de.rainmaker07.transit
+    t =     0.16s             Terminate de.rainmaker07.transit:31109
+    t =     4.54s             Setting up automation session
+    t =     8.40s             Wait for de.rainmaker07.transit to idle
+    t =    11.42s Tap "Settings" Button
+    t =    11.42s     Wait for de.rainmaker07.transit to idle
+    t =    11.43s     Find the "Settings" Button
+    t =    15.47s     Check for interrupting elements affecting "Settings" Button
+    t =    16.24s     Synthesize event
+    t =    16.74s     Wait for de.rainmaker07.transit to idle
+    t =    18.97s Checking existence of `"glanceLink" Button`
+    t =    19.21s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    19.21s     Wait for de.rainmaker07.transit to idle
+    t =    19.25s     Find the Target Application 'de.rainmaker07.transit'
+    t =    19.48s     Check for interrupting elements affecting "Flink" Application
+    t =    19.74s     Synthesize event
+    t =    20.23s     Wait for de.rainmaker07.transit to idle
+    t =    22.45s Checking existence of `"glanceLink" Button`
+    t =    23.02s Checking existence of `"glanceLink" Button`
+    t =    23.30s Waiting 5.0s for "glanceLink" Button to exist
+    t =    24.34s     Checking `Expect predicate `existsNoRetry == 1` for object "glanceLink" Button`
+    t =    24.35s         Checking existence of `"glanceLink" Button`
+    t =    24.84s Added attachment named '50-settings-live-trips'
+    t =    24.84s Tap "glanceLink" Button
+    t =    24.85s     Wait for de.rainmaker07.transit to idle
+    t =    24.85s     Find the "glanceLink" Button
+    t =    25.14s     Check for interrupting elements affecting "glanceLink" Button
+    t =    25.44s     Synthesize event
+    t =    25.92s     Wait for de.rainmaker07.transit to idle
+    t =    26.14s Waiting 5.0s for "liveActivityPreview" Any to exist
+    t =    27.19s     Checking `Expect predicate `existsNoRetry == 1` for object "liveActivityPreview" Any`
+    t =    27.19s         Checking existence of `"liveActivityPreview" Any`
+    t =    29.16s Added attachment named '50b-widgets-preview'
+    t =    29.17s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    29.17s     Wait for de.rainmaker07.transit to idle
+    t =    29.18s     Find the Target Application 'de.rainmaker07.transit'
+    t =    29.29s     Check for interrupting elements affecting "Flink" Application
+    t =    29.41s     Synthesize event
+    t =    29.96s     Wait for de.rainmaker07.transit to idle
+    t =    32.63s Added attachment named '50c-widgets-preview-more'
+    t =    32.64s Tap Button (First Match)
+    t =    32.64s     Wait for de.rainmaker07.transit to idle
+    t =    32.64s     Find the Button (First Match)
+    t =    32.96s     Check for interrupting elements affecting "BackButton" Button
+    t =    33.11s     Synthesize event
+    t =    33.46s     Wait for de.rainmaker07.transit to idle
+    t =    34.06s Checking existence of `"liftStatusLink" Button`
+    t =    34.29s Swipe up Target Application 'de.rainmaker07.transit'
+    t =    34.29s     Wait for de.rainmaker07.transit to idle
+    t =    34.30s     Find the Target Application 'de.rainmaker07.transit'
+    t =    34.38s     Check for interrupting elements affecting "Flink" Application
+    t =    34.51s     Synthesize event
+    t =    34.99s     Wait for de.rainmaker07.transit to idle
+    t =    35.92s Checking existence of `"liftStatusLink" Button`
+    t =    36.32s Checking existence of `"liftStatusLink" Button`
+    t =    36.52s Waiting 5.0s for "liftStatusLink" Button to exist
