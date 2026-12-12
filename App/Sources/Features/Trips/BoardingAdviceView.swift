@@ -7,6 +7,8 @@ struct BoardingAdviceView: View {
     let arrivalStation: String
     /// Remarks of the rides to and from the station, checked for broken lifts and escalators.
     var remarks: [Remark] = []
+    /// Live lifts and escalators near the platform from Deutsche Bahn, when the user added keys.
+    var facilities: [Facility]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -28,9 +30,9 @@ struct BoardingAdviceView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if let outage = AccessOutage.outage(for: recommended.exit, at: arrivalStation, in: remarks) {
+                if let headline = outageHeadline(for: recommended.exit) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Label(outage.headline ?? "\(recommended.exit.kind.displayName) reported out of order",
+                        Label(headline,
                               systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.orange)
@@ -42,6 +44,12 @@ struct BoardingAdviceView: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("accessOutage")
+                } else if let facilities, let working = LiftStatus.match(recommended.exit, in: facilities), !working.isOutOfOrder,
+                          working.state == .active {
+                    Label("\(recommended.exit.kind.displayName) working, live from Deutsche Bahn", systemImage: "checkmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                        .accessibilityIdentifier("liftWorking")
                 }
             } else {
                 Text("No exit stands out at \(arrivalStation). The exits are marked below.")
@@ -71,6 +79,17 @@ struct BoardingAdviceView: View {
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.8)))
         .shadow(color: .blue.opacity(0.12), radius: 10, y: 4)
         .accessibilityIdentifier("boardingAdvice")
+    }
+
+    /// A broken lift or escalator at the exit: live from Deutsche Bahn first, then the timetable's notices.
+    private func outageHeadline(for exit: PlatformExit) -> String? {
+        if let facilities, let broken = LiftStatus.outage(for: exit, in: facilities) {
+            return "\(broken.headline) – live from Deutsche Bahn"
+        }
+        if let remark = AccessOutage.outage(for: exit, at: arrivalStation, in: remarks) {
+            return remark.headline ?? "\(exit.kind.displayName) reported out of order"
+        }
+        return nil
     }
 
     private func explanation(for option: BoardingOption) -> String {

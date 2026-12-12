@@ -15,6 +15,7 @@ struct JourneyDetailView: View {
     @Environment(\.bvgClient) private var client
     @Environment(WalkingStore.self) private var walking
     @Environment(LiveTripStore.self) private var liveTrip
+    @Environment(LiftStatusStore.self) private var lifts
 
     init(journey: Journey) {
         _journey = State(initialValue: journey)
@@ -71,7 +72,9 @@ struct JourneyDetailView: View {
                                             tightChange: tight[index]) {
                                 if let legAdvice = advice[index] {
                                     BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name,
-                                                       remarks: journey.legs.dropFirst(index).prefix(3).flatMap { $0.remarks ?? [] })
+                                                       remarks: journey.legs.dropFirst(index).prefix(3).flatMap { $0.remarks ?? [] },
+                                                       facilities: lifts.facilities(for: legAdvice.platform))
+                                        .task(id: legAdvice.platform.id) { await lifts.load(legAdvice.platform) }
                                 } else if leg.isTransit, leg.line?.product?.hasPlatformPositions == true {
                                     NavigationLink {
                                         ExitEditorView(prefill: ExitEditorView.Prefill(leg: leg))

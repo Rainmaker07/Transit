@@ -1,0 +1,63 @@
+import XCTest
+@testable import TransitKit
+
+final class LiftStatusTests: XCTestCase {
+    private let json = """
+    [{"equipmentnumber":10466015,"type":"ELEVATOR","description":"zu Gleis 1/2","geocoordX":13.41180,"geocoordY":52.52160,
+      "state":"INACTIVE","stateExplanation":"under maintenance","stationnumber":4859},
+     {"equipmentnumber":10466016,"type":"ESCALATOR","geocoordX":13.41300,"geocoordY":52.52200,"state":"ACTIVE"},
+     {"equipmentnumber":10466017,"type":"ELEVATOR","geocoordX":13.42000,"geocoordY":52.52500,"state":"INACTIVE"}]
+    """
+
+    private func facilities() throws -> [Facility] {
+        try JSONDecoder().decode([Facility].self, from: Data(json.utf8))
+    }
+
+    func testDecodes() throws {
+        let list = try facilities()
+        XCTAssertEqual(list.count, 3)
+        XCTAssertEqual(list[0].kind, .elevator)
+        XCTAssertEqual(list[0].state, .inactive)
+        XCTAssertEqual(list[0].coordinate?.latitude, 52.5216)
+        XCTAssertEqual(list[0].headline, "Lift out of order (under maintenance)")
+        XCTAssertEqual(list[1].kind, .escalator)
+        XCTAssertFalse(list[1].isOutOfOrder)
+    }
+
+    func testMatchesByNumberThenByDistance() throws {
+        let list = try facilities()
+        // Exit data built with Deutsche Bahn's number.
+        let numbered = PlatformExit(id: "osm-w1-db10466017", name: "Lift", position: 0.5, kind: .elevator)
+        XCTAssertEqual(LiftStatus.outage(for: numbered, in: list)?.equipmentNumber, 10466017)
+        // An OpenStreetMap lift 10 m from the broken one.
+        let nearby = PlatformExit(id: "osm-n5", name: "Lift", position: 0.9, kind: .elevator,
+                                  coordinate: Coordinate(latitude: 52.52169, longitude: 13.41180))
+        XCTAssertEqual(LiftStatus.outage(for: nearby, in: list)?.equipmentNumber, 10466015)
+        // The escalator nearby works.
+        let escalator = PlatformExit(id: "osm-w9", name: "Escalator", position: 0.2, kind: .escalator,
+                                     coordinate: Coordinate(latitude: 52.52200, longitude: 13.41300))
+        XCTAssertNotNil(LiftStatus.match(escalator, in: list))
+        XCTAssertNil(LiftStatus.outage(for: escalator, in: list))
+        // Stairs never have a status; a lift far away doesn't match.
+        XCTAssertNil(LiftStatus.outage(for: PlatformExit(name: "Stairs", position: 0.1, coordinate: nearby.coordinate), in: list))
+        let far = PlatformExit(id: "osm-n6", name: "Lift", position: 0.1, kind: .elevator,
+                               coordinate: Coordinate(latitude: 52.53, longitude: 13.40))
+        XCTAssertNil(LiftStatus.outage(for: far, in: list))
+    }
+
+    func testArea() {
+        let area = FaStaClient.area(around: Coordinate(latitude: 52.5, longitude: 13.4), radius: 250)
+        let parts = area.split(separator: ",").compactMap { Double($0) }
+        XCTAssertEqual(parts.count, 4)
+        XCTAssertLessThan(parts[0], 13.4)
+        XCTAssertLessThan(parts[1], 52.5)
+        XCTAssertGreaterThan(parts[2], 13.4)
+        XCTAssertGreaterThan(parts[3], 52.5)
+    }
+
+    func testCredentialsTrimmed() {
+        let keys = DBCredentials(clientId: " abc \n", apiKey: "")
+        XCTAssertEqual(keys.clientId, "abc")
+        XCTAssertFalse(keys.isComplete)
+    }
+}

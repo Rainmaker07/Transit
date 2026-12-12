@@ -238,6 +238,17 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("50c-widgets-preview-more")
 
+        app.navigationBars.buttons.firstMatch.tap()
+        let lifts = app.buttons["liftStatusLink"]
+        for _ in 0..<3 where !lifts.exists { app.swipeUp() }
+        if lifts.waitForExistence(timeout: 5) {
+            lifts.tap()
+            XCTAssertTrue(app.descendants(matching: .any)["dbClientId"].waitForExistence(timeout: 5))
+            sleep(1)
+            snapshot("50d-lift-status-keys")
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+
         // Route options, then results with fares and disruptions.
         app.tabBars.buttons["Routes"].tap()
         let options = app.buttons["routeOptionsButton"]

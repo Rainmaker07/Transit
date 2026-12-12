@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(WalkingStore.self) private var walking
     @Environment(CommuteStore.self) private var commute
     @Environment(SavedPlaces.self) private var saved
+    @Environment(LiftStatusStore.self) private var lifts
     @State private var calibrating = false
     @AppStorage("vbbOnly") private var vbbOnly = true
     @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
@@ -73,6 +74,16 @@ struct SettingsView: View {
                         Label("Exits by platform", systemImage: "figure.walk.departure")
                     }
                     .accessibilityIdentifier("exitsLink")
+                    NavigationLink {
+                        DBKeysView()
+                    } label: {
+                        LabeledContent {
+                            Text(lifts.isConfigured ? "On" : "Off")
+                        } label: {
+                            Label("Live lift status", systemImage: "arrow.up.arrow.down.square")
+                        }
+                    }
+                    .accessibilityIdentifier("liftStatusLink")
                     LabeledContent("Platforms", value: "\(exits.bundled.count)")
                     if let date = exits.generatedAt {
                         LabeledContent("Updated", value: date.formatted(date: .abbreviated, time: .omitted))
