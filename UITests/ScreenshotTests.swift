@@ -157,7 +157,7 @@ final class ScreenshotTests: XCTestCase {
     func test4Exits() {
         app.tabBars.buttons["Settings"].tap()
         let exits = app.buttons["exitsLink"]
-        if !exits.waitForExistence(timeout: 3) { app.swipeUp() }
+        for _ in 0..<5 where !exits.exists || !exits.isHittable { app.swipeUp() }
         XCTAssertTrue(exits.waitForExistence(timeout: 5))
         exits.tap()
         sleep(1)
