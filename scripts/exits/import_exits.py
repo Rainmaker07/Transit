@@ -200,13 +200,13 @@ relation["type"="route"]["route"~"^(subway|train|light_rail)$"]({bbox})->.routes
 node(r.routes)({bbox})->.stops;
 .stops out body;
 (
-  way["railway"="platform"]({bbox});
-  way["public_transport"="platform"]["train"="yes"]({bbox});
-  way["public_transport"="platform"]["subway"="yes"]({bbox});
-  way["public_transport"="platform"]["light_rail"="yes"]({bbox});
   way(r.routes)["public_transport"="platform"]({bbox});
   relation(r.routes)["public_transport"="platform"]({bbox});
-  relation["railway"="platform"]({bbox});
+  way(around.stops:10)["railway"="platform"];
+  relation(around.stops:10)["railway"="platform"];
+  way["public_transport"="platform"]["subway"="yes"]({bbox});
+  way["public_transport"="platform"]["light_rail"="yes"]({bbox});
+  way["public_transport"="platform"]["train"="yes"]({bbox});
 )->.pw;
 .pw out tags geom;
 (
