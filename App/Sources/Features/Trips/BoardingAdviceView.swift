@@ -12,6 +12,16 @@ struct BoardingAdviceView: View {
                 Text(recommended.section.instruction.uppercased())
                     .font(.footnote.weight(.heavy))
                     .foregroundStyle(.blue)
+                Label {
+                    Text(recommended.exit.name)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: TrainDiagram.icon(for: recommended.exit.kind))
+                        .foregroundStyle(.blue)
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.primary)
+                .accessibilityIdentifier("recommendedExit")
                 Text(explanation(for: recommended))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -46,18 +56,18 @@ struct BoardingAdviceView: View {
         var parts: [String] = []
         switch advice.reason {
         case let .transfer(line):
-            parts.append("Exit \"\(option.exit.name)\" is closest to the \(line) at \(arrivalStation).")
+            parts.append("Closest to the \(line) at \(arrivalStation).")
         case let .towards(place):
-            parts.append("Exit \"\(option.exit.name)\" is on your way to \(place).")
+            parts.append("On your way to \(place).")
         case .yourChoice:
-            parts.append("Exit \"\(option.exit.name)\" at \(arrivalStation), as you chose in your history.")
+            parts.append("At \(arrivalStation), as you chose in your history.")
         default:
-            parts.append("Exit \"\(option.exit.name)\" at \(arrivalStation).")
+            parts.append("At \(arrivalStation).")
         }
-        if !option.exit.leadsTo.isEmpty {
-            parts.append("Leads to \(option.exit.leadsTo.joined(separator: ", ")).")
+        let leadsTo = option.exit.leadsTo.filter { !option.exit.name.localizedCaseInsensitiveContains($0) }
+        if !leadsTo.isEmpty {
+            parts.append("Leads to \(leadsTo.joined(separator: ", ")).")
         }
-        parts.append(option.exit.kind.displayName + ".")
         return parts.joined(separator: " ")
     }
 }
@@ -91,7 +101,7 @@ struct TrainDiagram: View {
                     .frame(height: 22)
 
                     ForEach(options) { option in
-                        Image(systemName: icon(for: option.exit.kind))
+                        Image(systemName: Self.icon(for: option.exit.kind))
                             .font(.caption2)
                             .foregroundStyle(option.id == highlighted?.id ? Color.blue : Color.secondary)
                             .position(x: min(max(CGFloat(option.positionAlongTrain) * width, 7), width - 7), y: 36)
@@ -119,7 +129,7 @@ struct TrainDiagram: View {
         return car == center || car == neighbour
     }
 
-    private func icon(for kind: ExitKind) -> String {
+    static func icon(for kind: ExitKind) -> String {
         switch kind {
         case .stairs: return "figure.stairs"
         case .escalator: return "arrow.up.forward.square"
