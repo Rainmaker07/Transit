@@ -143,17 +143,6 @@ struct TripPlannerView: View {
                         .buttonStyle(.plain)
                 }
                 Button {
-                    vbbOnly.toggle()
-                } label: {
-                    Label("VBB ticket only", systemImage: vbbOnly ? "checkmark.circle.fill" : "circle")
-                }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14).frame(height: 36)
-                .glassCapsule()
-                .buttonStyle(.plain)
-                .accessibilityValue(vbbOnly ? "On" : "Off")
-                .accessibilityHint("Leaves out long-distance trains like ICE and IC")
-                Button {
                     showingOptions = true
                 } label: {
                     let count = RouteOptions.activeCount(preferences.wrappedValue)

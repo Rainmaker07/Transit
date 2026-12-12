@@ -24,6 +24,7 @@ enum RouteOptions {
 struct RouteOptionsView: View {
     @Binding var preferences: ConnectionPreferences
     @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
+    @AppStorage("vbbOnly") private var vbbOnly = true
     @Environment(\.dismiss) private var dismiss
     @State private var pickingVia = false
 
@@ -88,6 +89,10 @@ struct RouteOptionsView: View {
                 }
 
                 Section {
+                    Toggle(isOn: $vbbOnly) {
+                        Label("VBB ticket only", systemImage: "checkmark.seal")
+                    }
+                    .accessibilityIdentifier("vbbOnlyToggle")
                     Toggle(isOn: $hasDeutschlandticket) {
                         Label("I have a Deutschlandticket", systemImage: "ticket")
                     }
@@ -95,7 +100,7 @@ struct RouteOptionsView: View {
                 } header: {
                     Text("Ticket")
                 } footer: {
-                    Text("Each connection shows the ticket it needs: the fare zones (AB, BC or ABC) and the price of a single ticket, or whether your Deutschlandticket covers it.")
+                    Text("VBB ticket only leaves out ICE, IC and other long-distance trains. Each connection shows the ticket it needs: the fare zones (AB, BC or ABC) and the price of a single ticket, or whether your Deutschlandticket covers it.")
                 }
 
                 if RouteOptions.activeCount(preferences) > 0 {
