@@ -1,0 +1,74 @@
+import SwiftUI
+import TransitKit
+
+/// Where Flink's data comes from, with the licences that ask to be credited.
+struct CreditsView: View {
+    @Environment(ExitStore.self) private var exits
+
+    var body: some View {
+        List {
+            Section {
+                credit(
+                    title: "VBB and BVG",
+                    detail: "Timetables, real-time departures, delays, trip planning and vehicle positions for Berlin and Brandenburg.",
+                    links: [("vbb.de", "https://www.vbb.de"), ("bvg.de", "https://www.bvg.de")]
+                )
+                credit(
+                    title: "transport.rest",
+                    detail: "The free, community-run BVG API that Flink uses to read that data (v6.bvg.transport.rest), built on hafas-client.",
+                    links: [("transport.rest", "https://transport.rest"), ("hafas-client", "https://github.com/public-transport/hafas-client")]
+                )
+            } header: {
+                Text("Timetable data")
+            }
+
+            Section {
+                credit(
+                    title: "© OpenStreetMap contributors",
+                    detail: "Platforms, stairs, escalators, lifts and station entrances, used for the boarding advice. Available under the Open Database License (ODbL).",
+                    links: [("openstreetmap.org/copyright", "https://www.openstreetmap.org/copyright")]
+                )
+                if exits.attribution?.contains("Deutsche Bahn") == true {
+                    credit(
+                        title: "Deutsche Bahn AG",
+                        detail: "Lifts and escalators at S-Bahn and regional stations from the FaSta API, under CC BY 4.0.",
+                        links: [("developers.deutschebahn.com", "https://developers.deutschebahn.com")]
+                    )
+                }
+                if let date = exits.generatedAt {
+                    LabeledContent("Exit data updated", value: date.formatted(date: .abbreviated, time: .omitted))
+                }
+            } header: {
+                Text("Platform exits")
+            } footer: {
+                Text("Wrong exit data can be fixed in Settings › Exits by platform, or in OpenStreetMap itself, which helps everyone.")
+            }
+
+            Section {
+                credit(
+                    title: "Apple Maps",
+                    detail: "Maps in Explore and in connections. Map data from Apple and its partners; see Legal in the corner of each map.",
+                    links: []
+                )
+            } header: {
+                Text("Maps")
+            }
+        }
+        .navigationTitle("Credits")
+        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("credits")
+    }
+
+    private func credit(title: String, detail: String, links: [(String, String)]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.subheadline.weight(.semibold))
+            Text(detail).font(.footnote).foregroundStyle(.secondary)
+            ForEach(links, id: \.1) { label, url in
+                if let destination = URL(string: url) {
+                    Link(label, destination: destination).font(.footnote)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}

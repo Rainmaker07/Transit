@@ -35,11 +35,8 @@ struct BoardingAdviceView: View {
 
             TrainDiagram(options: advice.options, highlighted: advice.recommended)
 
-            if let source = advice.platform.source {
-                Label("Exit positions from \(source)", systemImage: "map")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else if !advice.platform.verified {
+            // Data sources are credited in Settings › Credits.
+            if advice.platform.source == nil && !advice.platform.verified {
                 Label("Exit positions for this platform are unverified.", systemImage: "exclamationmark.circle")
                     .font(.caption)
                     .foregroundStyle(.orange)

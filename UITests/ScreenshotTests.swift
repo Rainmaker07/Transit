@@ -27,6 +27,14 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["installExpiry"].exists)
         sleep(1)
         snapshot("05-settings")
+
+        let credits = app.buttons["creditsLink"]
+        if !credits.waitForExistence(timeout: 2) { app.swipeUp() }
+        XCTAssertTrue(credits.waitForExistence(timeout: 5))
+        credits.tap()
+        sleep(1)
+        snapshot("05b-credits")
+        app.navigationBars.buttons.firstMatch.tap()
     }
 
     func test1TripPlanner() {

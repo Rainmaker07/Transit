@@ -47,9 +47,6 @@ struct SettingsView: View {
                     if let date = exits.generatedAt {
                         LabeledContent("Updated", value: date.formatted(date: .abbreviated, time: .omitted))
                     }
-                    if let attribution = exits.attribution {
-                        Text(attribution).font(.footnote).foregroundStyle(.secondary)
-                    }
                 } header: {
                     Text("Platform exits")
                 } footer: {
@@ -57,11 +54,15 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        CreditsView()
+                    } label: {
+                        Label("Credits", systemImage: "heart.text.square")
+                    }
+                    .accessibilityIdentifier("creditsLink")
                     Link(destination: URL(string: "https://github.com/Rainmaker07/transit")!) {
                         Label("Source code", systemImage: "chevron.left.forwardslash.chevron.right")
                     }
-                } footer: {
-                    Text("Trips and departures: VBB/BVG timetable data via transport.rest.")
                 }
             }
             .navigationTitle("Settings")
