@@ -23,6 +23,24 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
         case tripId, stop, when, plannedWhen, delay, platform, plannedPlatform, direction, line, cancelled
     }
 
+    public init(
+        tripId: String,
+        when: Date? = nil,
+        plannedWhen: Date? = nil,
+        direction: String? = nil,
+        line: Line? = nil,
+        stop: Place? = nil,
+        cancelled: Bool = false
+    ) {
+        self.tripId = tripId
+        self.when = when
+        self.plannedWhen = plannedWhen ?? when
+        self.direction = direction
+        self.line = line
+        self.stop = stop
+        self.cancelled = cancelled
+    }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         tripId = try c.decode(String.self, forKey: .tripId)

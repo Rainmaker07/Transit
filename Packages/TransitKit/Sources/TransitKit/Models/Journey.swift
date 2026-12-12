@@ -61,6 +61,23 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
     public var stopovers: [Stopover]?
     public var polyline: [Coordinate]?
     public var cancelled: Bool
+    /// How often this line runs around this time, when the timetable says so.
+    public var cycle: Cycle?
+    /// Other runs of the same line from the same stop, e.g. the next one.
+    public var alternatives: [Departure]?
+
+    public struct Cycle: Codable, Hashable, Sendable {
+        /// Shortest and longest gap between runs, in seconds.
+        public var min: Int?
+        public var max: Int?
+        public var nr: Int?
+
+        public init(min: Int? = nil, max: Int? = nil, nr: Int? = nil) {
+            self.min = min
+            self.max = max
+            self.nr = nr
+        }
+    }
 
     public var id: String {
         "\(tripId ?? origin.id)->\(destination.id)@\((plannedDeparture ?? departure)?.timeIntervalSince1970 ?? 0)"
@@ -71,7 +88,7 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         case origin, destination, departure, plannedDeparture, departureDelay
         case arrival, plannedArrival, arrivalDelay
         case departurePlatform, plannedDeparturePlatform, arrivalPlatform, plannedArrivalPlatform
-        case line, direction, walking, distance, tripId, id, stopovers, polyline, cancelled
+        case line, direction, walking, distance, tripId, id, stopovers, polyline, cancelled, cycle, alternatives
     }
 
     public init(
@@ -120,6 +137,8 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         stopovers = try c.decodeIfPresent([Stopover].self, forKey: .stopovers)
         polyline = (try? c.decodeIfPresent(GeoJSONFeatureCollection.self, forKey: .polyline))?.coordinates
         cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
+        cycle = try? c.decodeIfPresent(Cycle.self, forKey: .cycle)
+        alternatives = try? c.decodeIfPresent([Departure].self, forKey: .alternatives)
     }
 }
 

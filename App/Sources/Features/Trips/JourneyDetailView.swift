@@ -8,6 +8,8 @@ struct JourneyDetailView: View {
     @State private var journey: Journey
     @State private var updated: Date?
     @State private var refreshError: String?
+    /// Departure boards of the rides' first stops, by leg index, for frequencies the journey lacks.
+    @State private var boards: [Int: [Departure]] = [:]
     @Environment(ExitStore.self) private var exitStore
     @Environment(TakenTripStore.self) private var takenTrips
     @Environment(\.bvgClient) private var client
@@ -47,7 +49,8 @@ struct JourneyDetailView: View {
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
-                            LegTimelineView(leg: leg, showOrigin: index == 0 || !leg.walking, isLast: index == journey.legs.count - 1) {
+                            LegTimelineView(leg: leg, showOrigin: index == 0 || !leg.walking, isLast: index == journey.legs.count - 1,
+                                            service: LegService.of(leg, departures: boards[index] ?? [])) {
                                 if let legAdvice = advice[index] {
                                     BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name)
                                 } else if leg.isTransit, leg.line?.product?.hasPlatformPositions == true {
@@ -69,7 +72,11 @@ struct JourneyDetailView: View {
                 .offset(y: -30)
             }
         }
-        .refreshable { await refresh() }
+        .refreshable {
+            await refresh()
+            await loadBoards()
+        }
+        .task { await loadBoards() }
         .background(GlassBackdrop())
         .ignoresSafeArea(edges: .top)
         .navigationTitle("")
@@ -89,6 +96,26 @@ struct JourneyDetailView: View {
         } catch let error as URLError where error.code == .cancelled {
         } catch {
             refreshError = "Couldn't refresh: \(error.localizedDescription)"
+        }
+    }
+
+    /// Fetches the departure board at the start of each ride whose frequency or next run is unknown.
+    private func loadBoards() async {
+        await withTaskGroup(of: (Int, [Departure])?.self) { group in
+            for (index, leg) in journey.legs.enumerated() where leg.isTransit {
+                let known = LegService.of(leg)
+                guard known.minInterval == nil || known.next == nil,
+                      let start = leg.plannedDeparture ?? leg.departure else { continue }
+                group.addTask { [client] in
+                    guard let departures = try? await client.departures(
+                        stopId: leg.origin.id, when: start.addingTimeInterval(-20 * 60), duration: 90
+                    ) else { return nil }
+                    return (index, departures)
+                }
+            }
+            for await result in group {
+                if let result { boards[result.0] = result.1 }
+            }
         }
     }
 
@@ -126,6 +153,7 @@ struct LegTimelineView<Extra: View>: View {
     let leg: Leg
     let showOrigin: Bool
     let isLast: Bool
+    var service: LegService?
     @ViewBuilder var extra: () -> Extra
 
     private var color: Color { leg.walking ? Color.gray.opacity(0.5) : LineColors.background(for: leg.line) }
@@ -147,6 +175,9 @@ struct LegTimelineView<Extra: View>: View {
                             LineBadge(line: leg.line, compact: true)
                             Text("to \(leg.direction ?? leg.destination.name)").font(.subheadline).lineLimit(1)
                             if leg.cancelled { Text("Cancelled").font(.caption.bold()).foregroundStyle(.red) }
+                        }
+                        if let service, !service.isEmpty {
+                            ServiceLine(service: service)
                         }
                         if let stopovers = leg.stopovers, stopovers.count > 2 {
                             DisclosureGroup("\(stopovers.count - 2) stops · \(Format.duration(rideTime))") {
@@ -221,6 +252,32 @@ struct LegTimelineView<Extra: View>: View {
                 Text("Pl. \(platform)").font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+/// "every 10 min · next 14:32 +2" under a ride.
+struct ServiceLine: View {
+    let service: LegService
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let frequency = service.frequencyText {
+                Label(frequency, systemImage: "arrow.triangle.2.circlepath")
+            }
+            if service.frequencyText != nil, service.next != nil {
+                Text("·")
+            }
+            if let next = service.next {
+                Text("next \(Format.time(next.bestTime))")
+                    .monospacedDigit()
+                DelayText(seconds: next.delay)
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .labelStyle(.titleAndIcon)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("legService")
     }
 }
 

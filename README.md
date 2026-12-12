@@ -6,7 +6,7 @@ A native iOS app (SwiftUI, iOS 17+) for public transport in Berlin.
 - **Routes**: journey planner between stops, addresses and places, with real-time delays, earlier/later results and a route map.
 - **Boards**: live departure boards for any station or stop in the VBB area, styled after the displays of each mode: amber LED for bus & tram, U-Bahn, S-Bahn and regional trains (RE/RB).
 - **Explore**: the live network map with stops and vehicles in view, refreshed every 15 seconds. Tap a vehicle to draw its line's route. Home/Work shortcuts and the nearest stop's departures float on top.
-- **Connections**: pull down on an open connection to refresh its delays, platforms and cancellations.
+- **Connections**: under each ride, how often the line runs ("every 10 min") and when the next one leaves, from the journey's own timetable data or the departure board of the stop. Pull down on an open connection to refresh its delays, platforms and cancellations.
 - **Your trips** (clock button on Today): tap "I took this" on a connection to keep it. The history shows trips, rides, time on board, your modes of transport, the most used line of each mode (bus, tram, U-Bahn, S-Bahn, regional), and your top connections, lines and stations. Open a trip to change the exit if the recommended one was wrong.
 - **Settings**: app version, install expiry, the "VBB ticket only" switch, and **Exits by platform**. Trips use the exit data to tell you whether to board at the **front, middle or back** of the train, so that the exit you want is right at your door when you get off.
 
