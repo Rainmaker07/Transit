@@ -34,10 +34,32 @@ struct InstallInfo {
     init(bundle: Bundle) {
         version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         build = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
-        installed = (try? FileManager.default.attributesOfItem(atPath: bundle.bundlePath))?[.creationDate] as? Date
         profile = bundle.url(forResource: "embedded", withExtension: "mobileprovision")
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap(Self.parseProfile)
+        installed = Self.installDate(bundle: bundle, version: version, build: build, profile: profile)
+    }
+
+    /// iOS sets the file dates inside an installed app to 1 January 1970, so the bundle can't say when it
+    /// was installed. Instead, remember the first launch of each install: a new install has a different
+    /// version, executable or signing profile.
+    static func installDate(bundle: Bundle, version: String, build: String, profile: Profile?,
+                            defaults: UserDefaults = .standard, now: Date = .now) -> Date? {
+        let executableSize = bundle.executableURL
+            .flatMap { try? FileManager.default.attributesOfItem(atPath: $0.path)[.size] as? NSNumber }
+            .map { $0.intValue } ?? 0
+        let fingerprint = [version, build, String(executableSize),
+                           String(Int(profile?.created.timeIntervalSince1970 ?? 0))].joined(separator: "|")
+        if defaults.string(forKey: "installFingerprint") == fingerprint,
+           let date = defaults.object(forKey: "installDate") as? Date {
+            return date
+        }
+        // A real file date (simulator builds have one) is better than the first launch.
+        let fileDate = (try? FileManager.default.attributesOfItem(atPath: bundle.bundlePath))?[.creationDate] as? Date
+        let date = fileDate.flatMap { $0 > Date(timeIntervalSince1970: 1_000_000_000) && $0 <= now ? $0 : nil } ?? now
+        defaults.set(fingerprint, forKey: "installFingerprint")
+        defaults.set(date, forKey: "installDate")
+        return date
     }
 
     /// The profile is a signed (CMS) container around a plain XML property list.
