@@ -48,6 +48,12 @@ struct WalkCalibrationView: View {
                     }
                 }
             }
+            .onAppear {
+                // Start from what the current speed predicts, so the numbers are plausible.
+                let predicted = Int(walking.speed.duration(forMeters: Double(distance)).rounded())
+                minutes = predicted / 60
+                seconds = (predicted % 60) / 5 * 5
+            }
             .navigationTitle("Time a walk")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
