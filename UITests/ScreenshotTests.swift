@@ -33,8 +33,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(calibrate.waitForExistence(timeout: 5))
         snapshot("05a-settings-walking")
         calibrate.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["calibratedSpeed"].waitForExistence(timeout: 5))
+        let sheetShown = app.navigationBars["Time a walk"].waitForExistence(timeout: 5)
         snapshot("05a2-walk-calibration")
+        XCTAssertTrue(sheetShown, "the timing sheet did not open")
+        XCTAssertTrue(app.staticTexts["Your speed"].exists)
         app.buttons["Cancel"].tap()
 
         let credits = app.buttons["creditsLink"]
