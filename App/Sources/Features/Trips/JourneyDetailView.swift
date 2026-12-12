@@ -180,7 +180,9 @@ struct LegTimelineView<Extra: View>: View {
                             ServiceLine(service: service)
                         }
                         if let stopovers = leg.stopovers, stopovers.count > 2 {
-                            DisclosureGroup("\(stopovers.count - 2) stops · \(Format.duration(rideTime))") {
+                            // Counted the German way: every stop after boarding, the destination included.
+                            let stops = stopovers.count - 1
+                            DisclosureGroup("\(stops) \(stops == 1 ? "stop" : "stops") · \(Format.duration(rideTime))") {
                                 ForEach(Array(stopovers.dropFirst().dropLast().enumerated()), id: \.offset) { _, stopover in
                                     HStack {
                                         Text(Format.time(stopover.bestTime)).monospacedDigit().foregroundStyle(.secondary)
@@ -190,6 +192,10 @@ struct LegTimelineView<Extra: View>: View {
                                 }
                             }
                             .font(.caption)
+                        } else if let stopovers = leg.stopovers, stopovers.count == 2 {
+                            Text("1 stop · \(Format.duration(rideTime))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                         extra()
                     }
