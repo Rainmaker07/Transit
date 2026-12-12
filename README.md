@@ -17,6 +17,8 @@ The UI uses Liquid Glass when built with Xcode 26 or later (iOS 26+). It falls b
 
 Timetable and real-time data come from the BVG HAFAS REST API at [v6.bvg.transport.rest](https://v6.bvg.transport.rest), a free community-run API. It has no key and a rate limit of about 100 requests per minute.
 
+See [ROADMAP.md](ROADMAP.md) for what is planned next.
+
 ## Project layout
 
 ```
