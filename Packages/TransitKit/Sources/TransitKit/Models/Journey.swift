@@ -163,6 +163,17 @@ public struct Remark: Codable, Hashable, Sendable {
 public struct Journey: Decodable, Hashable, Identifiable, Sendable {
     public var legs: [Leg]
     public var refreshToken: String?
+    /// Tickets for the journey, when asked for.
+    public var tickets: [Ticket]?
+
+    private enum CodingKeys: String, CodingKey { case legs, refreshToken, tickets }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        legs = try c.decode([Leg].self, forKey: .legs)
+        refreshToken = try c.decodeIfPresent(String.self, forKey: .refreshToken)
+        tickets = try? c.decodeIfPresent([Ticket].self, forKey: .tickets)
+    }
 
     public var id: String { refreshToken ?? legs.map(\.id).joined(separator: "|") }
 

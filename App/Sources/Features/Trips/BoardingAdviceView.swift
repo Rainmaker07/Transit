@@ -5,6 +5,8 @@ import TransitKit
 struct BoardingAdviceView: View {
     let advice: LegBoardingAdvice
     let arrivalStation: String
+    /// Remarks of the rides to and from the station, checked for broken lifts and escalators.
+    var remarks: [Remark] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -26,6 +28,21 @@ struct BoardingAdviceView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if let outage = AccessOutage.outage(for: recommended.exit, at: arrivalStation, in: remarks) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(outage.headline ?? "\(recommended.exit.kind.displayName) reported out of order",
+                              systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.orange)
+                        if let other = AccessOutage.alternative(to: recommended, in: advice.options) {
+                            Text("Instead: \(other.exit.name) – \(other.section.instruction.lowercased()).")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("accessOutage")
+                }
             } else {
                 Text("No exit stands out at \(arrivalStation). The exits are marked below.")
                     .font(.footnote)
@@ -34,6 +51,13 @@ struct BoardingAdviceView: View {
             }
 
             TrainDiagram(options: advice.options, highlighted: advice.recommended)
+
+            if let side = advice.doorSide {
+                Label(side.instruction, systemImage: side == .left ? "arrow.left.to.line" : "arrow.right.to.line")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("doorSide")
+            }
 
             // Data sources are credited in Settings › Credits.
             if advice.platform.source == nil && !advice.platform.verified {

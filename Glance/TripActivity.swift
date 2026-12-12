@@ -1,0 +1,135 @@
+import ActivityKit
+import SwiftUI
+import TransitKit
+
+/// The Live Activity of a trip the user is on. Shared by the app, which starts and updates it,
+/// and the widget extension, which draws it on the lock screen and in the Dynamic Island.
+struct TripActivityAttributes: ActivityAttributes {
+    struct Ride: Codable, Hashable {
+        var line: String
+        var product: String?
+        var direction: String
+        var from: String
+        var to: String
+        var departure: Date
+        var arrival: Date
+        var platform: String?
+        /// "Board at the front".
+        var hint: String?
+        /// The exit to take at `to`.
+        var exit: String?
+        var cancelled = false
+
+        var lineValue: Line { Line(name: line, product: product.flatMap(Product.init(rawValue:))) }
+    }
+
+    struct ContentState: Codable, Hashable {
+        var rides: [Ride]
+        /// When to leave the start, at the user's walking pace.
+        var leaveAt: Date
+        var arrival: Date
+        /// Minutes late at the destination; negative for early.
+        var delayMinutes: Int
+        var updated: Date
+
+        /// The ride to show at `date`: the one under way, else the next.
+        func currentRide(at date: Date) -> Ride? {
+            rides.first { $0.arrival > date } ?? rides.last
+        }
+
+        func ride(after ride: Ride) -> Ride? {
+            guard let index = rides.firstIndex(of: ride), index + 1 < rides.count else { return nil }
+            return rides[index + 1]
+        }
+    }
+
+    var destination: String
+}
+
+extension TripActivityAttributes.ContentState {
+    init(journey: Journey, speed: WalkingSpeed, hints: [Int: String], exits: [Int: String], now: Date = .now) {
+        let legs = journey.legs
+        rides = legs.indices.filter { legs[$0].isTransit }.compactMap { index in
+            let leg = legs[index]
+            guard let departure = leg.departure ?? leg.plannedDeparture,
+                  let arrival = leg.arrival ?? leg.plannedArrival else { return nil }
+            return TripActivityAttributes.Ride(
+                line: leg.line?.name ?? "?", product: leg.line?.product?.rawValue,
+                direction: leg.direction ?? leg.destination.name,
+                from: leg.origin.name, to: leg.destination.name,
+                departure: departure, arrival: arrival, platform: leg.departurePlatform,
+                hint: hints[index], exit: exits[index], cancelled: leg.cancelled
+            )
+        }
+        let firstRide = legs.firstIndex(where: \.isTransit) ?? 0
+        let walk = legs[..<firstRide].filter(\.walking).reduce(0.0) { total, leg in
+            total + (leg.distance.map { speed.duration(forMeters: Double($0)) } ?? 0)
+        }
+        leaveAt = (rides.first?.departure ?? journey.departure ?? now).addingTimeInterval(-walk)
+        arrival = journey.arrival ?? rides.last?.arrival ?? now
+        delayMinutes = (legs.last?.arrivalDelay ?? 0) / 60
+        updated = now
+    }
+}
+
+/// The lock screen view of the trip: where you are in it, where to get off, and when you arrive.
+struct TripLockScreenView: View {
+    let destination: String
+    let state: TripActivityAttributes.ContentState
+    var now: Date = .now
+
+    var body: some View {
+        let ride = state.currentRide(at: now)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Label("To \(destination)", systemImage: "tram.fill")
+                    .font(.subheadline.weight(.bold))
+                    .lineLimit(1)
+                Spacer()
+                Text("arrive \(state.arrival.formatted(date: .omitted, time: .shortened))")
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                if state.delayMinutes != 0 {
+                    Text(state.delayMinutes > 0 ? "+\(state.delayMinutes)" : "\(state.delayMinutes)")
+                        .font(.caption.bold())
+                        .foregroundStyle(state.delayMinutes > 0 ? .red : .green)
+                }
+            }
+            if let ride {
+                HStack(spacing: 10) {
+                    LineBadge(line: ride.lineValue)
+                    VStack(alignment: .leading, spacing: 1) {
+                        if ride.cancelled {
+                            Text("Cancelled – open Flink").font(.headline).foregroundStyle(.red)
+                        } else if ride.departure > now {
+                            Text("\(ride.from) · \(ride.departure.formatted(date: .omitted, time: .shortened))\(ride.platform.map { " · Pl. \($0)" } ?? "")")
+                                .font(.headline)
+                                .lineLimit(1)
+                            Text(ride.hint ?? "to \(ride.direction)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        } else {
+                            Text("Get off at \(ride.to)").font(.headline).lineLimit(1)
+                            Text(ride.exit.map { "Exit: \($0)" } ?? "at \(ride.arrival.formatted(date: .omitted, time: .shortened))")
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 4)
+                    Text(timerInterval: now...max(now, ride.departure > now ? ride.departure : ride.arrival), countsDown: true)
+                        .font(.title2.weight(.heavy))
+                        .monospacedDigit()
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 90)
+                }
+                if let next = state.ride(after: ride) {
+                    HStack(spacing: 6) {
+                        Text("then").foregroundStyle(.secondary)
+                        LineBadge(line: next.lineValue, compact: true)
+                        Text("at \(next.departure.formatted(date: .omitted, time: .shortened)) to \(next.direction)")
+                            .lineLimit(1)
+                    }
+                    .font(.caption)
+                }
+            }
+        }
+        .padding(14)
+    }
+}

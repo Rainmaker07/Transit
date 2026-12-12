@@ -74,11 +74,12 @@ public final class BVGClient: Sendable {
         stopId: String,
         when: Date? = nil,
         duration minutes: Int = 30,
-        results: Int? = nil
+        results: Int? = nil,
+        remarks: Bool = false
     ) async throws -> [Departure] {
         var query: [URLQueryItem] = [
             .init(name: "duration", value: String(minutes)),
-            .init(name: "remarks", value: "false"),
+            .init(name: "remarks", value: remarks ? "true" : "false"),
         ]
         if let when { query.append(.init(name: "when", value: Self.timestamp(when))) }
         if let results { query.append(.init(name: "results", value: String(results))) }
@@ -107,7 +108,8 @@ public final class BVGClient: Sendable {
         excluding excludedProducts: Set<Product> = [],
         walkingSpeed: WalkingSpeed? = nil,
         preferences: ConnectionPreferences? = nil,
-        remarks: Bool = false
+        remarks: Bool = false,
+        tickets: Bool = false
     ) async throws -> JourneysResponse {
         var query = origin.journeyQueryItems(prefix: "from") + destination.journeyQueryItems(prefix: "to")
         // Products are all included by default; e.g. exclude .express to stay within VBB fares.
@@ -121,6 +123,7 @@ public final class BVGClient: Sendable {
             .init(name: "stopovers", value: "true"),
             .init(name: "polylines", value: "true"),
             .init(name: "remarks", value: remarks ? "true" : "false"),
+            .init(name: "tickets", value: tickets ? "true" : "false"),
         ]
         if let walkingSpeed { query.append(.init(name: "walkingSpeed", value: walkingSpeed.apiPreset)) }
         query += preferences?.queryItems ?? []
@@ -138,11 +141,12 @@ public final class BVGClient: Sendable {
     }
 
     /// The same journey with current delays, platforms and cancellations.
-    public func refreshJourney(token: String, remarks: Bool = false) async throws -> Journey {
+    public func refreshJourney(token: String, remarks: Bool = false, tickets: Bool = false) async throws -> Journey {
         let response: JourneyResponse = try await get("/journeys/\(Self.pathComponent(token))", [
             .init(name: "stopovers", value: "true"),
             .init(name: "polylines", value: "true"),
             .init(name: "remarks", value: remarks ? "true" : "false"),
+            .init(name: "tickets", value: tickets ? "true" : "false"),
         ])
         var journey = response.journey
         // Keep the token the journey was found with, so it stays the same journey for the history.

@@ -10,6 +10,10 @@ struct SettingsView: View {
     @State private var calibrating = false
     @AppStorage("vbbOnly") private var vbbOnly = true
     @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
+    @AppStorage("liveTripAlerts") private var liveTripAlerts = true
+    @AppStorage("liveActivity") private var liveActivity = true
+    @AppStorage("lastTrainReminder") private var lastTrainReminder = true
+    @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
     @State private var notificationsDenied = false
 
     private let info = InstallInfo.current
@@ -36,10 +40,28 @@ struct SettingsView: View {
 
                 Section {
                     Toggle("VBB ticket only", isOn: $vbbOnly)
+                    Toggle("I have a Deutschlandticket", isOn: $hasDeutschlandticket)
                 } header: {
                     Text("Trips")
                 } footer: {
-                    Text("Leaves out ICE, IC and other long-distance trains, which a VBB ticket doesn't cover.")
+                    Text("VBB ticket only leaves out ICE, IC and other long-distance trains. With a Deutschlandticket, connections say whether it covers them instead of a fare.")
+                }
+
+                Section {
+                    Toggle("Alerts for trips I take", isOn: $liveTripAlerts)
+                        .accessibilityIdentifier("liveTripAlertsToggle")
+                    Toggle("Live Activity on the lock screen", isOn: $liveActivity)
+                    Toggle("Remind me of the last train home", isOn: $lastTrainReminder)
+                    NavigationLink {
+                        GlancePreviewView()
+                    } label: {
+                        Label("Widgets and lock screen", systemImage: "rectangle.3.group")
+                    }
+                    .accessibilityIdentifier("glanceLink")
+                } header: {
+                    Text("Live trips")
+                } footer: {
+                    Text("Tick \"I took this\" on a connection before it leaves and Flink follows it: \"leave now\" and \"next stop\" alerts, news of delays and cancellations, and the trip on your lock screen. In the evening, Today shows the last train home.")
                 }
 
                 walkingSection

@@ -10,6 +10,11 @@ A native iOS app (SwiftUI, iOS 17+) for public transport in Berlin.
 - **Connections**: under each ride, how often the line runs ("every 10 min") and when the next one leaves, from the journey's own timetable data or the departure board of the stop. Pull down on an open connection to refresh its delays, platforms and cancellations.
 - **Your trips** (clock button on Today): tap "I took this" on a connection to keep it. The history shows trips, rides, time on board, your modes of transport, the most used line of each mode (bus, tram, U-Bahn, S-Bahn, regional), and your top connections, lines and stations. Open a trip to change the exit if the recommended one was wrong.
 - **Your commute** (Settings › Your commute): your work schedule as trips: route, weekdays, "leave at" or "arrive by" time, extra shift days and days off. Each trip's connection can be tuned: via stop, preferred lines, modes to leave out, how many changes, extra time to change, step-free only, with a bike. Today shows the next trip with when to leave and whether it's on time. Alerts: a reminder before you leave, and a notification when the connection is late, cancelled, disrupted, or has a change that's too tight at your walking speed. iOS decides when Flink may check in the background, so an alert can come late (push notifications need a paid developer account; see the roadmap).
+- **Follow a trip**: tick "I took this" on a connection before it arrives and Flink follows it: a "leave now" alert timed at your walking pace, "next stop: get off" with the exit and your change, and news of delays and cancellations. The trip shows on the lock screen and in the Dynamic Island as a Live Activity, and on Today.
+- **Widgets**: Departures (a stop you choose) and Connection (two stops), for the home screen and the lock screen. Settings › Widgets and lock screen shows them.
+- **Disruptions**: works, closures and replacement buses from the timetable's notices, on connections, rides and departure boards. A broken lift or escalator at your exit shows on the boarding advice with the nearest other exit; where the data shows it, the advice also says which side the doors open.
+- **Last train**: in the evening Today shows the last train home and the night lines after it, with a reminder 15 minutes before; Routes marks the last train and night lines.
+- **Route options** (Routes › Options): step-free only, how many changes, extra time to change, a via stop, modes to leave out, with a bike. Every connection shows its **ticket**: fare zones (AB, BC, ABC) and the single fare, a short-trip ticket where it applies, or whether your Deutschlandticket covers it.
 - **Tight changes**: a connection warns when a change takes longer at your walking speed than the timetable allows.
 - **Walking speed** (Settings › Walking): pick slow, normal or fast, set it in 0.1 km/h steps, or time a walk: enter how far and how long it took you, and Flink works out your pace. Walks in connections are timed at your speed, and the timetable plans changes with the nearest of its three speeds.
 - **Settings**: app version, install expiry, the "VBB ticket only" switch, **Exits by platform**, and **Credits** for the data sources (VBB/BVG via transport.rest, © OpenStreetMap contributors, Deutsche Bahn when used, Apple Maps). Trips use the exit data to tell you whether to board at the **front, middle or back** of the train, so that the exit you want is right at your door when you get off.
@@ -25,8 +30,10 @@ See [ROADMAP.md](ROADMAP.md) for what is planned next.
 ## Project layout
 
 ```
-project.yml                 XcodeGen spec (the .xcodeproj is generated, not committed)
+project.yml                 XcodeGen spec (CI regenerates and commits Transit.xcodeproj)
 App/Sources                 SwiftUI app
+Widgets                     widget extension: Departures and Connection widgets, the trip's Live Activity
+Glance                      views shared by the app and the widgets
 App/Resources/platform_exits.json   bundled platform exit layouts
 Packages/TransitKit         API client, models and boarding logic (plain Swift, unit tested)
 UITests                     UI tests that walk through every screen and save screenshots
@@ -39,7 +46,7 @@ You need a Mac with Xcode 26 or later and an Apple ID. A free account works, but
 
 1. Download **Transit-Xcode.zip** from the [latest-build release](https://github.com/Rainmaker07/transit/releases/tag/latest-build) and unzip it. It contains the source with a ready-made `Transit.xcodeproj`.
 2. Open `Transit/Transit.xcodeproj` in Xcode.
-3. Select the **Transit** target, open **Signing & Capabilities** and choose your **Team**. If Xcode says the bundle identifier is not available, change `de.rainmaker07.transit` to something unique, for example `de.yourname.transit`.
+3. Select the **Transit** target, open **Signing & Capabilities** and choose your **Team**. Do the same for the **FlinkWidgets** target (the widgets and the lock screen trip). If Xcode says a bundle identifier is not available, change `de.rainmaker07.transit` to something unique, for example `de.yourname.transit`, and the widgets' `de.rainmaker07.transit.widgets` to the same with `.widgets` on the end: it must start with the app's.
 4. Connect your iPhone with a cable. On the iPhone, enable **Developer Mode** (Settings › Privacy & Security) if asked.
 5. Choose your iPhone as the run destination and press **Run** (⌘R).
 6. The first time, trust the developer certificate on the iPhone: Settings › General › VPN & Device Management.

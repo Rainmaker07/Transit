@@ -1,0 +1,201 @@
+import ActivityKit
+import BackgroundTasks
+import Foundation
+import Observation
+import TransitKit
+import UserNotifications
+
+/// The trip the user is on right now: ticked as "I took this" before it ended. Sends "leave now"
+/// and "next stop" notifications, keeps an eye on delays and shows a Live Activity.
+@MainActor
+@Observable
+final class LiveTripStore {
+    static let shared = LiveTripStore()
+    static let refreshTaskId = "de.rainmaker07.transit.livetrip"
+    private static let savedKey = "liveTrip"
+    private static let alertPrefix = "livetrip-"
+
+    /// Settings, in UserDefaults so that the background task can read them.
+    static var alertsOn: Bool { UserDefaults.standard.object(forKey: "liveTripAlerts") as? Bool ?? true }
+    static var activityOn: Bool { UserDefaults.standard.object(forKey: "liveActivity") as? Bool ?? true }
+
+    private struct Saved: Codable {
+        var token: String
+        var journeyId: String
+        var destination: String
+        var arrival: Date
+        var hints: [Int: String]
+        var exits: [Int: String]
+    }
+
+    private(set) var journey: Journey?
+    private(set) var updated: Date?
+    private(set) var error: String?
+    private var saved: Saved?
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.savedKey),
+           let decoded = try? JSONDecoder().decode(Saved.self, from: data),
+           decoded.arrival > .now.addingTimeInterval(-15 * 60) {
+            saved = decoded
+        }
+    }
+
+    var isActive: Bool { saved != nil }
+    var destination: String? { saved?.destination }
+
+    func isLive(_ journey: Journey) -> Bool { saved?.journeyId == journey.id }
+
+    /// Whether a journey can still be followed: it hasn't arrived yet.
+    static func canFollow(_ journey: Journey) -> Bool {
+        (journey.arrival ?? .distantPast) > .now && journey.refreshToken != nil
+    }
+
+    // MARK: Start and stop
+
+    func start(_ journey: Journey, advice: [Int: LegBoardingAdvice], speed: WalkingSpeed) async {
+        guard Self.canFollow(journey), let token = journey.refreshToken else { return }
+        stopActivities()
+        var hints: [Int: String] = [:]
+        var exits: [Int: String] = [:]
+        for (index, item) in advice {
+            if let option = item.recommended {
+                hints[index] = option.section.instruction
+                exits[index] = option.exit.name
+            }
+        }
+        saved = Saved(token: token, journeyId: journey.id, destination: journey.legs.last?.destination.name ?? "",
+                      arrival: journey.arrival ?? .now, hints: hints, exits: exits)
+        persist()
+        self.journey = journey
+        updated = .now
+        if Self.alertsOn, await CommuteStore.requestPermission() {
+            await scheduleAlerts(for: journey, speed: speed)
+        }
+        startActivity(journey, speed: speed)
+        scheduleBackgroundRefresh()
+    }
+
+    func stop() {
+        saved = nil
+        journey = nil
+        persist()
+        Task { await removeAlerts() }
+        stopActivities()
+    }
+
+    private func persist() {
+        if let saved, let data = try? JSONEncoder().encode(saved) {
+            UserDefaults.standard.set(data, forKey: Self.savedKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.savedKey)
+        }
+    }
+
+    // MARK: Refresh
+
+    /// Loads the current times; tells the user about cancellations and delays, then moves the
+    /// notifications and the Live Activity to the new times. Ends the trip once it has arrived.
+    func refresh(client: BVGClient, speed: WalkingSpeed) async {
+        guard let saved else { return }
+        if saved.arrival < .now.addingTimeInterval(-10 * 60) {
+            stop()
+            return
+        }
+        do {
+            let fresh = try await client.refreshJourney(token: saved.token, remarks: true)
+            if let old = journey, Self.alertsOn, let change = TripAlerts.change(from: old, to: fresh) {
+                await deliver(change, after: nil)
+            }
+            journey = fresh
+            updated = .now
+            error = nil
+            self.saved?.arrival = fresh.arrival ?? saved.arrival
+            persist()
+            if Self.alertsOn { await scheduleAlerts(for: fresh, speed: speed) }
+            await updateActivity(fresh, speed: speed)
+            scheduleBackgroundRefresh()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Refreshes when the last update is more than a minute old.
+    func refreshIfStale(client: BVGClient, speed: WalkingSpeed) async {
+        guard isActive else { return }
+        if let updated, Date.now.timeIntervalSince(updated) < 60, journey != nil { return }
+        await refresh(client: client, speed: speed)
+    }
+
+    static func backgroundRefresh() async {
+        await shared.refresh(client: BVGClient(), speed: WalkingStore.savedSpeed)
+    }
+
+    private func scheduleBackgroundRefresh() {
+        guard isActive else { return }
+        let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskId)
+        request.earliestBeginDate = .now.addingTimeInterval(5 * 60)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    // MARK: Notifications
+
+    private func scheduleAlerts(for journey: Journey, speed: WalkingSpeed) async {
+        await removeAlerts()
+        let alerts = TripAlerts.plan(for: journey, speed: speed, hints: saved?.hints ?? [:], exits: saved?.exits ?? [:])
+        for alert in alerts { await deliver(alert, after: alert.fireDate) }
+    }
+
+    private func deliver(_ alert: TripAlert, after date: Date?) async {
+        let content = UNMutableNotificationContent()
+        content.title = alert.title
+        content.body = alert.body
+        content.sound = .default
+        content.threadIdentifier = "livetrip"
+        content.interruptionLevel = alert.kind == .getOff || alert.kind == .leave ? .timeSensitive : .active
+        var trigger: UNNotificationTrigger?
+        if let date {
+            trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, date.timeIntervalSinceNow), repeats: false)
+        }
+        try? await UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.alertPrefix + alert.id, content: content, trigger: trigger)
+        )
+    }
+
+    private func removeAlerts() async {
+        let center = UNUserNotificationCenter.current()
+        let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.alertPrefix) }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    // MARK: Live Activity
+
+    private func content(_ journey: Journey, speed: WalkingSpeed) -> ActivityContent<TripActivityAttributes.ContentState> {
+        let state = TripActivityAttributes.ContentState(journey: journey, speed: speed,
+                                                        hints: saved?.hints ?? [:], exits: saved?.exits ?? [:])
+        return ActivityContent(state: state, staleDate: state.arrival.addingTimeInterval(10 * 60))
+    }
+
+    private func startActivity(_ journey: Journey, speed: WalkingSpeed) {
+        guard Self.activityOn, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let attributes = TripActivityAttributes(destination: saved?.destination ?? "")
+        _ = try? Activity.request(attributes: attributes, content: content(journey, speed: speed))
+    }
+
+    private func updateActivity(_ journey: Journey, speed: WalkingSpeed) async {
+        let activities = Activity<TripActivityAttributes>.activities
+        if activities.isEmpty {
+            startActivity(journey, speed: speed)
+            return
+        }
+        for activity in activities {
+            await activity.update(content(journey, speed: speed))
+        }
+    }
+
+    private func stopActivities() {
+        for activity in Activity<TripActivityAttributes>.activities {
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        }
+    }
+}

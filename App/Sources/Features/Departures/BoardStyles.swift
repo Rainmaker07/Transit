@@ -109,6 +109,7 @@ struct DepartureBoard: View {
             HStack(spacing: 10) {
                 Text(departure.line?.name ?? "").frame(width: 46, alignment: .leading)
                 Text(departure.direction ?? "").lineLimit(1).strikethrough(departure.cancelled)
+                if !departure.disruptions.isEmpty { Text("!").foregroundStyle(.orange) }
                 Spacer(minLength: 4)
                 Text(departure.cancelled ? "fällt aus" : minutes)
             }
@@ -125,6 +126,12 @@ struct DepartureBoard: View {
                         .font(featured ? .system(size: 24, weight: .bold) : kind.font)
                         .lineLimit(1)
                         .strikethrough(departure.cancelled)
+                    if !departure.disruptions.isEmpty {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel("Disruption")
+                    }
                     Spacer(minLength: 4)
                     if departure.cancelled {
                         Text("Cancelled").font(.caption.bold()).foregroundStyle(Color(hex: 0xFF6B5E))

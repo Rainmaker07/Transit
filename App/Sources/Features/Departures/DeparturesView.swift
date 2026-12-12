@@ -119,6 +119,10 @@ struct StationDeparturesView: View {
                                            description: Text("Nothing leaves in the next hour."))
                 }
 
+                DisruptionPanel(disruptions: Disruption.collect(departures.map { ($0.line, $0.remarks) }),
+                                lines: departures.compactMap(\.line),
+                                title: "Disruptions here")
+
                 if let kind {
                     TimelineView(.periodic(from: .now, by: 30)) { context in
                         DepartureBoard(
@@ -152,7 +156,7 @@ struct StationDeparturesView: View {
     private func load() async {
         defer { isLoading = false }
         do {
-            departures = try await client.departures(stopId: stop.id, duration: 60)
+            departures = try await client.departures(stopId: stop.id, duration: 60, remarks: true)
                 .sorted { ($0.bestTime ?? .distantFuture) < ($1.bestTime ?? .distantFuture) }
             error = nil
         } catch is CancellationError {
@@ -170,9 +174,17 @@ struct DepartureRow: View {
         HStack(spacing: 10) {
             LineBadge(line: departure.line)
             VStack(alignment: .leading, spacing: 2) {
-                Text(departure.direction ?? "")
-                    .lineLimit(1)
-                    .strikethrough(departure.cancelled)
+                HStack(spacing: 4) {
+                    Text(departure.direction ?? "")
+                        .lineLimit(1)
+                        .strikethrough(departure.cancelled)
+                    if !departure.disruptions.isEmpty {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel("Disruption")
+                    }
+                }
                 HStack(spacing: 6) {
                     Text(Format.time(departure.plannedWhen)).monospacedDigit()
                     DelayText(seconds: departure.delay)

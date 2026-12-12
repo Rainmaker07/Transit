@@ -14,6 +14,7 @@ struct JourneyDetailView: View {
     @Environment(TakenTripStore.self) private var takenTrips
     @Environment(\.bvgClient) private var client
     @Environment(WalkingStore.self) private var walking
+    @Environment(LiveTripStore.self) private var liveTrip
 
     init(journey: Journey) {
         _journey = State(initialValue: journey)
@@ -36,6 +37,7 @@ struct JourneyDetailView: View {
                                 .font(.title.weight(.heavy))
                                 .monospacedDigit()
                             Text(summary).font(.subheadline).foregroundStyle(.secondary)
+                            FareLine(journey: journey)
                             if let refreshError {
                                 Label(refreshError, systemImage: "exclamationmark.triangle")
                                     .font(.caption)
@@ -50,15 +52,26 @@ struct JourneyDetailView: View {
                         Spacer()
                         TookTripButton(isTaken: takenTrips.isTaken(journey)) {
                             takenTrips.toggle(journey, advice: advice)
+                            // A trip ticked before it ends is followed: alerts and the lock screen.
+                            if takenTrips.isTaken(journey), LiveTripStore.canFollow(journey) {
+                                Task { await liveTrip.start(journey, advice: advice, speed: walking.speed) }
+                            } else if liveTrip.isLive(journey) {
+                                liveTrip.stop()
+                            }
                         }
                     }
+                    if liveTrip.isLive(journey) {
+                        LiveTripBanner()
+                    }
+                    DisruptionPanel(disruptions: journey.disruptions, lines: journey.transitLegs.compactMap(\.line))
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
                             LegTimelineView(leg: leg, showOrigin: index == 0 || !leg.walking, isLast: index == journey.legs.count - 1,
                                             service: LegService.of(leg, departures: boards[index] ?? []),
                                             tightChange: tight[index]) {
                                 if let legAdvice = advice[index] {
-                                    BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name)
+                                    BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name,
+                                                       remarks: journey.legs.dropFirst(index).prefix(3).flatMap { $0.remarks ?? [] })
                                 } else if leg.isTransit, leg.line?.product?.hasPlatformPositions == true {
                                     NavigationLink {
                                         ExitEditorView(prefill: ExitEditorView.Prefill(leg: leg))
@@ -95,7 +108,9 @@ struct JourneyDetailView: View {
             return
         }
         do {
-            journey = try await client.refreshJourney(token: token)
+            let tickets = journey.tickets
+            journey = try await client.refreshJourney(token: token, remarks: true, tickets: true)
+            if journey.tickets?.isEmpty ?? true { journey.tickets = tickets }
             updated = .now
             refreshError = nil
         } catch is CancellationError {
@@ -193,6 +208,7 @@ struct LegTimelineView<Extra: View>: View {
                             Text("to \(leg.direction ?? leg.destination.name)").font(.subheadline).lineLimit(1)
                             if leg.cancelled { Text("Cancelled").font(.caption.bold()).foregroundStyle(.red) }
                         }
+                        DisruptionNote(disruptions: leg.disruptions)
                         if let tightChange {
                             Label("Tight change: about \(Int((tightChange.needed / 60).rounded(.up))) min at your pace, \(max(0, Int(tightChange.available / 60))) min in the timetable",
                                   systemImage: "exclamationmark.triangle.fill")

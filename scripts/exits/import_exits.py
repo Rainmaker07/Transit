@@ -630,6 +630,8 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                     transfers = nearest.setdefault("transfers", [])
                     transfers.extend(line for line in extra if line not in transfers)
 
+    door_sides = door_sides_of(routes, node_by_id, node_platform, platforms)
+
     # Output, in the app's PlatformExitInfo format.
     result = []
     for platform in sorted(platforms.values(), key=lambda p: (p.station_name or "", sorted(p.lines))):
@@ -666,11 +668,64 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
             "verified": False,
             "source": ", ".join(sources),
             "exits": exits,
+            **({"doorSide": door_sides[platform.id]} if door_sides.get(platform.id) else {}),
         })
 
     if manual:
         overrides = {entry["id"]: entry for entry in manual}
         result = [overrides.pop(entry["id"], entry) for entry in result] + list(overrides.values())
+    return result
+
+
+def door_sides_of(routes: list[dict], node_by_id: dict, node_platform: dict, platforms: dict) -> dict[str, dict[str, str]]:
+    """Which side the doors open at each platform, for trains running towards its position-1 end
+    ("towards") and the other way ("away"): the side of the track the platform lies on, seen in the
+    direction of travel. Taken from the stop positions of the routes, which sit on the track."""
+    votes: dict[str, dict[str, dict[str, int]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
+    for route in routes:
+        stops = []
+        for member in route.get("members", []):
+            if member["type"] != "node" or not member.get("role", "").startswith("stop"):
+                continue
+            node = node_by_id.get(member["ref"])
+            wid = node_platform.get(member["ref"])
+            if node and "lat" in node and wid in platforms and (not stops or stops[-1][1] != wid):
+                stops.append(((node["lat"], node["lon"]), wid))
+        for i, (point, wid) in enumerate(stops):
+            if i + 1 < len(stops):
+                heading = (point, platforms[stops[i + 1][1]].center)
+            elif i > 0:
+                heading = (platforms[stops[i - 1][1]].center, point)
+            else:
+                continue
+            platform = platforms[wid]
+            ends = [platform.end(0), platform.end(1)]
+            if platform.reversed:
+                ends.reverse()
+
+            def metres(a, b):
+                return ((b[1] - a[1]) * 111320 * math.cos(math.radians(a[0])), (b[0] - a[0]) * 110540)
+
+            dx, dy = metres(*heading)
+            ox, oy = metres(point, platform.center)
+            ax, ay = metres(ends[0], ends[1])
+            length = math.hypot(ax, ay) or 1
+            # Only the offset across the platform counts; along it says nothing about the side.
+            across = (ox * -ay + oy * ax) / length
+            if abs(across) < 1.5 or math.hypot(dx, dy) < 50:
+                continue
+            cross = dx * oy - dy * ox
+            direction = "towards" if dx * ax + dy * ay > 0 else "away"
+            votes[wid][direction]["left" if cross > 0 else "right"] += 1
+    result: dict[str, dict[str, str]] = {}
+    for wid, by_direction in votes.items():
+        sides = {}
+        for direction, counts in by_direction.items():
+            left, right = counts.get("left", 0), counts.get("right", 0)
+            if max(left, right) >= 1 and min(left, right) == 0:
+                sides[direction] = "left" if left else "right"
+        if sides:
+            result[wid] = sides
     return result
 
 

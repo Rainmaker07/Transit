@@ -62,6 +62,9 @@ public struct LegBoardingAdvice: Hashable, Sendable {
     /// Identifies this platform and onward direction, for remembering the exit the user prefers.
     public var preferenceKey: String { "\(platform.id)|\(onward)" }
 
+    /// The side the doors open at the arrival platform, when the data says.
+    public var doorSide: DoorSide? { platform.doorSide(travellingTowards: travelsTowardsReference) }
+
     public func option(for exitId: String) -> BoardingOption? {
         options.first { $0.exit.id == exitId }
     }

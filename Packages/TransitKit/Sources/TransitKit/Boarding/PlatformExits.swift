@@ -13,6 +13,13 @@ public enum ExitKind: String, Codable, CaseIterable, Hashable, Sendable {
     }
 }
 
+/// The side of the train the doors open on, seen in the direction of travel.
+public enum DoorSide: String, Codable, Hashable, Sendable {
+    case left, right
+
+    public var instruction: String { "Doors open on the \(rawValue)" }
+}
+
 /// One way off a platform: stairs, escalator or elevator to the street or to another line.
 public struct PlatformExit: Codable, Hashable, Identifiable, Sendable {
     public var id: String
@@ -90,6 +97,14 @@ public struct PlatformExitInfo: Codable, Hashable, Identifiable, Sendable {
     public var platformRefs: [String]
     /// Where the data came from, e.g. "OpenStreetMap".
     public var source: String?
+    /// The side the doors open, "left" or "right", for trains running towards position 1
+    /// ("towards") and the other way ("away").
+    public var doorSide: [String: String]?
+
+    /// Which side the doors open for a train running towards position 1 or away from it.
+    public func doorSide(travellingTowards: Bool) -> DoorSide? {
+        doorSide?[travellingTowards ? "towards" : "away"].flatMap(DoorSide.init(rawValue:))
+    }
 
     public init(
         id: String = UUID().uuidString,
@@ -105,7 +120,8 @@ public struct PlatformExitInfo: Codable, Hashable, Identifiable, Sendable {
         ends: [Coordinate]? = nil,
         center: Coordinate? = nil,
         platformRefs: [String] = [],
-        source: String? = nil
+        source: String? = nil,
+        doorSide: [String: String]? = nil
     ) {
         self.id = id
         self.stationId = stationId
@@ -121,11 +137,12 @@ public struct PlatformExitInfo: Codable, Hashable, Identifiable, Sendable {
         self.center = center
         self.platformRefs = platformRefs
         self.source = source
+        self.doorSide = doorSide
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, stationId, stationName, lines, towardsStopId, towardsStopName, exits, verified, notes, userContributed
-        case ends, center, platformRefs, source
+        case ends, center, platformRefs, source, doorSide
     }
 
     public init(from decoder: Decoder) throws {
@@ -145,6 +162,7 @@ public struct PlatformExitInfo: Codable, Hashable, Identifiable, Sendable {
         center = try c.decodeIfPresent(Coordinate.self, forKey: .center)
         platformRefs = try c.decodeIfPresent([String].self, forKey: .platformRefs) ?? []
         source = try c.decodeIfPresent(String.self, forKey: .source)
+        doorSide = try? c.decodeIfPresent([String: String].self, forKey: .doorSide)
     }
 
     /// "Towards X" for the direction of position 1, or a neutral label when no neighbour is known.

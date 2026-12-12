@@ -12,6 +12,8 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
     public var direction: String?
     public var line: Line?
     public var cancelled: Bool
+    /// Notes on the run, including disruptions; only when asked for.
+    public var remarks: [Remark]?
 
     public var id: String { "\(tripId)@\(plannedWhen?.timeIntervalSince1970 ?? 0)" }
     public var bestTime: Date? { when ?? plannedWhen }
@@ -20,7 +22,7 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case tripId, stop, when, plannedWhen, delay, platform, plannedPlatform, direction, line, cancelled
+        case tripId, stop, when, plannedWhen, delay, platform, plannedPlatform, direction, line, cancelled, remarks
     }
 
     public init(
@@ -30,7 +32,8 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
         direction: String? = nil,
         line: Line? = nil,
         stop: Place? = nil,
-        cancelled: Bool = false
+        cancelled: Bool = false,
+        remarks: [Remark]? = nil
     ) {
         self.tripId = tripId
         self.when = when
@@ -39,6 +42,7 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
         self.line = line
         self.stop = stop
         self.cancelled = cancelled
+        self.remarks = remarks
     }
 
     public init(from decoder: Decoder) throws {
@@ -53,6 +57,7 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
         direction = try c.decodeIfPresent(String.self, forKey: .direction)
         line = try c.decodeIfPresent(Line.self, forKey: .line)
         cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
+        remarks = try? c.decodeIfPresent([Remark].self, forKey: .remarks)
     }
 }
 

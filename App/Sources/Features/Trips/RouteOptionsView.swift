@@ -1,0 +1,134 @@
+import SwiftUI
+import TransitKit
+
+/// The Routes tab's options, saved between searches.
+enum RouteOptions {
+    static let key = "routePreferences"
+
+    static func load(_ data: Data) -> ConnectionPreferences {
+        (try? JSONDecoder().decode(ConnectionPreferences.self, from: data)) ?? ConnectionPreferences()
+    }
+
+    static func save(_ preferences: ConnectionPreferences) -> Data {
+        (try? JSONEncoder().encode(preferences)) ?? Data()
+    }
+
+    /// How many options differ from the defaults, for the badge on the button.
+    static func activeCount(_ preferences: ConnectionPreferences) -> Int {
+        [preferences.via != nil, !preferences.avoid.isEmpty, preferences.maxTransfers != nil,
+         preferences.transferBuffer > 0, preferences.stepFree, preferences.bike].filter { $0 }.count
+    }
+}
+
+/// Step-free, fewer changes, more time to change, a via stop, modes, bike and your ticket.
+struct RouteOptionsView: View {
+    @Binding var preferences: ConnectionPreferences
+    @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
+    @Environment(\.dismiss) private var dismiss
+    @State private var pickingVia = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle(isOn: $preferences.stepFree) {
+                        Label("Step-free only", systemImage: "figure.roll")
+                    }
+                    .accessibilityIdentifier("stepFreeToggle")
+                    Picker(selection: $preferences.maxTransfers) {
+                        Text("Any").tag(Int?.none)
+                        Text("Direct only").tag(Int?.some(0))
+                        ForEach(1...3, id: \.self) { n in Text("At most \(n)").tag(Int?.some(n)) }
+                    } label: {
+                        Label("Changes", systemImage: "arrow.triangle.swap")
+                    }
+                    .accessibilityIdentifier("changesPicker")
+                    Stepper(value: $preferences.transferBuffer, in: 0...15) {
+                        LabeledContent {
+                            Text(preferences.transferBuffer == 0 ? "None" : "\(preferences.transferBuffer) min")
+                        } label: {
+                            Label("Extra time to change", systemImage: "timer")
+                        }
+                    }
+                } header: {
+                    Text("Getting about")
+                } footer: {
+                    Text("Step-free connections use lifts and ramps only, where the timetable knows them.")
+                }
+
+                Section("Via") {
+                    Button { pickingVia = true } label: {
+                        LabeledContent("Travel via") {
+                            Text(preferences.via?.name ?? "Any stop").foregroundStyle(.secondary)
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("viaButton")
+                    if preferences.via != nil {
+                        Button("Remove via stop", role: .destructive) { preferences.via = nil }
+                    }
+                }
+
+                Section {
+                    Toggle(isOn: $preferences.bike) {
+                        Label("I'm taking my bike", systemImage: "bicycle")
+                    }
+                    ForEach([Product.suburban, .subway, .tram, .bus, .regional, .ferry], id: \.self) { product in
+                        Toggle(product.displayName, isOn: Binding(
+                            get: { !preferences.avoid.contains(product) },
+                            set: { use in
+                                if use { preferences.avoid.remove(product) } else { preferences.avoid.insert(product) }
+                            }
+                        ))
+                    }
+                } header: {
+                    Text("Modes")
+                } footer: {
+                    Text("With a bike, only connections that carry bikes are shown. In Berlin you need a bike ticket on top of yours.")
+                }
+
+                Section {
+                    Toggle(isOn: $hasDeutschlandticket) {
+                        Label("I have a Deutschlandticket", systemImage: "ticket")
+                    }
+                    .accessibilityIdentifier("deutschlandticketToggle")
+                } header: {
+                    Text("Ticket")
+                } footer: {
+                    Text("Each connection shows the ticket it needs: the fare zones (AB, BC or ABC) and the price of a single ticket, or whether your Deutschlandticket covers it.")
+                }
+
+                if RouteOptions.activeCount(preferences) > 0 {
+                    Section {
+                        Button("Reset options", role: .destructive) { preferences = ConnectionPreferences() }
+                    }
+                }
+            }
+            .navigationTitle("Route options")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.accessibilityIdentifier("routeOptionsDone")
+                }
+            }
+            .sheet(isPresented: $pickingVia) {
+                PlaceSearchView(title: "Via", offerCurrentLocation: false) { place in
+                    preferences.via = place
+                }
+            }
+        }
+    }
+}
+
+/// "Berlin AB · €3.80" under a connection.
+struct FareLine: View {
+    let journey: Journey
+    @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
+
+    var body: some View {
+        Label(FareAdvice.of(journey).summary(hasDeutschlandticket: hasDeutschlandticket), systemImage: "ticket")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("fareLine")
+    }
+}

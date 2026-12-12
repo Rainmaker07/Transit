@@ -7,6 +7,8 @@ import TransitKit
 final class LocationProvider: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private(set) var coordinate: Coordinate?
+    /// When `coordinate` was measured.
+    private(set) var updatedAt: Date?
     private(set) var authorization: CLAuthorizationStatus
 
     override init() {
@@ -14,6 +16,7 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        manager.distanceFilter = 25
     }
 
     var isAuthorized: Bool { authorization == .authorizedWhenInUse || authorization == .authorizedAlways }
@@ -22,7 +25,10 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
     func request() {
         switch manager.authorizationStatus {
         case .notDetermined: manager.requestWhenInUseAuthorization()
-        case .authorizedAlways, .authorizedWhenInUse: manager.requestLocation()
+        case .authorizedAlways, .authorizedWhenInUse:
+            // Brief updates rather than requestLocation, which can give up before a fresh fix:
+            // stopped again once a position is accurate enough.
+            manager.startUpdatingLocation()
         default: break
         }
     }
@@ -32,7 +38,7 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         Task { @MainActor in
             self.authorization = status
             if status == .authorizedWhenInUse || status == .authorizedAlways {
-                self.manager.requestLocation()
+                self.manager.startUpdatingLocation()
             }
         }
     }
@@ -40,7 +46,13 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let last = locations.last else { return }
         let coordinate = Coordinate(latitude: last.coordinate.latitude, longitude: last.coordinate.longitude)
-        Task { @MainActor in self.coordinate = coordinate }
+        let accuracy = last.horizontalAccuracy
+        Task { @MainActor in
+            self.coordinate = coordinate
+            self.updatedAt = .now
+            // Good enough: stop draining the battery until the next request.
+            if accuracy >= 0, accuracy <= 100 { self.manager.stopUpdatingLocation() }
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}

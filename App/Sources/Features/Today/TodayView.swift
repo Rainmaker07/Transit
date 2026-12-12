@@ -11,7 +11,10 @@ struct TodayView: View {
     @Environment(AppRouter.self) private var router
     @Environment(RecentPlaces.self) private var recents
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var editing: Editing?
+    /// Bumped on pull to refresh and when the app comes back, so the cards load again.
+    @State private var refreshTick = 0
     @State private var showingHistory = false
 
     var body: some View {
@@ -20,9 +23,13 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     header
                     ReinstallBanner()
+                    LiveTripCard()
                     CommuteCard()
+                    if let home = saved.home, let here = currentPlace, LastTrain.isEvening(.now) {
+                        LastTrainCard(from: here, home: home, refreshTick: refreshTick)
+                    }
                     if let target = nextTarget {
-                        NextTripCard(from: target.from, to: target.to, title: target.title)
+                        NextTripCard(from: target.from, to: target.to, title: target.title, refreshTick: refreshTick)
                     } else {
                         setupCard
                     }
@@ -43,7 +50,17 @@ struct TodayView: View {
                 }
             }
             .sheet(isPresented: $showingHistory) { HistoryView() }
+            .refreshable {
+                location.request()
+                refreshTick += 1
+            }
             .onAppear { location.request() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    location.request()
+                    refreshTick += 1
+                }
+            }
         }
     }
 
@@ -194,6 +211,7 @@ struct NextTripCard: View {
     let from: Place
     let to: Place
     let title: String
+    var refreshTick = 0
 
     @Environment(\.bvgClient) private var client
     @Environment(ExitStore.self) private var exitStore
@@ -249,7 +267,21 @@ struct NextTripCard: View {
             }
         }
         .buttonStyle(.plain)
-        .task(id: "\(from.id)->\(to.id)") { await load() }
+        .task(id: reloadKey) {
+            // Load, then again once the shown connection has left, while the card is on screen.
+            while !Task.isCancelled {
+                await load()
+                let leaves = firstRide?.leg.departure ?? firstRide?.leg.plannedDeparture
+                let wait = leaves.map { $0.timeIntervalSinceNow + 30 } ?? 120
+                try? await Task.sleep(for: .seconds(min(max(wait, 30), 300)))
+            }
+        }
+    }
+
+    /// Changes when the start moves by about 100 m, so a new position loads a new connection.
+    private var reloadKey: String {
+        let position = from.coordinate.map { String(format: "%.3f,%.3f", $0.latitude, $0.longitude) } ?? ""
+        return "\(from.id)@\(position)->\(to.id)#\(refreshTick)"
     }
 
     private func minutes(until date: Date?, now: Date) -> String {

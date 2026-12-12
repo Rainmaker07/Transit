@@ -10,6 +10,7 @@ struct TransitApp: App {
     @State private var takenTrips = TakenTripStore()
     @State private var walking = WalkingStore()
     @State private var commute = CommuteStore.shared
+    @State private var liveTrip = LiveTripStore.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var saved = SavedPlaces()
     @State private var router = AppRouter()
@@ -24,6 +25,7 @@ struct TransitApp: App {
                 .environment(takenTrips)
                 .environment(walking)
                 .environment(commute)
+                .environment(liveTrip)
                 .environment(saved)
                 .environment(router)
                 // A reinstall moves the expiry date, so the reminder is re-scheduled at each launch.
@@ -31,12 +33,17 @@ struct TransitApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         Task { await commute.checkIfStale(client: BVGClient(), speed: walking.speed) }
+                        Task { await liveTrip.refreshIfStale(client: BVGClient(), speed: walking.speed) }
                     }
                 }
         }
         // iOS wakes the app now and then before a scheduled trip; see CommuteStore.scheduleBackgroundCheck.
         .backgroundTask(.appRefresh(CommuteStore.refreshTaskId)) {
             await CommuteStore.backgroundCheck()
+        }
+        // And while a ticked trip is under way, to follow its delays.
+        .backgroundTask(.appRefresh(LiveTripStore.refreshTaskId)) {
+            await LiveTripStore.backgroundRefresh()
         }
     }
 }

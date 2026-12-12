@@ -9,6 +9,9 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>de.rainmaker07.transit.commute</string>
+		<string>de.rainmaker07.transit.livetrip</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 </dict>
 </plist>

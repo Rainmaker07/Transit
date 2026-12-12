@@ -25,6 +25,12 @@ struct TripPlannerView: View {
     @State private var date = Date()
     /// Leave out ICE/IC/EC so every connection is valid with a VBB ticket.
     @AppStorage("vbbOnly") private var vbbOnly = true
+    @AppStorage(RouteOptions.key) private var preferencesData = Data()
+    @State private var showingOptions = false
+
+    private var preferences: Binding<ConnectionPreferences> {
+        Binding(get: { RouteOptions.load(preferencesData) }, set: { preferencesData = RouteOptions.save($0) })
+    }
 
     @State private var journeys: [Journey] = []
     @State private var earlierRef: String?
@@ -69,6 +75,8 @@ struct TripPlannerView: View {
             .onChange(of: from) { _, _ in clearResults() }
             .onChange(of: to) { _, _ in clearResults() }
             .onChange(of: vbbOnly) { _, _ in if !journeys.isEmpty { Task { await search() } } }
+            .onChange(of: preferencesData) { _, _ in if !journeys.isEmpty { Task { await search() } } }
+            .sheet(isPresented: $showingOptions) { RouteOptionsView(preferences: preferences) }
             .onChange(of: router.pendingTrip) { _, _ in takePendingTrip() }
             .onAppear { takePendingTrip() }
         }
@@ -145,6 +153,18 @@ struct TripPlannerView: View {
                 .buttonStyle(.plain)
                 .accessibilityValue(vbbOnly ? "On" : "Off")
                 .accessibilityHint("Leaves out long-distance trains like ICE and IC")
+                Button {
+                    showingOptions = true
+                } label: {
+                    let count = RouteOptions.activeCount(preferences.wrappedValue)
+                    Label(count > 0 ? "Options · \(count)" : "Options", systemImage: "slider.horizontal.3")
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14).frame(height: 36)
+                .foregroundStyle(RouteOptions.activeCount(preferences.wrappedValue) > 0 ? Color.white : Color.primary)
+                .glassCapsule(tint: RouteOptions.activeCount(preferences.wrappedValue) > 0 ? Color.blue : nil)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("routeOptionsButton")
             }
             .padding(.vertical, 4)
             .padding(.horizontal, 2)
@@ -183,9 +203,21 @@ struct TripPlannerView: View {
                     Button("Earlier") { Task { await page(earlier: true) } }
                         .frame(maxWidth: .infinity)
                 }
+                let lastTrain = LastTrain.find(in: journeys)
+                if let lastTrain {
+                    Label(lastTrain.last.flatMap(\.departure).map { "Last train at \(Format.time($0)) – after that only night buses" }
+                          ?? "The last train has gone – night buses only",
+                          systemImage: "moon.stars.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .glassPanel(cornerRadius: 18, tint: Color.indigo.opacity(0.15))
+                        .accessibilityIdentifier("lastTrainBanner")
+                }
                 ForEach(journeys) { journey in
                     NavigationLink(value: journey) {
-                        JourneyRow(journey: journey, boardingHint: boardingHint(for: journey))
+                        JourneyRow(journey: journey, boardingHint: boardingHint(for: journey),
+                                   tag: lastTrain?.last == journey ? "Last train" : (LastTrain.needsNightLine(journey) ? "Night line" : nil))
                             .padding(14)
                             .glassPanel(cornerRadius: 22)
                     }
@@ -246,7 +278,8 @@ struct TripPlannerView: View {
         history.record(from: from, to: to)
         do {
             let response = try await client.journeys(from: from, to: to, time: timeReference, excluding: excluded,
-                                                     walkingSpeed: walking.speed)
+                                                     walkingSpeed: walking.speed, preferences: preferences.wrappedValue,
+                                                     remarks: true, tickets: true)
             journeys = response.journeys
             earlierRef = response.earlierRef
             laterRef = response.laterRef
@@ -265,7 +298,10 @@ struct TripPlannerView: View {
                 from: from, to: to,
                 page: earlier ? .earlier(ref) : .later(ref),
                 excluding: excluded,
-                walkingSpeed: walking.speed
+                walkingSpeed: walking.speed,
+                preferences: preferences.wrappedValue,
+                remarks: true,
+                tickets: true
             )
             let known = Set(journeys.map(\.id))
             let fresh = response.journeys.filter { !known.contains($0.id) }
@@ -285,6 +321,8 @@ struct TripPlannerView: View {
 struct JourneyRow: View {
     let journey: Journey
     var boardingHint: String?
+    /// "Last train", "Night line".
+    var tag: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -314,6 +352,13 @@ struct JourneyRow: View {
                 }
             }
             HStack {
+                if let tag {
+                    Text(tag)
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .foregroundStyle(.white)
+                        .background(Color.indigo, in: Capsule())
+                }
                 Text(journey.transfers == 0 ? "Direct" : "\(journey.transfers) change\(journey.transfers == 1 ? "" : "s")")
                 if journey.legs.contains(where: \.cancelled) {
                     Label("Part cancelled", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
@@ -323,6 +368,8 @@ struct JourneyRow: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            FareLine(journey: journey)
+            DisruptionNote(disruptions: journey.disruptions)
         }
         .contentShape(Rectangle())
     }

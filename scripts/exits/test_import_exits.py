@@ -195,3 +195,21 @@ class ImportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DoorSideTests(unittest.TestCase):
+    def test_doors_open_towards_the_platform(self):
+        data = fixture()
+        # A track east of Alpha and Beta, run northwards towards Beta: the platform is on the left.
+        stop_alpha = {"type": "node", "id": 40, **at(60, 8), "tags": {"public_transport": "stop_position"}}
+        stop_beta = {"type": "node", "id": 41, **at(1060, 8), "tags": {"public_transport": "stop_position"}}
+        north = {"type": "relation", "id": 502, "tags": {"type": "route", "route": "subway", "ref": "U8"},
+                 "members": [{"type": "node", "ref": 40, "role": "stop"}, {"type": "way", "ref": 1, "role": "platform"},
+                             {"type": "node", "ref": 41, "role": "stop"}, {"type": "way", "ref": 2, "role": "platform"}]}
+        # The same track run southwards: now the platform is on the right.
+        south = {"type": "relation", "id": 503, "tags": {"type": "route", "route": "subway", "ref": "U8"},
+                 "members": [{"type": "node", "ref": 41, "role": "stop_exit_only"}, {"type": "way", "ref": 2, "role": "platform"},
+                             {"type": "node", "ref": 40, "role": "stop"}, {"type": "way", "ref": 1, "role": "platform"}]}
+        data["elements"] += [stop_alpha, stop_beta, north, south]
+        platforms = {p["id"]: p for p in ie.build(data)}
+        self.assertEqual(platforms["osm-w1"].get("doorSide"), {"towards": "left", "away": "right"})

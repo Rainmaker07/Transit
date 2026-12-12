@@ -83,6 +83,10 @@ final class ScreenshotTests: XCTestCase {
         let took = app.buttons["tookTripButton"]
         XCTAssertTrue(took.waitForExistence(timeout: 5))
         took.tap()
+        // Following the trip asks to send notifications.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 4) { allow.tap() }
         sleep(1)
         snapshot("07-journey-taken")
 
@@ -217,6 +221,51 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 10), "no commute card on Today")
         sleep(6)
         snapshot("43-commute-today")
+    }
+
+    func test6LiveTrips() {
+        // What the widgets and the Live Activity look like.
+        app.tabBars.buttons["Settings"].tap()
+        let glance = app.buttons["glanceLink"]
+        for _ in 0..<3 where !glance.exists { app.swipeUp() }
+        XCTAssertTrue(glance.waitForExistence(timeout: 5))
+        snapshot("50-settings-live-trips")
+        glance.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["liveActivityPreview"].waitForExistence(timeout: 5))
+        sleep(1)
+        snapshot("50b-widgets-preview")
+        app.swipeUp()
+        sleep(1)
+        snapshot("50c-widgets-preview-more")
+
+        // Route options, then results with fares and disruptions.
+        app.tabBars.buttons["Routes"].tap()
+        let options = app.buttons["routeOptionsButton"]
+        XCTAssertTrue(options.waitForExistence(timeout: 5))
+        options.tap()
+        XCTAssertTrue(app.navigationBars["Route options"].waitForExistence(timeout: 5))
+        sleep(1)
+        snapshot("51-route-options")
+        app.swipeUp()
+        sleep(1)
+        snapshot("51b-route-options-more")
+        app.buttons["routeOptionsDone"].tap()
+
+        choosePlace(field: "fromField", query: "Hermannplatz")
+        choosePlace(field: "toField", query: "Hauptbahnhof")
+        app.buttons["searchButton"].tap()
+        let journey = app.buttons["journeyRow"].firstMatch
+        XCTAssertTrue(journey.waitForExistence(timeout: 30), "no journeys found")
+        sleep(1)
+        snapshot("52-results-fares")
+        journey.tap()
+        sleep(4)
+        snapshot("53-journey-fare")
+
+        // The trip ticked in test1 is followed on Today while it lasts.
+        app.tabBars.buttons["Today"].tap()
+        sleep(4)
+        snapshot("54-today-live")
     }
 
     // MARK: Helpers
