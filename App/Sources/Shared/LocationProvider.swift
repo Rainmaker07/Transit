@@ -16,6 +16,7 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
     }
 
+    var isAuthorized: Bool { authorization == .authorizedWhenInUse || authorization == .authorizedAlways }
     var isDenied: Bool { authorization == .denied || authorization == .restricted }
 
     func request() {

@@ -22,6 +22,8 @@ struct NetworkMapView: View {
     @State private var selectedRoute: Leg?
     @State private var selectedStop: Place?
     @State private var status: String?
+    /// Whether the map was centred on the user since the tab was last opened.
+    @State private var centredOnUser = false
 
     /// Below this span, stops and vehicles are shown; above it, the map is too crowded.
     private let detailSpan = 0.08
@@ -80,12 +82,31 @@ struct NetworkMapView: View {
             .navigationTitle("Explore")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item: $selectedStop) { StationDeparturesView(stop: $0) }
-            .onAppear { location.request() }
             .task(id: location.coordinate) {
                 guard let coordinate = location.coordinate else { return }
                 nearestStop = try? await client.nearbyStops(near: coordinate, results: 1, maxDistance: 1000).first
             }
+            .onChange(of: location.coordinate) { _, _ in
+                // The first fix after opening the tab; later ones leave the map where the user moved it.
+                if !centredOnUser { centreOnUser() }
+            }
         }
+        // On the stack, not the map, so coming back from a station doesn't move the map.
+        .onAppear {
+            // Centre on the last known position now, and once more when the fresh fix comes in.
+            centreOnUser()
+            centredOnUser = false
+            location.request()
+        }
+    }
+
+    /// Opens the map on the user's position when location access is on.
+    private func centreOnUser() {
+        guard location.isAuthorized, let coordinate = location.coordinate else { return }
+        let centred = MKCoordinateRegion(center: coordinate.cl, span: MKCoordinateSpan(latitudeDelta: 0.015, longitudeDelta: 0.015))
+        position = .region(centred)
+        region = centred
+        centredOnUser = true
     }
 
     // MARK: Pieces
