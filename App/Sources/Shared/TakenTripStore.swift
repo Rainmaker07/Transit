@@ -47,6 +47,14 @@ final class TakenTripStore {
         persist()
     }
 
+    /// Saves a trip the user changed by hand.
+    func save(_ trip: TakenTrip) {
+        guard let index = trips.firstIndex(where: { $0.id == trip.id }) else { return }
+        trips[index] = trip
+        trips.sort { $0.departure > $1.departure }
+        persist()
+    }
+
     func trip(id: UUID) -> TakenTrip? {
         trips.first { $0.id == id }
     }

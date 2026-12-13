@@ -11,6 +11,10 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
     public var origin: String
     public var destination: String
     public var legs: [TakenLeg]
+    /// The user's own note on the trip.
+    public var note: String?
+    /// Set once the user has changed the trip by hand.
+    public var edited: Bool?
 
     public init(journey: Journey, advice: [Int: LegBoardingAdvice] = [:], recordedAt: Date = .now) {
         id = UUID()
@@ -24,6 +28,19 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
     }
 
     public var rides: [TakenLeg] { legs.filter(\.isTransit) }
+
+    /// After the legs were changed by hand: the start, end and times follow the first and last leg.
+    public mutating func refreshSummary() {
+        if let first = legs.first {
+            origin = first.origin
+            if let start = first.departure { departure = start }
+        }
+        if let last = legs.last {
+            destination = last.destination
+            arrival = last.arrival ?? arrival
+        }
+        edited = true
+    }
 
     public var duration: TimeInterval? { arrival.map { $0.timeIntervalSince(departure) } }
 
@@ -75,6 +92,18 @@ public struct TakenLeg: Codable, Hashable, Sendable {
     public var cancelled: Bool?
     /// The length of the ride in metres, along its route where known. Missing before 0.7.
     public var rideDistance: Int?
+
+    /// A leg entered by hand.
+    public init(lineName: String?, product: Product?, origin: String, destination: String,
+                departure: Date?, arrival: Date?, walking: Bool = false) {
+        self.lineName = lineName
+        self.product = product
+        self.origin = origin
+        self.destination = destination
+        self.departure = departure
+        self.arrival = arrival
+        self.walking = walking
+    }
 
     public init(leg: Leg, advice: LegBoardingAdvice? = nil) {
         lineName = leg.line?.name

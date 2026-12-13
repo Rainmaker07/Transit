@@ -7,6 +7,7 @@ struct TakenTripDetailView: View {
     let tripId: UUID
     @Environment(TakenTripStore.self) private var store
     @State private var changing: LegRef?
+    @State private var editing = false
 
     struct LegRef: Identifiable {
         var index: Int
@@ -28,6 +29,10 @@ struct TakenTripDetailView: View {
                     }
                 }
 
+                if let note = trip.note {
+                    Section("Note") { Text(note).fixedSize(horizontal: false, vertical: true) }
+                }
+
                 Section("Route") {
                     ForEach(Array(trip.legs.enumerated()), id: \.offset) { index, leg in
                         if leg.isTransit {
@@ -42,6 +47,11 @@ struct TakenTripDetailView: View {
             }
             .navigationTitle("Trip")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                Button("Edit") { editing = true }
+                    .accessibilityIdentifier("editTripButton")
+            }
+            .sheet(isPresented: $editing) { TripEditorView(tripId: tripId) }
             .sheet(item: $changing) { ref in
                 if trip.legs.indices.contains(ref.index) {
                     ExitPicker(trip: trip, legIndex: ref.index)
