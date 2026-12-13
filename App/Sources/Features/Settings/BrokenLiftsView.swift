@@ -98,13 +98,14 @@ struct BrokenLiftsView: View {
             Text("accessibility.cloud listed no lifts or escalators for Berlin.")
                 .fixedSize(horizontal: false, vertical: true)
         } else {
+            let network = lifts.network
             let out = matching.filter(\.isOutOfOrder).count
             let unknown = matching.filter { $0.state == .unknown }.count
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(out) of \(matching.count) out of order").font(.headline)
-                let lifts = self.lifts.network.filter { $0.kind == .elevator }.count
-                let escalators = self.lifts.network.filter { $0.kind == .escalator }.count
-                Text("accessibility.cloud lists \(lifts) lifts and \(escalators) escalators for Berlin.")
+                let liftCount = network.filter { $0.kind == .elevator }.count
+                let escalatorCount = network.filter { $0.kind == .escalator }.count
+                Text("accessibility.cloud lists \(liftCount) lifts and \(escalatorCount) escalators for Berlin.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("brokenCounts")
