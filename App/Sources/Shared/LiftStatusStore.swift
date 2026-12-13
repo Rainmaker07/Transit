@@ -15,6 +15,11 @@ final class LiftStatusStore {
     private var cache: [String: (facilities: [Facility], loaded: Date)] = [:]
     private var loading: Set<String> = []
     private(set) var lastError: String?
+    /// All lifts and escalators in Berlin from accessibility.cloud, for the overview screen.
+    private(set) var network: [Facility] = []
+    private(set) var networkLoaded: Date?
+    private(set) var networkLoading = false
+    private(set) var networkError: String?
 
     private static let service = "de.rainmaker07.transit.db-api"
 
@@ -81,6 +86,22 @@ final class LiftStatusStore {
             return found.isEmpty ? "The keys work, but Deutsche Bahn listed no lifts at Hauptbahnhof." : nil
         } catch {
             return error.localizedDescription
+        }
+    }
+
+    // MARK: Whole network
+
+    func loadNetwork(force: Bool = false) async {
+        guard let cloudToken, !networkLoading else { return }
+        if !force, let loaded = networkLoaded, Date.now.timeIntervalSince(loaded) < 5 * 60 { return }
+        networkLoading = true
+        defer { networkLoading = false }
+        do {
+            network = try await AccessibilityCloudClient(token: cloudToken).berlin()
+            networkLoaded = .now
+            networkError = nil
+        } catch {
+            networkError = error.localizedDescription
         }
     }
 

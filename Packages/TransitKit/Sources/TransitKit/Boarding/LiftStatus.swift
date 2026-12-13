@@ -15,12 +15,15 @@ public struct Facility: Decodable, Hashable, Sendable {
     public var stateExplanation: String?
     public var stationNumber: Int?
     public var source: Source = .deutscheBahn
+    /// The station or place the lift belongs to, when the source says.
+    public var stationName: String?
 
     public enum Source: String, Sendable { case deutscheBahn, accessibilityCloud }
 
     public init(equipmentNumber: Int? = nil, kind: ExitKind, description: String? = nil, coordinate: Coordinate? = nil,
-                state: State, stateExplanation: String? = nil, stationNumber: Int? = nil, source: Source = .deutscheBahn) {
+                state: State, stateExplanation: String? = nil, stationNumber: Int? = nil, source: Source = .deutscheBahn, stationName: String? = nil) {
         self.source = source
+        self.stationName = stationName
         self.equipmentNumber = equipmentNumber
         self.kind = kind
         self.description = description

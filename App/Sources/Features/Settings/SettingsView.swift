@@ -101,6 +101,12 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("liftStatusLink")
+                    NavigationLink {
+                        BrokenLiftsView()
+                    } label: {
+                        Label("Broken lifts and escalators", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
+                    }
+                    .accessibilityIdentifier("brokenLiftsLink")
                     LabeledContent("Platforms", value: "\(exits.bundled.count)")
                     if let date = exits.generatedAt {
                         LabeledContent("Updated", value: date.formatted(date: .abbreviated, time: .omitted))

@@ -27,14 +27,15 @@ public struct AccessibilityCloudClient: Sendable {
     public var isComplete: Bool { !token.isEmpty }
 
     /// Lifts and escalators within `radius` metres (at most 10 000) of `center`.
-    public func facilities(near center: Coordinate, radius: Double = 250) async throws -> [Facility] {
+    public func facilities(near center: Coordinate, radius: Double = 250, limit: Int = 200) async throws -> [Facility] {
         var components = URLComponents(url: Self.baseURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [
             .init(name: "appToken", value: token),
             .init(name: "latitude", value: String(center.latitude)),
             .init(name: "longitude", value: String(center.longitude)),
             .init(name: "accuracy", value: String(min(radius, 10_000))),
-            .init(name: "limit", value: "200"),
+            .init(name: "limit", value: String(limit)),
+            .init(name: "includeRelated", value: "placeInfo"),
         ]
         var request = URLRequest(url: components.url!)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -48,9 +49,31 @@ public struct AccessibilityCloudClient: Sendable {
         return Self.parse(data)
     }
 
+    /// Centres of circles (10 km each) that together cover Berlin.
+    public static let berlinCentres: [Coordinate] = [
+        Coordinate(latitude: 52.520, longitude: 13.405),
+        Coordinate(latitude: 52.600, longitude: 13.300),
+        Coordinate(latitude: 52.600, longitude: 13.520),
+        Coordinate(latitude: 52.440, longitude: 13.300),
+        Coordinate(latitude: 52.440, longitude: 13.520),
+        Coordinate(latitude: 52.520, longitude: 13.170),
+        Coordinate(latitude: 52.520, longitude: 13.640),
+    ]
+
+    /// Every lift and escalator the service lists for Berlin, working or not, each once.
+    public func berlin() async throws -> [Facility] {
+        var all: [Facility] = []
+        for centre in Self.berlinCentres {
+            let found = try await facilities(near: centre, radius: 10_000, limit: 1000)
+            all = Self.merge(all, found, radius: 5)
+        }
+        return all
+    }
+
     /// Reads the GeoJSON answer. Entries that aren't lifts or escalators are skipped.
     public static func parse(_ data: Data) -> [Facility] {
         guard let root = try? JSONDecoder().decode(Collection.self, from: data) else { return [] }
+        let names = root.related?.placeInfos?.compactMapValues { $0.properties?.name } ?? [:]
         return root.features.compactMap { feature in
             let p = feature.properties
             let kind: ExitKind
@@ -63,7 +86,8 @@ public struct AccessibilityCloudClient: Sendable {
             var coordinate: Coordinate?
             if let c = feature.geometry?.coordinates, c.count >= 2 { coordinate = Coordinate(latitude: c[1], longitude: c[0]) }
             return Facility(equipmentNumber: p.originalId.flatMap { Int($0) }, kind: kind, description: p.description,
-                            coordinate: coordinate, state: state, source: .accessibilityCloud)
+                            coordinate: coordinate, state: state, source: .accessibilityCloud,
+                            stationName: p.placeInfoId.flatMap { names[$0] })
         }
     }
 
@@ -74,16 +98,32 @@ public struct AccessibilityCloudClient: Sendable {
         for item in extra {
             let duplicate = primary.contains { other in
                 other.kind == item.kind
-                    && (other.equipmentNumber != nil && other.equipmentNumber == item.equipmentNumber
-                        || (other.coordinate != nil && item.coordinate != nil
-                            && LiftStatus.distance(other.coordinate!, item.coordinate!) <= radius))
+                    && ((other.coordinate != nil && item.coordinate != nil
+                         && LiftStatus.distance(other.coordinate!, item.coordinate!) <= radius)
+                        || ((other.coordinate == nil || item.coordinate == nil)
+                            && other.equipmentNumber != nil && other.equipmentNumber == item.equipmentNumber))
             }
             if !duplicate { result.append(item) }
         }
         return result
     }
 
-    private struct Collection: Decodable { var features: [Feature] }
+    private struct Collection: Decodable {
+        var features: [Feature]
+        var related: Related?
+    }
+    private struct Related: Decodable { var placeInfos: [String: PlaceInfo]? }
+    private struct PlaceInfo: Decodable {
+        var properties: PlaceProperties?
+    }
+    private struct PlaceProperties: Decodable {
+        var name: String?
+        private enum Keys: String, CodingKey { case name }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Keys.self)
+            name = try? c.decodeIfPresent(String.self, forKey: .name)
+        }
+    }
     private struct Feature: Decodable {
         var geometry: Geometry?
         var properties: Properties
@@ -92,14 +132,16 @@ public struct AccessibilityCloudClient: Sendable {
     private struct Properties: Decodable {
         var category: String?
         var originalId: String?
+        var placeInfoId: String?
         var isWorking: Bool?
         var description: String?
 
-        private enum Keys: String, CodingKey { case category, originalId, isWorking, description }
+        private enum Keys: String, CodingKey { case category, originalId, placeInfoId, isWorking, description }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: Keys.self)
             category = try? c.decodeIfPresent(String.self, forKey: .category)
             originalId = try? c.decodeIfPresent(String.self, forKey: .originalId)
+            placeInfoId = try? c.decodeIfPresent(String.self, forKey: .placeInfoId)
             isWorking = try? c.decodeIfPresent(Bool.self, forKey: .isWorking)
             description = try? c.decodeIfPresent(String.self, forKey: .description)
         }

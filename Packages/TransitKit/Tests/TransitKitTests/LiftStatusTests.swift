@@ -106,3 +106,27 @@ final class AccessibilityCloudTests: XCTestCase {
         XCTAssertFalse(AccessibilityCloudClient(token: "  ").isComplete)
     }
 }
+
+final class BerlinLiftsTests: XCTestCase {
+    func testStationNameFromRelatedPlace() {
+        let json = """
+        {"type":"FeatureCollection","features":[
+          {"geometry":{"coordinates":[13.4118,52.5216]},
+           "properties":{"category":"elevator","isWorking":false,"placeInfoId":"p1"}},
+          {"geometry":{"coordinates":[13.42,52.53]},
+           "properties":{"category":"escalator","isWorking":true,"placeInfoId":"missing"}}],
+         "related":{"placeInfos":{"p1":{"properties":{"name":"U Alexanderplatz"}}}}}
+        """
+        let list = AccessibilityCloudClient.parse(Data(json.utf8))
+        XCTAssertEqual(list.count, 2)
+        XCTAssertEqual(list[0].stationName, "U Alexanderplatz")
+        XCTAssertNil(list[1].stationName)
+    }
+
+    func testCirclesCoverBerlinAndOverlapDedupes() {
+        XCTAssertGreaterThanOrEqual(AccessibilityCloudClient.berlinCentres.count, 5)
+        let lift = Facility(kind: .elevator, coordinate: Coordinate(latitude: 52.55, longitude: 13.4), state: .inactive)
+        let again = Facility(kind: .elevator, coordinate: Coordinate(latitude: 52.55001, longitude: 13.4), state: .inactive)
+        XCTAssertEqual(AccessibilityCloudClient.merge([lift], [again], radius: 5).count, 1)
+    }
+}
