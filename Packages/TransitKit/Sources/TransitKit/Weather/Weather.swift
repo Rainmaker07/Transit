@@ -28,9 +28,10 @@ public enum LocationPrecision: String, CaseIterable, Identifiable, Codable, Send
     public func apply(to c: Coordinate) -> Coordinate {
         guard let metres = cell else { return c }
         let dLat = metres / 111_320
-        let dLon = metres / (111_320 * max(cos(c.latitude * .pi / 180), 0.01))
-        return Coordinate(latitude: (c.latitude / dLat).rounded(.down) * dLat + dLat / 2,
-                          longitude: (c.longitude / dLon).rounded(.down) * dLon + dLon / 2)
+        let lat = (c.latitude / dLat).rounded(.down) * dLat + dLat / 2
+        // The width of a cell follows the cell's own latitude, so everyone in it gets the same point.
+        let dLon = metres / (111_320 * max(cos(lat * .pi / 180), 0.01))
+        return Coordinate(latitude: lat, longitude: (c.longitude / dLon).rounded(.down) * dLon + dLon / 2)
     }
 }
 
