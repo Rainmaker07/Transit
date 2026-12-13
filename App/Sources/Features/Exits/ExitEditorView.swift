@@ -1,3 +1,4 @@
+import MapKit
 import SwiftUI
 import TransitKit
 
@@ -30,6 +31,7 @@ struct ExitEditorView: View {
 
     @Environment(ExitStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(LocationProvider.self) private var location
 
     @State private var stationId = ""
     @State private var stationName = ""
@@ -40,6 +42,8 @@ struct ExitEditorView: View {
     @State private var notes = ""
     @State private var picking: PickTarget?
     @State private var didLoad = false
+    /// The exit whose location is being set on the map.
+    @State private var placingId: String?
 
     init(prefill: Prefill?, editing: PlatformExitInfo? = nil) {
         self.prefill = prefill
@@ -84,6 +88,22 @@ struct ExitEditorView: View {
                             Slider(value: $exit.position, in: 0...1)
                             Text("\(Int(exit.position * 100))%").monospacedDigit().frame(width: 44)
                         }
+                        HStack {
+                            Label(exit.coordinate == nil ? "No location yet" : "Location set",
+                                  systemImage: exit.coordinate == nil ? "mappin.slash" : "mappin.circle.fill")
+                                .font(.subheadline)
+                                .foregroundStyle(exit.coordinate == nil ? Color.secondary : Color.green)
+                            Spacer()
+                            Button("Here") {
+                                location.request()
+                                if let here = location.coordinate { exit.coordinate = here }
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityIdentifier("exitHere")
+                            Button("On map") { placingId = exit.id }
+                                .buttonStyle(.borderless)
+                                .accessibilityIdentifier("exitOnMap")
+                        }
                         TextField("Leads to (streets, comma separated)", text: listBinding($exit.leadsTo))
                         TextField("Transfers (lines, comma separated)", text: listBinding($exit.transfers))
                             .textInputAutocapitalization(.characters)
@@ -122,6 +142,15 @@ struct ExitEditorView: View {
                     towardsId = StopID.normalize(place.id)
                     towardsName = place.name
                 }
+            }
+        }
+        .sheet(isPresented: Binding(get: { placingId != nil }, set: { if !$0 { placingId = nil } })) {
+            if let id = placingId, let index = exits.firstIndex(where: { $0.id == id }) {
+                ExitLocationPicker(
+                    centre: exits[index].coordinate ?? editing?.center ?? prefill?.station.coordinate
+                        ?? exits.compactMap(\.coordinate).first ?? Coordinate(latitude: 52.52, longitude: 13.405),
+                    current: exits[index].coordinate
+                ) { exits[index].coordinate = $0 }
             }
         }
         .onAppear(perform: load)
@@ -176,5 +205,56 @@ struct ExitEditorView: View {
         )
         store.save(info)
         dismiss()
+    }
+}
+
+
+/// Tap the map where the exit comes out. With the nearby bus stops and tram stops in mind, this is
+/// what lets the app pick the right exit for a change.
+struct ExitLocationPicker: View {
+    let centre: Coordinate
+    let current: Coordinate?
+    let onPick: (Coordinate) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var chosen: Coordinate?
+
+    var body: some View {
+        NavigationStack {
+            MapReader { proxy in
+                Map(initialPosition: .camera(MapCamera(
+                    centerCoordinate: CLLocationCoordinate2D(latitude: centre.latitude, longitude: centre.longitude),
+                    distance: 400))) {
+                    if let point = chosen ?? current {
+                        Marker("Exit", systemImage: "figure.walk.departure",
+                               coordinate: CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude))
+                            .tint(.blue)
+                    }
+                }
+                .onTapGesture { position in
+                    if let coordinate = proxy.convert(position, from: .local) {
+                        chosen = Coordinate(latitude: coordinate.latitude, longitude: coordinate.longitude)
+                    }
+                }
+            }
+            .navigationTitle("Where is the exit?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Use") {
+                        if let chosen { onPick(chosen) }
+                        dismiss()
+                    }
+                    .disabled(chosen == nil)
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Text("Tap the map where the exit leads out to the street.")
+                    .font(.footnote)
+                    .padding(8)
+                    .background(.thinMaterial, in: Capsule())
+                    .padding(.bottom, 8)
+            }
+        }
     }
 }
