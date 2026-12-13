@@ -331,3 +331,28 @@ final class RoadSideTests: XCTestCase {
         XCTAssertNil(RoadSide.describe(stop: stop, next: next, approach: Coordinate(latitude: 52.500001, longitude: 13.4)))
     }
 }
+
+final class BusTransferExitTests: XCTestCase {
+    func testChoosesTheExitNearestTheBusStop() throws {
+        let station = Place(kind: .stop, id: "900001", name: "S Test")
+        let before = Place(kind: .stop, id: "900000", name: "S Davor")
+        let platform = PlatformExitInfo(
+            id: "t-s2", stationId: "900001", stationName: "S Test", lines: ["S2"],
+            towardsStopId: "900002", towardsStopName: "S Danach",
+            exits: [
+                PlatformExit(id: "north", name: "North", position: 0.1, kind: .stairs,
+                             coordinate: Coordinate(latitude: 52.4900, longitude: 13.3700)),
+                PlatformExit(id: "south", name: "South", position: 0.9, kind: .stairs,
+                             coordinate: Coordinate(latitude: 52.4880, longitude: 13.3700)),
+            ])
+        let busStop = Place(kind: .stop, id: "bus", name: "S Test (Bus)",
+                            coordinate: Coordinate(latitude: 52.48795, longitude: 13.3701))
+        let ride = Leg(origin: before, destination: station, line: Line(name: "S2", product: .suburban),
+                       stopovers: [Stopover(stop: before), Stopover(stop: station)])
+        let walk = Leg(origin: station, destination: busStop, walking: true)
+        let bus = Leg(origin: busStop, destination: before, line: Line(name: "M19", product: .bus))
+        let advice = try XCTUnwrap(BoardingAdvisor.advice(forLegAt: 0, of: [ride, walk, bus], database: ExitDatabase(platforms: [platform])))
+        XCTAssertEqual(advice.recommended?.exit.id, "south")
+        XCTAssertEqual(advice.reason, .transfer(line: "M19"))
+    }
+}
