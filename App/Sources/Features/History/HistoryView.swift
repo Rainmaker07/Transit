@@ -78,7 +78,7 @@ struct HistoryView: View {
             .accessibilityIdentifier("historyStats")
 
             Section {
-                ProgressSection(progress: TravelProgress(trips: store.trips, map: OfflineNetwork.shared?.map)) { target in
+                ProgressSection(progress: TravelProgress.current(trips: store.trips)) { target in
                     path.append(target)
                 }
                 .listRowBackground(Color.clear)

@@ -41,6 +41,11 @@ struct CreditsView: View {
                     links: [("accessibility.cloud", "https://www.accessibility.cloud")]
                 )
                 credit(
+                    title: "Wikipedia",
+                    detail: "The list of Berlin bus lines, from the article \"Busverkehr in Berlin\" (as of 13 December 2026), under CC BY-SA 4.0. Used for the lines you have ridden in your trips.",
+                    links: [("de.wikipedia.org", "https://de.wikipedia.org/wiki/Busverkehr_in_Berlin")]
+                )
+                credit(
                     title: "Open-Meteo",
                     detail: "Rain forecasts for walking hints, from open weather data including the German Weather Service (DWD). Free for non-commercial use, under CC BY 4.0.",
                     links: [("open-meteo.com", "https://open-meteo.com")]

@@ -56,15 +56,15 @@ public struct TravelProgress: Sendable {
 
     public static let products: [Product] = [.suburban, .subway, .tram, .bus, .ferry]
 
-    public init(trips: [TakenTrip], map: NetworkMap?) {
-        modes = Self.products.map { Self.mode($0, trips: trips, map: map) }
-        all = Self.mode(nil, trips: trips, map: map)
+    public init(trips: [TakenTrip], map: NetworkMap?, busLines: [String] = []) {
+        modes = Self.products.map { Self.mode($0, trips: trips, map: map, busLines: busLines) }
+        all = Self.mode(nil, trips: trips, map: map, busLines: busLines)
     }
 
-    static func mode(_ product: Product?, trips: [TakenTrip], map: NetworkMap?) -> Mode {
+    static func mode(_ product: Product?, trips: [TakenTrip], map: NetworkMap?, busLines: [String]) -> Mode {
         let mapLines = (map?.lines ?? []).filter { line in product.map { $0 == line.product } ?? true }
         let catalogueLines = Set(mapLines.map(\.name))
-        let hasLines = product.map { [.suburban, .subway, .tram].contains($0) } ?? false
+        let hasLines = product.map { [.suburban, .subway, .tram].contains($0) || ($0 == .bus && !busLines.isEmpty) } ?? false
         let hasStations = product.map { [.suburban, .subway, .tram].contains($0) } ?? (map != nil)
 
         // Lines.
@@ -72,7 +72,7 @@ public struct TravelProgress: Sendable {
         for ride in trips.flatMap(\.rides) where product == nil || ride.product == product {
             if let name = ride.lineName { rides[name.replacingOccurrences(of: " ", with: ""), default: 0] += 1 }
         }
-        var lineNames = hasLines ? catalogueLines : []
+        var lineNames = hasLines ? catalogueLines.union(product == .bus ? busLines : []) : []
         for name in rides.keys { lineNames.insert(name) }
         let lines = lineNames
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
@@ -123,5 +123,16 @@ public struct TravelProgress: Sendable {
         }
         return Mode(product: product, lines: lines, stations: stations,
                     hasLineCatalogue: hasLines, hasStationCatalogue: hasStations)
+    }
+}
+
+/// Every bus line of Berlin, from the list bundled with the app.
+public struct BusLineList: Decodable, Sendable {
+    public var asOf: String?
+    public var source: String?
+    public var lines: [String]
+
+    public static func load(from data: Data) -> BusLineList? {
+        try? JSONDecoder().decode(BusLineList.self, from: data)
     }
 }

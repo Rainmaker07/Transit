@@ -155,4 +155,18 @@ final class TravelProgressTests: XCTestCase {
         // Marienfelde is one station although the bus ends and the train starts there.
         XCTAssertEqual(progress.all.stoppedCount, 3)
     }
+
+    func testBusLineListGivesTotal() {
+        let bus = TakenLeg(lineName: "283", product: .bus, origin: "A", destination: "B", departure: nil, arrival: nil)
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [bus]
+        let progress = TravelProgress(trips: [trip], map: nil, busLines: ["100", "283", "M19"])
+        let buses = progress.modes[3]
+        XCTAssertTrue(buses.hasLineCatalogue)
+        XCTAssertEqual(buses.lines.count, 3)
+        XCTAssertEqual(buses.linesRidden, 1)
+        XCTAssertFalse(TravelProgress(trips: [trip], map: nil).modes[3].hasLineCatalogue)
+        let data = Data(#"{"asOf":"x","lines":["100","N1"]}"#.utf8)
+        XCTAssertEqual(BusLineList.load(from: data)?.lines, ["100", "N1"])
+    }
 }
