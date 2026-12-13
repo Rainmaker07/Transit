@@ -101,7 +101,7 @@ final class ScreenshotTests: XCTestCase {
         snapshot("08b-history-more")
 
         let trip = app.buttons["takenTripRow"].firstMatch
-        if !trip.exists { app.swipeUp() }
+        for _ in 0..<8 where !trip.exists || !trip.isHittable { app.swipeUp() }
         XCTAssertTrue(trip.waitForExistence(timeout: 5), "taken trip not listed")
         trip.tap()
         sleep(1)
