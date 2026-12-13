@@ -33,6 +33,10 @@ struct TripPlannerView: View {
     }
 
     @State private var journeys: [Journey] = []
+    /// Minutes of walking in rain per journey, when "Walk less in rain" is on and rain is forecast.
+    @State private var rainMinutes: [String: Double] = [:]
+    @Environment(TakenTripStore.self) private var takenTrips
+    @Environment(WeatherStore.self) private var weather
     @State private var earlierRef: String?
     @State private var laterRef: String?
     @State private var isLoading = false
@@ -205,10 +209,13 @@ struct TripPlannerView: View {
                         .glassPanel(cornerRadius: 18, tint: Color.indigo.opacity(0.15))
                         .accessibilityIdentifier("lastTrainBanner")
                 }
-                ForEach(journeys) { journey in
+                let learned = learnedPreferences()
+                ForEach(ordered(learned: learned)) { journey in
                     NavigationLink(value: journey) {
                         JourneyRow(journey: journey, boardingHint: boardingHint(for: journey),
-                                   tag: lastTrain?.last == journey ? "Last train" : (LastTrain.needsNightLine(journey) ? "Night line" : nil))
+                                   tag: lastTrain?.last == journey ? "Last train" : (LastTrain.needsNightLine(journey) ? "Night line" : nil),
+                                   habitTag: learned[journey.id]?.tag,
+                                   rainTag: rainTag(for: journey))
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .glassPanel(cornerRadius: 22)
@@ -264,19 +271,50 @@ struct TripPlannerView: View {
 
     private var excluded: Set<Product> { vbbOnly ? [.express] : [] }
 
+    private func learnedPreferences() -> [String: LearnedPreference] {
+        guard preferences.wrappedValue.putsLearnedFirst, !takenTrips.trips.isEmpty else { return [:] }
+        var result: [String: LearnedPreference] = [:]
+        for journey in journeys {
+            if let preference = LearnedRoutes.preference(for: journey, in: takenTrips.trips) { result[journey.id] = preference }
+        }
+        return result
+    }
+
+    private func ordered(learned: [String: LearnedPreference]) -> [Journey] {
+        JourneyRanking.order(journeys, rainMinutes: preferences.wrappedValue.avoidsRain ? rainMinutes : nil,
+                             learned: learned, learnedFirst: preferences.wrappedValue.putsLearnedFirst)
+    }
+
+    private func rainTag(for journey: Journey) -> String? {
+        guard preferences.wrappedValue.avoidsRain, !rainMinutes.isEmpty, rainMinutes.values.contains(where: { $0 >= 1 }),
+              let minutes = rainMinutes[journey.id] else { return nil }
+        let rounded = Int(minutes.rounded())
+        return rounded < 1 ? "Dry walk" : "\(rounded) min walking in rain"
+    }
+
+    /// Looks up the rain where the trip starts and measures each connection's walking in it.
+    private func updateRain() async {
+        rainMinutes = [:]
+        guard preferences.wrappedValue.avoidsRain, let place = from?.coordinate,
+              let forecast = await weather.forecast(near: place) else { return }
+        rainMinutes = Dictionary(uniqueKeysWithValues: journeys.map { ($0.id, JourneyRanking.rainMinutes($0, forecast: forecast)) })
+    }
+
     private func search() async {
         guard let from, let to else { return }
         isLoading = true
         defer { isLoading = false }
         history.record(from: from, to: to)
         do {
-            let response = try await client.journeys(from: from, to: to, time: timeReference, excluding: excluded,
+            let response = try await client.journeys(from: from, to: to, time: timeReference,
+                                                     results: preferences.wrappedValue.avoidsRain ? 8 : 5, excluding: excluded,
                                                      walkingSpeed: walking.speed, preferences: preferences.wrappedValue,
                                                      remarks: true, tickets: true, maxWalkToStop: walking.maxWalkToStop)
             journeys = response.journeys
             earlierRef = response.earlierRef
             laterRef = response.laterRef
             error = response.journeys.isEmpty ? "No connections found." : nil
+            await updateRain()
         } catch {
             self.error = error.localizedDescription
         }
@@ -306,6 +344,7 @@ struct TripPlannerView: View {
                 journeys.append(contentsOf: fresh)
                 laterRef = response.laterRef
             }
+            await updateRain()
         } catch {
             self.error = error.localizedDescription
         }
@@ -317,6 +356,10 @@ struct JourneyRow: View {
     var boardingHint: String?
     /// "Last train", "Night line".
     var tag: String?
+    /// "You usually take this".
+    var habitTag: String?
+    /// "6 min walking in rain", "Dry walk".
+    var rainTag: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -356,13 +399,29 @@ struct JourneyRow: View {
                         .layoutPriority(1)
                 }
             }
-            HStack {
+            FlowLayout(spacing: 6) {
                 if let tag {
                     Text(tag)
                         .font(.caption2.weight(.heavy))
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .foregroundStyle(.white)
                         .background(Color.indigo, in: Capsule())
+                }
+                if let habitTag {
+                    Text(habitTag)
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .foregroundStyle(.white)
+                        .background(Color.green, in: Capsule())
+                        .accessibilityIdentifier("habitTag")
+                }
+                if let rainTag {
+                    Label(rainTag, systemImage: "cloud.rain.fill")
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .foregroundStyle(.white)
+                        .background(Color.blue, in: Capsule())
+                        .accessibilityIdentifier("rainTag")
                 }
                 Text(journey.transfers == 0 ? "Direct" : "\(journey.transfers) change\(journey.transfers == 1 ? "" : "s")")
                 if journey.legs.contains(where: \.cancelled) {

@@ -45,6 +45,13 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
     public var bike: Bool
     /// Lines to prefer, e.g. ["U8", "M41"]. Connections using them rank first.
     public var preferredLines: [String]
+    /// When rain is forecast, connections with less walking in it come first. nil is off.
+    public var rainAware: Bool?
+    /// Connections like ones taken before come first. nil is on.
+    public var learnedFirst: Bool?
+
+    public var avoidsRain: Bool { rainAware == true }
+    public var putsLearnedFirst: Bool { learnedFirst ?? true }
 
     public init(
         via: Place? = nil,
@@ -53,7 +60,9 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         transferBuffer: Int = 0,
         stepFree: Bool = false,
         bike: Bool = false,
-        preferredLines: [String] = []
+        preferredLines: [String] = [],
+        rainAware: Bool? = nil,
+        learnedFirst: Bool? = nil
     ) {
         self.via = via
         self.avoid = avoid
@@ -62,6 +71,8 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         self.stepFree = stepFree
         self.bike = bike
         self.preferredLines = preferredLines
+        self.rainAware = rainAware
+        self.learnedFirst = learnedFirst
     }
 
     /// Query parameters for /journeys, apart from the modes to avoid (the client merges those

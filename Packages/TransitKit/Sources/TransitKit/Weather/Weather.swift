@@ -87,6 +87,15 @@ public struct Forecast: Sendable, Equatable {
         return (total, peak)
     }
 
+    /// Minutes between two times in which it rains.
+    public func wetMinutes(from: Date, to: Date) -> Double {
+        steps.reduce(0) { total, step in
+            guard step.mm >= Self.wet else { return total }
+            let overlap = min(step.end, to).timeIntervalSince(max(step.start, from))
+            return total + max(0, overlap) / 60
+        }
+    }
+
     /// Whether it rains at `time`.
     public func isWet(at time: Date) -> Bool {
         steps.first { $0.start <= time && time < $0.end }.map { $0.mm >= Self.wet } ?? false

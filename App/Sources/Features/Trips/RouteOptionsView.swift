@@ -16,7 +16,7 @@ enum RouteOptions {
     /// How many options differ from the defaults, for the badge on the button.
     static func activeCount(_ preferences: ConnectionPreferences) -> Int {
         [preferences.via != nil, !preferences.avoid.isEmpty, preferences.maxTransfers != nil,
-         preferences.transferBuffer > 0, preferences.stepFree, preferences.bike].filter { $0 }.count
+         preferences.transferBuffer > 0, preferences.stepFree, preferences.bike, preferences.avoidsRain].filter { $0 }.count
     }
 }
 
@@ -55,6 +55,21 @@ struct RouteOptionsView: View {
                     Text("Getting about")
                 } footer: {
                     Text("Step-free connections use lifts and ramps only, where the timetable knows them.")
+                }
+
+                Section {
+                    Toggle(isOn: Binding(get: { preferences.avoidsRain }, set: { preferences.rainAware = $0 ? true : nil })) {
+                        Label("Walk less in rain", systemImage: "cloud.rain")
+                    }
+                    .accessibilityIdentifier("rainAwareToggle")
+                    Toggle(isOn: Binding(get: { preferences.putsLearnedFirst }, set: { preferences.learnedFirst = $0 ? nil : false })) {
+                        Label("Put what I usually take first", systemImage: "sparkles")
+                    }
+                    .accessibilityIdentifier("learnedFirstToggle")
+                } header: {
+                    Text("Weather and habits")
+                } footer: {
+                    Text("When rain is forecast where you start, connections with less walking in it come first, and each shows how long you would walk in rain. Connections like ones you took before between the same two stations show a note and come next. Slow detours never jump ahead. Flink asks for up to 8 connections so there is a choice. Turn the second switch off to keep the list in time order.")
                 }
 
                 Section("Via") {
