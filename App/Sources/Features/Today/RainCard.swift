@@ -39,7 +39,8 @@ struct RainCard: View {
         let now = Date.now
         if forecast.isWet(at: now) {
             let peak = forecast.rain(from: now, to: now.addingTimeInterval(900)).peak
-            let kind = WalkRain.intensity(rate: peak).capitalized
+            let raw = WalkRain.intensity(rate: peak)
+            let kind = raw.prefix(1).uppercased() + raw.dropFirst()
             if let stops = forecast.rainStops(after: now) {
                 return "\(kind) now, easing in about \(max(1, Int(stops.timeIntervalSince(now) / 60))) min"
             }
@@ -49,5 +50,32 @@ struct RainCard: View {
             return "Rain in about \(max(1, Int(start.timeIntervalSince(now) / 60))) min where you are"
         }
         return nil
+    }
+}
+
+/// In a connection: the rain at the destination around the time you get there.
+struct ArrivalRainLabel: View {
+    let journey: Journey
+    @Environment(WeatherStore.self) private var weather
+    @AppStorage(WeatherStore.enabledKey) private var enabled = true
+    @State private var note: String?
+
+    var body: some View {
+        Group {
+            if enabled, let note {
+                Label(note, systemImage: "cloud.rain.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.blue)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("arrivalRain")
+            }
+        }
+        .task(id: journey.arrival) {
+            guard enabled, let last = journey.legs.last, let place = last.destination.coordinate,
+                  let arrival = journey.arrival ?? last.plannedArrival, arrival > .now,
+                  arrival < Date.now.addingTimeInterval(5 * 3600),
+                  let forecast = await weather.forecast(near: place) else { note = nil; return }
+            note = WalkRain.arrivalNote(forecast, at: arrival, place: last.destination.name)
+        }
     }
 }

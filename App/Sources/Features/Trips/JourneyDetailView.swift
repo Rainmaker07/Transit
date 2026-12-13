@@ -42,6 +42,7 @@ struct JourneyDetailView: View {
                                 .monospacedDigit()
                             Text(summary).font(.subheadline).foregroundStyle(.secondary)
                             FareLine(journey: journey)
+                            ArrivalRainLabel(journey: journey)
                             if let refreshError {
                                 Label(refreshError, systemImage: "exclamationmark.triangle")
                                     .font(.caption)

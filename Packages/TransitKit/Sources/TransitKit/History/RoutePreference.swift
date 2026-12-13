@@ -62,10 +62,11 @@ public enum LearnedRoutes {
 /// Orders connections by what the user asked for: less walking in rain, and what they took before.
 public enum JourneyRanking {
     /// Wet minutes of walking in a journey.
-    public static func rainMinutes(_ journey: Journey, forecast: Forecast) -> Double {
+    /// Each walk is measured with the forecast `local` gives for where it starts, else with `forecast`.
+    public static func rainMinutes(_ journey: Journey, forecast: Forecast, local: (Leg) -> Forecast? = { _ in nil }) -> Double {
         journey.legs.filter(\.walking).reduce(0) { total, leg in
             guard let start = leg.departure ?? leg.plannedDeparture, let end = leg.arrival ?? leg.plannedArrival else { return total }
-            return total + forecast.wetMinutes(from: start, to: end)
+            return total + (local(leg) ?? forecast).wetMinutes(from: start, to: end)
         }
     }
 

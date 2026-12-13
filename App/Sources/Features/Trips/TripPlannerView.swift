@@ -297,7 +297,24 @@ struct TripPlannerView: View {
         rainMinutes = [:]
         guard preferences.wrappedValue.avoidsRain, let place = from?.coordinate,
               let forecast = await weather.forecast(near: place) else { return }
-        rainMinutes = Dictionary(uniqueKeysWithValues: journeys.map { ($0.id, JourneyRanking.rainMinutes($0, forecast: forecast)) })
+        // Each walk is measured with the rain where it happens: a walk at the far end can differ from the start.
+        func cell(_ coordinate: Coordinate) -> String {
+            let point = LocationPrecision.km1.apply(to: coordinate)
+            return String(format: "%.4f,%.4f", point.latitude, point.longitude)
+        }
+        var local: [String: Forecast] = [:]
+        var places: [String: Coordinate] = [:]
+        for leg in journeys.flatMap(\.legs) where leg.walking {
+            if let c = leg.origin.coordinate { places[cell(c)] = c }
+        }
+        for (key, coordinate) in places.prefix(6) {
+            if let found = await weather.forecast(near: coordinate) { local[key] = found }
+        }
+        rainMinutes = Dictionary(uniqueKeysWithValues: journeys.map { journey in
+            (journey.id, JourneyRanking.rainMinutes(journey, forecast: forecast) { leg in
+                leg.origin.coordinate.flatMap { local[cell($0)] }
+            })
+        })
     }
 
     private func search() async {

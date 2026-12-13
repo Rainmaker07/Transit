@@ -55,4 +55,12 @@ final class WeatherTests: XCTestCase {
         XCTAssertEqual(f.rainStops(after: base.addingTimeInterval(1900)), base.addingTimeInterval(3600))
         XCTAssertNil(f.rainStops(after: base))
     }
+
+    func testArrivalNote() {
+        let f = forecast([0, 0, 0.5, 0.5, 0])
+        XCTAssertEqual(WalkRain.arrivalNote(f, at: base, place: "Home"), "Rain at Home about 30 min after you arrive")
+        XCTAssertEqual(WalkRain.arrivalNote(f, at: base.addingTimeInterval(1900), place: "Home"),
+                       "Light rain at Home when you arrive, easing about 28 min later")
+        XCTAssertNil(WalkRain.arrivalNote(forecast([0, 0, 0]), at: base, place: "Home"))
+    }
 }

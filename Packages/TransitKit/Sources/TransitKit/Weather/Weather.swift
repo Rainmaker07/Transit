@@ -137,6 +137,22 @@ public enum WalkRain: Equatable, Sendable {
         rate < 2.5 ? "light rain" : rate < 7.6 ? "rain" : "heavy rain"
     }
 
+    /// What to expect at the destination when you get there, nil for dry weather.
+    public static func arrivalNote(_ forecast: Forecast, at arrival: Date, place: String) -> String? {
+        if forecast.isWet(at: arrival) {
+            let raw = intensity(rate: forecast.rain(from: arrival, to: arrival.addingTimeInterval(900)).peak)
+            let kind = raw.prefix(1).uppercased() + raw.dropFirst()
+            if let stops = forecast.rainStops(after: arrival) {
+                return "\(kind) at \(place) when you arrive, easing about \(max(1, Int(stops.timeIntervalSince(arrival) / 60))) min later"
+            }
+            return "\(kind) at \(place) when you arrive"
+        }
+        if let start = forecast.nextRain(after: arrival, within: 1800) {
+            return "Rain at \(place) about \(max(1, Int(start.timeIntervalSince(arrival) / 60))) min after you arrive"
+        }
+        return nil
+    }
+
     /// A sentence for a walk, nil when there is nothing to say.
     public var message: String? {
         switch self {
