@@ -48,8 +48,12 @@ struct StopPointLabel: View {
 struct StopChangeCard: View {
     let change: StopChange
     let speed: WalkingSpeed
+    /// The real footpath from Apple Maps, once it has loaded. Until then (or when Maps has no
+    /// route) the card shows a dashed straight line and an estimate.
+    @State private var route: MKRoute?
 
-    private var minutes: Int { max(1, Int((speed.duration(forMeters: change.metres * 1.3) / 60).rounded())) }
+    private var metres: Double { route?.distance ?? change.metres * 1.3 }
+    private var minutes: Int { max(1, Int((speed.duration(forMeters: metres) / 60).rounded())) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -59,7 +63,7 @@ struct StopChangeCard: View {
                 Image(systemName: "figure.walk.motion").foregroundStyle(.blue)
             }
             .font(.caption.weight(.bold))
-            Map(initialPosition: .rect(rect), interactionModes: []) {
+            Map(position: .constant(.rect(rect)), interactionModes: []) {
                 Annotation("", coordinate: change.from.cl) {
                     Circle().fill(.gray).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2))
                 }
@@ -70,9 +74,14 @@ struct StopChangeCard: View {
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(Color.blue, in: RoundedRectangle(cornerRadius: 5))
                 }
-                MapPolyline(coordinates: [change.from.cl, change.to.position.coordinate.cl])
-                    .stroke(.blue, style: StrokeStyle(lineWidth: 3, dash: [4, 4]))
+                if let route {
+                    MapPolyline(route.polyline).stroke(.blue, lineWidth: 4)
+                } else {
+                    MapPolyline(coordinates: [change.from.cl, change.to.position.coordinate.cl])
+                        .stroke(.blue, style: StrokeStyle(lineWidth: 3, dash: [4, 4]))
+                }
             }
+            .id(route == nil)
             .mapStyle(.standard(pointsOfInterest: .excludingAll))
             .frame(height: 130)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -87,15 +96,31 @@ struct StopChangeCard: View {
         .padding(10)
         .background(.background.opacity(0.75), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityIdentifier("stopChange")
+        .task(id: change.to.position.coordinate.latitude) { await loadRoute() }
+    }
+
+    private func loadRoute() async {
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: change.from.cl))
+        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: change.to.position.coordinate.cl))
+        request.transportType = .walking
+        if let response = try? await MKDirections(request: request).calculate() {
+            route = response.routes.first
+        }
     }
 
     /// "Walk about 2 min (150 m) north-east to Stop B · Schloßstr. for the 186."
     private var headline: String {
         let place = change.to.summary.isEmpty ? "the stop" : change.to.summary
-        return "Walk about \(minutes) min (\(Int((change.metres / 10).rounded()) * 10) m) \(change.direction) to \(place) for the \(change.line)."
+        return "Walk about \(minutes) min (\(Int((metres / 10).rounded()) * 10) m) \(change.direction) to \(place) for the \(change.line)."
     }
 
     private var rect: MKMapRect {
+        if let route {
+            let box = route.polyline.boundingMapRect
+            let pad = max(box.width, box.height) * 0.25 + 40
+            return box.insetBy(dx: -pad, dy: -pad)
+        }
         let a = MKMapPoint(change.from.cl), b = MKMapPoint(change.to.position.coordinate.cl)
         let rect = MKMapRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y))
         let pad = max(rect.width, rect.height) * 0.6 + 200
