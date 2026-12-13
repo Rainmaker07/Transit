@@ -8,6 +8,14 @@ struct TripEditorView: View {
     @Environment(TakenTripStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var trip: TakenTrip?
+    /// Which stop is being searched for: the leg and whether it is the start.
+    @State private var searching: StopSearch?
+
+    struct StopSearch: Identifiable {
+        var index: Int
+        var origin: Bool
+        var id: String { "\(index)-\(origin)" }
+    }
 
     var body: some View {
         NavigationStack {
@@ -55,6 +63,23 @@ struct TripEditorView: View {
                 }
             }
         }
+        .sheet(item: $searching) { search in
+            PlaceSearchView(title: search.origin ? "From" : "To", stopsOnly: true, offerCurrentLocation: false) { place in
+                guard trip?.legs.indices.contains(search.index) == true else { return }
+                if search.origin {
+                    trip?.legs[search.index].origin = place.name
+                    trip?.legs[search.index].originId = StopID.normalize(place.id)
+                } else {
+                    trip?.legs[search.index].destination = place.name
+                    trip?.legs[search.index].destinationId = StopID.normalize(place.id)
+                    trip?.legs[search.index].platformId = nil
+                    trip?.legs[search.index].exitId = nil
+                    trip?.legs[search.index].exitName = nil
+                    trip?.legs[search.index].section = nil
+                }
+                trip?.legs[search.index].rideDistance = nil
+            }
+        }
         .onAppear { if trip == nil { trip = store.trip(id: tripId) } }
     }
 
@@ -77,8 +102,18 @@ struct TripEditorView: View {
                     .labelsHidden()
                 }
             }
-            TextField("From", text: place(index, origin: true))
-            TextField("To", text: place(index, origin: false))
+            HStack {
+                TextField("From", text: place(index, origin: true))
+                Button { searching = StopSearch(index: index, origin: true) } label: { Image(systemName: "magnifyingglass") }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Search the start stop")
+            }
+            HStack {
+                TextField("To", text: place(index, origin: false))
+                Button { searching = StopSearch(index: index, origin: false) } label: { Image(systemName: "magnifyingglass") }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Search the end stop")
+            }
             HStack {
                 DatePicker("Leaves", selection: time(index, \.departure), displayedComponents: .hourAndMinute)
                 DatePicker("Arrives", selection: time(index, \.arrival), displayedComponents: .hourAndMinute)

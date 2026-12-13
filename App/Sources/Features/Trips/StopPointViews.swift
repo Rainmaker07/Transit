@@ -61,6 +61,8 @@ struct StopPointLabel: View {
 struct StopChangeCard: View {
     let change: StopChange
     let speed: WalkingSpeed
+    /// Opens the exit editor for the platform the walk starts from, when one is known.
+    var addExit: (() -> Void)?
     /// The real footpath from Apple Maps, once it has loaded. Until then (or when Maps has no
     /// route) the card shows a dashed straight line and an estimate.
     @State private var route: MKRoute?
@@ -118,6 +120,15 @@ struct StopChangeCard: View {
                 Label("Walking directions", systemImage: "arrow.triangle.turn.up.right.circle")
             }
             .font(.caption.weight(.semibold))
+            if let addExit, change.metres > 120 {
+                Button(action: addExit) {
+                    Label("Is there an exit closer to this stop? Add it", systemImage: "door.left.hand.open")
+                        .font(.caption)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityIdentifier("addCloserExit")
+            }
         }
         .padding(10)
         .background(.background.opacity(0.75), in: RoundedRectangle(cornerRadius: 16, style: .continuous))

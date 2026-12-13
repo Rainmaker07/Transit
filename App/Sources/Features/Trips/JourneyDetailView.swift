@@ -80,7 +80,8 @@ struct JourneyDetailView: View {
                                                 stop: StopPositions.index.boarding(for: leg)?.position.coordinate,
                                                 approach: RoadSide.approach(before: index, in: journey,
                                                                             change: stopChanges[index]?.from)),
-                                            stopChange: stopChanges[index]) {
+                                            stopChange: stopChanges[index],
+                                            changePlatform: changePlatform(for: index, advice: advice)) {
                                 if let legAdvice = advice[index] {
                                     BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name,
                                                        remarks: journey.legs.dropFirst(index).prefix(3).flatMap { $0.remarks ?? [] },
@@ -116,6 +117,21 @@ struct JourneyDetailView: View {
         .ignoresSafeArea(edges: .top)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(item: JourneyShare.text(for: journey)) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel("Share this trip")
+                .accessibilityIdentifier("shareTrip")
+            }
+        }
+    }
+
+    /// The platform the walk to a bus or tram starts from: where the ride before it ends.
+    private func changePlatform(for index: Int, advice: [Int: LegBoardingAdvice]) -> PlatformExitInfo? {
+        guard let previous = journey.legs.indices.last(where: { $0 < index && journey.legs[$0].isTransit }) else { return nil }
+        return advice[previous]?.platform
     }
 
     private func refresh() async {
@@ -200,6 +216,9 @@ struct LegTimelineView<Extra: View>: View {
     var stopSide: RoadSide?
     /// For a bus or tram after another ride: how to get to its stopping point.
     var stopChange: StopChange?
+    /// The platform that change starts from, so a missing exit can be added.
+    var changePlatform: PlatformExitInfo?
+    @State private var addingExit = false
     @ViewBuilder var extra: () -> Extra
     @Environment(WalkingStore.self) private var walking
     @State private var timing = false
@@ -234,7 +253,13 @@ struct LegTimelineView<Extra: View>: View {
                             if leg.cancelled { Text("Cancelled").font(.caption.bold()).foregroundStyle(.red) }
                         }
                         if let stopChange {
-                            StopChangeCard(change: stopChange, speed: walking.speed)
+                            StopChangeCard(change: stopChange, speed: walking.speed,
+                                           addExit: changePlatform == nil ? nil : { addingExit = true })
+                                .sheet(isPresented: $addingExit) {
+                                    if let changePlatform {
+                                        NavigationStack { ExitEditorView(prefill: nil, editing: changePlatform) }
+                                    }
+                                }
                         } else if stopPoint?.position.label != nil || (describeRoadSide && stopSide != nil) {
                             StopPointLabel(advice: stopPoint, line: leg.line?.name ?? "",
                                            side: describeRoadSide ? stopSide : nil)

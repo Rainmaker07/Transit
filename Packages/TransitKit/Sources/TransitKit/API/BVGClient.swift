@@ -319,13 +319,30 @@ public final class BVGClient: Sendable {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 20
 
-        let (data, response) = try await Self.fetch(request, using: session)
+        let cacheable = OfflineCache.isCacheable(path: path)
+        let key = url.absoluteString
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await Self.fetch(request, using: session)
+        } catch {
+            // No connection: show what was saved for the same request, if anything.
+            if cacheable, OfflineCache.isOffline(error), let saved = OfflineCache.shared.load(key: key),
+               let decoded = try? JSONDecoder.transit.decode(T.self, from: saved.data) {
+                OfflineCache.shared.notify(saved.saved)
+                return decoded
+            }
+            throw error
+        }
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.message
             throw BVGError.http(status: http.statusCode, message: message)
         }
         do {
-            return try JSONDecoder.transit.decode(T.self, from: data)
+            let decoded = try JSONDecoder.transit.decode(T.self, from: data)
+            if cacheable { OfflineCache.shared.store(data, key: key) }
+            OfflineCache.shared.notify(nil)
+            return decoded
         } catch {
             throw BVGError.decoding(String(describing: error))
         }

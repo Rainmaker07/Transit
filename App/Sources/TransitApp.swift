@@ -75,6 +75,11 @@ struct RootView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(AppRouter.Tab.settings)
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            OfflineBanner().frame(maxWidth: .infinity)
+        }
+        .animation(.default, value: OfflineNotice.shared.savedAt)
+        .task { OfflineNotice.shared.connect() }
     }
 }
 

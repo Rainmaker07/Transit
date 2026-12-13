@@ -356,3 +356,48 @@ final class BusTransferExitTests: XCTestCase {
         XCTAssertEqual(advice.reason, .transfer(line: "M19"))
     }
 }
+
+final class OfflineCacheTests: XCTestCase {
+    private func cache() -> OfflineCache {
+        OfflineCache(directory: FileManager.default.temporaryDirectory
+            .appendingPathComponent("flink-cache-\(UUID().uuidString)", isDirectory: true))
+    }
+
+    func testStoresAndLoadsWhatWasSaved() throws {
+        let cache = cache()
+        let when = Date(timeIntervalSince1970: 1_700_000_000)
+        cache.store(Data("hello".utf8), key: "https://x/journeys?a=1", now: when)
+        let loaded = try XCTUnwrap(cache.load(key: "https://x/journeys?a=1"))
+        XCTAssertEqual(String(data: loaded.data, encoding: .utf8), "hello")
+        XCTAssertEqual(loaded.saved.timeIntervalSince1970, when.timeIntervalSince1970, accuracy: 1)
+        XCTAssertNil(cache.load(key: "https://x/journeys?a=2"))
+    }
+
+    func testOnlySearchesAndBoardsAreKept() {
+        XCTAssertTrue(OfflineCache.isCacheable(path: "/journeys"))
+        XCTAssertTrue(OfflineCache.isCacheable(path: "/stops/900100003/departures"))
+        XCTAssertFalse(OfflineCache.isCacheable(path: "/journeys/abc123"))
+        XCTAssertFalse(OfflineCache.isCacheable(path: "/radar"))
+    }
+
+    func testOnlyMissingConnectionCountsAsOffline() {
+        XCTAssertTrue(OfflineCache.isOffline(URLError(.notConnectedToInternet)))
+        XCTAssertTrue(OfflineCache.isOffline(URLError(.timedOut)))
+        XCTAssertFalse(OfflineCache.isOffline(URLError(.badServerResponse)))
+        XCTAssertFalse(OfflineCache.isOffline(BVGError.badURL))
+    }
+
+    func testNamesAreStableAndDifferent() {
+        XCTAssertEqual(OfflineCache.name(for: "a"), OfflineCache.name(for: "a"))
+        XCTAssertNotEqual(OfflineCache.name(for: "a"), OfflineCache.name(for: "b"))
+    }
+
+    func testKeepsOnlyTheNewest() throws {
+        let cache = cache()
+        for i in 0..<5 { cache.store(Data("\(i)".utf8), key: "k\(i)", now: Date(timeIntervalSince1970: Double(1000 + i))) }
+        cache.prune(keeping: 2)
+        XCTAssertNil(cache.load(key: "k0"))
+        XCTAssertNotNil(cache.load(key: "k4"))
+        XCTAssertNotNil(cache.load(key: "k3"))
+    }
+}
