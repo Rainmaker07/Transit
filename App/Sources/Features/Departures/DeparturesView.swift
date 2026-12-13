@@ -102,11 +102,14 @@ struct StationDeparturesView: View {
                 if kinds.count > 1 {
                     HStack(spacing: 4) {
                         ForEach(kinds) { item in
-                            Button(item.title) { selectedKind = item }
-                                .font(.subheadline.weight(item == kind ? .bold : .semibold))
-                                .frame(maxWidth: .infinity, minHeight: 36)
-                                .background(item == kind ? Color(.systemBackground) : .clear, in: Capsule())
-                                .buttonStyle(.plain)
+                            Button { selectedKind = item } label: {
+                                Text(item.title)
+                                    .font(.subheadline.weight(item == kind ? .bold : .semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 36)
+                                    .background(item == kind ? Color(.systemBackground) : .clear, in: Capsule())
+                                    .contentShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                     .padding(4)

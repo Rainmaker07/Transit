@@ -46,6 +46,7 @@ struct LastTrainCard: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .glassPanel(cornerRadius: 28, tint: Color.indigo.opacity(0.15))
+                .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("lastTrainCard")

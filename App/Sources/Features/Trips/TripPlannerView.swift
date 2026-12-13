@@ -210,7 +210,9 @@ struct TripPlannerView: View {
                         JourneyRow(journey: journey, boardingHint: boardingHint(for: journey),
                                    tag: lastTrain?.last == journey ? "Last train" : (LastTrain.needsNightLine(journey) ? "Night line" : nil))
                             .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .glassPanel(cornerRadius: 22)
+                            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("journeyRow")

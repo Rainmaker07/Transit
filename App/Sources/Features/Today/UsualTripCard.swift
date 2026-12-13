@@ -52,6 +52,7 @@ struct UsualTripCard: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassPanel(cornerRadius: 24)
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("usualTripCard")
     }

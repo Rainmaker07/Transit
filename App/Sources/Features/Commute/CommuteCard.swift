@@ -31,60 +31,74 @@ struct CommuteCard: View {
     var body: some View {
         if let next = store.next {
             let status = store.statuses[next.plan.id]
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Label(next.plan.name.uppercased(), systemImage: "briefcase.fill")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text(dayLabel(next.due)).font(.footnote).foregroundStyle(.secondary)
-                }
+            Group {
                 if let journey = status?.journey {
+                    // The whole tile opens the connection, not only the words in it.
                     NavigationLink {
                         JourneyDetailView(journey: journey)
                     } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text("Leave \(Format.time(journey.departure))")
-                                    .font(.title2.weight(.heavy))
-                                    .monospacedDigit()
-                                Spacer()
-                                Text(statusText(status))
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(statusColor(status))
-                            }
-                            HStack(spacing: 4) {
-                                ForEach(Array(journey.transitLegs.enumerated()), id: \.offset) { _, leg in
-                                    LineBadge(line: leg.line, compact: true)
-                                }
-                                Text("arrive \(Format.time(journey.arrival))")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            ForEach(status?.alerts ?? [], id: \.self) { alert in
-                                Label(alert.title, systemImage: "exclamationmark.triangle.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(alert.kind == .cancelled ? .red : .orange)
-                                    .multilineTextAlignment(.leading)
-                            }
-                        }
+                        card(next: next, status: status)
+                            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                } else if let error = status?.error {
-                    Text(error).font(.subheadline).foregroundStyle(.secondary)
                 } else {
-                    HStack {
-                        Text(CommuteText.schedule(next.plan)).font(.subheadline).foregroundStyle(.secondary)
-                        Spacer()
-                        if store.isChecking { ProgressView() }
-                    }
+                    card(next: next, status: status)
                 }
             }
-            .padding(16)
-            .glassPanel(cornerRadius: 26)
             .accessibilityIdentifier("commuteCard")
             .task { await store.checkIfStale(client: client, speed: walking.speed) }
         }
+    }
+
+    private func card(next: (plan: CommutePlan, due: Date), status: CommuteStore.Status?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label(next.plan.name.uppercased(), systemImage: "briefcase.fill")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(dayLabel(next.due)).font(.footnote).foregroundStyle(.secondary)
+            }
+            if let journey = status?.journey {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Leave \(Format.time(journey.departure))")
+                            .font(.title2.weight(.heavy))
+                            .monospacedDigit()
+                        Spacer()
+                        Text(statusText(status))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(statusColor(status))
+                    }
+                    HStack(spacing: 4) {
+                        ForEach(Array(journey.transitLegs.enumerated()), id: \.offset) { _, leg in
+                            LineBadge(line: leg.line, compact: true)
+                        }
+                        Text("arrive \(Format.time(journey.arrival))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 0)
+                    }
+                    ForEach(status?.alerts ?? [], id: \.self) { alert in
+                        Label(alert.title, systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(alert.kind == .cancelled ? .red : .orange)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+            } else if let error = status?.error {
+                Text(error).font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                HStack {
+                    Text(CommuteText.schedule(next.plan)).font(.subheadline).foregroundStyle(.secondary)
+                    Spacer()
+                    if store.isChecking { ProgressView() }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .glassPanel(cornerRadius: 26)
     }
 
     private func dayLabel(_ date: Date) -> String {

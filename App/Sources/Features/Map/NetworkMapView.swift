@@ -192,6 +192,7 @@ struct NetworkMapView: View {
             .padding(10)
             .frame(maxWidth: .infinity)
             .glassPanel(cornerRadius: 22)
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
     }

@@ -167,6 +167,7 @@ struct TodayView: View {
             .padding(12)
             .frame(maxWidth: .infinity)
             .glassPanel(cornerRadius: 22)
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -271,6 +272,7 @@ struct NextTripCard: View {
                 .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .glassPanel(cornerRadius: 30, tint: LineColors.background(for: firstRide?.leg.line ?? Line(name: "", product: .subway)).opacity(0.9))
+                .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
             }
         }
         .buttonStyle(.plain)
