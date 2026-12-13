@@ -63,29 +63,42 @@ struct StopChangeCard: View {
                 Image(systemName: "figure.walk.motion").foregroundStyle(.blue)
             }
             .font(.caption.weight(.bold))
-            Map(position: .constant(.rect(rect)), interactionModes: []) {
-                Annotation("", coordinate: change.from.cl) {
-                    Circle().fill(.gray).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2))
+            Button {
+                Self.openWalkingDirections(to: change.to.position.coordinate, name: "\(change.line) · \(change.to.position.title)")
+            } label: {
+                Map(position: .constant(.rect(rect)), interactionModes: []) {
+                    Annotation("", coordinate: change.from.cl) {
+                        Circle().fill(.gray).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2))
+                    }
+                    Annotation(change.to.position.label ?? change.line, coordinate: change.to.position.coordinate.cl) {
+                        Text(change.to.position.label ?? change.line)
+                            .font(.caption.bold())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Color.blue, in: RoundedRectangle(cornerRadius: 5))
+                    }
+                    if let route {
+                        MapPolyline(route.polyline).stroke(.blue, lineWidth: 4)
+                    } else {
+                        MapPolyline(coordinates: [change.from.cl, change.to.position.coordinate.cl])
+                            .stroke(.blue, style: StrokeStyle(lineWidth: 3, dash: [4, 4]))
+                    }
                 }
-                Annotation(change.to.position.label ?? change.line, coordinate: change.to.position.coordinate.cl) {
-                    Text(change.to.position.label ?? change.line)
-                        .font(.caption.bold())
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color.blue, in: RoundedRectangle(cornerRadius: 5))
-                }
-                if let route {
-                    MapPolyline(route.polyline).stroke(.blue, lineWidth: 4)
-                } else {
-                    MapPolyline(coordinates: [change.from.cl, change.to.position.coordinate.cl])
-                        .stroke(.blue, style: StrokeStyle(lineWidth: 3, dash: [4, 4]))
-                }
+                .id(route == nil)
+                .mapStyle(.standard(pointsOfInterest: .excludingAll))
+                .frame(height: 130)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .allowsHitTesting(false)
+                    .overlay(alignment: .bottomTrailing) {
+                        Image(systemName: "arrow.up.right.square.fill")
+                            .font(.title3)
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, .blue)
+                            .padding(6)
+                    }
             }
-            .id(route == nil)
-            .mapStyle(.standard(pointsOfInterest: .excludingAll))
-            .frame(height: 130)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .allowsHitTesting(false)
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open walking directions")
             Button {
                 Self.openWalkingDirections(to: change.to.position.coordinate, name: "\(change.line) · \(change.to.position.title)")
             } label: {

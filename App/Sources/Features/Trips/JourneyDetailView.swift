@@ -389,6 +389,21 @@ struct JourneyMap: View {
             }
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll, showsTraffic: false))
+        .overlay(alignment: .bottomTrailing) {
+            if let end = legs.last?.destination.coordinate {
+                Button {
+                    NavigationApp.current.openWalkingDirections(to: end, name: legs.last?.destination.name ?? "Destination", mode: .transit)
+                } label: {
+                    Label("Open in \(NavigationApp.current.name)", systemImage: "arrow.up.right.square")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .glassCapsule()
+                }
+                .buttonStyle(.plain)
+                .padding(8)
+                .accessibilityIdentifier("openInMaps")
+            }
+        }
     }
 
     private func route(for leg: Leg) -> [CLLocationCoordinate2D] {
