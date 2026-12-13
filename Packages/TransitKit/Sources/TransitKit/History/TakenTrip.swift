@@ -92,6 +92,9 @@ public struct TakenLeg: Codable, Hashable, Sendable {
     public var cancelled: Bool?
     /// The length of the ride in metres, along its route where known. Missing before 0.7.
     public var rideDistance: Int?
+    /// The names of the stops the vehicle passed between boarding and getting off. Missing before 0.8
+    /// and for rides entered by hand.
+    public var passed: [String]?
 
     /// A leg entered by hand.
     public init(lineName: String?, product: Product?, origin: String, destination: String,
@@ -129,6 +132,9 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         arrivalDelay = leg.arrivalDelay
         cancelled = leg.cancelled
         rideDistance = leg.walking ? nil : Self.length(of: leg)
+        if !leg.walking, let stopovers = leg.stopovers, stopovers.count > 2 {
+            passed = stopovers.dropFirst().dropLast().map(\.stop.name)
+        }
     }
 
     /// Takes the latest times and delays of the same ride.
@@ -198,7 +204,20 @@ public struct TripStats: Sendable {
         modes = Self.ranked(rides.compactMap(\.product))
         lines = Self.ranked(rides.compactMap { ride in ride.lineName.map { LineKey(name: $0, product: ride.product) } })
         routes = Self.ranked(trips.map(\.routeName))
-        stations = Self.ranked(rides.flatMap { [$0.origin, $0.destination] })
+        // A station counts once per trip, also when you change there.
+        var perTrip: [String] = []
+        var names: [String: String] = [:]
+        for trip in trips {
+            var seen = Set<String>()
+            for ride in trip.rides {
+                for name in [ride.origin, ride.destination] {
+                    let key = StationName.key(name)
+                    if names[key] == nil { names[key] = name }
+                    if seen.insert(key).inserted { perTrip.append(key) }
+                }
+            }
+        }
+        stations = Self.ranked(perTrip).map { Count(key: names[$0.key] ?? $0.key, count: $0.count) }
     }
 
     /// The most used line of a mode, e.g. the most used bus.

@@ -42,7 +42,8 @@ final class TakenTripTests: XCTestCase {
         XCTAssertEqual(stats.topLine(of: .bus)?.count, 2)
         XCTAssertNil(stats.topLine(of: .tram))
         XCTAssertEqual(stats.routes.first?.count, 3)
-        XCTAssertEqual(stats.stations.first?.key, "S Marienfelde")
+        // Changing at Marienfelde is one visit per trip, not two.
+        XCTAssertEqual(stats.stations.first { $0.key == "S Marienfelde" }?.count, 3)
     }
 
     func testCodableRoundTrip() throws {
@@ -118,5 +119,40 @@ final class ExitPreferenceTests: XCTestCase {
         XCTAssertNil(trip.legs[1].exitId)
         // Changing the exit later still knows which end was the front.
         XCTAssertEqual(trip.legs[0].option(for: platform.exits[0])?.section, .back)
+    }
+}
+
+final class TravelProgressTests: XCTestCase {
+    func testStationNamesMatch() {
+        XCTAssertEqual(StationName.key("S+U Yorckstr. (Berlin)"), StationName.key("Yorckstraße"))
+        XCTAssertEqual(StationName.key("S Marienfelde"), StationName.key("Marienfelde"))
+    }
+
+    func testProgressCountsLinesAndStations() {
+        let map = NetworkMap(lines: [
+            .init(name: "S1", product: .suburban, paths: []), .init(name: "S2", product: .suburban, paths: []),
+            .init(name: "U1", product: .subway, paths: []),
+        ], stations: [
+            .init(name: "Marienfelde", coordinate: Coordinate(latitude: 52.4, longitude: 13.3), lines: ["S2"]),
+            .init(name: "Südkreuz", coordinate: Coordinate(latitude: 52.47, longitude: 13.36), lines: ["S2"]),
+            .init(name: "Yorckstraße", coordinate: Coordinate(latitude: 52.49, longitude: 13.37), lines: ["S2", "U1"]),
+        ])
+        var ride = TakenLeg(lineName: "S2", product: .suburban, origin: "S Marienfelde", destination: "S+U Yorckstr. (Berlin)",
+                            departure: nil, arrival: nil)
+        ride.passed = ["S Südkreuz"]
+        let bus = TakenLeg(lineName: "283", product: .bus, origin: "Sonnenscheinpfad", destination: "S Marienfelde",
+                           departure: nil, arrival: nil)
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [bus, ride]
+        let progress = TravelProgress(trips: [trip], map: map)
+        let sbahn = progress.modes[0]
+        XCTAssertEqual(sbahn.lines.count, 2)
+        XCTAssertEqual(sbahn.linesRidden, 1)
+        XCTAssertEqual(sbahn.stations.count, 3)
+        XCTAssertEqual(sbahn.stoppedCount, 2)
+        XCTAssertEqual(sbahn.passedCount, 1)
+        XCTAssertEqual(progress.modes[3].lines.map(\.name), ["283"])
+        // Marienfelde is one station although the bus ends and the train starts there.
+        XCTAssertEqual(progress.all.stoppedCount, 3)
     }
 }

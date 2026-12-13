@@ -3,12 +3,15 @@ import UniformTypeIdentifiers
 import TransitKit
 
 /// The connections the user checked off, with statistics: how often, which modes, which lines.
+struct NetworkHeatTarget: Hashable {}
+
 struct HistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(TakenTripStore.self) private var store
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if store.trips.isEmpty {
                     ContentUnavailableView {
@@ -24,6 +27,12 @@ struct HistoryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: UUID.self) { id in
                 TakenTripDetailView(tripId: id)
+            }
+            .navigationDestination(for: ProgressTarget.self) { target in
+                ProgressListView(target: target)
+            }
+            .navigationDestination(for: NetworkHeatTarget.self) { _ in
+                NetworkHeatView().navigationTitle("Your network").navigationBarTitleDisplayMode(.inline)
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -67,6 +76,39 @@ struct HistoryView: View {
                 .listRowInsets(EdgeInsets())
             }
             .accessibilityIdentifier("historyStats")
+
+            Section {
+                ProgressSection(progress: TravelProgress(trips: store.trips, map: OfflineNetwork.shared?.map)) { target in
+                    path.append(target)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            } header: {
+                Text("Your network")
+            } footer: {
+                Text("Tap a tile for the full list with what you have been on ticked off. A station counts once per trip.")
+            }
+            .accessibilityIdentifier("networkProgress")
+
+            Section {
+                Button { path.append(NetworkHeatTarget()) } label: {
+                    NetworkHeatView(preview: true)
+                        .frame(height: 190)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .overlay(alignment: .bottomTrailing) {
+                            Label("Open", systemImage: "arrow.up.left.and.arrow.down.right")
+                                .font(.caption.bold()).padding(6).background(.ultraThinMaterial, in: Capsule()).padding(8)
+                        }
+                        .contentShape(RoundedRectangle(cornerRadius: 16))
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            } header: {
+                Text("Where you have been")
+            } footer: {
+                Text("Lines you rode are in colour, thicker the more often. Grey lines are still to ride.")
+            }
 
             if !stats.modes.isEmpty {
                 Section("Modes") {
@@ -144,14 +186,10 @@ struct HistoryView: View {
                 .accessibilityIdentifier("reliability")
             }
 
-            Section("Top connections") {
-                ForEach(stats.routes.prefix(5), id: \.key) { route in
-                    HStack {
-                        Text(route.key).font(.subheadline)
-                        Spacer()
-                        Text(times(route.count)).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
+            Section {
+                ConnectionHeat(routes: stats.routes)
+            } header: {
+                Text("Top connections")
             }
 
             Section("Top lines") {
