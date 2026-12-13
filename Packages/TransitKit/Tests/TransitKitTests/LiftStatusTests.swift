@@ -130,3 +130,20 @@ final class BerlinLiftsTests: XCTestCase {
         XCTAssertEqual(AccessibilityCloudClient.merge([lift], [again], radius: 5).count, 1)
     }
 }
+
+final class AccessibilityCloudPagingTests: XCTestCase {
+    func testPageCountsEveryEntryAndTheTotal() {
+        let json = """
+        {"type":"FeatureCollection","featureCount":3,"totalFeatureCount":2500,"features":[
+          {"geometry":{"coordinates":[13.41,52.52]},"properties":{"category":"elevator","isWorking":true}},
+          {"geometry":{"coordinates":[13.42,52.53]},"properties":{"category":"vending-machine"}},
+          {"geometry":{"coordinates":[13.43,52.54]},"properties":{"category":"escalator","isWorking":false}}]}
+        """
+        let page = AccessibilityCloudClient.parsePage(Data(json.utf8))
+        XCTAssertEqual(page.entries, 3, "other kinds of equipment still use up the page")
+        XCTAssertEqual(page.total, 2500)
+        XCTAssertEqual(page.facilities.count, 2)
+        XCTAssertEqual(page.facilities.last?.kind, .escalator)
+        XCTAssertTrue(page.facilities.last?.isOutOfOrder ?? false)
+    }
+}

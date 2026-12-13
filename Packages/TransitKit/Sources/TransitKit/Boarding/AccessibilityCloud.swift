@@ -26,8 +26,20 @@ public struct AccessibilityCloudClient: Sendable {
 
     public var isComplete: Bool { !token.isEmpty }
 
+    /// One answer of the service: the lifts and escalators in it, how many entries it held in all
+    /// (other kinds of equipment too) and how many the search matches.
+    public struct Page: Sendable {
+        public var facilities: [Facility]
+        public var entries: Int
+        public var total: Int?
+    }
+
     /// Lifts and escalators within `radius` metres (at most 10 000) of `center`.
     public func facilities(near center: Coordinate, radius: Double = 250, limit: Int = 200) async throws -> [Facility] {
+        try await page(near: center, radius: radius, limit: limit, skip: 0).facilities
+    }
+
+    public func page(near center: Coordinate, radius: Double, limit: Int, skip: Int) async throws -> Page {
         var components = URLComponents(url: Self.baseURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [
             .init(name: "appToken", value: token),
@@ -35,18 +47,19 @@ public struct AccessibilityCloudClient: Sendable {
             .init(name: "longitude", value: String(center.longitude)),
             .init(name: "accuracy", value: String(min(radius, 10_000))),
             .init(name: "limit", value: String(limit)),
+            .init(name: "skip", value: String(skip)),
             .init(name: "includeRelated", value: "placeInfo"),
         ]
         var request = URLRequest(url: components.url!)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.timeoutInterval = 15
+        request.timeoutInterval = 20
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse {
             if http.statusCode == 401 || http.statusCode == 403 { throw Failure.unauthorized }
-            if http.statusCode == 404 { return [] }
+            if http.statusCode == 404 { return Page(facilities: [], entries: 0, total: 0) }
             if !(200..<300).contains(http.statusCode) { throw Failure.status(http.statusCode) }
         }
-        return Self.parse(data)
+        return Self.parsePage(data)
     }
 
     /// Centres of circles (10 km each) that together cover Berlin.
@@ -60,21 +73,32 @@ public struct AccessibilityCloudClient: Sendable {
         Coordinate(latitude: 52.520, longitude: 13.640),
     ]
 
-    /// Every lift and escalator the service lists for Berlin, working or not, each once.
-    public func berlin() async throws -> [Facility] {
+    /// Every lift and escalator the service lists for Berlin, working or not, each once. A circle can
+    /// hold more entries than one answer, so each is read page by page.
+    public func berlin(pageSize: Int = 1000, maxPages: Int = 12) async throws -> [Facility] {
         var all: [Facility] = []
         for centre in Self.berlinCentres {
-            let found = try await facilities(near: centre, radius: 10_000, limit: 1000)
-            all = Self.merge(all, found, radius: 5)
+            var skip = 0
+            for _ in 0..<maxPages {
+                let page = try await self.page(near: centre, radius: 10_000, limit: pageSize, skip: skip)
+                all = Self.merge(all, page.facilities, radius: 5)
+                skip += page.entries
+                if page.entries == 0 || page.entries < pageSize { break }
+                if let total = page.total, skip >= total { break }
+            }
         }
         return all
     }
 
     /// Reads the GeoJSON answer. Entries that aren't lifts or escalators are skipped.
-    public static func parse(_ data: Data) -> [Facility] {
-        guard let root = try? JSONDecoder().decode(Collection.self, from: data) else { return [] }
+    public static func parse(_ data: Data) -> [Facility] { parsePage(data).facilities }
+
+    public static func parsePage(_ data: Data) -> Page {
+        guard let root = try? JSONDecoder().decode(Collection.self, from: data) else {
+            return Page(facilities: [], entries: 0, total: nil)
+        }
         let names = root.related?.placeInfos?.compactMapValues { $0.properties?.name } ?? [:]
-        return root.features.compactMap { feature in
+        let facilities: [Facility] = root.features.compactMap { feature in
             let p = feature.properties
             let kind: ExitKind
             switch p.category?.lowercased() {
@@ -89,6 +113,7 @@ public struct AccessibilityCloudClient: Sendable {
                             coordinate: coordinate, state: state, source: .accessibilityCloud,
                             stationName: p.placeInfoId.flatMap { names[$0] })
         }
+        return Page(facilities: facilities, entries: root.features.count, total: root.totalFeatureCount)
     }
 
     /// Facilities from both sources, without the same lift twice: a Deutsche Bahn entry wins over an
@@ -111,6 +136,7 @@ public struct AccessibilityCloudClient: Sendable {
     private struct Collection: Decodable {
         var features: [Feature]
         var related: Related?
+        var totalFeatureCount: Int?
     }
     private struct Related: Decodable { var placeInfos: [String: PlaceInfo]? }
     private struct PlaceInfo: Decodable {
