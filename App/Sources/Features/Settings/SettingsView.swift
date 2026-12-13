@@ -14,6 +14,8 @@ struct SettingsView: View {
     @AppStorage("liveTripAlerts") private var liveTripAlerts = true
     @AppStorage("liveActivity") private var liveActivity = true
     @AppStorage("describeRoadSide") private var describeRoadSide = false
+    @AppStorage(WeatherStore.enabledKey) private var weatherHints = true
+    @AppStorage(WeatherStore.precisionKey) private var weatherPrecision = LocationPrecision.default.rawValue
     @AppStorage(NavigationApp.key) private var navigationApp = NavigationApp.apple.rawValue
     @AppStorage("lastTrainReminder") private var lastTrainReminder = true
     @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
@@ -78,6 +80,7 @@ struct SettingsView: View {
                 }
 
                 walkingSection
+                weatherSection
 
                 Section {
                     NavigationLink {
@@ -168,6 +171,27 @@ struct SettingsView: View {
             Text("Your commute")
         } footer: {
             Text("Your work schedule and the connection you take. Flink shows when to leave and warns you about delays and disruptions.")
+        }
+    }
+
+    private var weatherSection: some View {
+        Section {
+            Toggle(isOn: $weatherHints) {
+                Label("Rain hints", systemImage: "cloud.rain")
+            }
+            .accessibilityIdentifier("weatherToggle")
+            if weatherHints {
+                Picker(selection: $weatherPrecision) {
+                    ForEach(LocationPrecision.allCases) { Text($0.displayName).tag($0.rawValue) }
+                } label: {
+                    Label("Position sent", systemImage: "location.viewfinder")
+                }
+                .accessibilityIdentifier("weatherPrecision")
+            }
+        } header: {
+            Text("Weather")
+        } footer: {
+            Text("Flink asks Open-Meteo, a free weather service using German Weather Service data, whether it will rain where you walk. Only the position goes along, no name or other detail, moved to the middle of a square of the size you choose: about 250 m is the default, exact sends your position as it is, about 1 km gives away the least.")
         }
     }
 

@@ -13,6 +13,7 @@ struct TransitApp: App {
     @State private var commute = CommuteStore.shared
     @State private var liveTrip = LiveTripStore.shared
     @State private var lifts = LiftStatusStore()
+    @State private var weather = WeatherStore()
     @State private var push = PushStore.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var saved = SavedPlaces()
@@ -30,6 +31,7 @@ struct TransitApp: App {
                 .environment(commute)
                 .environment(liveTrip)
                 .environment(lifts)
+                .environment(weather)
                 .environment(push)
                 .environment(saved)
                 .environment(router)

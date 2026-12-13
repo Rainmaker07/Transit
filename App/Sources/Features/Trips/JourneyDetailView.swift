@@ -223,6 +223,8 @@ struct LegTimelineView<Extra: View>: View {
     @Environment(WalkingStore.self) private var walking
     @State private var timing = false
     @AppStorage("describeRoadSide") private var describeRoadSide = false
+    @Environment(WeatherStore.self) private var weather
+    @State private var rain: WalkRain?
 
     private var color: Color { leg.walking ? Color.gray.opacity(0.5) : LineColors.background(for: leg.line) }
 
@@ -246,6 +248,14 @@ struct LegTimelineView<Extra: View>: View {
                             }
                         }
                         .sheet(isPresented: $timing) { WalkCalibrationView(distance: leg.distance) }
+                        .task(id: leg.departure) { rain = await weather.walkOutlook(for: leg) }
+                        if let message = rain?.message {
+                            Label(message, systemImage: "cloud.rain.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.blue)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("walkRain")
+                        }
                     } else {
                         HStack(spacing: 6) {
                             LineBadge(line: leg.line, compact: true)

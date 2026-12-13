@@ -40,6 +40,11 @@ struct CreditsView: View {
                     detail: "Live status of lifts and escalators, when you add an app token in Settings. The licence depends on each data source; most are open data.",
                     links: [("accessibility.cloud", "https://www.accessibility.cloud")]
                 )
+                credit(
+                    title: "Open-Meteo",
+                    detail: "Rain forecasts for walking hints, from open weather data including the German Weather Service (DWD). Free for non-commercial use, under CC BY 4.0.",
+                    links: [("open-meteo.com", "https://open-meteo.com")]
+                )
                 if let date = exits.generatedAt {
                     LabeledContent("Exit data updated", value: date.formatted(date: .abbreviated, time: .omitted))
                 }

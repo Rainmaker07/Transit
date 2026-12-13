@@ -1,0 +1,166 @@
+import Foundation
+
+/// How exactly the position is given to the weather service.
+public enum LocationPrecision: String, CaseIterable, Identifiable, Codable, Sendable {
+    case exact, m250, km1
+
+    public var id: String { rawValue }
+    public static let `default`: LocationPrecision = .m250
+
+    public var displayName: String {
+        switch self {
+        case .exact: return "Exact"
+        case .m250: return "About 250 m"
+        case .km1: return "About 1 km"
+        }
+    }
+
+    /// Size of the grid cells the position is moved to the middle of; nil is no rounding.
+    public var cell: Double? {
+        switch self {
+        case .exact: return nil
+        case .m250: return 250
+        case .km1: return 1000
+        }
+    }
+
+    /// The middle of the grid cell the position lies in, so the service never learns more than that.
+    public func apply(to c: Coordinate) -> Coordinate {
+        guard let metres = cell else { return c }
+        let dLat = metres / 111_320
+        let dLon = metres / (111_320 * max(cos(c.latitude * .pi / 180), 0.01))
+        return Coordinate(latitude: (c.latitude / dLat).rounded(.down) * dLat + dLat / 2,
+                          longitude: (c.longitude / dLon).rounded(.down) * dLon + dLon / 2)
+    }
+}
+
+/// Rain expected at one place, in steps of 15 minutes, from the weather service (Open-Meteo, which
+/// carries the German Weather Service's nowcast for Germany).
+public struct Forecast: Sendable, Equatable {
+    public struct Step: Sendable, Equatable {
+        /// The step covers the 15 minutes before this time.
+        public var end: Date
+        public var mm: Double
+        public var start: Date { end.addingTimeInterval(-900) }
+        /// Millimetres per hour at this step.
+        public var rate: Double { mm * 4 }
+    }
+
+    public var steps: [Step]
+    public var temperature: Double?
+    public var fetchedAt: Date
+
+    public init(steps: [Step], temperature: Double? = nil, fetchedAt: Date = .now) {
+        self.steps = steps
+        self.temperature = temperature
+        self.fetchedAt = fetchedAt
+    }
+
+    /// Below this a step counts as dry.
+    public static let wet = 0.05
+
+    public static func parse(_ data: Data, now: Date = .now) -> Forecast? {
+        struct Answer: Decodable {
+            struct Current: Decodable { var temperature_2m: Double? }
+            struct Minutely: Decodable { var time: [Double]; var precipitation: [Double?] }
+            var current: Current?
+            var minutely_15: Minutely?
+        }
+        guard let answer = try? JSONDecoder().decode(Answer.self, from: data), let m = answer.minutely_15 else { return nil }
+        let steps = zip(m.time, m.precipitation).compactMap { time, mm in
+            mm.map { Step(end: Date(timeIntervalSince1970: time), mm: $0) }
+        }
+        return Forecast(steps: steps, temperature: answer.current?.temperature_2m, fetchedAt: now)
+    }
+
+    /// The rain falling between two times, in millimetres, and the heaviest rate (mm/h) in that time.
+    public func rain(from: Date, to: Date) -> (mm: Double, peak: Double) {
+        var total = 0.0
+        var peak = 0.0
+        for step in steps {
+            let overlap = min(step.end, to).timeIntervalSince(max(step.start, from))
+            guard overlap > 0 else { continue }
+            total += step.mm * overlap / 900
+            if step.mm >= Self.wet { peak = max(peak, step.rate) }
+        }
+        return (total, peak)
+    }
+
+    /// Whether it rains at `time`.
+    public func isWet(at time: Date) -> Bool {
+        steps.first { $0.start <= time && time < $0.end }.map { $0.mm >= Self.wet } ?? false
+    }
+
+    /// When the next rain starts after `time` (or `time` itself while it rains), within `horizon`.
+    public func nextRain(after time: Date, within horizon: TimeInterval = 3600) -> Date? {
+        if isWet(at: time) { return time }
+        return steps.first { $0.start >= time && $0.start <= time.addingTimeInterval(horizon) && $0.mm >= Self.wet }?.start
+    }
+
+    /// When the rain stops, if it rains at `time`; nil if dry or if it doesn't stop within the forecast.
+    public func rainStops(after time: Date) -> Date? {
+        guard isWet(at: time) else { return nil }
+        return steps.first { $0.start >= time && $0.mm < Self.wet }?.start
+    }
+}
+
+/// What the weather means for walking between two times.
+public enum WalkRain: Equatable, Sendable {
+    case dry
+    /// It rains while walking: how hard and how much falls.
+    case during(intensity: String, mm: Double)
+    /// Dry for the walk, but rain starts shortly after (minutes after the walk ends).
+    case soonAfter(minutes: Int)
+
+    public static func outlook(_ forecast: Forecast, from start: Date, to end: Date) -> WalkRain {
+        let rain = forecast.rain(from: start, to: end)
+        if rain.mm >= 0.1 {
+            return .during(intensity: intensity(rate: rain.peak), mm: rain.mm)
+        }
+        if let next = forecast.nextRain(after: end, within: 1800) {
+            return .soonAfter(minutes: max(1, Int(next.timeIntervalSince(end) / 60)))
+        }
+        return .dry
+    }
+
+    public static func intensity(rate: Double) -> String {
+        rate < 2.5 ? "light rain" : rate < 7.6 ? "rain" : "heavy rain"
+    }
+
+    /// A sentence for a walk, nil when there is nothing to say.
+    public var message: String? {
+        switch self {
+        case .dry: return nil
+        case .during(let intensity, _): return "Expect \(intensity) while you walk"
+        case .soonAfter(let minutes): return "Dry for this walk, rain \(minutes) min after"
+        }
+    }
+}
+
+/// Reads the forecast from Open-Meteo. Free and without a key for non-commercial use.
+public struct WeatherClient: Sendable {
+    public var session: URLSession = .shared
+    public static let baseURL = URL(string: "https://api.open-meteo.com/v1/forecast")!
+
+    public init(session: URLSession = .shared) { self.session = session }
+
+    public func forecast(near coordinate: Coordinate, precision: LocationPrecision) async throws -> Forecast {
+        let point = precision.apply(to: coordinate)
+        var components = URLComponents(url: Self.baseURL, resolvingAgainstBaseURL: false)!
+        components.queryItems = [
+            .init(name: "latitude", value: String(format: "%.4f", point.latitude)),
+            .init(name: "longitude", value: String(format: "%.4f", point.longitude)),
+            .init(name: "minutely_15", value: "precipitation"),
+            .init(name: "forecast_minutely_15", value: "24"),
+            .init(name: "past_minutely_15", value: "2"),
+            .init(name: "current", value: "temperature_2m"),
+            .init(name: "timeformat", value: "unixtime"),
+        ]
+        var request = URLRequest(url: components.url!)
+        request.timeoutInterval = 15
+        let (data, response) = try await session.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { throw URLError(.badServerResponse) }
+        guard let forecast = Forecast.parse(data) else { throw URLError(.cannotParseResponse) }
+        return forecast
+    }
+}

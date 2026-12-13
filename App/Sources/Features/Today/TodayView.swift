@@ -23,6 +23,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     header
                     ReinstallBanner()
+                    RainCard()
                     LiveTripCard()
                     CommuteCard()
                     UsualTripCard(refreshTick: refreshTick)
