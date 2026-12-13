@@ -29,7 +29,7 @@ final class ScreenshotTests: XCTestCase {
         snapshot("05-settings")
 
         let calibrate = app.buttons["calibrateWalk"]
-        if !calibrate.waitForExistence(timeout: 2) { app.swipeUp() }
+        for _ in 0..<5 where !calibrate.exists || !calibrate.isHittable { app.swipeUp() }
         XCTAssertTrue(calibrate.waitForExistence(timeout: 5))
         snapshot("05a-settings-walking")
         calibrate.tap()
