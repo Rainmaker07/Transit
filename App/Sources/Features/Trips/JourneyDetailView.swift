@@ -205,14 +205,6 @@ struct LegTimelineView<Extra: View>: View {
     @State private var timing = false
     @AppStorage("describeRoadSide") private var describeRoadSide = false
 
-    /// A ride that is about to leave or under way, yet the timetable gave no live times for it.
-    private var noLiveData: Bool {
-        guard leg.isTransit, !leg.cancelled, leg.departureDelay == nil, leg.arrivalDelay == nil,
-              let planned = leg.plannedDeparture ?? leg.departure else { return false }
-        let ahead = planned.timeIntervalSinceNow
-        return ahead < 60 * 60 && ahead > -3 * 60 * 60
-    }
-
     private var color: Color { leg.walking ? Color.gray.opacity(0.5) : LineColors.background(for: leg.line) }
 
     var body: some View {
@@ -246,12 +238,6 @@ struct LegTimelineView<Extra: View>: View {
                         } else if stopPoint?.position.label != nil || (describeRoadSide && stopSide != nil) {
                             StopPointLabel(advice: stopPoint, line: leg.line?.name ?? "",
                                            side: describeRoadSide ? stopSide : nil)
-                        }
-                        if noLiveData {
-                            Label("No live data for this ride yet", systemImage: "antenna.radiowaves.left.and.right.slash")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .accessibilityIdentifier("noLiveData")
                         }
                         if let occupancy = leg.occupancy {
                             OccupancyIcon(occupancy: occupancy, showsLabel: true)
@@ -460,7 +446,7 @@ struct StopoverRow: View {
                 } else if let delay = stopover.delay {
                     let minutes = delay / 60
                     Text(minutes == 0 ? "+0" : minutes > 0 ? "+\(minutes)" : "\(minutes)")
-                        .foregroundStyle(minutes >= 3 ? Color.red : minutes >= 1 ? Color.orange : Color.green)
+                        .foregroundStyle(minutes >= 1 ? Color.red : Color.green)
                         .bold()
                         .monospacedDigit()
                 }

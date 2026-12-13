@@ -101,8 +101,8 @@ enum Format {
 
 struct DelayText: View {
     let seconds: Int?
-    /// Marks a time that has live data and is on time (under a minute off), so it can be told apart
-    /// from a time without live data.
+    /// Shows "+0" in green for a time that has live data and is on time (under a minute off). A time
+    /// without live data shows nothing.
     var showsOnTime = false
 
     var body: some View {
@@ -111,8 +111,8 @@ struct DelayText: View {
                 .font(.caption.bold())
                 .foregroundStyle((seconds ?? 0) > 0 ? Color.red : Color.green)
         } else if showsOnTime, seconds != nil {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.caption)
+            Text("+0")
+                .font(.caption.bold())
                 .foregroundStyle(.green)
                 .accessibilityLabel("On time")
         }
