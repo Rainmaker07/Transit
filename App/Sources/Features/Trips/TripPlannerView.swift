@@ -63,6 +63,8 @@ struct TripPlannerView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom, 24)
+                // Never wider than the screen, whatever a result contains.
+                .containerRelativeFrame(.horizontal)
             }
             .background(GlassBackdrop())
             .navigationTitle("Routes")
