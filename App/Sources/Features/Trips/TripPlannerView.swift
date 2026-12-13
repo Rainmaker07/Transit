@@ -325,20 +325,31 @@ struct JourneyRow: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
-            HStack(spacing: 5) {
-                ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
-                    if index > 0 {
-                        Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary)
-                    }
-                    if leg.walking {
-                        Image(systemName: "figure.walk").foregroundStyle(.secondary)
-                    } else {
-                        LineBadge(line: leg.line, compact: true)
+            // Long journeys have many badges: they wrap to a second row instead of making the card
+            // wider than the screen.
+            HStack(alignment: .top, spacing: 8) {
+                FlowLayout(spacing: 5) {
+                    ForEach(Array(journey.legs.enumerated()), id: \.offset) { index, leg in
+                        HStack(spacing: 5) {
+                            if index > 0 {
+                                Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary)
+                            }
+                            if leg.walking {
+                                Image(systemName: "figure.walk").foregroundStyle(.secondary)
+                            } else {
+                                LineBadge(line: leg.line, compact: true)
+                            }
+                        }
                     }
                 }
-                Spacer(minLength: 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if let boardingHint {
-                    Text(boardingHint).font(.caption.weight(.semibold)).foregroundStyle(.blue)
+                    Text(boardingHint)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.blue)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .layoutPriority(1)
                 }
             }
             HStack {
@@ -361,6 +372,7 @@ struct JourneyRow: View {
             FareLine(journey: journey)
             DisruptionNote(disruptions: journey.disruptions)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
 }
