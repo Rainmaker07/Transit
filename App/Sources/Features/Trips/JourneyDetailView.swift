@@ -73,6 +73,7 @@ struct JourneyDetailView: View {
                             LegTimelineView(leg: leg, showOrigin: index == 0 || !leg.walking, isLast: index == journey.legs.count - 1,
                                             service: LegService.of(leg, departures: boards[index] ?? []),
                                             tightChange: tight[index],
+                                            canTimeWalk: takenTrips.isTaken(journey),
                                             stopPoint: StopPositions.index.boarding(for: leg),
                                             stopSide: RoadSide.boarding(
                                                 leg: leg,
@@ -191,6 +192,8 @@ struct LegTimelineView<Extra: View>: View {
     let isLast: Bool
     var service: LegService?
     var tightChange: TightChange?
+    /// "I walked this" only appears once the trip is marked as taken.
+    var canTimeWalk = false
     /// For a bus or tram: the stopping point it leaves from, when the stop has several.
     var stopPoint: StopPointAdvice?
     /// Which side of the road the bus or tram leaves from, for the road-side setting.
@@ -217,7 +220,7 @@ struct LegTimelineView<Extra: View>: View {
                     if leg.walking {
                         HStack(spacing: 8) {
                             Text(walkText).font(.caption).foregroundStyle(.secondary)
-                            if let distance = leg.distance, distance > 0 {
+                            if canTimeWalk, let distance = leg.distance, distance > 0 {
                                 Button("I walked this") { timing = true }
                                     .font(.caption)
                                     .accessibilityIdentifier("timeWalkButton")
