@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
     @AppStorage("liveTripAlerts") private var liveTripAlerts = true
     @AppStorage("liveActivity") private var liveActivity = true
+    @AppStorage(NavigationApp.key) private var navigationApp = NavigationApp.apple.rawValue
     @AppStorage("lastTrainReminder") private var lastTrainReminder = true
     @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
     @State private var notificationsDenied = false
@@ -196,6 +197,12 @@ struct SettingsView: View {
                 Label("Walk to the first stop", systemImage: "figure.walk")
             }
             .accessibilityIdentifier("maxWalkPicker")
+            Picker(selection: $navigationApp) {
+                ForEach(NavigationApp.allCases) { Text($0.name).tag($0.rawValue) }
+            } label: {
+                Label("Walking directions in", systemImage: "map")
+            }
+            .accessibilityIdentifier("navigationAppPicker")
         } header: {
             Text("Walking")
         } footer: {

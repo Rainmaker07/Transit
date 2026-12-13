@@ -128,8 +128,6 @@ struct StopChangeCard: View {
     }
 
     static func openWalkingDirections(to coordinate: Coordinate, name: String) {
-        let item = MKMapItem(placemark: MKPlacemark(coordinate: coordinate.cl))
-        item.name = name
-        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
+        NavigationApp.current.openWalkingDirections(to: coordinate, name: name)
     }
 }
