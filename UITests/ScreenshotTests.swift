@@ -40,7 +40,7 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Cancel"].tap()
 
         let credits = app.buttons["creditsLink"]
-        if !credits.waitForExistence(timeout: 2) { app.swipeUp() }
+        for _ in 0..<8 where !credits.exists || !credits.isHittable { app.swipeUp() }
         XCTAssertTrue(credits.waitForExistence(timeout: 5))
         credits.tap()
         sleep(1)
