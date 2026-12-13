@@ -113,10 +113,14 @@ public enum BoardingAdvisor {
                         .min { $0.exit.coordinate!.distance(to: target) < $1.exit.coordinate!.distance(to: target) }
                 } else if connection.line?.product == .bus || connection.line?.product == .tram,
                           let stop = connection.origin.coordinate {
-                    // Buses and trams have no platform data: take the exit nearest to their stop.
-                    recommended = options
-                        .filter { $0.exit.coordinate != nil }
-                        .min { $0.exit.coordinate!.distance(to: stop) < $1.exit.coordinate!.distance(to: stop) }
+                    // Buses and trams have no platform data: take the exit nearest to their stop, when
+                    // the stop is close. A far stop is handled by the direction of the walk below.
+                    if let nearest = options
+                        .filter({ $0.exit.coordinate != nil })
+                        .min(by: { $0.exit.coordinate!.distance(to: stop) < $1.exit.coordinate!.distance(to: stop) }),
+                       nearest.exit.coordinate!.distance(to: stop) <= 300 {
+                        recommended = nearest
+                    }
                 }
                 if recommended != nil { reason = .transfer(line: nextLine) }
             }
