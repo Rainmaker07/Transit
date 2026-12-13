@@ -14,9 +14,13 @@ public struct Facility: Decodable, Hashable, Sendable {
     /// Why it is out of order, e.g. "under maintenance".
     public var stateExplanation: String?
     public var stationNumber: Int?
+    public var source: Source = .deutscheBahn
+
+    public enum Source: String, Sendable { case deutscheBahn, accessibilityCloud }
 
     public init(equipmentNumber: Int? = nil, kind: ExitKind, description: String? = nil, coordinate: Coordinate? = nil,
-                state: State, stateExplanation: String? = nil, stationNumber: Int? = nil) {
+                state: State, stateExplanation: String? = nil, stationNumber: Int? = nil, source: Source = .deutscheBahn) {
+        self.source = source
         self.equipmentNumber = equipmentNumber
         self.kind = kind
         self.description = description

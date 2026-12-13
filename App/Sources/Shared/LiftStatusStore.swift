@@ -9,6 +9,8 @@ import TransitKit
 @Observable
 final class LiftStatusStore {
     private(set) var credentials: DBCredentials?
+    /// The free accessibility.cloud app token, for lifts and escalators of all stations (U-Bahn too).
+    private(set) var cloudToken: String?
     /// Facilities by platform id, with when they were loaded.
     private var cache: [String: (facilities: [Facility], loaded: Date)] = [:]
     private var loading: Set<String> = []
@@ -21,9 +23,37 @@ final class LiftStatusStore {
         let apiKey = Self.read("apiKey") ?? ""
         let keys = DBCredentials(clientId: clientId, apiKey: apiKey)
         credentials = keys.isComplete ? keys : nil
+        let token = Self.read("cloudToken") ?? ""
+        cloudToken = token.isEmpty ? nil : token
     }
 
-    var isConfigured: Bool { credentials != nil }
+    var isConfigured: Bool { credentials != nil || cloudToken != nil }
+    var hasDBKeys: Bool { credentials != nil }
+    var hasCloudToken: Bool { cloudToken != nil }
+
+    func saveCloud(token: String) {
+        let clean = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        Self.write("cloudToken", clean)
+        cloudToken = clean.isEmpty ? nil : clean
+        cache = [:]
+    }
+
+    func removeCloud() {
+        Self.delete("cloudToken")
+        cloudToken = nil
+        cache = [:]
+    }
+
+    /// Tries the token with one request at Alexanderplatz. Nil when it works.
+    static func testCloud(_ token: String) async -> String? {
+        do {
+            let found = try await AccessibilityCloudClient(token: token)
+                .facilities(near: Coordinate(latitude: 52.5219, longitude: 13.4132), radius: 500)
+            return found.isEmpty ? "The token works, but accessibility.cloud listed no lifts or escalators at Alexanderplatz." : nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
 
     // MARK: Keys
 
@@ -62,21 +92,29 @@ final class LiftStatusStore {
 
     /// Loads the lifts and escalators around a platform when the cached state is older than five minutes.
     func load(_ platform: PlatformExitInfo) async {
-        guard let credentials, let center = platform.center ?? platform.exits.compactMap(\.coordinate).first,
+        guard credentials != nil || cloudToken != nil,
+              let center = platform.center ?? platform.exits.compactMap(\.coordinate).first,
               !loading.contains(platform.id) else { return }
-        // Deutsche Bahn only knows its own stations: lifts and escalators of the S-Bahn and regional trains.
-        guard platform.lines.contains(where: { $0.hasPrefix("S") || $0.hasPrefix("R") || $0.hasPrefix("F") })
-                || platform.exits.contains(where: { $0.source?.contains("Deutsche Bahn") ?? false }) else { return }
         if let cached = cache[platform.id], Date.now.timeIntervalSince(cached.loaded) < 5 * 60 { return }
         loading.insert(platform.id)
         defer { loading.remove(platform.id) }
-        do {
-            let found = try await FaStaClient(credentials: credentials).facilities(near: center, radius: 250)
-            cache[platform.id] = (found, .now)
-            lastError = nil
-        } catch {
-            lastError = error.localizedDescription
+        var found: [Facility] = []
+        var failure: String?
+        // Deutsche Bahn only knows its own stations: lifts and escalators of the S-Bahn and regional trains.
+        let isDB = platform.lines.contains(where: { $0.hasPrefix("S") || $0.hasPrefix("R") || $0.hasPrefix("F") })
+            || platform.exits.contains(where: { $0.source?.contains("Deutsche Bahn") ?? false })
+        if let credentials, isDB {
+            do { found = try await FaStaClient(credentials: credentials).facilities(near: center, radius: 250) }
+            catch { failure = error.localizedDescription }
         }
+        if let cloudToken {
+            do {
+                let extra = try await AccessibilityCloudClient(token: cloudToken).facilities(near: center, radius: 250)
+                found = AccessibilityCloudClient.merge(found, extra)
+            } catch { failure = failure ?? error.localizedDescription }
+        }
+        if failure == nil || !found.isEmpty { cache[platform.id] = (found, .now) }
+        lastError = failure
     }
 
     // MARK: Keychain

@@ -10,11 +10,15 @@ struct DBKeysView: View {
     @State private var testing = false
     @State private var result: String?
     @State private var works = false
+    @State private var cloudToken = ""
+    @State private var cloudTesting = false
+    @State private var cloudResult: String?
+    @State private var cloudWorks = false
 
     var body: some View {
         Form {
             Section {
-                if lifts.isConfigured {
+                if lifts.hasDBKeys {
                     Label("Live lift status is on", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                         .accessibilityIdentifier("dbKeysActive")
@@ -22,7 +26,7 @@ struct DBKeysView: View {
                     Label("Not set up", systemImage: "circle.dashed").foregroundStyle(.secondary)
                 }
             } footer: {
-                Text("With these keys, the boarding advice tells you when the lift or escalator at your exit is out of order, live from Deutsche Bahn. This covers S-Bahn and regional train stations; U-Bahn lifts come from the BVG notices in the timetable.")
+                Text("With these keys, the boarding advice tells you when the lift or escalator at your exit is out of order, live from Deutsche Bahn. This covers S-Bahn and regional train stations. For U-Bahn and other stations, add an accessibility.cloud token below.")
             }
 
             Section {
@@ -70,7 +74,48 @@ struct DBKeysView: View {
                 }
             }
 
-            if lifts.isConfigured {
+            Section {
+                if lifts.hasCloudToken {
+                    Label("accessibility.cloud is on", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .accessibilityIdentifier("cloudActive")
+                }
+                SecureField("App token", text: $cloudToken)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .accessibilityIdentifier("cloudToken")
+                Button {
+                    Task { await saveCloud() }
+                } label: {
+                    HStack {
+                        Text(lifts.hasCloudToken ? "Replace and test" : "Save and test")
+                        if cloudTesting { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(cloudToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || cloudTesting)
+                .accessibilityIdentifier("cloudSave")
+                if let cloudResult {
+                    Label(cloudResult, systemImage: cloudWorks ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundStyle(cloudWorks ? .green : .orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Link(destination: URL(string: "https://www.accessibility.cloud/")!) {
+                    Label("Get a free token at accessibility.cloud", systemImage: "safari")
+                }
+                if lifts.hasCloudToken {
+                    Button("Remove token", role: .destructive) {
+                        lifts.removeCloud()
+                        cloudToken = ""
+                        cloudResult = nil
+                    }
+                }
+            } header: {
+                Text("accessibility.cloud (all stations)")
+            } footer: {
+                Text("Covers lifts and escalators beyond Deutsche Bahn stations, U-Bahn included, where the service has data. Create a free account, add an app, and copy its app token here. The token stays in the Keychain on this iPhone and is sent only to accessibility.cloud.")
+            }
+
+            if lifts.hasDBKeys {
                 Section {
                     Button("Remove keys", role: .destructive) {
                         lifts.remove()
@@ -94,6 +139,27 @@ struct DBKeysView: View {
                 .background(Color.blue, in: Circle())
             Text(text).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func saveCloud() async {
+        cloudTesting = true
+        defer { cloudTesting = false }
+        let token = cloudToken
+        if let problem = await LiftStatusStore.testCloud(token) {
+            if problem.contains("didn't accept") {
+                cloudWorks = false
+                cloudResult = problem
+                return
+            }
+            lifts.saveCloud(token: token)
+            cloudWorks = false
+            cloudResult = "Saved. \(problem)"
+        } else {
+            lifts.saveCloud(token: token)
+            cloudWorks = true
+            cloudResult = "Saved. accessibility.cloud answered: lift and escalator status is on."
+        }
+        cloudToken = ""
     }
 
     private func saveAndTest() async {

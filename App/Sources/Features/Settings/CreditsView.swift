@@ -35,6 +35,11 @@ struct CreditsView: View {
                         links: [("developers.deutschebahn.com", "https://developers.deutschebahn.com")]
                     )
                 }
+                credit(
+                    title: "accessibility.cloud (Sozialhelden)",
+                    detail: "Live status of lifts and escalators, when you add an app token in Settings. The licence depends on each data source; most are open data.",
+                    links: [("accessibility.cloud", "https://www.accessibility.cloud")]
+                )
                 if let date = exits.generatedAt {
                     LabeledContent("Exit data updated", value: date.formatted(date: .abbreviated, time: .omitted))
                 }

@@ -23,6 +23,7 @@ The app learns your routes already; this lets you tell it.
 - [x] **Bike carriage.** Only connections that take bikes.
 - [x] **Which side the doors open**, where OpenStreetMap's stop positions show it.
 - [x] **Lift and escalator outages** at your exit, from the timetable's notices, with the nearest other exit.
+- [x] **Lift and escalator status from accessibility.cloud** for stations beyond Deutsche Bahn, with your own free app token. Whether it covers BVG lifts is checked on the phone with the token.
 - [x] **Live lift and escalator status** from Deutsche Bahn (FaSta) at S-Bahn and regional stations, with your own API keys entered in Settings and kept in the Keychain.
 - [x] Today's next-trip tile follows your position: it reloads when you open the app, when you move, after the shown connection has left, and on pull to refresh.
 

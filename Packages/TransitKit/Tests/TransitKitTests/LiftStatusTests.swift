@@ -61,3 +61,48 @@ final class LiftStatusTests: XCTestCase {
         XCTAssertFalse(keys.isComplete)
     }
 }
+
+final class AccessibilityCloudTests: XCTestCase {
+    private let json = """
+    {"type":"FeatureCollection","featureCount":4,"features":[
+     {"type":"Feature","geometry":{"type":"Point","coordinates":[13.4118,52.5216]},
+      "properties":{"category":"elevator","originalId":"10466015","isWorking":false}},
+     {"type":"Feature","geometry":{"type":"Point","coordinates":[13.4130,52.5220]},
+      "properties":{"category":"escalator","isWorking":true}},
+     {"type":"Feature","geometry":{"type":"Point","coordinates":[13.4140,52.5230]},
+      "properties":{"category":"escalator"}},
+     {"type":"Feature","geometry":{"type":"Point","coordinates":[13.4150,52.5240]},
+      "properties":{"category":"toilets","isWorking":true}}]}
+    """
+
+    func testParsesLiftsAndEscalators() {
+        let list = AccessibilityCloudClient.parse(Data(json.utf8))
+        XCTAssertEqual(list.count, 3)
+        XCTAssertEqual(list[0].kind, .elevator)
+        XCTAssertTrue(list[0].isOutOfOrder)
+        XCTAssertEqual(list[0].coordinate?.latitude, 52.5216)
+        XCTAssertEqual(list[0].coordinate?.longitude, 13.4118)
+        XCTAssertEqual(list[1].kind, .escalator)
+        XCTAssertFalse(list[1].isOutOfOrder)
+        XCTAssertEqual(list[2].state, .unknown)
+        XCTAssertEqual(list[0].source, .accessibilityCloud)
+    }
+
+    func testBadAnswerIsEmpty() {
+        XCTAssertTrue(AccessibilityCloudClient.parse(Data("nope".utf8)).isEmpty)
+    }
+
+    func testMergeDropsDuplicates() {
+        let db = [Facility(equipmentNumber: 1, kind: .elevator, coordinate: Coordinate(latitude: 52.5216, longitude: 13.4118), state: .inactive)]
+        let extra = AccessibilityCloudClient.parse(Data(json.utf8))
+        let merged = AccessibilityCloudClient.merge(db, extra)
+        XCTAssertEqual(merged.count, 3)   // the lift is in both; the two escalators are new
+        XCTAssertEqual(merged.filter { $0.kind == .elevator }.count, 1)
+        XCTAssertEqual(merged.first?.source, .deutscheBahn)
+    }
+
+    func testTokenTrimmed() {
+        XCTAssertEqual(AccessibilityCloudClient(token: " abc\n").token, "abc")
+        XCTAssertFalse(AccessibilityCloudClient(token: "  ").isComplete)
+    }
+}
