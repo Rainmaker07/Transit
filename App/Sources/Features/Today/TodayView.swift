@@ -27,7 +27,7 @@ struct TodayView: View {
                     LiveTripCard()
                     CommuteCard()
                     UsualTripCard(refreshTick: refreshTick)
-                    if let home = saved.home, let here = currentPlace, LastTrain.isEvening(.now) {
+                    if let home = saved.home, let here = currentPlace, !isHere(home), LastTrain.isEvening(.now) {
                         LastTrainCard(from: here, home: home, refreshTick: refreshTick)
                     }
                     if let target = nextTarget {
@@ -108,19 +108,23 @@ struct TodayView: View {
     private var nextTarget: (from: Place, to: Place, title: String)? {
         if let trip = history.upcoming() {
             // Start from where you are now; the start you used before is only a fallback without a position.
-            let atDestination = location.coordinate.flatMap { here in
-                trip.to.coordinate.map { here.distance(to: $0) < 150 }
-            } ?? false
-            if !atDestination {
+            if !isHere(trip.to) {
                 return (currentPlace ?? trip.from, trip.to, "To \(trip.to.name)")
             }
         }
         let morning = Calendar.current.component(.hour, from: .now) < 12
-        let destination = morning ? (saved.work ?? saved.home) : (saved.home ?? saved.work)
-        guard let destination else { return nil }
+        let candidates = (morning ? [saved.work, saved.home] : [saved.home, saved.work]).compactMap { $0 }
+        // Never a trip to where you already are: at work "To Work" is skipped, at home "To Home".
+        guard let destination = candidates.first(where: { !isHere($0) }) else { return nil }
         let origin = currentPlace ?? (destination == saved.home ? saved.work : saved.home)
         guard let origin, origin.id != destination.id else { return nil }
         return (origin, destination, destination == saved.home ? "To Home" : "To Work")
+    }
+
+    /// Whether you are at this place now: within 250 m, or at the same stop.
+    private func isHere(_ place: Place) -> Bool {
+        guard let here = location.coordinate, let coordinate = place.coordinate else { return false }
+        return here.distance(to: coordinate) < 250
     }
 
     private var setupCard: some View {
