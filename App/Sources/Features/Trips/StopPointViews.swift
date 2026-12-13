@@ -12,32 +12,45 @@ enum StopPositions {
     }()
 }
 
-/// "Board at Stop B · Schloßstr." under a bus or tram ride.
+/// "Board at Stop B · Schloßstr." under a bus or tram ride, shown when the stopping points have
+/// letters. With the road-side setting on, it also says which side of the road the stop is on.
 struct StopPointLabel: View {
-    let advice: StopPointAdvice
+    var advice: StopPointAdvice?
     let line: String
+    var side: RoadSide?
+
+    private var lettered: Bool { advice?.position.label != nil }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: "signpost.right.fill").foregroundStyle(.blue)
             VStack(alignment: .leading, spacing: 1) {
-                Text(advice.summary.isEmpty ? "Board at the \(line) stop" : "Board at \(advice.summary)")
-                    .font(.caption.weight(.bold))
-                if advice.others > 0 {
-                    Text("This stop has \(advice.others + 1) stopping points; the \(line) leaves from this one.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                if let advice, lettered {
+                    Text("Board at \(advice.summary)").font(.caption.weight(.bold))
+                    if advice.others > 0 {
+                        Text("This stop has \(advice.others + 1) stopping points; the \(line) leaves from this one.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let side {
+                        Text("\(side.headline). \(side.detail)").font(.caption2).foregroundStyle(.secondary)
+                    }
+                } else if let side {
+                    Text("Board \(side.headline.lowercased())").font(.caption.weight(.bold))
+                    Text(side.detail).font(.caption2).foregroundStyle(.secondary)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button {
-                StopChangeCard.openWalkingDirections(to: advice.position.coordinate, name: advice.position.title)
-            } label: {
-                Image(systemName: "map")
+            if let advice {
+                Button {
+                    StopChangeCard.openWalkingDirections(to: advice.position.coordinate, name: advice.position.title)
+                } label: {
+                    Image(systemName: "map")
+                }
+                .font(.caption)
+                .accessibilityLabel("Show in Maps")
             }
-            .font(.caption)
-            .accessibilityLabel("Show in Maps")
         }
         .accessibilityIdentifier("stopPointLabel")
     }

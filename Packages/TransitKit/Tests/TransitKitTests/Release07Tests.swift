@@ -298,3 +298,36 @@ final class StopPointTests: XCTestCase {
         XCTAssertEqual(leg.occupancy, .high)
     }
 }
+
+final class RoadSideTests: XCTestCase {
+    private let stop = Coordinate(latitude: 52.5, longitude: 13.4)
+    /// The bus drives north.
+    private let next = Coordinate(latitude: 52.51, longitude: 13.4)
+
+    func testSameSideWhenOnTheEastKerb() {
+        // North-driving buses stop on the east kerb; 20 m east of it is the same side.
+        let side = RoadSide.describe(stop: stop, next: next, approach: Coordinate(latitude: 52.5, longitude: 13.4003))
+        XCTAssertEqual(side?.acrossRoad, false)
+        // Facing west towards the stop, north is on the right.
+        XCTAssertEqual(side?.driveOff, .right)
+    }
+
+    func testAcrossWhenOnTheWestSide() {
+        let side = RoadSide.describe(stop: stop, next: next, approach: Coordinate(latitude: 52.5, longitude: 13.3997))
+        XCTAssertEqual(side?.acrossRoad, true)
+        XCTAssertEqual(side?.driveOff, .left)
+        XCTAssertEqual(side?.headline, "Across the road")
+        XCTAssertEqual(side?.detail, "The bus drives off to your left.")
+    }
+
+    func testWalkingAlongTheRoad() {
+        let side = RoadSide.describe(stop: stop, next: next, approach: Coordinate(latitude: 52.4995, longitude: 13.4))
+        XCTAssertEqual(side?.driveOff, .ahead)
+        let back = RoadSide.describe(stop: stop, next: next, approach: Coordinate(latitude: 52.5005, longitude: 13.4))
+        XCTAssertEqual(back?.driveOff, .behind)
+    }
+
+    func testNoAnswerWhenAlreadyThere() {
+        XCTAssertNil(RoadSide.describe(stop: stop, next: next, approach: Coordinate(latitude: 52.500001, longitude: 13.4)))
+    }
+}

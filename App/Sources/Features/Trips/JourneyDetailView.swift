@@ -74,6 +74,11 @@ struct JourneyDetailView: View {
                                             service: LegService.of(leg, departures: boards[index] ?? []),
                                             tightChange: tight[index],
                                             stopPoint: StopPositions.index.boarding(for: leg),
+                                            stopSide: RoadSide.boarding(
+                                                leg: leg,
+                                                stop: StopPositions.index.boarding(for: leg)?.position.coordinate,
+                                                approach: RoadSide.approach(before: index, in: journey,
+                                                                            change: stopChanges[index]?.from)),
                                             stopChange: stopChanges[index]) {
                                 if let legAdvice = advice[index] {
                                     BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name,
@@ -188,11 +193,14 @@ struct LegTimelineView<Extra: View>: View {
     var tightChange: TightChange?
     /// For a bus or tram: the stopping point it leaves from, when the stop has several.
     var stopPoint: StopPointAdvice?
+    /// Which side of the road the bus or tram leaves from, for the road-side setting.
+    var stopSide: RoadSide?
     /// For a bus or tram after another ride: how to get to its stopping point.
     var stopChange: StopChange?
     @ViewBuilder var extra: () -> Extra
     @Environment(WalkingStore.self) private var walking
     @State private var timing = false
+    @AppStorage("describeRoadSide") private var describeRoadSide = false
 
     private var color: Color { leg.walking ? Color.gray.opacity(0.5) : LineColors.background(for: leg.line) }
 
@@ -224,8 +232,9 @@ struct LegTimelineView<Extra: View>: View {
                         }
                         if let stopChange {
                             StopChangeCard(change: stopChange, speed: walking.speed)
-                        } else if let stopPoint {
-                            StopPointLabel(advice: stopPoint, line: leg.line?.name ?? "")
+                        } else if stopPoint?.position.label != nil || (describeRoadSide && stopSide != nil) {
+                            StopPointLabel(advice: stopPoint, line: leg.line?.name ?? "",
+                                           side: describeRoadSide ? stopSide : nil)
                         }
                         if let occupancy = leg.occupancy {
                             OccupancyIcon(occupancy: occupancy, showsLabel: true)

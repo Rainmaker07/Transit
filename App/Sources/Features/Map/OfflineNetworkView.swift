@@ -98,6 +98,7 @@ struct OfflineNetworkView: View {
             }
             let showLabels = scale > 0.06
             let dot: Double = scale > 0.04 ? 7 : 4.5
+            var labelled: [(station: NetworkMap.Station, point: CGPoint)] = []
             for station in network.map.stations where station.lines.contains(where: names.contains) {
                 let p = network.projection.point(station.coordinate)
                 let point = CGPoint(x: centre.x + p.x * scale, y: centre.y + p.y * scale)
@@ -105,9 +106,20 @@ struct OfflineNetworkView: View {
                 let rect = CGRect(x: point.x - dot / 2, y: point.y - dot / 2, width: dot, height: dot)
                 context.fill(Path(ellipseIn: rect), with: .color(.white))
                 context.stroke(Path(ellipseIn: rect), with: .color(.primary), lineWidth: 1.2)
-                if showLabels {
-                    context.draw(Text(station.name).font(.caption2.weight(.semibold)).foregroundColor(.primary),
-                                 at: CGPoint(x: point.x + dot, y: point.y), anchor: .leading)
+                labelled.append((station, point))
+            }
+            if showLabels {
+                // Interchanges first; a name that would overlap one already placed is left out until
+                // you zoom in far enough.
+                var taken: [CGRect] = []
+                for item in labelled.sorted(by: { $0.station.lines.count > $1.station.lines.count }) {
+                    let text = context.resolve(Text(item.station.name).font(.caption2.weight(.semibold)).foregroundColor(.primary))
+                    let measured = text.measure(in: CGSize(width: 400, height: 40))
+                    let box = CGRect(x: item.point.x + dot, y: item.point.y - measured.height / 2,
+                                     width: measured.width, height: measured.height).insetBy(dx: -2, dy: -1)
+                    if taken.contains(where: { $0.intersects(box) }) { continue }
+                    taken.append(box)
+                    context.draw(text, at: CGPoint(x: item.point.x + dot, y: item.point.y), anchor: .leading)
                 }
             }
             if let here = location.coordinate {

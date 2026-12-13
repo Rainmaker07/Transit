@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
     @AppStorage("liveTripAlerts") private var liveTripAlerts = true
     @AppStorage("liveActivity") private var liveActivity = true
+    @AppStorage("describeRoadSide") private var describeRoadSide = false
     @AppStorage(NavigationApp.key) private var navigationApp = NavigationApp.apple.rawValue
     @AppStorage("lastTrainReminder") private var lastTrainReminder = true
     @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
@@ -209,6 +210,10 @@ struct SettingsView: View {
                 Label("Walking directions in", systemImage: "map")
             }
             .accessibilityIdentifier("navigationAppPicker")
+            Toggle(isOn: $describeRoadSide) {
+                Label("Say which side of the road the bus leaves from", systemImage: "arrow.left.arrow.right")
+            }
+            .accessibilityIdentifier("roadSideToggle")
         } header: {
             Text("Walking")
         } footer: {
