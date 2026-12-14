@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A69598F2FDD5A20C8BAA940 /* bus_lines.json in Resources */ = {isa = PBXBuildFile; fileRef = F7D6E19EE1302E490FC4D1F9 /* bus_lines.json */; };
 		0D45997822FF319644058AC6 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2E6FA9D052BE13AF62299DD9 /* TransitKit */; };
 		0E03D33BB84F2FBF12B6DDD5 /* LiftStatusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75274DCCD71F954522CE4421 /* LiftStatusStore.swift */; };
 		1238F7E2F44F3D4B6BA32DEC /* FlinkWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -69,6 +70,7 @@
 		D5C8DB207D3E3036A95F1081 /* Styling.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA788407340325E330F1841 /* Styling.swift */; };
 		D64E86ADDE80F2221CBE9C58 /* stop_positions.json in Resources */ = {isa = PBXBuildFile; fileRef = 7741689A5ABFEFFB599D7929 /* stop_positions.json */; };
 		D81F1F171C548197E6E22704 /* LiveTripStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0CEA89A98457F7F497E760 /* LiveTripStore.swift */; };
+		E0CE45BF51CCF42F2B6B157B /* BusLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = B92B81E3207343FCE59E7E15 /* BusLines.swift */; };
 		E57EED4DF7113B7A89E8958F /* TripActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68D0A9705AA93B9ACB330F4B /* TripActivity.swift */; };
 		FE3A03354E50F292A89AA5A9 /* PushStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C7866B60162593688F0E62 /* PushStore.swift */; };
 /* End PBXBuildFile section */
@@ -151,6 +153,7 @@
 		A3327E41B3CCF0A072555933 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripDetailView.swift; sourceTree = "<group>"; };
 		B31A507AD99D2019616A8E8D /* CommuteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteStore.swift; sourceTree = "<group>"; };
+		B92B81E3207343FCE59E7E15 /* BusLines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusLines.swift; sourceTree = "<group>"; };
 		B9BB709DCF93E4A4396B0A72 /* FlinkWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlinkWidgets.swift; sourceTree = "<group>"; };
 		BAA788407340325E330F1841 /* Styling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Styling.swift; sourceTree = "<group>"; };
 		BC0CEA89A98457F7F497E760 /* LiveTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTripStore.swift; sourceTree = "<group>"; };
@@ -166,6 +169,7 @@
 		EB5712DA7D17C2390DE2138F /* GlanceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlanceViews.swift; sourceTree = "<group>"; };
 		F1DFD8622EA93AB001CE7019 /* Transit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Transit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F72F8D3806DEE787AB28AF7A /* OfflineNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineNotice.swift; sourceTree = "<group>"; };
+		F7D6E19EE1302E490FC4D1F9 /* bus_lines.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = bus_lines.json; sourceTree = "<group>"; };
 		FA8E9551C3869B8EB8A8BA48 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		FABE96D75744A10D712EBC3D /* OfflineNetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineNetworkView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -215,6 +219,7 @@
 			isa = PBXGroup;
 			children = (
 				0B56AEDED2E8142EC7882287 /* Assets.xcassets */,
+				F7D6E19EE1302E490FC4D1F9 /* bus_lines.json */,
 				4157FB8903FBFDC0384C978E /* network.json */,
 				DC078519256119560F89F074 /* platform_exits.json */,
 				7741689A5ABFEFFB599D7929 /* stop_positions.json */,
@@ -359,6 +364,7 @@
 		DEC7A241D8AA4FC168EFC417 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				B92B81E3207343FCE59E7E15 /* BusLines.swift */,
 				B31A507AD99D2019616A8E8D /* CommuteStore.swift */,
 				C88413E8EA73723F2E0CDC95 /* DisruptionViews.swift */,
 				7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */,
@@ -525,6 +531,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8A288401E3BD78D551BC5AE3 /* Assets.xcassets in Resources */,
+				0A69598F2FDD5A20C8BAA940 /* bus_lines.json in Resources */,
 				AEEC1A553A0C5D3433A904D5 /* network.json in Resources */,
 				8CDE101151B6D1EAE561D1C0 /* platform_exits.json in Resources */,
 				D64E86ADDE80F2221CBE9C58 /* stop_positions.json in Resources */,
@@ -541,6 +548,7 @@
 				50993C832455AFD4689BF1A9 /* BoardStyles.swift in Sources */,
 				88E9527FD1FEC17A8C28D86C /* BoardingAdviceView.swift in Sources */,
 				A5F45612E79A2E0022FDED4A /* BrokenLiftsView.swift in Sources */,
+				E0CE45BF51CCF42F2B6B157B /* BusLines.swift in Sources */,
 				3E654CCB6AA853EA5555D377 /* CommuteCard.swift in Sources */,
 				4EA4F43A418B137F0CC2B60F /* CommuteEditorView.swift in Sources */,
 				9032784585FB657BCB3C1A19 /* CommuteStore.swift in Sources */,
