@@ -41,6 +41,25 @@ The app learns your routes already; this lets you tell it.
 - [x] **Occupancy** of buses and trains where the timetable gives it.
 - [x] **Push notifications, prepared**: Settings › Live trips › Push notifications and a small push server (server/README.md). Works once Flink is signed with a paid account.
 
+## Done in 0.8: calendar, weather, history and data
+
+- [x] **Calendar** for shifts and plans: labels (Work, Travel, Friends, … and your own), shift presets, one shift on many days, month and week views, a Today card and a trip shortcut.
+- [x] **Commute trips follow the calendar**: to a shift before it starts, home after it ends, with a margin.
+- [x] **Leave-now countdown** on the lock screen an hour before the next commute trip.
+- [x] **Disruption alerts** on the lines you ride most.
+- [x] **Rain and ice**: rain on walks (Open-Meteo), black ice and snow from Open-Meteo and German Weather Service warnings, slower walking, and routes with less walking in bad weather (within ten minutes of the soonest arrival).
+- [x] **Learned routes**: "You usually take this" and an option to rank them first.
+- [x] **History**: lines ridden and stations stopped at or passed per mode, with full lists for S-Bahn, U-Bahn, tram, bus and ferry; a heat map of the stretches you rode; line ends; real addresses instead of "Current Location"; editing a trip recalculates its times.
+- [x] **Bus and ferry lines** with their stops and ends (OpenStreetMap, VBB timetable file as second source), and **escalator positions** at stations (OpenStreetMap).
+- [x] **Walking time to the nearest station** from Apple Maps, at your pace.
+- [x] **Backup** of everything to a file, and restore.
+- [x] Scheduled times by default with live times on a toggle; occupancy from the timetable's notices too; faster decoding and cached calculations.
+
+## Code
+
+- [ ] **Swift 6 language mode** with strict concurrency checking, so data races are caught by the compiler. The app and TransitKit build in Swift 5.9 mode today; moving means marking the stores' isolation and the shared caches, one module at a time.
+- [ ] UI tests for the calendar, commute and history screens beyond screenshots.
+
 ## Everywhere
 
 - [ ] **Apple Watch:** next departure and "get off now".

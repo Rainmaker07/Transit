@@ -47,12 +47,14 @@ struct TransitApp: App {
                         _ = StopPositions.index
                         _ = BusLineList.bundled
                         _ = BusNetwork.bundled
+                        _ = EscalatorIndex.bundled
                     }.value
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         Task { await commute.checkIfStale(client: BVGClient(), speed: walking.speed) }
                         Task { await liveTrip.refreshIfStale(client: BVGClient(), speed: walking.speed) }
+                        Task { await LineAlerts.shared.check(client: BVGClient(), trips: takenTrips.trips) }
                     }
                 }
         }

@@ -19,6 +19,15 @@ extension BusNetwork {
     }()
 }
 
+extension EscalatorIndex {
+    /// Escalator positions bundled with the app.
+    static let bundled: EscalatorIndex? = {
+        guard let url = Bundle.main.url(forResource: "escalators", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return EscalatorIndex.load(from: data)
+    }()
+}
+
 extension TravelProgress {
     /// Progress over the taken trips, with the network and bus lines bundled with the app.
     static func current(trips: [TakenTrip]) -> TravelProgress {

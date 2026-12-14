@@ -14,6 +14,8 @@ struct CalendarView: View {
     @State private var editing: PlannedEvent?
     @State private var addingShifts = false
     @State private var managing = false
+    @AppStorage("calendarWeekView") private var weekView = false
+    @State private var week = Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.start ?? Calendar.current.startOfDay(for: .now)
 
     private var cal: Calendar { .current }
 
@@ -21,8 +23,19 @@ struct CalendarView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    monthHeader
-                    grid
+                    Picker("View", selection: $weekView) {
+                        Text("Month").tag(false)
+                        Text("Week").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("calendarViewPicker")
+                    if weekView {
+                        CalendarWeekView(week: $week, selected: $selected) { editing = $0 }
+                    } else {
+                        monthHeader
+                        grid
+                    }
                     dayList
                     summary
                 }

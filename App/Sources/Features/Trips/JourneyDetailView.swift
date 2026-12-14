@@ -18,19 +18,46 @@ struct JourneyDetailView: View {
     @Environment(LiftStatusStore.self) private var lifts
     @AppStorage(TimeStyle.key) private var scheduledTimes = true
 
+    /// Boarding advice, tight changes and stop changes, worked out once per journey, walking
+    /// speed and exit data rather than on every redraw (toggling times, refreshing, scrolling).
+    private final class Derived {
+        var key: Int?
+        var advice: [Int: LegBoardingAdvice] = [:]
+        var tight: [Int: TightChange] = [:]
+        var stopChanges: [Int: StopChange] = [:]
+    }
+    @State private var derived = Derived()
+
     init(journey: Journey) {
         _journey = State(initialValue: journey)
     }
 
-    var body: some View {
-        let advice = BoardingAdvisor.advice(for: journey, database: exitStore.database)
-        let tight = Dictionary(
+    private func worked() -> Derived {
+        let database = exitStore.database
+        var hasher = Hasher()
+        hasher.combine(journey)
+        hasher.combine(walking.speed)
+        hasher.combine(exitStore.revision)
+        let key = hasher.finalize()
+        if derived.key == key { return derived }
+        let advice = BoardingAdvisor.advice(for: journey, database: database)
+        derived.advice = advice
+        derived.tight = Dictionary(
             ChangeCheck.tightChanges(in: journey, speed: walking.speed,
                                      platformTime: PlatformWalk.platformTimes(advice, in: journey, speed: walking.speed))
                 .map { ($0.nextLegIndex, $0) },
             uniquingKeysWith: { first, _ in first }
         )
-        let stopChanges = StopChange.changes(in: journey, index: StopPositions.index, exits: advice)
+        derived.stopChanges = StopChange.changes(in: journey, index: StopPositions.index, exits: advice)
+        derived.key = key
+        return derived
+    }
+
+    var body: some View {
+        let work = worked()
+        let advice = work.advice
+        let tight = work.tight
+        let stopChanges = work.stopChanges
         ScrollView {
             VStack(spacing: 0) {
                 JourneyMap(legs: journey.legs)

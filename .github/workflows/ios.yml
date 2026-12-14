@@ -115,13 +115,19 @@ jobs:
             || echo "::warning::The bus network import failed; the app keeps the committed data."
           ls -la App/Resources/bus_network.json || true
 
+      - name: Refresh escalator locations from OpenStreetMap
+        run: |
+          python3 scripts/network/import_escalators.py ${{ inputs.refresh_exits && '--force' || '' }} \
+            || echo "::warning::The escalator import failed; the app keeps the committed data."
+          ls -la App/Resources/escalators.json || true
+
       - name: Generate Xcode project
         run: xcodegen generate
 
       - name: Keep the committed Xcode project and exit data up to date
         if: github.event_name != 'pull_request'
         run: |
-          git add -A Transit.xcodeproj App/Resources/platform_exits.json App/Resources/network.json App/Resources/stop_positions.json App/Resources/bus_network.json
+          git add -A Transit.xcodeproj App/Resources/platform_exits.json App/Resources/network.json App/Resources/stop_positions.json App/Resources/bus_network.json App/Resources/escalators.json
           if git diff --cached --quiet; then
             echo "Transit.xcodeproj and the bundled data are up to date."
           else

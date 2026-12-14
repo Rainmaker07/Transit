@@ -187,8 +187,10 @@ final class LiveTripStore {
     }
 
     private func updateActivity(_ journey: Journey, speed: WalkingSpeed) async {
-        let activities = Activity<TripActivityAttributes>.activities
+        let activities = Activity<TripActivityAttributes>.activities.filter { !$0.attributes.leaveNow }
         if activities.isEmpty {
+            // The trip replaces a leave-now countdown.
+            await LeaveNowActivity.endAll()
             startActivity(journey, speed: speed)
             return
         }
@@ -198,7 +200,7 @@ final class LiveTripStore {
     }
 
     private func stopActivities() {
-        for activity in Activity<TripActivityAttributes>.activities {
+        for activity in Activity<TripActivityAttributes>.activities where !activity.attributes.leaveNow {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
     }

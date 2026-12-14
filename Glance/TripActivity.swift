@@ -44,6 +44,8 @@ struct TripActivityAttributes: ActivityAttributes {
     }
 
     var destination: String
+    /// A countdown to leaving for the next commute trip, rather than a trip under way.
+    var leaveNow: Bool = false
 }
 
 extension TripActivityAttributes.ContentState {
@@ -81,6 +83,19 @@ struct TripLockScreenView: View {
     var body: some View {
         let ride = state.currentRide(at: now)
         VStack(alignment: .leading, spacing: 8) {
+            if state.leaveAt > now {
+                HStack(alignment: .firstTextBaseline) {
+                    Label("Leave in", systemImage: "figure.walk.departure")
+                        .font(.subheadline.weight(.semibold))
+                    Text(timerInterval: now...state.leaveAt, countsDown: true)
+                        .font(.title3.weight(.heavy))
+                        .monospacedDigit()
+                    Spacer()
+                    Text("by \(state.leaveAt.formatted(date: .omitted, time: .shortened))")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
             HStack(alignment: .firstTextBaseline) {
                 Label("To \(destination)", systemImage: "tram.fill")
                     .font(.subheadline.weight(.bold))

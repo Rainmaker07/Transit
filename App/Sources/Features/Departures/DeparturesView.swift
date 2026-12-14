@@ -102,6 +102,16 @@ struct StationDeparturesView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stop.name).font(.largeTitle.weight(.heavy)).fixedSize(horizontal: false, vertical: true)
                     Text("Live departures").font(.subheadline).foregroundStyle(.secondary)
+                    let escalators = EscalatorIndex.bundled?.escalators(at: stop.name) ?? []
+                    if !escalators.isEmpty {
+                        Label("\(escalators.count) escalator\(escalators.count == 1 ? "" : "s") at this station · running or not is unknown",
+                              systemImage: "figure.stair.stepper")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 4)
+                            .accessibilityIdentifier("escalatorCount")
+                    }
                 }
                 .padding(.horizontal, 4)
 

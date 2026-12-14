@@ -8,7 +8,9 @@ import TransitKit
 final class ExitStore {
     private(set) var bundled: [PlatformExitInfo] = [] { didSet { cachedDatabase = nil } }
     private(set) var userEntries: [PlatformExitInfo] = [] { didSet { cachedDatabase = nil } }
-    @ObservationIgnored private var cachedDatabase: ExitDatabase?
+    @ObservationIgnored private var cachedDatabase: ExitDatabase? { didSet { if cachedDatabase == nil { revision &+= 1 } } }
+    /// Changes whenever the exit data or preferences do, for views that keep results worked out from them.
+    @ObservationIgnored private(set) var revision = 0
     var loadError: String?
     /// Credit line for the bundled data.
     private(set) var attribution: String?

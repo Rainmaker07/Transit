@@ -35,6 +35,9 @@ final class CommuteStore {
     /// Entry point for the background refresh task.
     static func backgroundCheck() async {
         await shared.checkAll(client: BVGClient(), speed: WalkingStore.savedSpeed)
+        if let trips = TakenTripStore.shared?.trips {
+            await LineAlerts.shared.check(client: BVGClient(), trips: trips)
+        }
     }
     private static let plansKey = "commutePlans"
     private static let sentKey = "commuteAlertsSent"
@@ -108,7 +111,13 @@ final class CommuteStore {
 
     /// Checks again when the last check is more than five minutes old.
     func checkIfStale(client: BVGClient, speed: WalkingSpeed) async {
-        if let lastCheck, Date.now.timeIntervalSince(lastCheck) < 5 * 60 { return }
+        if let lastCheck, Date.now.timeIntervalSince(lastCheck) < 5 * 60 {
+            // Fresh enough: only show or update the countdown, e.g. when the app is opened.
+            if let next, let status = statuses[next.plan.id] {
+                await LeaveNowActivity.refresh(plan: next.plan, journey: status.journey, speed: speed)
+            }
+            return
+        }
         await checkAll(client: client, speed: speed)
     }
 
@@ -140,6 +149,9 @@ final class CommuteStore {
     private func check(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async {
         let status = await lookUp(plan, due: due, client: client, speed: speed)
         statuses[plan.id] = status
+        if next?.plan.id == plan.id {
+            await LeaveNowActivity.refresh(plan: plan, journey: status.journey, speed: speed)
+        }
         if plan.alerts, let journey = status.journey {
             await send(status.alerts + (await winterAlert(for: plan, journey: journey)), for: plan, due: due)
             await PushStore.shared.watch(journey, kind: .commute, title: plan.name)
@@ -237,9 +249,17 @@ final class CommuteStore {
     /// Asks iOS to wake the app before the next trip: every 15 minutes in the two hours before
     /// one, otherwise 90 minutes ahead of it. iOS decides when it actually runs.
     func scheduleBackgroundCheck() {
-        guard plans.contains(where: \.alerts), let next else { return }
-        let lead = next.due.timeIntervalSinceNow
-        let earliest = lead < 2 * 3600 ? Date.now.addingTimeInterval(15 * 60) : next.due.addingTimeInterval(-90 * 60)
+        var earliest: Date?
+        if plans.contains(where: \.alerts), let next {
+            let lead = next.due.timeIntervalSinceNow
+            earliest = lead < 2 * 3600 ? Date.now.addingTimeInterval(15 * 60) : next.due.addingTimeInterval(-90 * 60)
+        }
+        // Disruption alerts on usual lines want a look about every hour.
+        if LineAlerts.enabled {
+            let hourly = Date.now.addingTimeInterval(3600)
+            earliest = min(earliest ?? hourly, hourly)
+        }
+        guard let earliest else { return }
         let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskId)
         request.earliestBeginDate = earliest
         try? BGTaskScheduler.shared.submit(request)

@@ -25,7 +25,7 @@ struct CreditsView: View {
             Section {
                 credit(
                     title: "© OpenStreetMap contributors",
-                    detail: "Platforms, stairs, escalators, lifts and station entrances, used for the boarding advice. Available under the Open Database License (ODbL).",
+                    detail: "Platforms, stairs, escalators, lifts and station entrances, used for the boarding advice; escalator positions at stations; bus and ferry lines with their stops. Available under the Open Database License (ODbL).",
                     links: [("openstreetmap.org/copyright", "https://www.openstreetmap.org/copyright")]
                 )
                 if exits.attribution?.contains("Deutsche Bahn") == true {
@@ -44,6 +44,11 @@ struct CreditsView: View {
                     title: "Wikipedia",
                     detail: "The list of Berlin bus lines, from the article \"Busverkehr in Berlin\" (as of 13 December 2026), under CC BY-SA 4.0. Used for the lines you have ridden in your trips.",
                     links: [("de.wikipedia.org", "https://de.wikipedia.org/wiki/Busverkehr_in_Berlin")]
+                )
+                credit(
+                    title: "Verkehrsverbund Berlin-Brandenburg (VBB)",
+                    detail: "Stops of bus and ferry lines missing from OpenStreetMap, from the VBB timetable file, when it is used.",
+                    links: [("vbb.de", "https://www.vbb.de")]
                 )
                 credit(
                     title: "Deutscher Wetterdienst (DWD) · Bright Sky",

@@ -13,6 +13,8 @@ struct SettingsView: View {
     @AppStorage(ReinstallReminder.enabledKey) private var reminder = false
     @AppStorage("liveTripAlerts") private var liveTripAlerts = true
     @AppStorage("liveActivity") private var liveActivity = true
+    @AppStorage(LeaveNowActivity.settingKey) private var leaveNowActivity = true
+    @AppStorage(LineAlerts.settingKey) private var disruptionAlerts = true
     @AppStorage("describeRoadSide") private var describeRoadSide = false
     @AppStorage(TimeStyle.key) private var scheduledTimes = true
     @AppStorage(WeatherStore.enabledKey) private var weatherHints = true
@@ -126,6 +128,21 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
+                        BackupView()
+                    } label: {
+                        LabeledContent {
+                            Text(BackupService.lastBackup.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "Never")
+                        } label: {
+                            Label("Backup", systemImage: "externaldrive.badge.checkmark")
+                        }
+                    }
+                    .accessibilityIdentifier("backupLink")
+                } footer: {
+                    Text("Save your trips, calendar and settings to a file, e.g. before reinstalling Flink.")
+                }
+
+                Section {
+                    NavigationLink {
                         CreditsView()
                     } label: {
                         Label("Credits", systemImage: "heart.text.square")
@@ -170,10 +187,18 @@ struct SettingsView: View {
                 Label("Add a trip", systemImage: "plus.circle")
             }
             .accessibilityIdentifier("addCommute")
+            Toggle(isOn: $leaveNowActivity) {
+                Label("Leave-now countdown on the lock screen", systemImage: "timer")
+            }
+            .accessibilityIdentifier("leaveNowToggle")
+            Toggle(isOn: $disruptionAlerts) {
+                Label("Disruptions on lines I often take", systemImage: "exclamationmark.triangle")
+            }
+            .accessibilityIdentifier("lineAlertsToggle")
         } header: {
             Text("Your commute")
         } footer: {
-            Text("Your work schedule and the connection you take. Flink shows when to leave and warns you about delays and disruptions.")
+            Text("Your work schedule and the connection you take. Flink shows when to leave and warns you about delays and disruptions. The countdown starts an hour before you need to leave, once Flink has been opened. Disruption alerts watch the lines you rode most in the last two months.")
         }
     }
 
