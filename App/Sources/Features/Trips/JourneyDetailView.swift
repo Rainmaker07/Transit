@@ -238,6 +238,7 @@ struct LegTimelineView<Extra: View>: View {
     @AppStorage(TimeStyle.key) private var scheduledTimes = true
     @Environment(WeatherStore.self) private var weather
     @State private var rain: WalkRain?
+    @State private var ground: GroundAdvice?
 
     /// The timetable's time, or the live one when the switch for live times is on.
     private func shown(_ scheduled: Date?, _ live: Date?) -> Date? {
@@ -267,6 +268,24 @@ struct LegTimelineView<Extra: View>: View {
                         }
                         .sheet(isPresented: $timing) { WalkCalibrationView(distance: leg.distance) }
                         .task(id: leg.departure) { rain = await weather.walkOutlook(for: leg) }
+                        .task(id: leg.departure) {
+                            guard leg.walking, let start = leg.departure ?? leg.plannedDeparture,
+                                  let end = leg.arrival ?? leg.plannedArrival, end > .now,
+                                  let place = leg.origin.coordinate else { ground = nil; return }
+                            ground = await weather.groundAdvice(near: place, at: start)
+                        }
+                        if let message = ground?.message ?? ground?.warning {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label(message, systemImage: "snowflake")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.cyan)
+                                if let warning = ground?.warning, warning != message {
+                                    Text("German Weather Service: \(warning)").font(.caption2).foregroundStyle(.secondary)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("walkGround")
+                        }
                         if let message = rain?.message {
                             Label(message, systemImage: "cloud.rain.fill")
                                 .font(.caption.weight(.semibold))
@@ -350,7 +369,12 @@ struct LegTimelineView<Extra: View>: View {
     private var walkText: String {
         let minutes = rideTime.map { " · \(Int($0 / 60)) min" } ?? ""
         // A walk is timed at the user's own speed, not the timetable's.
-        if let distance = leg.distance, distance > 0 { return "Walk \(distance) m · \(walking.minutes(forMeters: distance)) min" }
+        if let distance = leg.distance, distance > 0 {
+            let minutes = walking.minutes(forMeters: distance)
+            var text = "Walk \(distance) m · \(minutes) min"
+            if let extra = ground?.extra(forWalkOf: minutes) { text += " · +\(extra.minutes) min for \(extra.reason)" }
+            return text
+        }
         return "Change\(minutes)"
     }
 

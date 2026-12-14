@@ -50,7 +50,11 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
     /// Connections like ones taken before come first. nil is on.
     public var learnedFirst: Bool?
 
+    /// When ice or snow is likely, connections with less walking on it come first. nil is off.
+    public var winterAware: Bool?
+
     public var avoidsRain: Bool { rainAware == true }
+    public var avoidsIce: Bool { winterAware == true }
     public var putsLearnedFirst: Bool { learnedFirst ?? true }
 
     public init(
@@ -62,7 +66,8 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         bike: Bool = false,
         preferredLines: [String] = [],
         rainAware: Bool? = nil,
-        learnedFirst: Bool? = nil
+        learnedFirst: Bool? = nil,
+        winterAware: Bool? = nil
     ) {
         self.via = via
         self.avoid = avoid
@@ -73,6 +78,7 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         self.preferredLines = preferredLines
         self.rainAware = rainAware
         self.learnedFirst = learnedFirst
+        self.winterAware = winterAware
     }
 
     /// Query parameters for /journeys, apart from the modes to avoid (the client merges those
@@ -253,7 +259,7 @@ public enum ChangeCheck {
 /// What changed for a planned commute trip, worth a notification.
 public struct CommuteAlert: Hashable, Sendable {
     public enum Kind: String, Hashable, Sendable {
-        case cancelled, delayed, disruption, tightChange
+        case cancelled, delayed, disruption, tightChange, weather
     }
 
     public var kind: Kind

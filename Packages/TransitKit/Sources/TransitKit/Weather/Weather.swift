@@ -50,11 +50,14 @@ public struct Forecast: Sendable, Equatable {
     public var steps: [Step]
     public var temperature: Double?
     public var fetchedAt: Date
+    /// Hour by hour: air and ground temperature, snow, rain. For ice and snow on the way.
+    public var ground: [GroundSample]
 
-    public init(steps: [Step], temperature: Double? = nil, fetchedAt: Date = .now) {
+    public init(steps: [Step], temperature: Double? = nil, fetchedAt: Date = .now, ground: [GroundSample] = []) {
         self.steps = steps
         self.temperature = temperature
         self.fetchedAt = fetchedAt
+        self.ground = ground
     }
 
     /// Below this a step counts as dry.
@@ -64,14 +67,33 @@ public struct Forecast: Sendable, Equatable {
         struct Answer: Decodable {
             struct Current: Decodable { var temperature_2m: Double? }
             struct Minutely: Decodable { var time: [Double]; var precipitation: [Double?] }
+            struct Hourly: Decodable {
+                var time: [Double]
+                var temperature_2m: [Double?]?
+                var soil_temperature_0cm: [Double?]?
+                var snow_depth: [Double?]?
+                var snowfall: [Double?]?
+                var precipitation: [Double?]?
+                var weather_code: [Int?]?
+            }
             var current: Current?
             var minutely_15: Minutely?
+            var hourly: Hourly?
         }
         guard let answer = try? JSONDecoder().decode(Answer.self, from: data), let m = answer.minutely_15 else { return nil }
+        var ground: [GroundSample] = []
+        if let h = answer.hourly {
+            func value<T>(_ array: [T?]?, _ i: Int) -> T? { array.flatMap { i < $0.count ? $0[i] : nil } }
+            ground = h.time.enumerated().map { i, time in
+                GroundSample(time: Date(timeIntervalSince1970: time), airTemp: value(h.temperature_2m, i),
+                             groundTemp: value(h.soil_temperature_0cm, i), snowDepth: value(h.snow_depth, i),
+                             snowfall: value(h.snowfall, i), precipitation: value(h.precipitation, i), code: value(h.weather_code, i))
+            }
+        }
         let steps = zip(m.time, m.precipitation).compactMap { time, mm in
             mm.map { Step(end: Date(timeIntervalSince1970: time), mm: $0) }
         }
-        return Forecast(steps: steps, temperature: answer.current?.temperature_2m, fetchedAt: now)
+        return Forecast(steps: steps, temperature: answer.current?.temperature_2m, fetchedAt: now, ground: ground)
     }
 
     /// The rain falling between two times, in millimetres, and the heaviest rate (mm/h) in that time.
@@ -180,6 +202,9 @@ public struct WeatherClient: Sendable {
             .init(name: "forecast_minutely_15", value: "24"),
             .init(name: "past_minutely_15", value: "2"),
             .init(name: "current", value: "temperature_2m"),
+            .init(name: "hourly", value: "temperature_2m,soil_temperature_0cm,snow_depth,snowfall,precipitation,weather_code"),
+            .init(name: "past_hours", value: "6"),
+            .init(name: "forecast_hours", value: "12"),
             .init(name: "timeformat", value: "unixtime"),
         ]
         var request = URLRequest(url: components.url!)
@@ -188,5 +213,26 @@ public struct WeatherClient: Sendable {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { throw URLError(.badServerResponse) }
         guard let forecast = Forecast.parse(data) else { throw URLError(.cannotParseResponse) }
         return forecast
+    }
+}
+
+extension WeatherClient {
+    public static let alertsURL = URL(string: "https://api.brightsky.dev/alerts")!
+
+    /// The German Weather Service's warnings for a place (through Bright Sky, which is free and
+    /// needs no key). Black ice, snow and frost warnings are kept.
+    public func alerts(near coordinate: Coordinate, precision: LocationPrecision) async throws -> [WinterAlert] {
+        let point = precision.apply(to: coordinate)
+        var components = URLComponents(url: Self.alertsURL, resolvingAgainstBaseURL: false)!
+        components.queryItems = [
+            .init(name: "lat", value: String(format: "%.4f", point.latitude)),
+            .init(name: "lon", value: String(format: "%.4f", point.longitude)),
+            .init(name: "tz", value: "Europe/Berlin"),
+        ]
+        var request = URLRequest(url: components.url!)
+        request.timeoutInterval = 15
+        let (data, response) = try await session.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { throw URLError(.badServerResponse) }
+        return DWDAlerts.parse(data)
     }
 }

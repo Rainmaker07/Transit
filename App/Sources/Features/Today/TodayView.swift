@@ -24,6 +24,7 @@ struct TodayView: View {
                     header
                     ReinstallBanner()
                     RainCard()
+                    WinterCard()
                     LiveTripCard()
                     CommuteCard()
                     UsualTripCard(refreshTick: refreshTick)

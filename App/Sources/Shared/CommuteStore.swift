@@ -24,6 +24,7 @@ final class CommuteStore {
     private(set) var statuses: [UUID: Status] = [:]
     private(set) var isChecking = false
     private var lastCheck: Date?
+    private let weather = WeatherStore()
 
     static let refreshTaskId = "de.rainmaker07.transit.commute"
     /// One store for the app and for background checks.
@@ -110,9 +111,20 @@ final class CommuteStore {
         let status = await lookUp(plan, due: due, client: client, speed: speed)
         statuses[plan.id] = status
         if plan.alerts, let journey = status.journey {
-            await send(status.alerts, for: plan, due: due)
+            await send(status.alerts + (await winterAlert(for: plan, journey: journey)), for: plan, due: due)
             await PushStore.shared.watch(journey, kind: .commute, title: plan.name)
         }
+    }
+
+    /// A warning about ice or snow where the trip starts, when it is likely or the German Weather Service warns.
+    private func winterAlert(for plan: CommutePlan, journey: Journey) async -> [CommuteAlert] {
+        guard WeatherStore.winterEnabled, let place = plan.from.coordinate,
+              let leave = journey.departure ?? journey.plannedDeparture,
+              let advice = await weather.groundAdvice(near: place, at: leave),
+              advice.risk >= .possibleIce || advice.warning != nil else { return [] }
+        let extra = advice.slowdown > 1 ? " Allow about \(Int(((advice.slowdown - 1) * 100).rounded()))% more time for the walk." : ""
+        return [CommuteAlert(kind: .weather, title: "\(plan.name): \(advice.message ?? "Weather warning")",
+                             body: "\(advice.warning.map { "German Weather Service: \($0)." } ?? "")\(extra)".trimmingCharacters(in: .whitespaces))]
     }
 
     private func lookUp(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async -> Status {

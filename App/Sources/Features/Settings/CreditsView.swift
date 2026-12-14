@@ -46,6 +46,11 @@ struct CreditsView: View {
                     links: [("de.wikipedia.org", "https://de.wikipedia.org/wiki/Busverkehr_in_Berlin")]
                 )
                 credit(
+                    title: "Deutscher Wetterdienst (DWD) · Bright Sky",
+                    detail: "Warnings of black ice, snow and frost, from the German Weather Service's open data, served by the Bright Sky API.",
+                    links: [("brightsky.dev", "https://brightsky.dev"), ("dwd.de", "https://www.dwd.de")]
+                )
+                credit(
                     title: "Open-Meteo",
                     detail: "Rain forecasts for walking hints, from open weather data including the German Weather Service (DWD). Free for non-commercial use, under CC BY 4.0.",
                     links: [("open-meteo.com", "https://open-meteo.com")]

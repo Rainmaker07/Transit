@@ -70,6 +70,15 @@ public enum JourneyRanking {
         }
     }
 
+    /// Minutes of walking where ice or snow is likely, each walk judged by the weather where and when it happens.
+    public static func riskyWalkMinutes(_ journey: Journey, forecast: (Leg) -> Forecast, alerts: (Leg) -> [WinterAlert]) -> Double {
+        journey.legs.filter(\.walking).reduce(0) { total, leg in
+            guard let start = leg.departure ?? leg.plannedDeparture, let end = leg.arrival ?? leg.plannedArrival else { return total }
+            let advice = forecast(leg).groundAdvice(at: start, alerts: alerts(leg))
+            return advice.risk == .none ? total : total + max(0, end.timeIntervalSince(start)) / 60
+        }
+    }
+
     /// Without rain or learned connections the order stays as it is. Connections far slower than the
     /// fastest keep behind the others, so a long detour never wins for being dry.
     public static func order(_ journeys: [Journey], rainMinutes: [String: Double]?,

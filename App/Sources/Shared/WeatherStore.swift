@@ -10,6 +10,24 @@ final class WeatherStore {
     static let enabledKey = "weatherHints"
     static let precisionKey = "weatherPrecision"
 
+    static let winterKey = "winterHints"
+    static let winterStrengthKey = "winterStrength"
+
+    /// Ice and snow hints, on top of the rain hints.
+    static var winterEnabled: Bool {
+        enabled && (UserDefaults.standard.object(forKey: winterKey) as? Bool ?? true)
+    }
+
+    /// How much slower to walk on ice and snow: none, light, normal or strong.
+    static var winterStrength: Double {
+        switch UserDefaults.standard.string(forKey: winterStrengthKey) ?? "normal" {
+        case "off": return 0
+        case "light": return 0.5
+        case "strong": return 1.5
+        default: return 1
+        }
+    }
+
     static var enabled: Bool {
         UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
     }
@@ -19,6 +37,7 @@ final class WeatherStore {
     }
 
     private var cache: [String: Forecast] = [:]
+    private var alertCache: [String: (fetched: Date, alerts: [WinterAlert])] = [:]
     private let client = WeatherClient()
 
     /// The forecast for a place, or nil when hints are off or the service can't be reached.
@@ -31,6 +50,26 @@ final class WeatherStore {
         guard let fresh = try? await client.forecast(near: coordinate, precision: precision) else { return cache[key] }
         cache[key] = fresh
         return fresh
+    }
+
+    /// The German Weather Service's ice, snow and frost warnings for a place.
+    func alerts(near coordinate: Coordinate) async -> [WinterAlert] {
+        guard Self.winterEnabled else { return [] }
+        let precision = Self.precision
+        let point = precision.apply(to: coordinate)
+        let key = "\(precision.rawValue):\(String(format: "%.4f,%.4f", point.latitude, point.longitude))"
+        if let cached = alertCache[key], Date.now.timeIntervalSince(cached.fetched) < 900 { return cached.alerts }
+        guard let fresh = try? await client.alerts(near: coordinate, precision: precision) else { return alertCache[key]?.alerts ?? [] }
+        alertCache[key] = (.now, fresh)
+        return fresh
+    }
+
+    /// What the ground is probably like at a place and time; nil when ice and snow hints are off.
+    func groundAdvice(near coordinate: Coordinate, at time: Date) async -> GroundAdvice? {
+        guard Self.winterEnabled, time < Date.now.addingTimeInterval(11 * 3600) else { return nil }
+        let forecast = await self.forecast(near: coordinate) ?? Forecast(steps: [])
+        let alerts = await self.alerts(near: coordinate)
+        return forecast.groundAdvice(at: time, alerts: alerts, strength: Self.winterStrength)
     }
 
     /// What the weather means for a walking leg that is still to come.

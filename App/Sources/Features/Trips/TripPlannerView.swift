@@ -35,6 +35,8 @@ struct TripPlannerView: View {
     @State private var journeys: [Journey] = []
     /// Minutes of walking in rain per journey, when "Walk less in rain" is on and rain is forecast.
     @State private var rainMinutes: [String: Double] = [:]
+    /// Minutes of walking where ice or snow is likely, per journey, when "Walk less on ice and snow" is on.
+    @State private var iceMinutes: [String: Double] = [:]
     @Environment(TakenTripStore.self) private var takenTrips
     @Environment(WeatherStore.self) private var weather
     @State private var earlierRef: String?
@@ -215,7 +217,8 @@ struct TripPlannerView: View {
                         JourneyRow(journey: journey, boardingHint: boardingHint(for: journey),
                                    tag: lastTrain?.last == journey ? "Last train" : (LastTrain.needsNightLine(journey) ? "Night line" : nil),
                                    habitTag: learned[journey.id]?.tag,
-                                   rainTag: rainTag(for: journey))
+                                   rainTag: rainTag(for: journey),
+                                   iceTag: iceTag(for: journey))
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .glassPanel(cornerRadius: 22)
@@ -281,7 +284,11 @@ struct TripPlannerView: View {
     }
 
     private func ordered(learned: [String: LearnedPreference]) -> [Journey] {
-        JourneyRanking.order(journeys, rainMinutes: preferences.wrappedValue.avoidsRain ? rainMinutes : nil,
+        let prefs = preferences.wrappedValue
+        let exposure: [String: Double]? = (prefs.avoidsRain || prefs.avoidsIce)
+            ? Dictionary(uniqueKeysWithValues: journeys.map { ($0.id, (rainMinutes[$0.id] ?? 0) + (iceMinutes[$0.id] ?? 0)) })
+            : nil
+        return JourneyRanking.order(journeys, rainMinutes: exposure,
                              learned: learned, learnedFirst: preferences.wrappedValue.putsLearnedFirst)
     }
 
@@ -292,29 +299,51 @@ struct TripPlannerView: View {
         return rounded < 1 ? "Dry walk" : "\(rounded) min walking in rain"
     }
 
-    /// Looks up the rain where the trip starts and measures each connection's walking in it.
+    private func iceTag(for journey: Journey) -> String? {
+        guard preferences.wrappedValue.avoidsIce, iceMinutes.values.contains(where: { $0 >= 1 }),
+              let minutes = iceMinutes[journey.id], minutes >= 1 else { return nil }
+        return "\(Int(minutes.rounded())) min walking on ice or snow"
+    }
+
+    /// Looks up the weather where the trip starts and where its walks happen, and measures each
+    /// connection's walking in rain, and on ice and snow.
     private func updateRain() async {
         rainMinutes = [:]
-        guard preferences.wrappedValue.avoidsRain, let place = from?.coordinate,
+        iceMinutes = [:]
+        let prefs = preferences.wrappedValue
+        guard prefs.avoidsRain || prefs.avoidsIce, let place = from?.coordinate,
               let forecast = await weather.forecast(near: place) else { return }
-        // Each walk is measured with the rain where it happens: a walk at the far end can differ from the start.
+        // Each walk is measured with the weather where it happens: a walk at the far end can differ from the start.
         func cell(_ coordinate: Coordinate) -> String {
             let point = LocationPrecision.km1.apply(to: coordinate)
             return String(format: "%.4f,%.4f", point.latitude, point.longitude)
         }
         var local: [String: Forecast] = [:]
+        var localAlerts: [String: [WinterAlert]] = [:]
         var places: [String: Coordinate] = [:]
         for leg in journeys.flatMap(\.legs) where leg.walking {
             if let c = leg.origin.coordinate { places[cell(c)] = c }
         }
         for (key, coordinate) in places.prefix(6) {
             if let found = await weather.forecast(near: coordinate) { local[key] = found }
+            if prefs.avoidsIce { localAlerts[key] = await weather.alerts(near: coordinate) }
         }
-        rainMinutes = Dictionary(uniqueKeysWithValues: journeys.map { journey in
-            (journey.id, JourneyRanking.rainMinutes(journey, forecast: forecast) { leg in
-                leg.origin.coordinate.flatMap { local[cell($0)] }
+        if prefs.avoidsRain {
+            rainMinutes = Dictionary(uniqueKeysWithValues: journeys.map { journey in
+                (journey.id, JourneyRanking.rainMinutes(journey, forecast: forecast) { leg in
+                    leg.origin.coordinate.flatMap { local[cell($0)] }
+                })
             })
-        })
+        }
+        if prefs.avoidsIce, WeatherStore.winterEnabled {
+            let startAlerts = await weather.alerts(near: place)
+            iceMinutes = Dictionary(uniqueKeysWithValues: journeys.map { journey in
+                (journey.id, JourneyRanking.riskyWalkMinutes(
+                    journey,
+                    forecast: { leg in leg.origin.coordinate.flatMap { local[cell($0)] } ?? forecast },
+                    alerts: { leg in leg.origin.coordinate.flatMap { localAlerts[cell($0)] } ?? startAlerts }))
+            })
+        }
     }
 
     private func search() async {
@@ -324,7 +353,7 @@ struct TripPlannerView: View {
         history.record(from: from, to: to)
         do {
             let response = try await client.journeys(from: from, to: to, time: timeReference,
-                                                     results: preferences.wrappedValue.avoidsRain ? 8 : 5, excluding: excluded,
+                                                     results: preferences.wrappedValue.avoidsRain || preferences.wrappedValue.avoidsIce ? 8 : 5, excluding: excluded,
                                                      walkingSpeed: walking.speed, preferences: preferences.wrappedValue,
                                                      remarks: true, tickets: true, maxWalkToStop: walking.maxWalkToStop)
             journeys = response.journeys
@@ -377,6 +406,8 @@ struct JourneyRow: View {
     var habitTag: String?
     /// "6 min walking in rain", "Dry walk".
     var rainTag: String?
+    /// "6 min walking on ice or snow".
+    var iceTag: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -439,6 +470,14 @@ struct JourneyRow: View {
                         .foregroundStyle(.white)
                         .background(Color.blue, in: Capsule())
                         .accessibilityIdentifier("rainTag")
+                }
+                if let iceTag {
+                    Label(iceTag, systemImage: "snowflake")
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .foregroundStyle(.white)
+                        .background(Color.cyan.opacity(0.85), in: Capsule())
+                        .accessibilityIdentifier("iceTag")
                 }
                 Text(journey.transfers == 0 ? "Direct" : "\(journey.transfers) change\(journey.transfers == 1 ? "" : "s")")
                 if journey.legs.contains(where: \.cancelled) {
