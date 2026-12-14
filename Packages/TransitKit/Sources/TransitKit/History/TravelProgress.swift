@@ -87,16 +87,20 @@ public struct TravelProgress: Sendable {
 
     public static let products: [Product] = [.suburban, .subway, .tram, .bus, .ferry]
 
-    public init(trips: [TakenTrip], map: NetworkMap?, busLines: [String] = []) {
-        modes = Self.products.map { Self.mode($0, trips: trips, map: map, busLines: busLines) }
-        all = Self.mode(nil, trips: trips, map: map, busLines: busLines)
+    public init(trips: [TakenTrip], map: NetworkMap?, busLines: [String] = [], busNetwork: BusNetwork? = nil) {
+        modes = Self.products.map { Self.mode($0, trips: trips, map: map, busLines: busLines, busNetwork: busNetwork) }
+        all = Self.mode(nil, trips: trips, map: map, busLines: busLines, busNetwork: busNetwork)
     }
 
-    static func mode(_ product: Product?, trips: [TakenTrip], map: NetworkMap?, busLines: [String]) -> Mode {
+    static func mode(_ product: Product?, trips: [TakenTrip], map: NetworkMap?, busLines: [String], busNetwork: BusNetwork? = nil) -> Mode {
         let mapLines = (map?.lines ?? []).filter { line in product.map { $0 == line.product } ?? true }
         let catalogueLines = Set(mapLines.map(\.name))
-        let hasLines = product.map { [.suburban, .subway, .tram].contains($0) || ($0 == .bus && !busLines.isEmpty) } ?? false
-        let hasStations = product.map { [.suburban, .subway, .tram].contains($0) } ?? (map != nil)
+        let busNames = Set(busLines).union(busNetwork?.lines(of: "bus") ?? [])
+        let ferryNames = Set(busNetwork?.lines(of: "ferry") ?? [])
+        let hasLines = product.map { [.suburban, .subway, .tram].contains($0) || ($0 == .bus && !busNames.isEmpty) || ($0 == .ferry && !ferryNames.isEmpty) } ?? false
+        let hasStations = product.map { [.suburban, .subway, .tram].contains($0) || (($0 == .bus || $0 == .ferry) && busNetwork != nil) } ?? (map != nil)
+        let wantsBus = product == nil || product == .bus
+        let wantsFerry = product == nil || product == .ferry
 
         // Lines.
         var rides: [String: Int] = [:]
@@ -110,14 +114,14 @@ public struct TravelProgress: Sendable {
                 if let when = ride.departure, when > (last[key] ?? .distantPast) { last[key] = when }
             }
         }
-        var lineNames = hasLines ? catalogueLines.union(product == .bus ? busLines : []) : []
+        var lineNames = hasLines ? catalogueLines.union(product == .bus ? busNames : []).union(product == .ferry ? ferryNames : []) : []
         for name in rides.keys { lineNames.insert(name) }
         let lines = lineNames
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
             .map { name in
                 LineEntry(
                     name: name, rides: rides[name] ?? 0,
-                    termini: map.flatMap { StationName.termini(of: name, in: $0) } ?? [],
+                    termini: busNetwork?.lines[name]?.termini.map(StationName.display) ?? map.flatMap { StationName.termini(of: name, in: $0) } ?? [],
                     towards: (directions[name] ?? [:]).sorted { $0.value > $1.value }.map(\.key),
                     lastRidden: last[name])
             }
@@ -135,7 +139,11 @@ public struct TravelProgress: Sendable {
                     if seenNames[key] == nil { seenNames[key] = name }
                     stops.insert(key)
                 }
-                for name in ride.passed ?? [] {
+                var passedNames = ride.passed ?? []
+                if passedNames.isEmpty, ride.product == .bus || ride.product == .ferry, let line = ride.lineName, let net = busNetwork {
+                    passedNames = net.stops(on: line.replacingOccurrences(of: " ", with: ""), from: ride.origin, to: ride.destination)
+                }
+                for name in passedNames {
                     let key = StationName.key(name)
                     if seenNames[key] == nil { seenNames[key] = name }
                     through.insert(key)
@@ -153,6 +161,16 @@ public struct TravelProgress: Sendable {
                 }
             }
         }
+        if hasStations, let busNetwork, wantsBus || wantsFerry {
+            for (_, line) in busNetwork.lines where (line.product == "bus" && wantsBus) || (line.product == "ferry" && wantsFerry) {
+                for stop in line.stopList {
+                    let key = StationName.key(stop.name)
+                    if entries[key] == nil {
+                        entries[key] = StationEntry(id: key, name: StationName.display(stop.name), stopped: 0, passed: 0, coordinate: stop.coordinate)
+                    }
+                }
+            }
+        }
         for key in Set(stopped.keys).union(passed.keys) where entries[key] == nil {
             entries[key] = StationEntry(id: key, name: seenNames[key] ?? key, stopped: 0, passed: 0, coordinate: nil)
         }
@@ -167,6 +185,54 @@ public struct TravelProgress: Sendable {
         }
         return Mode(product: product, lines: lines, stations: stations,
                     hasLineCatalogue: hasLines, hasStationCatalogue: hasStations)
+    }
+}
+
+/// Bus and ferry lines with their stops in order, from OpenStreetMap and the VBB timetable file.
+public struct BusNetwork: Decodable, Sendable {
+    public struct Line: Decodable, Sendable {
+        public var product: String
+        public var termini: [String]
+        /// Name, latitude, longitude.
+        public var stops: [[StopValue]]
+
+        public var stopNames: [String] { stops.compactMap { $0.first?.string } }
+        public var stopList: [(name: String, coordinate: Coordinate)] {
+            stops.compactMap { s in
+                guard s.count == 3, let name = s[0].string, let lat = s[1].number, let lon = s[2].number else { return nil }
+                return (name, Coordinate(latitude: lat, longitude: lon))
+            }
+        }
+    }
+
+    /// A string or a number, as the file mixes both in a stop.
+    public struct StopValue: Decodable, Sendable {
+        public var string: String?
+        public var number: Double?
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.singleValueContainer()
+            string = try? c.decode(String.self)
+            number = try? c.decode(Double.self)
+        }
+    }
+
+    public var lines: [String: Line]
+
+    public init(lines: [String: Line] = [:]) { self.lines = lines }
+
+    public static func load(from data: Data) -> BusNetwork? {
+        try? JSONDecoder().decode(BusNetwork.self, from: data)
+    }
+
+    public func lines(of product: String) -> [String] { lines.filter { $0.value.product == product }.map(\.key) }
+
+    /// The stops a vehicle passes between two stops of a line, in either direction, ends included.
+    public func stops(on line: String, from origin: String, to destination: String) -> [String] {
+        guard let names = lines[line]?.stopNames else { return [] }
+        let keys = names.map(StationName.key)
+        guard let a = keys.firstIndex(of: StationName.key(origin)),
+              let b = keys.lastIndex(of: StationName.key(destination)) ?? keys.firstIndex(of: StationName.key(destination)) else { return [] }
+        return a <= b ? Array(names[a...b]) : Array(names[b...a].reversed())
     }
 }
 

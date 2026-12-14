@@ -10,9 +10,18 @@ extension BusLineList {
     }()
 }
 
+extension BusNetwork {
+    /// Stops and ends of bus and ferry lines, bundled with the app; nil until the importer has run.
+    static let bundled: BusNetwork? = {
+        guard let url = Bundle.main.url(forResource: "bus_network", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return BusNetwork.load(from: data)
+    }()
+}
+
 extension TravelProgress {
     /// Progress over the taken trips, with the network and bus lines bundled with the app.
     static func current(trips: [TakenTrip]) -> TravelProgress {
-        TravelProgress(trips: trips, map: OfflineNetwork.shared?.map, busLines: BusLineList.bundled?.lines ?? [])
+        TravelProgress(trips: trips, map: OfflineNetwork.shared?.map, busLines: BusLineList.bundled?.lines ?? [], busNetwork: BusNetwork.bundled)
     }
 }

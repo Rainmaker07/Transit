@@ -229,3 +229,31 @@ final class LineTerminiTests: XCTestCase {
         XCTAssertEqual(entry.lastRidden, Date(timeIntervalSince1970: 1000))
     }
 }
+
+final class BusNetworkTests: XCTestCase {
+    private let json = #"{"lines":{"100":{"product":"bus","termini":["Zoologischer Garten","Alexanderplatz"],"stops":[["Zoologischer Garten",52.5,13.33],["Hardenbergplatz",52.51,13.34],["Brandenburger Tor",52.52,13.38],["Alexanderplatz",52.52,13.41]]},"F10":{"product":"ferry","termini":["Wannsee","Kladow"],"stops":[["Wannsee",52.4,13.17],["Kladow",52.45,13.15]]}}}"#
+
+    private func network() -> BusNetwork { BusNetwork.load(from: Data(json.utf8))! }
+
+    func testStopsBetweenInEitherDirection() {
+        let n = network()
+        XCTAssertEqual(n.stops(on: "100", from: "Hardenbergplatz", to: "Alexanderplatz"), ["Hardenbergplatz", "Brandenburger Tor", "Alexanderplatz"])
+        XCTAssertEqual(n.stops(on: "100", from: "Alexanderplatz", to: "Brandenburger Tor"), ["Alexanderplatz", "Brandenburger Tor"])
+        XCTAssertTrue(n.stops(on: "100", from: "Nowhere", to: "Alexanderplatz").isEmpty)
+    }
+
+    func testBusProgressUsesCatalogueEndsAndInferredStops() {
+        let ride = TakenLeg(lineName: "100", product: .bus, origin: "Hardenbergplatz", destination: "Alexanderplatz", departure: nil, arrival: nil)
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [ride]
+        let progress = TravelProgress(trips: [trip], map: nil, busLines: ["100", "200"], busNetwork: network())
+        let bus = progress.modes.first { $0.product == .bus }!
+        XCTAssertTrue(bus.hasStationCatalogue)
+        XCTAssertEqual(bus.stations.count, 4)
+        XCTAssertEqual(bus.stoppedCount, 2)
+        XCTAssertEqual(bus.passedCount, 3)
+        XCTAssertEqual(bus.lines.first { $0.name == "100" }?.termini, ["Zoologischer Garten", "Alexanderplatz"])
+        let ferry = progress.modes.first { $0.product == .ferry }!
+        XCTAssertEqual(ferry.lines.map(\.name), ["F10"])
+    }
+}
