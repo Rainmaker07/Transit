@@ -7,7 +7,12 @@ struct TripEditorView: View {
     let tripId: UUID
     @Environment(TakenTripStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.bvgClient) private var client
+    @Environment(WalkingStore.self) private var walking
     @State private var trip: TakenTrip?
+    /// Places looked up while recalculating, by name.
+    @State private var picked: [String: Place] = [:]
+    @State private var recalculating = false
     /// Which stop is being searched for: the leg and whether it is the start.
     @State private var searching: StopSearch?
 
@@ -25,7 +30,7 @@ struct TripEditorView: View {
                         Section("Day") {
                             DatePicker("Date", selection: dayBinding, displayedComponents: .date)
                         }
-                        Section("Route") {
+                        Section {
                             ForEach(legIndices, id: \.self) { index in legEditor(index) }
                                 .onDelete { trip?.legs.remove(atOffsets: $0) }
                             Button {
@@ -36,6 +41,13 @@ struct TripEditorView: View {
                                 Label("Add a ride", systemImage: "plus")
                             }
                             .accessibilityIdentifier("addRide")
+                        } header: {
+                            HStack {
+                                Text("Route")
+                                if recalculating { ProgressView().controlSize(.mini) }
+                            }
+                        } footer: {
+                            Text("Search for another stop and Flink works out the times again: from the timetable for a ride, from the distance at your walking speed for a walk. The legs after it move along.")
                         }
                         Section("Note") {
                             TextField("Optional", text: noteBinding, axis: .vertical)
@@ -66,6 +78,9 @@ struct TripEditorView: View {
         .sheet(item: $searching) { search in
             PlaceSearchView(title: search.origin ? "From" : "To", stopsOnly: true, offerCurrentLocation: false) { place in
                 guard trip?.legs.indices.contains(search.index) == true else { return }
+                let oldDestination = trip?.legs[search.index].destination ?? ""
+                let oldArrival = trip?.legs[search.index].arrival
+                picked[place.name] = place
                 if search.origin {
                     trip?.legs[search.index].origin = place.name
                     trip?.legs[search.index].originId = StopID.normalize(place.id)
@@ -78,6 +93,8 @@ struct TripEditorView: View {
                     trip?.legs[search.index].section = nil
                 }
                 trip?.legs[search.index].rideDistance = nil
+                let index = search.index
+                Task { await recalculate(index, oldDestination: oldDestination, oldArrival: oldArrival, recompute: true) }
             }
         }
         .onAppear { if trip == nil { trip = store.trip(id: tripId) } }
@@ -103,13 +120,13 @@ struct TripEditorView: View {
                 }
             }
             HStack {
-                TextField("From", text: place(index, origin: true))
+                TextField("From", text: place(index, origin: true), axis: .vertical)
                 Button { searching = StopSearch(index: index, origin: true) } label: { Image(systemName: "magnifyingglass") }
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Search the start stop")
             }
             HStack {
-                TextField("To", text: place(index, origin: false))
+                TextField("To", text: place(index, origin: false), axis: .vertical)
                 Button { searching = StopSearch(index: index, origin: false) } label: { Image(systemName: "magnifyingglass") }
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Search the end stop")
@@ -121,6 +138,95 @@ struct TripEditorView: View {
             .font(.footnote)
         }
         .padding(.vertical, 2)
+    }
+
+    // MARK: Recalculating
+
+    /// The place for a stop or address of the trip, from the search or the timetable service.
+    private func resolve(name: String, id: String?) async -> Place? {
+        if let place = picked[name] { return place }
+        if let id, !id.isEmpty, let place = try? await client.stop(id: id) {
+            picked[name] = place
+            return place
+        }
+        if !name.isEmpty, let place = try? await client.searchLocations(name, results: 1).first {
+            picked[name] = place
+            return place
+        }
+        return nil
+    }
+
+    /// The timetable's departure and arrival of a line between two stops, nearest to `around`.
+    private func timetableRide(line: String, from: Place, to: Place, around: Date) async -> (Date, Date)? {
+        guard let response = try? await client.journeys(from: from, to: to, time: .departure(around), results: 4) else { return nil }
+        let want = line.uppercased().replacingOccurrences(of: " ", with: "")
+        var best: (Date, Date)?
+        for journey in response.journeys {
+            for leg in journey.legs where leg.line?.name.uppercased().replacingOccurrences(of: " ", with: "") == want {
+                guard let departs = leg.plannedDeparture ?? leg.departure, let arrives = leg.plannedArrival ?? leg.arrival else { continue }
+                if best == nil || abs(departs.timeIntervalSince(around)) < abs(best!.0.timeIntervalSince(around)) {
+                    best = (departs, arrives)
+                }
+            }
+        }
+        guard let best, abs(best.0.timeIntervalSince(around)) < 45 * 60 else { return nil }
+        return best
+    }
+
+    /// Works out the times of a leg again after its stops changed, then moves the legs after it:
+    /// a following leg that started where this one ended starts there now, and keeps its own length.
+    private func recalculate(_ index: Int, oldDestination: String, oldArrival: Date?, recompute: Bool) async {
+        guard let existing = trip?.legs[safe: index] else { return }
+        var leg = existing
+        recalculating = true
+        defer { recalculating = false }
+        if recompute, let start = leg.departure,
+           let from = await resolve(name: leg.origin, id: leg.originId),
+           let to = await resolve(name: leg.destination, id: leg.destinationId) {
+            if leg.originId == nil, from.isStop { leg.originId = StopID.normalize(from.id) }
+            if leg.destinationId == nil, to.isStop { leg.destinationId = StopID.normalize(to.id) }
+            let metres = (from.coordinate.flatMap { a in to.coordinate.map { a.distance(to: $0) } } ?? 0) * 1.25
+            if leg.walking {
+                if metres > 0 {
+                    leg.distance = Int(metres)
+                    leg.arrival = start.addingTimeInterval(walking.speed.duration(forMeters: metres))
+                }
+            } else if let found = await timetableRide(line: leg.lineName ?? "", from: from, to: to, around: start) {
+                leg.departure = found.0
+                leg.arrival = found.1
+                leg.plannedDeparture = found.0
+                leg.plannedArrival = found.1
+                leg.departureDelay = nil
+                leg.arrivalDelay = nil
+            } else if metres > 0 {
+                // Without a timetable answer (a day long ago, no such line): the distance at a typical speed.
+                let seconds = metres / 1000 / CarbonSavings.typicalSpeed(leg.product) * 3600 + 60
+                leg.arrival = start.addingTimeInterval(seconds)
+            }
+            if metres > 0 { leg.rideDistance = leg.walking ? nil : Int(metres) }
+            picked[leg.origin] = from
+            picked[leg.destination] = to
+        }
+        guard trip?.legs.indices.contains(index) == true else { return }
+        trip?.legs[index] = leg
+
+        let next = index + 1
+        guard let oldArrival, let newArrival = leg.arrival, var follower = trip?.legs[safe: next] else { return }
+        let before = follower
+        var stopsChanged = false
+        if follower.origin == oldDestination, leg.destination != oldDestination {
+            follower.origin = leg.destination
+            follower.originId = leg.destinationId
+            stopsChanged = true
+        }
+        if let departs = follower.departure, abs(departs.timeIntervalSince(oldArrival)) < 120 {
+            let shift = newArrival.timeIntervalSince(departs)
+            follower.departure = newArrival
+            follower.arrival = follower.arrival?.addingTimeInterval(shift)
+        }
+        guard follower != before else { return }
+        trip?.legs[next] = follower
+        await recalculate(next, oldDestination: follower.destination, oldArrival: before.arrival, recompute: stopsChanged)
     }
 
     // MARK: Bindings
@@ -185,4 +291,8 @@ struct TripEditorView: View {
         Binding(get: { trip?.legs[index][keyPath: keyPath] ?? trip?.departure ?? .now },
                 set: { if trip?.legs.indices.contains(index) == true { trip?.legs[index][keyPath: keyPath] = $0 } })
     }
+}
+
+private extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }

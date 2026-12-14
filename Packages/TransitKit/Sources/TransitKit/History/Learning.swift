@@ -217,7 +217,8 @@ public enum CarbonSavings {
     }
 
     /// Typical speeds, to estimate distances of rides recorded without one, in km/h.
-    static func typicalSpeed(_ product: Product?) -> Double {
+    /// Typical speed in km/h of a kind of vehicle, door to door.
+    public static func typicalSpeed(_ product: Product?) -> Double {
         switch product {
         case .bus, .tram: return 18
         case .subway: return 30
