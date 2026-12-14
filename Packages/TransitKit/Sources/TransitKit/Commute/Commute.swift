@@ -125,6 +125,19 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
     /// Notify this many minutes before leaving, and about delays and disruptions.
     public var alerts: Bool
     public var reminderMinutes: Int
+    /// When set, the plan follows the calendar instead of weekdays: it runs for each event with this
+    /// label, on `calendarEdge` of the event.
+    public var calendarLabelID: String?
+    public var calendarEdge: CalendarEdge?
+    /// Minutes of margin: arrive this long before the start, or leave this long after the end.
+    public var bufferMinutes: Int?
+
+    public enum CalendarEdge: String, Codable, Sendable, CaseIterable {
+        /// Get there by the start (to work).
+        case start
+        /// Leave when it ends (home).
+        case end
+    }
 
     public init(
         id: UUID = UUID(),
@@ -138,8 +151,14 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
         skippedDays: Set<String> = [],
         preferences: ConnectionPreferences = ConnectionPreferences(),
         alerts: Bool = true,
-        reminderMinutes: Int = 10
+        reminderMinutes: Int = 10,
+        calendarLabelID: String? = nil,
+        calendarEdge: CalendarEdge? = nil,
+        bufferMinutes: Int? = nil
     ) {
+        self.calendarLabelID = calendarLabelID
+        self.calendarEdge = calendarEdge
+        self.bufferMinutes = bufferMinutes
         self.id = id
         self.name = name
         self.from = from
@@ -167,10 +186,28 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
         return weekdays.contains(calendar.component(.weekday, from: date))
     }
 
+    public var followsCalendar: Bool { calendarLabelID != nil }
+
+    /// Leave at, or arrive by: from the calendar edge when following the calendar.
+    public var effectiveTiming: Timing {
+        guard followsCalendar else { return timing }
+        return calendarEdge == .end ? .leaveAt : .arriveBy
+    }
+
     /// The next times the plan is due (its `time` on the days it runs), from `now` on,
-    /// including one that started up to `grace` ago.
+    /// including one that started up to `grace` ago. When following the calendar, the due times
+    /// come from the events: their start (minus the margin) or their end (plus the margin).
     public func occurrences(after now: Date, count: Int = 3, grace: TimeInterval = 30 * 60,
-                            calendar: Calendar = .current) -> [Date] {
+                            calendar: Calendar = .current, events: [PlannedEvent] = []) -> [Date] {
+        if let labelID = calendarLabelID {
+            let margin = TimeInterval((bufferMinutes ?? 0) * 60)
+            let due = events
+                .filter { $0.labelID == labelID && !$0.allDay }
+                .map { calendarEdge == .end ? $0.end.addingTimeInterval(margin) : $0.start.addingTimeInterval(-margin) }
+                .filter { $0 >= now.addingTimeInterval(-grace) && !skippedDays.contains(Self.dayKey($0, calendar: calendar)) }
+                .sorted()
+            return Array(due.prefix(count))
+        }
         var result: [Date] = []
         var day = calendar.startOfDay(for: now)
         for _ in 0..<60 where result.count < count {
@@ -191,7 +228,7 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
         let usable = journeys.filter { journey in !journey.legs.contains(where: \.cancelled) }
         let preferred = usable.filter(preferences.usesPreferredLines)
         let pool = preferred.isEmpty ? usable : preferred
-        switch timing {
+        switch effectiveTiming {
         case .leaveAt:
             let leaving = pool.filter { ($0.plannedDeparture ?? .distantPast) >= due.addingTimeInterval(-60) }
             return leaving.min { ($0.plannedDeparture ?? .distantFuture) < ($1.plannedDeparture ?? .distantFuture) }

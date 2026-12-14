@@ -8,6 +8,7 @@ struct CommuteEditorView: View {
     @Environment(CommuteStore.self) private var store
     @Environment(SavedPlaces.self) private var saved
     @Environment(WalkingStore.self) private var walking
+    @Environment(PlannerStore.self) private var planner
 
     @State private var plan: CommutePlan
     private let isNew: Bool
@@ -37,7 +38,7 @@ struct CommuteEditorView: View {
     }
 
     private var isComplete: Bool {
-        !plan.from.name.isEmpty && !plan.to.name.isEmpty && (!plan.weekdays.isEmpty || !plan.extraDays.isEmpty)
+        !plan.from.name.isEmpty && !plan.to.name.isEmpty && (plan.followsCalendar || !plan.weekdays.isEmpty || !plan.extraDays.isEmpty)
     }
 
     var body: some View {
@@ -127,24 +128,50 @@ struct CommuteEditorView: View {
 
     private var scheduleSection: some View {
         Section {
-            Picker("Time", selection: $plan.timing) {
-                Text("Leave at").tag(CommutePlan.Timing.leaveAt)
-                Text("Arrive by").tag(CommutePlan.Timing.arriveBy)
+            Toggle("Follow my calendar", isOn: Binding(
+                get: { plan.followsCalendar },
+                set: { on in
+                    plan.calendarLabelID = on ? (plan.calendarLabelID ?? EventLabel.work.id) : nil
+                    if on, plan.calendarEdge == nil { plan.calendarEdge = .start }
+                }
+            ))
+            .accessibilityIdentifier("followCalendar")
+            if plan.followsCalendar {
+                Picker("Label", selection: Binding(get: { plan.calendarLabelID ?? "work" }, set: { plan.calendarLabelID = $0 })) {
+                    ForEach(planner.labels) { Text($0.name).tag($0.id) }
+                }
+                Picker("Trip", selection: Binding(get: { plan.calendarEdge ?? .start }, set: { plan.calendarEdge = $0 })) {
+                    Text("To it, before it starts").tag(CommutePlan.CalendarEdge.start)
+                    Text("From it, after it ends").tag(CommutePlan.CalendarEdge.end)
+                }
+                Stepper(value: Binding(get: { plan.bufferMinutes ?? 0 }, set: { plan.bufferMinutes = $0 }), in: 0...120, step: 5) {
+                    Text(plan.calendarEdge == .end
+                         ? "Leave \(plan.bufferMinutes ?? 0) min after it ends"
+                         : "Arrive \(plan.bufferMinutes ?? 0) min before it starts")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Picker("Time", selection: $plan.timing) {
+                    Text("Leave at").tag(CommutePlan.Timing.leaveAt)
+                    Text("Arrive by").tag(CommutePlan.Timing.arriveBy)
+                }
+                .pickerStyle(.segmented)
+                DatePicker(
+                    plan.timing == .leaveAt ? "I usually leave at" : "I have to be there by",
+                    selection: Binding(
+                        get: { plan.time.on(.now) },
+                        set: { plan.time = TimeOfDay($0) }
+                    ),
+                    displayedComponents: .hourAndMinute
+                )
+                WeekdayPicker(weekdays: $plan.weekdays)
             }
-            .pickerStyle(.segmented)
-            DatePicker(
-                plan.timing == .leaveAt ? "I usually leave at" : "I have to be there by",
-                selection: Binding(
-                    get: { plan.time.on(.now) },
-                    set: { plan.time = TimeOfDay($0) }
-                ),
-                displayedComponents: .hourAndMinute
-            )
-            WeekdayPicker(weekdays: $plan.weekdays)
         } header: {
             Text("Schedule")
         } footer: {
-            Text(plan.timing == .leaveAt
+            Text(plan.followsCalendar
+                 ? "The trip follows the shifts and events you put in the calendar, so it only runs on days you have one. Use one trip to work and one home."
+                 : plan.timing == .leaveAt
                  ? "Flink picks the first connection from this time."
                  : "Flink picks the latest connection that gets you there in time, e.g. for the start of a shift.")
         }
@@ -262,7 +289,7 @@ struct CommuteEditorView: View {
     private var previewKey: String {
         guard let data = try? JSONEncoder().encode([plan.from, plan.to]) else { return "" }
         let prefs = (try? JSONEncoder().encode(plan.preferences)) ?? Data()
-        return "\(data.hashValue)|\(prefs.hashValue)|\(plan.timing)|\(plan.time.label)|\(plan.weekdays.sorted())"
+        return "\(data.hashValue)|\(prefs.hashValue)|\(plan.effectiveTiming)|\(plan.time.label)|\(plan.calendarLabelID ?? "")|\(plan.calendarEdge?.rawValue ?? "")|\(plan.bufferMinutes ?? 0)|\(plan.weekdays.sorted())"
     }
 
     private func loadPreview() async {

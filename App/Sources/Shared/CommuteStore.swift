@@ -23,6 +23,8 @@ final class CommuteStore {
     private(set) var plans: [CommutePlan] = []
     private(set) var statuses: [UUID: Status] = [:]
     private(set) var isChecking = false
+    /// Bumped when the calendar changes, so views showing `next` update.
+    private(set) var eventsVersion = 0
     private var lastCheck: Date?
     private let weather = WeatherStore()
 
@@ -67,10 +69,24 @@ final class CommuteStore {
         if let data = try? JSONEncoder().encode(plans) { UserDefaults.standard.set(data, forKey: Self.plansKey) }
     }
 
+    /// The calendar's events, as saved by the calendar.
+    private var plannedEvents: [PlannedEvent] {
+        UserDefaults.standard.data(forKey: "plannedEvents")
+            .flatMap { try? JSONDecoder().decode([PlannedEvent].self, from: $0) } ?? []
+    }
+
+    /// The calendar changed: plans that follow it are due at other times.
+    func calendarChanged() {
+        eventsVersion += 1
+        for plan in plans where plan.followsCalendar { statuses[plan.id] = nil }
+        Task { await checkAll(client: BVGClient(), speed: WalkingStore.savedSpeed) }
+    }
+
     /// The plan due next, with its status if checked.
     var next: (plan: CommutePlan, due: Date)? {
-        plans
-            .compactMap { plan in plan.occurrences(after: .now, count: 1).first.map { (plan: plan, due: $0) } }
+        _ = eventsVersion
+        return plans
+            .compactMap { plan in plan.occurrences(after: .now, count: 1, events: plannedEvents).first.map { (plan: plan, due: $0) } }
             .min { $0.due < $1.due }
     }
 
@@ -90,7 +106,7 @@ final class CommuteStore {
         defer { isChecking = false }
         lastCheck = .now
         for plan in plans {
-            guard let due = plan.occurrences(after: .now, count: 1).first,
+            guard let due = plan.occurrences(after: .now, count: 1, events: plannedEvents).first,
                   due.timeIntervalSinceNow < window else {
                 statuses[plan.id] = nil
                 continue
@@ -103,7 +119,7 @@ final class CommuteStore {
 
     /// The connection for one plan at `due`, without sending anything; for the editor's preview.
     func preview(_ plan: CommutePlan, client: BVGClient, speed: WalkingSpeed) async -> Status? {
-        guard let due = plan.occurrences(after: .now, count: 1).first else { return nil }
+        guard let due = plan.occurrences(after: .now, count: 1, events: plannedEvents).first else { return nil }
         return await lookUp(plan, due: due, client: client, speed: speed)
     }
 
@@ -129,7 +145,7 @@ final class CommuteStore {
 
     private func lookUp(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async -> Status {
         // Search a little before the time, so the first connection from it is among the results.
-        let time: BVGClient.TimeReference = plan.timing == .leaveAt
+        let time: BVGClient.TimeReference = plan.effectiveTiming == .leaveAt
             ? .departure(due.addingTimeInterval(-5 * 60))
             : .arrival(due)
         do {

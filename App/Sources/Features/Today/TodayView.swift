@@ -351,7 +351,16 @@ struct FavouriteStopCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(stop.name.uppercased()).font(.caption.weight(.heavy)).foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 8) {
+                    Text(stop.name.uppercased()).font(.caption.weight(.heavy)).foregroundStyle(.secondary)
+                    WalkPill(to: stop).offset(y: -3)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(stop.name.uppercased()).font(.caption.weight(.heavy)).foregroundStyle(.secondary)
+                    WalkPill(to: stop)
+                }
+            }
             if departures.isEmpty {
                 Text("No departures loaded").font(.subheadline).foregroundStyle(.secondary)
             }

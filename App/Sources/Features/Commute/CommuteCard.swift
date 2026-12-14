@@ -4,6 +4,10 @@ import TransitKit
 enum CommuteText {
     /// "Mon–Fri · leave 07:40" or "Mon, Wed · arrive by 09:00".
     static func schedule(_ plan: CommutePlan) -> String {
+        if plan.followsCalendar {
+            let margin = plan.bufferMinutes.map { $0 > 0 ? " (\($0) min margin)" : "" } ?? ""
+            return (plan.calendarEdge == .end ? "After each shift ends" : "Before each shift starts") + margin
+        }
         let order = [2, 3, 4, 5, 6, 7, 1]
         let symbols = Calendar.current.shortWeekdaySymbols
         let days = order.filter(plan.weekdays.contains)
@@ -17,7 +21,7 @@ enum CommuteText {
         } else {
             dayText = days.map { symbols[$0 - 1] }.joined(separator: ", ")
         }
-        let time = plan.timing == .leaveAt ? "leave \(plan.time.label)" : "arrive by \(plan.time.label)"
+        let time = plan.effectiveTiming == .leaveAt ? "leave \(plan.time.label)" : "arrive by \(plan.time.label)"
         return "\(dayText) · \(time)"
     }
 }

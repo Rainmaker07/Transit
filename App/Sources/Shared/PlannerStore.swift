@@ -73,6 +73,7 @@ final class PlannerStore {
         if let data = try? JSONEncoder().encode(events) { d.set(data, forKey: Self.eventsKey) }
         if let data = try? JSONEncoder().encode(customLabels) { d.set(data, forKey: Self.labelsKey) }
         if let data = try? JSONEncoder().encode(templates) { d.set(data, forKey: Self.templatesKey) }
+        CommuteStore.shared.calendarChanged()
     }
 }
 
