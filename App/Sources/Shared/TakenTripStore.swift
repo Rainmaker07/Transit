@@ -31,16 +31,16 @@ final class TakenTripStore {
     func resolveCurrentLocations() async {
         var changed = false
         for id in trips.map(\.id) {
-            guard var trip = trip(id: id) else { continue }
-            for end in trip.currentLocationEnds {
+            guard var updated = self.trip(id: id) else { continue }
+            for end in updated.currentLocationEnds {
                 var name: String?
                 if let point = end.point { name = await AddressLookup.address(for: point) }
-                if name == nil, end.point == nil { name = trip.nearbyStopName(leg: end.leg, isStart: end.isStart) }
+                if name == nil, end.point == nil { name = updated.nearbyStopName(leg: end.leg, isStart: end.isStart) }
                 guard let name else { continue }
-                trip.rename(leg: end.leg, isStart: end.isStart, to: name)
+                updated.rename(leg: end.leg, isStart: end.isStart, to: name)
                 changed = true
             }
-            if let index = trips.firstIndex(where: { $0.id == id }) { trips[index] = trip }
+            if let index = trips.firstIndex(where: { $0.id == id }) { trips[index] = updated }
         }
         if changed { persist() }
     }
