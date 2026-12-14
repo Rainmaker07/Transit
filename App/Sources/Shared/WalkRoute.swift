@@ -5,8 +5,17 @@ import TransitKit
 
 /// The walking route from the user to a place, from Apple Maps: its real distance and time.
 struct WalkRoute: Equatable, Sendable {
-    var minutes: Int
+    /// Apple's walking time in seconds, which assumes an average pace.
+    var seconds: Double
     var metres: Int
+
+    /// The pace Apple Maps walking times are based on, in km/h.
+    static let appleKmh = 5.0
+
+    /// Apple's time (with its detours and crossings) scaled to the user's usual pace.
+    func minutes(at speed: WalkingSpeed) -> Int {
+        max(1, Int((seconds / 60 * Self.appleKmh / speed.kmh).rounded()))
+    }
 
     private static var cache: [String: (route: WalkRoute, at: Date)] = [:]
 
@@ -19,7 +28,7 @@ struct WalkRoute: Equatable, Sendable {
         request.destination = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: to.latitude, longitude: to.longitude)))
         request.transportType = .walking
         guard let route = try? await MKDirections(request: request).calculate().routes.first else { return nil }
-        let result = WalkRoute(minutes: max(1, Int((route.expectedTravelTime / 60).rounded())), metres: Int(route.distance.rounded()))
+        let result = WalkRoute(seconds: route.expectedTravelTime, metres: Int(route.distance.rounded()))
         cache[key] = (result, .now)
         return result
     }
@@ -33,19 +42,21 @@ struct WalkRoute: Equatable, Sendable {
 struct WalkPill: View {
     let to: Place
     @Environment(LocationProvider.self) private var location
+    @Environment(WalkingStore.self) private var walking
     @State private var route: WalkRoute?
 
     var body: some View {
         Group {
             if let route {
-                Label(route.metres < 60 ? "You're here" : "\(route.minutes) min walk · \(route.distanceText)",
+                let minutes = route.minutes(at: walking.speed)
+                Label(route.metres < 60 ? "You're here" : "\(minutes) min walk · \(route.distanceText)",
                       systemImage: route.metres < 60 ? "mappin" : "figure.walk")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 7).padding(.vertical, 3)
                     .background(.thinMaterial, in: Capsule())
                     .fixedSize()
-                    .accessibilityLabel("\(route.minutes) minute walk from here, \(route.distanceText)")
+                    .accessibilityLabel("\(minutes) minute walk from here, \(route.distanceText)")
             }
         }
         .task(id: key) {

@@ -378,7 +378,14 @@ struct FavouriteStopCard: View {
         .glassPanel(cornerRadius: 24)
         .onTapGesture { router.tab = .boards }
         .task(id: stop.id) {
-            departures = (try? await client.departures(stopId: stop.id, duration: 30)) ?? []
+            if let cached = DepartureCache.departures(for: stop.id) {
+                departures = cached.items
+                if cached.age < DepartureCache.freshFor { return }
+            }
+            if let fresh = try? await client.departures(stopId: stop.id, duration: 30) {
+                departures = fresh
+                DepartureCache.store(fresh, for: stop.id)
+            }
         }
     }
 }

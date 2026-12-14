@@ -60,8 +60,14 @@ struct DeparturesView: View {
 
     private func loadNearby() async {
         guard let coordinate = location.coordinate else { return }
+        if let cached = DepartureCache.nearby(near: coordinate) {
+            nearby = cached.items
+            nearbyError = nil
+            if cached.age < 120 { return }
+        }
         do {
             nearby = try await client.nearbyStops(near: coordinate, results: 12, maxDistance: 800, withLines: true)
+            DepartureCache.store(nearby: nearby, near: coordinate)
             nearbyError = nearby.isEmpty ? "No stops within 800 m." : nil
         } catch {
             nearbyError = error.localizedDescription
@@ -153,9 +159,17 @@ struct StationDeparturesView: View {
         .refreshable { await load() }
         .task {
             recents.add(stop)
+            // Show what is remembered at once; reload only when it is getting old.
+            var skipFirst = false
+            if let cached = DepartureCache.departures(for: stop.id) {
+                departures = cached.items
+                isLoading = false
+                skipFirst = cached.age < DepartureCache.freshFor
+            }
             // Reload every 30 seconds while the screen is visible.
             while !Task.isCancelled {
-                await load()
+                if !skipFirst { await load() }
+                skipFirst = false
                 try? await Task.sleep(for: .seconds(30))
             }
         }
@@ -166,6 +180,7 @@ struct StationDeparturesView: View {
         do {
             departures = try await client.departures(stopId: stop.id, duration: 60, remarks: true)
                 .sorted { ($0.bestTime ?? .distantFuture) < ($1.bestTime ?? .distantFuture) }
+            DepartureCache.store(departures, for: stop.id)
             error = nil
         } catch is CancellationError {
         } catch {
