@@ -236,7 +236,7 @@ struct LegTimelineView<Extra: View>: View {
                         platform: leg.departurePlatform, bold: !leg.walking)
             }
             HStack(alignment: .top, spacing: 8) {
-                Color.clear.frame(width: 84)
+                Color.clear.frame(width: 52)
                 bar.frame(width: 18)
                 VStack(alignment: .leading, spacing: 8) {
                     if leg.walking {
@@ -354,7 +354,7 @@ struct LegTimelineView<Extra: View>: View {
                 .font(.subheadline.weight(bold ? .bold : .regular))
                 .monospacedDigit()
                 .fixedSize()
-                .frame(width: 84, alignment: .leading)
+                .frame(width: 52, alignment: .leading)
             ZStack {
                 if final {
                     Image(systemName: "mappin.circle.fill").foregroundStyle(.red)
