@@ -266,6 +266,12 @@ public struct CommuteAlert: Hashable, Sendable {
     public var title: String
     public var body: String
 
+    public init(kind: Kind, title: String, body: String) {
+        self.kind = kind
+        self.title = title
+        self.body = body
+    }
+
     /// Compares what the timetable says now with the plan. `minDelay` minutes and more count.
     public static func check(_ plan: CommutePlan, journey: Journey, speed: WalkingSpeed,
                              minDelay: Int = 3) -> [CommuteAlert] {
