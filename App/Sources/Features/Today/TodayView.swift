@@ -16,6 +16,8 @@ struct TodayView: View {
     /// Bumped on pull to refresh and when the app comes back, so the cards load again.
     @State private var refreshTick = 0
     @State private var showingHistory = false
+    @State private var showingCalendar = false
+    @Environment(PlannerStore.self) private var planner
 
     var body: some View {
         NavigationStack {
@@ -23,6 +25,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     header
                     ReinstallBanner()
+                    PlannedCard()
                     RainCard()
                     WinterCard()
                     LiveTripCard()
@@ -53,6 +56,7 @@ struct TodayView: View {
                 }
             }
             .sheet(isPresented: $showingHistory) { HistoryView() }
+            .sheet(isPresented: $showingCalendar) { CalendarView() }
             .refreshable {
                 location.request()
                 refreshTick += 1
@@ -79,6 +83,16 @@ struct TodayView: View {
                     .font(.largeTitle.weight(.heavy))
             }
             Spacer()
+            HStack(spacing: 8) {
+            Button { showingCalendar = true } label: {
+                Image(systemName: "calendar")
+                    .font(.title3)
+                    .foregroundStyle(.primary)
+                    .frame(width: 44, height: 44)
+            }
+            .glassCapsule()
+            .accessibilityLabel("Calendar")
+            .accessibilityIdentifier("calendarButton")
             Button { showingHistory = true } label: {
                 Image(systemName: "clock.arrow.circlepath")
                     .font(.title3)
@@ -88,6 +102,7 @@ struct TodayView: View {
             .glassCapsule()
             .accessibilityLabel("Your trips")
             .accessibilityIdentifier("historyButton")
+            }
         }
         .padding(.top, 8)
         .padding(.horizontal, 4)

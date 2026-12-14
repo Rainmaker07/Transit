@@ -9,6 +9,7 @@ struct TransitApp: App {
     @State private var recents = RecentPlaces()
     @State private var history = TripHistory()
     @State private var takenTrips = TakenTripStore()
+    @State private var planner = PlannerStore()
     @State private var walking = WalkingStore()
     @State private var commute = CommuteStore.shared
     @State private var liveTrip = LiveTripStore.shared
@@ -27,6 +28,7 @@ struct TransitApp: App {
                 .environment(recents)
                 .environment(history)
                 .environment(takenTrips)
+                .environment(planner)
                 .environment(walking)
                 .environment(commute)
                 .environment(liveTrip)
