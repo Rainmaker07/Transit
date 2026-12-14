@@ -13,5 +13,8 @@
 	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<!-- Flink only uses HTTPS, which is exempt, so TestFlight needn't ask about encryption on every upload. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

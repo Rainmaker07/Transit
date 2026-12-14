@@ -59,6 +59,18 @@ UITests                     UI tests that walk through every screen and save scr
 .github/workflows/ios.yml   CI on GitHub's macOS runners
 ```
 
+
+## TestFlight (paid developer account)
+
+With a paid account, GitHub can build Flink, sign it and send it to TestFlight, so you install it from the TestFlight app and it lasts 90 days per build, with no cable or Xcode.
+
+1. In App Store Connect create the app (bundle ID `de.rainmaker07.transit`).
+2. Create an App Store Connect API key (Users and Access › Integrations) and add three repository secrets: `ASC_KEY_P8` (the `.p8` file's text), `ASC_KEY_ID` and `ASC_ISSUER_ID`.
+3. Run **Actions › TestFlight › Run workflow**. The team ID is set at the top of `.github/workflows/testflight.yml`.
+4. When Apple has processed the build, open TestFlight on the iPhone and install or update Flink. Add yourself under TestFlight › Internal Testing first.
+
+If the build fails with a message about cloud signing or certificates, make the API key's role **Admin** instead of App Manager.
+
 ## Install on your iPhone
 
 You need a Mac with Xcode 26 or later and an Apple ID. A free account works, but then the app has to be reinstalled every 7 days.

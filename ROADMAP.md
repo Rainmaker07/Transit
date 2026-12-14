@@ -73,7 +73,7 @@ The app learns your routes already; this lets you tell it.
 ## Later: with a paid Apple developer account
 
 - [ ] **Turn on push notifications.** The app side and the server are ready (0.7); with the paid account, add the Push Notifications capability, create an APNs key and run the server (server/README.md).
-- [ ] **TestFlight** builds and a year-long signing, so no weekly reinstall.
+- [x] **TestFlight** builds from GitHub (Actions › TestFlight), so no weekly reinstall: see the README.
 - [ ] **Live Activities by push**, updating the lock screen without the app running.
 
 ## Limits to know
