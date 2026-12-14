@@ -152,6 +152,7 @@ struct JourneyDetailView: View {
             await loadBoards()
         }
         .task { await loadBoards() }
+        .task { await loadShapes() }
         .background(GlassBackdrop())
         .ignoresSafeArea(edges: .top)
         .navigationTitle("")
@@ -188,6 +189,22 @@ struct JourneyDetailView: View {
         } catch let error as URLError where error.code == .cancelled {
         } catch {
             refreshError = "Couldn't refresh: \(error.localizedDescription)"
+        }
+    }
+
+    /// The connection list is fetched without the drawn route of each ride, to keep the search quick.
+    /// They are filled in here, quietly: until then the map draws straight lines between the stops.
+    private func loadShapes() async {
+        let rides = journey.legs.indices.filter { journey.legs[$0].isTransit }
+        guard rides.contains(where: { (journey.legs[$0].polyline?.count ?? 0) < 2 }),
+              let token = journey.refreshToken,
+              let fresh = try? await client.refreshJourney(token: token) else { return }
+        let freshRides = fresh.legs.filter(\.isTransit)
+        // Only the shapes are taken over, ride by ride; walks added by the planner stay as they are.
+        guard freshRides.count == rides.count, !Task.isCancelled else { return }
+        for (index, ride) in zip(rides, freshRides) where (journey.legs[index].polyline?.count ?? 0) < 2 {
+            guard ride.line?.name == journey.legs[index].line?.name, let shape = ride.polyline else { continue }
+            journey.legs[index].polyline = shape
         }
     }
 

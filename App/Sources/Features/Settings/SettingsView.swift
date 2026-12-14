@@ -143,6 +143,17 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
+                        RequestTimingsView()
+                    } label: {
+                        Label("Timetable speed", systemImage: "stopwatch")
+                    }
+                    .accessibilityIdentifier("timingsLink")
+                } footer: {
+                    Text("How long the latest searches took, to tell a slow timetable service from a slow app.")
+                }
+
+                Section {
+                    NavigationLink {
                         CreditsView()
                     } label: {
                         Label("Credits", systemImage: "heart.text.square")

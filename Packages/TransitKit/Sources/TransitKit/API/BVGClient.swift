@@ -69,7 +69,8 @@ public final class BVGClient: Sendable {
     public func searchLocations(
         _ query: String,
         results: Int = 10,
-        stopsOnly: Bool = false
+        stopsOnly: Bool = false,
+        withLines: Bool = true
     ) async throws -> [Place] {
         try await get("/locations", [
             .init(name: "query", value: query),
@@ -78,7 +79,7 @@ public final class BVGClient: Sendable {
             .init(name: "addresses", value: stopsOnly ? "false" : "true"),
             .init(name: "poi", value: stopsOnly ? "false" : "true"),
             .init(name: "fuzzy", value: "true"),
-            .init(name: "linesOfStops", value: "true"),
+            .init(name: "linesOfStops", value: withLines ? "true" : "false"),
         ])
     }
 
@@ -144,14 +145,15 @@ public final class BVGClient: Sendable {
         preferences: ConnectionPreferences? = nil,
         remarks: Bool = false,
         tickets: Bool = false,
-        maxWalkToStop: Int = 2000
+        maxWalkToStop: Int = 2000,
+        polylines: Bool = true
     ) async throws -> JourneysResponse {
         // The service answers this with a confusing "no stations found close to the address" (H9220).
         if Self.isSamePlace(origin, destination) { throw BVGError.sameStartAndDestination }
         do {
             return try await searchJourneys(from: origin, to: destination, time: time, page: page, results: results,
                                             excluding: excludedProducts, walkingSpeed: walkingSpeed,
-                                            preferences: preferences, remarks: remarks, tickets: tickets)
+                                            preferences: preferences, remarks: remarks, tickets: tickets, polylines: polylines)
         } catch let error as BVGError where error.isNoStopNearAddress {
             // The service only looks for stops a short walk from an address. Start or end at the
             // nearest stop within the walk the user allows instead, and add the walk to or from it.
@@ -161,7 +163,7 @@ public final class BVGClient: Sendable {
             var response = try await searchJourneys(from: start?.stop ?? origin, to: end?.stop ?? destination, time: time,
                                                     page: page, results: results, excluding: excludedProducts,
                                                     walkingSpeed: walkingSpeed, preferences: preferences,
-                                                    remarks: remarks, tickets: tickets)
+                                                    remarks: remarks, tickets: tickets, polylines: polylines)
             let speed = walkingSpeed ?? .normal
             response.journeys = response.journeys.map { journey in
                 Self.addingWalks(to: journey, from: start.map { (origin, $0.stop, $0.distance) },
@@ -225,7 +227,8 @@ public final class BVGClient: Sendable {
         walkingSpeed: WalkingSpeed?,
         preferences: ConnectionPreferences?,
         remarks: Bool,
-        tickets: Bool
+        tickets: Bool,
+        polylines: Bool
     ) async throws -> JourneysResponse {
         var query = origin.journeyQueryItems(prefix: "from") + destination.journeyQueryItems(prefix: "to")
         // Products are all included by default; e.g. exclude .express to stay within VBB fares.
@@ -237,7 +240,8 @@ public final class BVGClient: Sendable {
             .init(name: "results", value: String(results)),
             // Stopovers tell the boarding advisor which way the train is running.
             .init(name: "stopovers", value: "true"),
-            .init(name: "polylines", value: "true"),
+            // Route shapes are most of the answer; a list of connections can do without them.
+            .init(name: "polylines", value: polylines ? "true" : "false"),
             .init(name: "remarks", value: remarks ? "true" : "false"),
             .init(name: "tickets", value: tickets ? "true" : "false"),
         ]
@@ -323,6 +327,7 @@ public final class BVGClient: Sendable {
         let key = url.absoluteString
         let data: Data
         let response: URLResponse
+        let started = Date()
         do {
             (data, response) = try await Self.fetch(request, using: session)
         } catch {
@@ -338,8 +343,11 @@ public final class BVGClient: Sendable {
             let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.message
             throw BVGError.http(status: http.statusCode, message: message)
         }
+        let fetched = Date()
         do {
             let decoded = try JSONDecoder.transit.decode(T.self, from: data)
+            RequestTimings.shared.record(path: path, bytes: data.count,
+                                         network: fetched.timeIntervalSince(started), decoding: Date().timeIntervalSince(fetched))
             if cacheable { OfflineCache.shared.store(data, key: key) }
             OfflineCache.shared.notify(nil)
             return decoded

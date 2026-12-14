@@ -33,3 +33,15 @@ final class DelayHistoryTests: XCTestCase {
         XCTAssertEqual(DelayHistory.trend(DelayHistory.records([trip])) ?? 0, 300, accuracy: 0.01)
     }
 }
+
+final class RequestTimingsTests: XCTestCase {
+    func testKindsAndLimit() {
+        let timings = RequestTimings()
+        for _ in 0..<45 { timings.record(path: "/journeys", bytes: 10, network: 1, decoding: 0.1) }
+        timings.record(path: "/locations", bytes: 10, network: 0.2, decoding: 0.01)
+        XCTAssertEqual(timings.latest.count, 40)
+        XCTAssertEqual(timings.latest.first?.kind, "Search")
+        XCTAssertEqual(RequestTimings.kind(of: "/journeys/abc"), "Refresh connection")
+        XCTAssertEqual(RequestTimings.kind(of: "/stops/900/departures"), "Departures")
+    }
+}

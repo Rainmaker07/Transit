@@ -206,9 +206,18 @@ struct PlaceSearchView: View {
         isSearching = true
         defer { isSearching = false }
         do {
-            let found = try await client.searchLocations(text, results: 15, stopsOnly: stopsOnly)
+            // A lighter search: fewer results, and the lines at each stop come from the app's own data.
+            let found = try await client.searchLocations(text, results: 10, stopsOnly: stopsOnly, withLines: false)
             guard !Task.isCancelled else { return }
-            remote = found
+            let lines = await Task.detached(priority: .userInitiated) {
+                found.map { LocalStopLines.bundled.lines(for: $0) }
+            }.value
+            guard !Task.isCancelled else { return }
+            remote = zip(found, lines).map { place, lines in
+                var place = place
+                if place.lines == nil { place.lines = lines }
+                return place
+            }
             remoteQuery = text
             error = nil
         } catch is CancellationError {

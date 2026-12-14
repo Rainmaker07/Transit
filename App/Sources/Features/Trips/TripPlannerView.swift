@@ -312,6 +312,9 @@ struct TripPlannerView: View {
         rainMinutes = [:]
         iceMinutes = [:]
         let prefs = preferences.wrappedValue
+        // The weather now arrives after the list: a newer search must not get this one's badges.
+        let shown = journeys
+        let isCurrent = { journeys.map(\.id) == shown.map(\.id) }
         guard prefs.avoidsRain || prefs.avoidsIce, let place = from?.coordinate,
               let forecast = await weather.forecast(near: place) else { return }
         // Each walk is measured with the weather where it happens: a walk at the far end can differ from the start.
@@ -322,15 +325,28 @@ struct TripPlannerView: View {
         var local: [String: Forecast] = [:]
         var localAlerts: [String: [WinterAlert]] = [:]
         var places: [String: Coordinate] = [:]
-        for leg in journeys.flatMap(\.legs) where leg.walking {
+        for leg in shown.flatMap(\.legs) where leg.walking {
             if let c = leg.origin.coordinate { places[cell(c)] = c }
         }
-        for (key, coordinate) in places.prefix(6) {
-            if let found = await weather.forecast(near: coordinate) { local[key] = found }
-            if prefs.avoidsIce { localAlerts[key] = await weather.alerts(near: coordinate) }
+        // All places at once rather than one after another.
+        let wantsAlerts = prefs.avoidsIce
+        let store = weather
+        await withTaskGroup(of: (String, Forecast?, [WinterAlert]?).self) { group in
+            for (key, coordinate) in places.prefix(6) {
+                group.addTask { @MainActor in
+                    async let found = store.forecast(near: coordinate)
+                    async let alerts: [WinterAlert]? = wantsAlerts ? store.alerts(near: coordinate) : nil
+                    return (key, await found, await alerts)
+                }
+            }
+            for await (key, found, alerts) in group {
+                if let found { local[key] = found }
+                if let alerts { localAlerts[key] = alerts }
+            }
         }
+        guard isCurrent() else { return }
         if prefs.avoidsRain {
-            rainMinutes = Dictionary(uniqueKeysWithValues: journeys.map { journey in
+            rainMinutes = Dictionary(uniqueKeysWithValues: shown.map { journey in
                 (journey.id, JourneyRanking.rainMinutes(journey, forecast: forecast) { leg in
                     leg.origin.coordinate.flatMap { local[cell($0)] }
                 })
@@ -338,7 +354,8 @@ struct TripPlannerView: View {
         }
         if prefs.avoidsIce, WeatherStore.winterEnabled {
             let startAlerts = await weather.alerts(near: place)
-            iceMinutes = Dictionary(uniqueKeysWithValues: journeys.map { journey in
+            guard isCurrent() else { return }
+            iceMinutes = Dictionary(uniqueKeysWithValues: shown.map { journey in
                 (journey.id, JourneyRanking.riskyWalkMinutes(
                     journey,
                     forecast: { leg in leg.origin.coordinate.flatMap { local[cell($0)] } ?? forecast },
@@ -350,21 +367,25 @@ struct TripPlannerView: View {
     private func search() async {
         guard let from, let to else { return }
         isLoading = true
-        defer { isLoading = false }
         history.record(from: from, to: to)
         do {
+            // Without route shapes: the connection loads them when it is opened.
             let response = try await client.journeys(from: from, to: to, time: timeReference,
                                                      results: preferences.wrappedValue.avoidsRain || preferences.wrappedValue.avoidsIce ? 8 : 5, excluding: excluded,
                                                      walkingSpeed: walking.speed, preferences: preferences.wrappedValue,
-                                                     remarks: true, tickets: true, maxWalkToStop: walking.maxWalkToStop)
+                                                     remarks: true, tickets: true, maxWalkToStop: walking.maxWalkToStop,
+                                                     polylines: false)
             journeys = response.journeys
             earlierRef = response.earlierRef
             laterRef = response.laterRef
             error = response.journeys.isEmpty ? "No connections found." : nil
+            // The connections are there: the weather badges and order follow without holding the button.
+            isLoading = false
             await updateRain()
         } catch {
             self.error = error.localizedDescription
         }
+        isLoading = false
     }
 
     private func page(earlier: Bool) async {
@@ -380,7 +401,8 @@ struct TripPlannerView: View {
                 preferences: preferences.wrappedValue,
                 remarks: true,
                 tickets: true,
-                maxWalkToStop: walking.maxWalkToStop
+                maxWalkToStop: walking.maxWalkToStop,
+                polylines: false
             )
             let known = Set(journeys.map(\.id))
             let fresh = response.journeys.filter { !known.contains($0.id) }
@@ -391,6 +413,7 @@ struct TripPlannerView: View {
                 journeys.append(contentsOf: fresh)
                 laterRef = response.laterRef
             }
+            isLoading = false
             await updateRain()
         } catch {
             self.error = error.localizedDescription

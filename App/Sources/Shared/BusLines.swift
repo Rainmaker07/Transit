@@ -34,3 +34,8 @@ extension TravelProgress {
         TravelProgress(trips: trips, map: OfflineNetwork.shared?.map, busLines: BusLineList.bundled?.lines ?? [], busNetwork: BusNetwork.bundled)
     }
 }
+
+extension LocalStopLines {
+    /// Lines at stops from the bundled S-Bahn, U-Bahn, tram, bus and ferry data, for the station search.
+    static let bundled = LocalStopLines(rail: OfflineNetwork.shared?.map, bus: BusNetwork.bundled)
+}

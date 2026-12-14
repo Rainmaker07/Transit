@@ -47,6 +47,7 @@ struct TransitApp: App {
                         _ = StopPositions.index
                         _ = BusLineList.bundled
                         _ = BusNetwork.bundled
+                        _ = LocalStopLines.bundled
                         _ = EscalatorIndex.bundled
                     }.value
                 }
