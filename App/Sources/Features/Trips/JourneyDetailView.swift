@@ -16,6 +16,7 @@ struct JourneyDetailView: View {
     @Environment(WalkingStore.self) private var walking
     @Environment(LiveTripStore.self) private var liveTrip
     @Environment(LiftStatusStore.self) private var lifts
+    @AppStorage(TimeStyle.key) private var scheduledTimes = true
 
     init(journey: Journey) {
         _journey = State(initialValue: journey)
@@ -37,11 +38,21 @@ struct JourneyDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(Format.time(journey.departure)) → \(Format.time(journey.arrival))")
+                            Text(scheduledTimes
+                                 ? "\(Format.time(journey.legs.first?.plannedDeparture ?? journey.departure)) → \(Format.time(journey.legs.last?.plannedArrival ?? journey.arrival))"
+                                 : "\(Format.time(journey.departure)) → \(Format.time(journey.arrival))")
                                 .font(.title.weight(.heavy))
                                 .monospacedDigit()
                             Text(summary).font(.subheadline).foregroundStyle(.secondary)
                             FareLine(journey: journey)
+                            Button {
+                                scheduledTimes.toggle()
+                            } label: {
+                                Label(scheduledTimes ? "Scheduled times · tap for live" : "Live times · tap for scheduled", systemImage: "clock")
+                                    .font(.caption)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .accessibilityIdentifier("timeStyleToggle")
                             ArrivalRainLabel(journey: journey)
                             if let refreshError {
                                 Label(refreshError, systemImage: "exclamationmark.triangle")
@@ -224,15 +235,21 @@ struct LegTimelineView<Extra: View>: View {
     @Environment(WalkingStore.self) private var walking
     @State private var timing = false
     @AppStorage("describeRoadSide") private var describeRoadSide = false
+    @AppStorage(TimeStyle.key) private var scheduledTimes = true
     @Environment(WeatherStore.self) private var weather
     @State private var rain: WalkRain?
+
+    /// The timetable's time, or the live one when the switch for live times is on.
+    private func shown(_ scheduled: Date?, _ live: Date?) -> Date? {
+        scheduledTimes ? (scheduled ?? live) : (live ?? scheduled)
+    }
 
     private var color: Color { leg.walking ? Color.gray.opacity(0.5) : LineColors.background(for: leg.line) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if showOrigin {
-                stopRow(time: leg.departure, delay: leg.departureDelay, name: leg.origin.name,
+                stopRow(time: shown(leg.plannedDeparture, leg.departure), delay: leg.walking ? nil : leg.departureDelay, name: leg.origin.name,
                         platform: leg.departurePlatform, bold: !leg.walking)
             }
             HStack(alignment: .top, spacing: 8) {
@@ -316,10 +333,10 @@ struct LegTimelineView<Extra: View>: View {
                 .padding(.vertical, 8)
             }
             if isLast {
-                stopRow(time: leg.arrival, delay: leg.arrivalDelay, name: leg.destination.name,
+                stopRow(time: shown(leg.plannedArrival, leg.arrival), delay: leg.walking ? nil : leg.arrivalDelay, name: leg.destination.name,
                         platform: leg.arrivalPlatform, bold: true, final: true)
             } else if !leg.walking {
-                stopRow(time: leg.arrival, delay: leg.arrivalDelay, name: leg.destination.name,
+                stopRow(time: shown(leg.plannedArrival, leg.arrival), delay: leg.arrivalDelay, name: leg.destination.name,
                         platform: leg.arrivalPlatform, bold: true)
             }
         }

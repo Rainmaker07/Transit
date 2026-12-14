@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage("liveTripAlerts") private var liveTripAlerts = true
     @AppStorage("liveActivity") private var liveActivity = true
     @AppStorage("describeRoadSide") private var describeRoadSide = false
+    @AppStorage(TimeStyle.key) private var scheduledTimes = true
     @AppStorage(WeatherStore.enabledKey) private var weatherHints = true
     @AppStorage(WeatherStore.precisionKey) private var weatherPrecision = LocationPrecision.default.rawValue
     @AppStorage(NavigationApp.key) private var navigationApp = NavigationApp.apple.rawValue
@@ -238,6 +239,10 @@ struct SettingsView: View {
                 Label("Say which side of the road the bus leaves from", systemImage: "arrow.left.arrow.right")
             }
             .accessibilityIdentifier("roadSideToggle")
+            Toggle(isOn: $scheduledTimes) {
+                Label("Show scheduled times in a connection", systemImage: "clock")
+            }
+            .accessibilityIdentifier("scheduledTimesToggle")
         } header: {
             Text("Walking")
         } footer: {
