@@ -107,7 +107,7 @@ struct HistoryView: View {
             } header: {
                 Text("Where you have been")
             } footer: {
-                Text("Lines you rode are in colour, thicker the more often. Grey lines are still to ride.")
+                Text("The stretches you rode are in colour, thicker the more often. Grey lines are still to ride. Rides recorded before this version follow the line between your stations.")
             }
 
             if !stats.modes.isEmpty {

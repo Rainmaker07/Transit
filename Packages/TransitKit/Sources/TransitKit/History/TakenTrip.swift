@@ -95,6 +95,8 @@ public struct TakenLeg: Codable, Hashable, Sendable {
     /// The names of the stops the vehicle passed between boarding and getting off. Missing before 0.8
     /// and for rides entered by hand.
     public var passed: [String]?
+    /// The route of the ride as points on the map, a few dozen at most. Missing before 0.8.
+    public var route: [Coordinate]?
 
     /// A leg entered by hand.
     public init(lineName: String?, product: Product?, origin: String, destination: String,
@@ -132,9 +134,20 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         arrivalDelay = leg.arrivalDelay
         cancelled = leg.cancelled
         rideDistance = leg.walking ? nil : Self.length(of: leg)
+        if !leg.walking {
+            let line = leg.polyline.flatMap { $0.count > 1 ? $0 : nil } ?? leg.stopovers?.compactMap(\.stop.coordinate)
+            if let line, line.count > 1 { route = Self.sampled(line, max: 60) }
+        }
         if !leg.walking, let stopovers = leg.stopovers, stopovers.count > 2 {
             passed = stopovers.dropFirst().dropLast().map(\.stop.name)
         }
+    }
+
+    /// At most `max` points of a route, spread evenly, keeping the first and the last.
+    static func sampled(_ points: [Coordinate], max: Int) -> [Coordinate] {
+        guard points.count > max, max > 2 else { return points }
+        let step = Double(points.count - 1) / Double(max - 1)
+        return (0..<max).map { points[Int((Double($0) * step).rounded())] }
     }
 
     /// Takes the latest times and delays of the same ride.

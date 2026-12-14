@@ -170,3 +170,36 @@ final class TravelProgressTests: XCTestCase {
         XCTAssertEqual(BusLineList.load(from: data)?.lines, ["100", "N1"])
     }
 }
+
+final class RideSegmentTests: XCTestCase {
+    private func c(_ lat: Double) -> Coordinate { Coordinate(latitude: lat, longitude: 13.4) }
+
+    func testOnlyTheRiddenStretchOfTheLine() {
+        let path = (0...10).map { c(52.40 + Double($0) * 0.01) }
+        let map = NetworkMap(lines: [.init(name: "S2", product: .suburban, paths: [path])], stations: [
+            .init(name: "Anfang", coordinate: path[0], lines: ["S2"]),
+            .init(name: "Drei", coordinate: path[3], lines: ["S2"]),
+            .init(name: "Sieben", coordinate: path[7], lines: ["S2"]),
+            .init(name: "Ende", coordinate: path[10], lines: ["S2"]),
+        ])
+        let ride = TakenLeg(lineName: "S2", product: .suburban, origin: "S Drei", destination: "Sieben", departure: nil, arrival: nil)
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [ride, ride]
+        let segments = RideSegments.segments(for: [trip], map: map)
+        XCTAssertEqual(segments.count, 1)
+        XCTAssertEqual(segments[0].count, 2)
+        XCTAssertEqual(segments[0].coordinates.count, 5)
+        XCTAssertEqual(segments[0].coordinates.first, path[3])
+        XCTAssertEqual(segments[0].coordinates.last, path[7])
+    }
+
+    func testRecordedRouteWinsAndBackwardsRidesKeepTheirDirection() {
+        var bus = TakenLeg(lineName: "283", product: .bus, origin: "A", destination: "B", departure: nil, arrival: nil)
+        bus.route = [c(52.1), c(52.2), c(52.3)]
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [bus]
+        XCTAssertEqual(RideSegments.segments(for: [trip], map: nil).first?.coordinates.count, 3)
+        XCTAssertTrue(RideSegments.segments(for: [], map: nil).isEmpty)
+        XCTAssertEqual(TakenLeg.sampled((0..<200).map { c(Double($0)) }, max: 60).count, 60)
+    }
+}

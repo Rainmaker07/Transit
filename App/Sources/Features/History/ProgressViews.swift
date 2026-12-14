@@ -226,17 +226,21 @@ struct NetworkHeatView: View {
 
     var body: some View {
         let progress = TravelProgress.current(trips: store.trips)
-        let rides = Dictionary(progress.modes.flatMap { $0.lines }.map { ($0.name, $0.rides) }, uniquingKeysWith: +)
+        let segments = RideSegments.segments(for: store.trips, map: OfflineNetwork.shared?.map)
         if let map = OfflineNetwork.shared?.map {
             Map(initialPosition: .region(MKCoordinateRegion(center: CLLocationCoordinate2D.berlin,
                                                             span: MKCoordinateSpan(latitudeDelta: 0.45, longitudeDelta: 0.6)))) {
                 ForEach(map.lines) { line in
-                    let count = rides[line.name] ?? 0
                     ForEach(Array(line.paths.enumerated()), id: \.offset) { _, path in
                         MapPolyline(coordinates: path.map(\.cl))
-                            .stroke(count > 0 ? LineColors.background(for: Line(name: line.name, product: line.product)) : Color.gray.opacity(0.35),
-                                    lineWidth: count > 0 ? CGFloat(3 + min(count, 6)) : 1.5)
+                            .stroke(Color.gray.opacity(0.35), lineWidth: 1.5)
                     }
+                }
+                // Only the stretch ridden, from where you got on to where you got off.
+                ForEach(segments) { segment in
+                    MapPolyline(coordinates: segment.coordinates.map(\.cl))
+                        .stroke(LineColors.background(for: Line(name: segment.line, product: segment.product)),
+                                lineWidth: CGFloat(4 + min(segment.count - 1, 5)))
                 }
                 if !preview {
                     ForEach(progress.all.stations.filter { $0.stopped > 0 && $0.coordinate != nil }) { station in
