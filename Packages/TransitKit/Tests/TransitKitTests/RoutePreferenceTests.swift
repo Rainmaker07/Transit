@@ -55,6 +55,25 @@ final class RoutePreferenceTests: XCTestCase {
         XCTAssertEqual(JourneyRanking.order([a, b, c], rainMinutes: dry, learned: [:], learnedFirst: true).map(\.id), [a.id, b.id, c.id])
     }
 
+    func testRainOnlyWinsForAShortDelay() {
+        // As seen: 17:40–18:26 with 12 min in rain, 17:50–18:29 with 5, 18:09–18:49 with 4, 18:29–19:08 with 5.
+        let a = journey([("A1", .bus, "A", "B")], start: 0, minutes: 46)
+        let b = journey([("B1", .bus, "A", "B")], start: 10 * 60, minutes: 39)
+        let c = journey([("C1", .bus, "A", "B")], start: 29 * 60, minutes: 40)
+        let d = journey([("D1", .bus, "A", "B")], start: 49 * 60, minutes: 39)
+        let rain = [a.id: 12.0, b.id: 5.0, c.id: 4.0, d.id: 5.0]
+        let order = JourneyRanking.order([c, b, d, a], rainMinutes: rain, learned: [:], learnedFirst: false).map(\.id)
+        // 7 min less rain is worth 3 min later; 1 min less is never worth 20 min later.
+        XCTAssertEqual(order, [b.id, a.id, c.id, d.id])
+    }
+
+    func testDryButMuchLaterStaysBehind() {
+        let soon = journey([("A1", .bus, "A", "B")], start: 0)
+        let late = journey([("B1", .bus, "A", "B")], start: 15 * 60)
+        let order = JourneyRanking.order([soon, late], rainMinutes: [soon.id: 15, late.id: 0], learned: [:], learnedFirst: false)
+        XCTAssertEqual(order.map(\.id), [soon.id, late.id])
+    }
+
     func testWalkingInRain() {
         var walk = Leg(origin: stop("A"), destination: stop("B"), departure: t0, arrival: t0.addingTimeInterval(600), walking: true)
         walk.distance = 700

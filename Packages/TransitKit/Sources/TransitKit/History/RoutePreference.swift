@@ -97,29 +97,50 @@ public enum JourneyRanking {
         }
     }
 
-    /// Without rain or learned connections the order stays as it is. Connections far slower than the
-    /// fastest keep behind the others, so a long detour never wins for being dry.
+    /// How much later a connection may arrive and still be put first for less rain or for being
+    /// the usual one, in minutes.
+    public static let maxLater: Double = 10
+    /// A minute walking in rain counts like arriving this many minutes later.
+    public static let rainWeight: Double = 1.5
+    /// What being the usual connection is worth, in minutes of arrival.
+    public static let usualBonus: Double = 12
+    public static let partBonus: Double = 4
+
+    /// Without rain or learned connections the order stays as it is. Otherwise each connection gets
+    /// a cost: its arrival, plus 1.5 min per minute walking in rain, minus a bonus for the usual
+    /// connection. Going down the list, the next one is the cheapest of those arriving at most ten
+    /// minutes after the earliest still to place, so a drier or usual connection can move ahead of
+    /// one arriving up to ten minutes sooner, never more.
     public static func order(_ journeys: [Journey], rainMinutes: [String: Double]?,
                              learned: [String: LearnedPreference], learnedFirst: Bool) -> [Journey] {
         let wet = rainMinutes.map { $0.values.contains { $0 >= 1 } } ?? false
         let useLearned = learnedFirst && !learned.isEmpty
         guard wet || useLearned else { return journeys }
-        let fastest = journeys.compactMap(\.duration).min() ?? 0
-        func slow(_ j: Journey) -> Bool { (j.duration ?? 0) > fastest * 1.5 + 600 }
-        func rainKey(_ j: Journey) -> Int {
-            guard wet else { return 0 }
-            if slow(j) { return 1_000_000 }
-            return Int((rainMinutes?[j.id] ?? 0).rounded())
+        func arrival(_ j: Journey) -> Double {
+            (j.arrival ?? j.plannedArrival)?.timeIntervalSince1970 ?? .greatestFiniteMagnitude
         }
-        func learnedKey(_ j: Journey) -> Int { useLearned ? -(learned[j.id]?.score ?? 0) : 0 }
-        return journeys.enumerated()
-            .sorted { a, b in
-                let (ra, rb) = (rainKey(a.element), rainKey(b.element))
-                if ra != rb { return ra < rb }
-                let (la, lb) = (learnedKey(a.element), learnedKey(b.element))
-                if la != lb { return la < lb }
-                return a.offset < b.offset
+        func cost(_ j: Journey) -> Double {
+            var minutes = arrival(j) / 60
+            if wet { minutes += rainWeight * (rainMinutes?[j.id] ?? 0) }
+            if useLearned, let pref = learned[j.id] {
+                minutes -= pref.isUsual ? usualBonus : (pref.score > 0 ? partBonus : 0)
             }
-            .map(\.element)
+            return minutes
+        }
+        var remaining = journeys.enumerated().sorted { a, b in
+            let (x, y) = (arrival(a.element), arrival(b.element))
+            return x != y ? x < y : a.offset < b.offset
+        }
+        var result: [Journey] = []
+        while let earliest = remaining.first {
+            let limit = arrival(earliest.element) + maxLater * 60
+            let window = remaining.indices.filter { arrival(remaining[$0].element) <= limit }
+            let pick = window.min { a, b in
+                let (ca, cb) = (cost(remaining[a].element), cost(remaining[b].element))
+                return ca != cb ? ca < cb : remaining[a].offset < remaining[b].offset
+            } ?? remaining.startIndex
+            result.append(remaining.remove(at: pick).element)
+        }
+        return result
     }
 }
