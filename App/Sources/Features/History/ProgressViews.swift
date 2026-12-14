@@ -25,13 +25,19 @@ struct ProgressTile: View {
                     Text("/\(total)").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary).monospacedDigit()
                 }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             Text(label).font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            // The bar's place stays even without a total, so the tiles of a row are equally tall.
             if let total, total > 0 {
                 ProgressView(value: Double(min(done, total)), total: Double(total)).tint(tint)
+            } else {
+                Color.clear.frame(height: 5)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(10)
         .glassPanel(cornerRadius: 16)
         .contentShape(RoundedRectangle(cornerRadius: 16))
@@ -48,10 +54,11 @@ struct ProgressSection: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("All of Berlin").font(.headline)
-                HStack(spacing: 10) {
+                HStack(alignment: .top, spacing: 10) {
                     tile(progress.all, .stopped, icon: "mappin.circle.fill", tint: .green, label: "stations stopped at")
                     tile(progress.all, .passed, icon: "arrow.right.circle.fill", tint: .blue, label: "stations passed through")
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(progress.modes) { mode in
                 if let product = mode.product {
@@ -60,7 +67,7 @@ struct ProgressSection: View {
                             Circle().fill(LineColors.background(for: product)).frame(width: 12, height: 12)
                             Text(product.displayName).font(.headline)
                         }
-                        HStack(spacing: 10) {
+                        HStack(alignment: .top, spacing: 10) {
                             tile(mode, .lines, icon: "list.bullet.rectangle.fill", tint: LineColors.background(for: product),
                                  label: mode.hasLineCatalogue ? "lines ridden" : "lines ridden so far")
                             tile(mode, .stopped, icon: "mappin.circle.fill", tint: .green,
@@ -68,6 +75,7 @@ struct ProgressSection: View {
                             tile(mode, .passed, icon: "arrow.right.circle.fill", tint: .blue,
                                  label: mode.hasStationCatalogue ? "stations passed" : "stops passed")
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
