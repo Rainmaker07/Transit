@@ -69,17 +69,31 @@ final class CommuteStore {
         if let data = try? JSONEncoder().encode(plans) { UserDefaults.standard.set(data, forKey: Self.plansKey) }
     }
 
-    /// The calendar's events, as saved by the calendar.
+    /// The calendar's events, as saved by the calendar; read once per change, not per plan and redraw.
+    @ObservationIgnored private var cachedEvents: [PlannedEvent]?
+    @ObservationIgnored private var recheck: Task<Void, Never>?
+
     private var plannedEvents: [PlannedEvent] {
-        UserDefaults.standard.data(forKey: "plannedEvents")
+        if let cachedEvents { return cachedEvents }
+        let events = UserDefaults.standard.data(forKey: "plannedEvents")
             .flatMap { try? JSONDecoder().decode([PlannedEvent].self, from: $0) } ?? []
+        cachedEvents = events
+        return events
     }
 
-    /// The calendar changed: plans that follow it are due at other times.
+    /// The calendar changed: plans that follow it are due at other times. Several edits in a row
+    /// (adding a week of shifts) lead to one check, two seconds after the last.
     func calendarChanged() {
+        cachedEvents = nil
         eventsVersion += 1
         for plan in plans where plan.followsCalendar { statuses[plan.id] = nil }
-        Task { await checkAll(client: BVGClient(), speed: WalkingStore.savedSpeed) }
+        recheck?.cancel()
+        guard plans.contains(where: \.followsCalendar) else { return }
+        recheck = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            await checkAll(client: BVGClient(), speed: WalkingStore.savedSpeed)
+        }
     }
 
     /// The plan due next, with its status if checked.

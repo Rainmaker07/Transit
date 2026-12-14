@@ -39,6 +39,16 @@ struct TransitApp: App {
                 .environment(router)
                 // A reinstall moves the expiry date, so the reminder is re-scheduled at each launch.
                 .task { await ReinstallReminder.schedule() }
+                // Read the bundled network, stopping points and bus lines in the background now,
+                // instead of on the main thread the first time a screen needs them.
+                .task(priority: .utility) {
+                    await Task.detached(priority: .utility) {
+                        _ = OfflineNetwork.shared
+                        _ = StopPositions.index
+                        _ = BusLineList.bundled
+                        _ = BusNetwork.bundled
+                    }.value
+                }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         Task { await commute.checkIfStale(client: BVGClient(), speed: walking.speed) }

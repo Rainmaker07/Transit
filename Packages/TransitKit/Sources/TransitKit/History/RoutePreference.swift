@@ -26,34 +26,52 @@ public enum LearnedRoutes {
         (name ?? "").uppercased().replacingOccurrences(of: " ", with: "")
     }
 
-    struct Ride: Hashable {
+    struct Ride: Hashable, Sendable {
         var line: String
         var from: String
         var to: String
     }
 
+    /// Earlier trips boiled down to station keys and lines once, so ranking a page of connections
+    /// doesn't normalise every station name of every trip again.
+    public struct Index: Sendable {
+        struct Entry: Sendable {
+            var lines: [String]
+            var rides: Set<Ride>
+        }
+        /// By "start|end" station keys.
+        var byEnds: [String: [Entry]] = [:]
+
+        public init(trips: [TakenTrip]) {
+            for trip in trips {
+                let taken = trip.rides
+                guard let a = taken.first, let b = taken.last else { continue }
+                let key = StationName.key(a.origin) + "|" + StationName.key(b.destination)
+                byEnds[key, default: []].append(Entry(
+                    lines: taken.map { lineKey($0.lineName) },
+                    rides: Set(taken.map { Ride(line: lineKey($0.lineName), from: StationName.key($0.origin), to: StationName.key($0.destination)) })))
+            }
+        }
+    }
+
     /// What earlier trips between the same two stations say about this connection; nil without any.
     public static func preference(for journey: Journey, in trips: [TakenTrip]) -> LearnedPreference? {
+        preference(for: journey, in: Index(trips: trips))
+    }
+
+    public static func preference(for journey: Journey, in index: Index) -> LearnedPreference? {
         let legs = journey.transitLegs
-        guard let first = legs.first, let last = legs.last else { return nil }
-        let start = StationName.key(first.origin.name)
-        let end = StationName.key(last.destination.name)
+        guard let first = legs.first, let last = legs.last,
+              let entries = index.byEnds[StationName.key(first.origin.name) + "|" + StationName.key(last.destination.name)],
+              !entries.isEmpty else { return nil }
         let lines = legs.map { lineKey($0.line?.name) }
         let rides = legs.map { Ride(line: lineKey($0.line?.name), from: StationName.key($0.origin.name), to: StationName.key($0.destination.name)) }
-
         var same = 0
         var matched = 0
-        var anyTrip = false
-        for trip in trips {
-            let taken = trip.rides
-            guard let a = taken.first, let b = taken.last,
-                  StationName.key(a.origin) == start, StationName.key(b.destination) == end else { continue }
-            anyTrip = true
-            if taken.map({ lineKey($0.lineName) }) == lines { same += 1 }
-            let takenRides = Set(taken.map { Ride(line: lineKey($0.lineName), from: StationName.key($0.origin), to: StationName.key($0.destination)) })
-            matched += rides.filter(takenRides.contains).count
+        for entry in entries {
+            if entry.lines == lines { same += 1 }
+            matched += rides.filter(entry.rides.contains).count
         }
-        guard anyTrip else { return nil }
         let result = LearnedPreference(sameTrips: same, matchedRides: matched)
         return result.score > 0 ? result : nil
     }

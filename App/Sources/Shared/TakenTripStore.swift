@@ -6,7 +6,10 @@ import TransitKit
 @MainActor
 @Observable
 final class TakenTripStore {
-    private(set) var trips: [TakenTrip] = []
+    private(set) var trips: [TakenTrip] = [] { didSet { revision &+= 1 } }
+    /// Changes whenever `trips` does, to know when derived numbers must be worked out again.
+    @ObservationIgnored private(set) var revision = 0
+    @ObservationIgnored private var memo: [String: (revision: Int, value: Any)] = [:]
     var saveError: String?
 
     private let fileURL: URL = {
@@ -45,7 +48,24 @@ final class TakenTripStore {
         if changed { persist() }
     }
 
-    var stats: TripStats { TripStats(trips: trips) }
+    var stats: TripStats { remembered("stats") { TripStats(trips: $0) } }
+
+    /// Lines and stations covered, worked out once per change of the trips rather than on every redraw.
+    var progress: TravelProgress { remembered("progress") { TravelProgress.current(trips: $0) } }
+
+    /// Earlier trips prepared for ranking connections.
+    var routeIndex: LearnedRoutes.Index { remembered("routes") { LearnedRoutes.Index(trips: $0) } }
+
+    /// The ridden stretches for the network map.
+    var rideSegments: [RideSegment] { remembered("segments") { RideSegments.segments(for: $0, map: OfflineNetwork.shared?.map) } }
+
+    private func remembered<T>(_ key: String, _ make: ([TakenTrip]) -> T) -> T {
+        let current = trips  // read through observation, so views update
+        if let hit = memo[key], hit.revision == revision, let value = hit.value as? T { return value }
+        let value = make(current)
+        memo[key] = (revision, value)
+        return value
+    }
 
     func isTaken(_ journey: Journey) -> Bool {
         trips.contains { $0.journeyId == journey.id }
@@ -97,7 +117,7 @@ final class TakenTripStore {
     }
 
     /// Usual connections, for Today.
-    var usual: [UsualTrip] { UsualTrips.find(in: trips) }
+    var usual: [UsualTrip] { remembered("usual") { UsualTrips.find(in: $0) } }
 
     private func persist() {
         do {

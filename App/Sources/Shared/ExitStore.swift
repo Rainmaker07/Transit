@@ -6,8 +6,9 @@ import TransitKit
 @MainActor
 @Observable
 final class ExitStore {
-    private(set) var bundled: [PlatformExitInfo] = []
-    private(set) var userEntries: [PlatformExitInfo] = []
+    private(set) var bundled: [PlatformExitInfo] = [] { didSet { cachedDatabase = nil } }
+    private(set) var userEntries: [PlatformExitInfo] = [] { didSet { cachedDatabase = nil } }
+    @ObservationIgnored private var cachedDatabase: ExitDatabase?
     var loadError: String?
     /// Credit line for the bundled data.
     private(set) var attribution: String?
@@ -15,7 +16,7 @@ final class ExitStore {
     private(set) var generatedAt: Date?
 
     /// Exits the user picked in the history, keyed by platform and onward direction.
-    private(set) var preferences: [String: String] = [:]
+    private(set) var preferences: [String: String] = [:] { didSet { cachedDatabase = nil } }
     private let preferencesKey = "exitPreferences"
 
     /// Corrections the user made, by platform id, to suggest fixes to OpenStreetMap.
@@ -55,9 +56,14 @@ final class ExitStore {
         }
     }
 
+    /// Built once and kept until the entries or preferences change: views ask for it on every redraw.
     var database: ExitDatabase {
+        // Read the stored values so views still update when they change.
+        _ = (bundled.count, userEntries.count, preferences.count)
+        if let cachedDatabase { return cachedDatabase }
         var database = ExitDatabase(platforms: all, attribution: attribution)
         database.preferences = preferences
+        cachedDatabase = database
         return database
     }
     /// The user's entries, then bundled platforms the user hasn't corrected.
@@ -72,14 +78,20 @@ final class ExitStore {
     }()
 
     init() {
-        if let url = Bundle.main.url(forResource: "platform_exits", withExtension: "json") {
-            do {
-                let database = try ExitDatabase.load(from: Data(contentsOf: url))
-                bundled = database.platforms
-                attribution = database.attribution
-                generatedAt = database.generatedAt
-            } catch {
-                loadError = "Could not read bundled exit data: \(error.localizedDescription)"
+        // The bundled file is large: read it off the main thread so the app opens without waiting.
+        Task { [weak self] in
+            let result: Result<ExitDatabase, Error>? = await Task.detached(priority: .userInitiated) {
+                guard let url = Bundle.main.url(forResource: "platform_exits", withExtension: "json") else { return nil }
+                return Result { try ExitDatabase.load(from: Data(contentsOf: url)) }
+            }.value
+            guard let self, let result else { return }
+            switch result {
+            case let .success(database):
+                self.bundled = database.platforms
+                self.attribution = database.attribution
+                self.generatedAt = database.generatedAt
+            case let .failure(error):
+                self.loadError = "Could not read bundled exit data: \(error.localizedDescription)"
             }
         }
         if let data = try? Data(contentsOf: fileURL),

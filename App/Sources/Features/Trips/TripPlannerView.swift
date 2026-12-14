@@ -276,9 +276,10 @@ struct TripPlannerView: View {
 
     private func learnedPreferences() -> [String: LearnedPreference] {
         guard preferences.wrappedValue.putsLearnedFirst, !takenTrips.trips.isEmpty else { return [:] }
+        let index = takenTrips.routeIndex
         var result: [String: LearnedPreference] = [:]
         for journey in journeys {
-            if let preference = LearnedRoutes.preference(for: journey, in: takenTrips.trips) { result[journey.id] = preference }
+            if let preference = LearnedRoutes.preference(for: journey, in: index) { result[journey.id] = preference }
         }
         return result
     }

@@ -118,7 +118,7 @@ struct ProgressListView: View {
     @State private var filter: Filter = .all
     @State private var query = ""
 
-    private var progress: TravelProgress { TravelProgress.current(trips: store.trips) }
+    private var progress: TravelProgress { store.progress }
 
     private var mode: TravelProgress.Mode {
         if let product = target.product, let found = progress.modes.first(where: { $0.product == product }) { return found }
@@ -305,8 +305,8 @@ struct NetworkHeatView: View {
     var preview = false
 
     var body: some View {
-        let progress = TravelProgress.current(trips: store.trips)
-        let segments = RideSegments.segments(for: store.trips, map: OfflineNetwork.shared?.map)
+        let progress = store.progress
+        let segments = store.rideSegments
         if let map = OfflineNetwork.shared?.map {
             Map(initialPosition: .region(MKCoordinateRegion(center: CLLocationCoordinate2D.berlin,
                                                             span: MKCoordinateSpan(latitudeDelta: 0.45, longitudeDelta: 0.6)))) {
