@@ -257,3 +257,19 @@ final class BusNetworkTests: XCTestCase {
         XCTAssertEqual(ferry.lines.map(\.name), ["F10"])
     }
 }
+
+final class CurrentLocationNameTests: XCTestCase {
+    func testRenamesStartAndKeepsSummaryInStep() {
+        var walk = TakenLeg(lineName: nil, product: nil, origin: "Current Location", destination: "S Zoo", departure: nil, arrival: nil, walking: true)
+        walk.originPoint = Coordinate(latitude: 52.5, longitude: 13.3)
+        let ride = TakenLeg(lineName: "S5", product: .suburban, origin: "S Zoo", destination: "Alex", departure: nil, arrival: nil)
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [walk, ride]
+        XCTAssertEqual(trip.currentLocationEnds.count, 1)
+        XCTAssertNotNil(trip.currentLocationEnds[0].point)
+        XCTAssertEqual(trip.nearbyStopName(leg: 0, isStart: true), "Near Zoo")
+        trip.rename(leg: 0, isStart: true, to: "Tauentzienstraße 13")
+        XCTAssertEqual(trip.origin, "Tauentzienstraße 13")
+        XCTAssertTrue(trip.currentLocationEnds.isEmpty)
+    }
+}

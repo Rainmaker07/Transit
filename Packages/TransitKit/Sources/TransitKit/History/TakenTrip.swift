@@ -29,6 +29,32 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
 
     public var rides: [TakenLeg] { legs.filter(\.isTransit) }
 
+    /// Starts and ends still called "Current Location", with where they were when known.
+    public var currentLocationEnds: [(leg: Int, isStart: Bool, point: Coordinate?)] {
+        var result: [(leg: Int, isStart: Bool, point: Coordinate?)] = []
+        for (i, leg) in legs.enumerated() {
+            if leg.origin == TakenLeg.currentLocationName { result.append((i, true, leg.originPoint)) }
+            if leg.destination == TakenLeg.currentLocationName { result.append((i, false, leg.destinationPoint)) }
+        }
+        return result
+    }
+
+    /// Replaces a "Current Location" by a real place name, and the trip's start and end with it.
+    public mutating func rename(leg: Int, isStart: Bool, to name: String) {
+        guard legs.indices.contains(leg) else { return }
+        if isStart { legs[leg].origin = name } else { legs[leg].destination = name }
+        if let first = legs.first { origin = first.origin }
+        if let last = legs.last { destination = last.destination }
+    }
+
+    /// A stand-in for a position that was never recorded: "Near" the stop the walk leads to or from.
+    public func nearbyStopName(leg: Int, isStart: Bool) -> String? {
+        let neighbour = isStart ? leg + 1 : leg - 1
+        guard legs.indices.contains(neighbour) else { return nil }
+        let name = isStart ? legs[neighbour].origin : legs[neighbour].destination
+        return name == TakenLeg.currentLocationName ? nil : "Near " + StationName.display(name)
+    }
+
     /// After the legs were changed by hand: the start, end and times follow the first and last leg.
     public mutating func refreshSummary() {
         if let first = legs.first {
@@ -97,6 +123,13 @@ public struct TakenLeg: Codable, Hashable, Sendable {
     public var passed: [String]?
     /// The route of the ride as points on the map, a few dozen at most. Missing before 0.8.
     public var route: [Coordinate]?
+    /// Where the leg starts and ends when that is a place without a stop (the user's position, an
+    /// address), so "Current Location" can be replaced by the real address.
+    public var originPoint: Coordinate?
+    public var destinationPoint: Coordinate?
+
+    /// The name the timetable gives the user's own position.
+    public static let currentLocationName = "Current Location"
 
     /// A leg entered by hand.
     public init(lineName: String?, product: Product?, origin: String, destination: String,
@@ -116,6 +149,8 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         direction = leg.direction
         origin = leg.origin.name
         destination = leg.destination.name
+        originPoint = leg.origin.isStop ? nil : leg.origin.coordinate
+        destinationPoint = leg.destination.isStop ? nil : leg.destination.coordinate
         originId = leg.origin.isStop ? leg.origin.id : nil
         destinationId = leg.destination.isStop ? leg.destination.id : nil
         departure = leg.departure ?? leg.plannedDeparture

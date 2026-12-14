@@ -23,6 +23,26 @@ final class TakenTripStore {
            let decoded = try? JSONDecoder().decode([TakenTrip].self, from: data) {
             trips = decoded.sorted { $0.departure > $1.departure }
         }
+        Task { await resolveCurrentLocations() }
+    }
+
+    /// Replaces "Current Location" in every trip by the street address there, or for trips from
+    /// before the position was kept, by "Near" the stop next to it.
+    func resolveCurrentLocations() async {
+        var changed = false
+        for id in trips.map(\.id) {
+            guard var trip = trip(id: id) else { continue }
+            for end in trip.currentLocationEnds {
+                var name: String?
+                if let point = end.point { name = await AddressLookup.address(for: point) }
+                if name == nil, end.point == nil { name = trip.nearbyStopName(leg: end.leg, isStart: end.isStart) }
+                guard let name else { continue }
+                trip.rename(leg: end.leg, isStart: end.isStart, to: name)
+                changed = true
+            }
+            if let index = trips.firstIndex(where: { $0.id == id }) { trips[index] = trip }
+        }
+        if changed { persist() }
     }
 
     var stats: TripStats { TripStats(trips: trips) }
@@ -38,6 +58,7 @@ final class TakenTripStore {
         } else {
             trips.append(TakenTrip(journey: journey, advice: advice))
             trips.sort { $0.departure > $1.departure }
+            Task { await resolveCurrentLocations() }
         }
         persist()
     }
