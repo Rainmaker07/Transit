@@ -53,6 +53,9 @@ final class TakenTripStore {
     /// Lines and stations covered, worked out once per change of the trips rather than on every redraw.
     var progress: TravelProgress { remembered("progress") { TravelProgress.current(trips: $0) } }
 
+    /// Every ride with a known delay, newest first.
+    var delayRecords: [DelayRecord] { remembered("delays") { DelayHistory.records($0) } }
+
     /// Earlier trips prepared for ranking connections.
     var routeIndex: LearnedRoutes.Index { remembered("routes") { LearnedRoutes.Index(trips: $0) } }
 

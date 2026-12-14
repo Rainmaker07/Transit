@@ -31,6 +31,9 @@ struct HistoryView: View {
             .navigationDestination(for: ProgressTarget.self) { target in
                 ProgressListView(target: target)
             }
+            .navigationDestination(for: DelayTarget.self) { target in
+                DelayHistoryView(line: target.line)
+            }
             .navigationDestination(for: NetworkHeatTarget.self) { _ in
                 NetworkHeatView().navigationTitle("Your network").navigationBarTitleDisplayMode(.inline)
             }
@@ -157,9 +160,14 @@ struct HistoryView: View {
             }
 
             let reliability = LineReliability.of(store.trips)
-            if !reliability.isEmpty {
+            if !reliability.isEmpty || !store.delayRecords.isEmpty {
                 Section {
+                    NavigationLink(value: DelayTarget(line: nil)) {
+                        Label("Delay history", systemImage: "chart.bar.xaxis")
+                    }
+                    .accessibilityIdentifier("delayHistoryLink")
                     ForEach(reliability) { line in
+                        NavigationLink(value: DelayTarget(line: line.lineName)) {
                         HStack(spacing: 10) {
                             LineBadge(line: Line(name: line.lineName, product: line.product), compact: true)
                             VStack(alignment: .leading, spacing: 4) {
@@ -177,6 +185,7 @@ struct HistoryView: View {
                             Text("\(line.rides) rides").font(.caption).foregroundStyle(.secondary).fixedSize()
                         }
                         .accessibilityElement(children: .combine)
+                        }
                     }
                 } header: {
                     Text("Reliability on your trips")
