@@ -33,12 +33,25 @@ public struct ShiftTemplate: Codable, Hashable, Identifiable, Sendable {
     public var name: String
     public var start: TimeOfDay
     public var end: TimeOfDay
+    /// When you usually leave for this shift, e.g. 05:20 for an early shift at 06:00.
+    public var leave: TimeOfDay?
 
-    public init(id: UUID = UUID(), name: String, start: TimeOfDay, end: TimeOfDay) {
+    public init(id: UUID = UUID(), name: String, start: TimeOfDay, end: TimeOfDay, leave: TimeOfDay? = nil) {
         self.id = id
         self.name = name
         self.start = start
         self.end = end
+        self.leave = leave
+    }
+
+    /// When you leave for the shift starting on `day`. A time later than the start in the day
+    /// (a night shift starting at 00:30, leaving at 23:50) is the evening before.
+    public func leaveDate(on day: Date, calendar: Calendar = .current) -> Date? {
+        guard let leave else { return nil }
+        let begins = start.on(day, calendar: calendar)
+        var at = leave.on(day, calendar: calendar)
+        if at > begins { at = calendar.date(byAdding: .day, value: -1, to: at) ?? at.addingTimeInterval(-86_400) }
+        return at
     }
 
     public var endsNextDay: Bool { end <= start }
@@ -68,9 +81,13 @@ public struct PlannedEvent: Codable, Hashable, Identifiable, Sendable {
     public var allDay: Bool
     public var place: Place?
     public var note: String
+    /// When you usually leave to be there for the start.
+    public var leaveAt: Date?
 
     public init(id: UUID = UUID(), title: String, labelID: String = EventLabel.other.id,
-                start: Date, end: Date, allDay: Bool = false, place: Place? = nil, note: String = "") {
+                start: Date, end: Date, allDay: Bool = false, place: Place? = nil, note: String = "",
+                leaveAt: Date? = nil) {
+        self.leaveAt = leaveAt
         self.id = id
         self.title = title
         self.labelID = labelID
@@ -106,7 +123,8 @@ public enum PlannedEvents {
                               place: Place? = nil, calendar: Calendar = .current) -> [PlannedEvent] {
         days.map { day in
             let i = template.interval(on: day, calendar: calendar)
-            return PlannedEvent(title: template.name, labelID: label.id, start: i.start, end: i.end, place: place)
+            return PlannedEvent(title: template.name, labelID: label.id, start: i.start, end: i.end, place: place,
+                                leaveAt: template.leaveDate(on: day, calendar: calendar))
         }
     }
 

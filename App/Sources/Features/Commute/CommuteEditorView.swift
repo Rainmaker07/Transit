@@ -147,7 +147,7 @@ struct CommuteEditorView: View {
                 Stepper(value: Binding(get: { plan.bufferMinutes ?? 0 }, set: { plan.bufferMinutes = $0 }), in: 0...120, step: 5) {
                     Text(plan.calendarEdge == .end
                          ? "Leave \(plan.bufferMinutes ?? 0) min after it ends"
-                         : "Arrive \(plan.bufferMinutes ?? 0) min before it starts")
+                         : "Otherwise arrive \(plan.bufferMinutes ?? 0) min before it starts")
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
@@ -170,7 +170,7 @@ struct CommuteEditorView: View {
             Text("Schedule")
         } footer: {
             Text(plan.followsCalendar
-                 ? "The trip follows the shifts and events you put in the calendar, so it only runs on days you have one. Use one trip to work and one home."
+                 ? "The trip follows the shifts and events you put in the calendar, so it only runs on days you have one. Use one trip to work and one home. To work it leaves at the usual leave time you set on the shift, or arrives the margin before the start when there is none."
                  : plan.timing == .leaveAt
                  ? "Flink picks the first connection from this time."
                  : "Flink picks the latest connection that gets you there in time, e.g. for the start of a shift.")

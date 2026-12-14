@@ -24,6 +24,10 @@ struct PlannedCard: View {
                     Text(event.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())
                          + " to " + event.end.formatted(.dateTime.hour().minute()))
                         .font(.subheadline).foregroundStyle(.secondary)
+                    if let leave = event.leaveAt, leave < event.start {
+                        Label("Leave " + leave.formatted(.dateTime.hour().minute()), systemImage: "figure.walk")
+                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    }
                     if let place = event.place {
                         Text(place.name).font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

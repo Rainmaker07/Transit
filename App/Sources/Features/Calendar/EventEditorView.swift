@@ -28,8 +28,25 @@ struct EventEditorView: View {
                         .onChange(of: event.start) { old, new in
                             let length = event.end.timeIntervalSince(old)
                             event.end = new.addingTimeInterval(max(length, 0))
+                            // The usual leave time moves with the start.
+                            if let leave = event.leaveAt { event.leaveAt = leave.addingTimeInterval(new.timeIntervalSince(old)) }
                         }
                     DatePicker("Ends", selection: $event.end, in: event.start..., displayedComponents: event.allDay ? .date : [.date, .hourAndMinute])
+                }
+                if !event.allDay {
+                    Section {
+                        Toggle("I usually leave at a set time", isOn: Binding(
+                            get: { event.leaveAt != nil },
+                            set: { event.leaveAt = $0 ? event.start.addingTimeInterval(-30 * 60) : nil }))
+                        .accessibilityIdentifier("leaveToggle")
+                        if let leave = event.leaveAt {
+                            DatePicker("Leave", selection: Binding(get: { leave }, set: { event.leaveAt = $0 }),
+                                       in: ...event.start, displayedComponents: [.date, .hourAndMinute])
+                        }
+                    } footer: {
+                        Text("A commute trip that follows the calendar leaves then, instead of arriving a margin before the start.")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Section("Place") {
                     Button { choosingPlace = true } label: {
@@ -95,6 +112,7 @@ struct ShiftBatchView: View {
     @State private var custom = false
     @State private var customStart = TimeOfDay(hour: 9, minute: 0)
     @State private var customEnd = TimeOfDay(hour: 17, minute: 0)
+    @State private var customLeave: TimeOfDay?
     @State private var picked: Set<DateComponents> = []
     @State private var place: Place?
     @State private var choosingPlace = false
@@ -106,7 +124,7 @@ struct ShiftBatchView: View {
     }
 
     private var chosenTemplate: ShiftTemplate? {
-        if custom { return ShiftTemplate(name: "Shift", start: customStart, end: customEnd) }
+        if custom { return ShiftTemplate(name: "Shift", start: customStart, end: customEnd, leave: customLeave) }
         return planner.templates.first { $0.id == templateID } ?? planner.templates.first
     }
 
@@ -119,7 +137,7 @@ struct ShiftBatchView: View {
                             templateID = t.id; custom = false
                         } label: {
                             HStack {
-                                Text("\(t.name)  \(t.start.label) to \(t.end.label)\(t.endsNextDay ? " (next day)" : "")")
+                                Text("\(t.name)  \(t.start.label) to \(t.end.label)\(t.endsNextDay ? " (next day)" : "")\(t.leave.map { ", leave \($0.label)" } ?? "")")
                                     .foregroundStyle(.primary)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer()
@@ -139,6 +157,13 @@ struct ShiftBatchView: View {
                     if custom {
                         DatePicker("From", selection: timeBinding($customStart), displayedComponents: .hourAndMinute)
                         DatePicker("To", selection: timeBinding($customEnd), displayedComponents: .hourAndMinute)
+                        Toggle("I usually leave at", isOn: Binding(
+                            get: { customLeave != nil },
+                            set: { customLeave = $0 ? TimeOfDay(hour: max(customStart.hour - 1, 0), minute: customStart.minute) : nil }))
+                        if let leave = customLeave {
+                            DatePicker("Leave", selection: timeBinding(Binding(get: { leave }, set: { customLeave = $0 })),
+                                       displayedComponents: .hourAndMinute)
+                        }
                     }
                 }
                 Section("Days") {
@@ -252,6 +277,18 @@ private struct TemplateEditor: View {
                 DatePicker("From", selection: bind($template.start), displayedComponents: .hourAndMinute)
                 DatePicker("To", selection: bind($template.end), displayedComponents: .hourAndMinute)
                 if template.endsNextDay { Text("Ends the next day").font(.footnote).foregroundStyle(.secondary) }
+                Section {
+                    Toggle("I usually leave at", isOn: Binding(
+                        get: { template.leave != nil },
+                        set: { template.leave = $0 ? TimeOfDay(hour: max(template.start.hour - 1, 0), minute: template.start.minute) : nil }))
+                    if let leave = template.leave {
+                        DatePicker("Leave", selection: bind(Binding(get: { leave }, set: { template.leave = $0 })),
+                                   displayedComponents: .hourAndMinute)
+                    }
+                } footer: {
+                    Text("Shifts you add with this template get this leave time, and a commute trip that follows the calendar leaves then.")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .navigationTitle("Shift")
             .navigationBarTitleDisplayMode(.inline)

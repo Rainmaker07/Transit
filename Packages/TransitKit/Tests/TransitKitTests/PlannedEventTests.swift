@@ -88,3 +88,57 @@ final class CalendarCommuteTests: XCTestCase {
         XCTAssertEqual(p.occurrences(after: now, calendar: cal, events: events()).count, 1)
     }
 }
+
+final class UsualLeaveTimeTests: XCTestCase {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        return c
+    }
+
+    private func day(_ d: Int) -> Date {
+        calendar.date(from: DateComponents(year: 2027, month: 3, day: d))!
+    }
+
+    func testTemplateLeaveTimeBecomesAnEventLeaveDate() {
+        let early = ShiftTemplate(name: "Early", start: TimeOfDay(hour: 6, minute: 0), end: TimeOfDay(hour: 14, minute: 0),
+                                  leave: TimeOfDay(hour: 5, minute: 20))
+        let events = PlannedEvents.shifts(template: early, days: [day(10)], calendar: calendar)
+        XCTAssertEqual(events.first?.leaveAt, calendar.date(from: DateComponents(year: 2027, month: 3, day: 10, hour: 5, minute: 20)))
+    }
+
+    func testALeaveTimeAfterTheStartIsTheEveningBefore() {
+        let night = ShiftTemplate(name: "Night", start: TimeOfDay(hour: 0, minute: 30), end: TimeOfDay(hour: 8, minute: 0),
+                                  leave: TimeOfDay(hour: 23, minute: 50))
+        XCTAssertEqual(night.leaveDate(on: day(10), calendar: calendar),
+                       calendar.date(from: DateComponents(year: 2027, month: 3, day: 9, hour: 23, minute: 50)))
+        XCTAssertNil(ShiftTemplate(name: "X", start: TimeOfDay(hour: 9, minute: 0), end: TimeOfDay(hour: 17, minute: 0))
+            .leaveDate(on: day(10), calendar: calendar))
+    }
+
+    func testCommuteLeavesAtTheShiftsUsualTimeElseArrivesBeforeTheStart() {
+        let start = calendar.date(from: DateComponents(year: 2027, month: 3, day: 10, hour: 6))!
+        let leave = calendar.date(from: DateComponents(year: 2027, month: 3, day: 10, hour: 5, minute: 20))!
+        let withLeave = PlannedEvent(title: "Early", labelID: "work", start: start, end: start.addingTimeInterval(8 * 3600), leaveAt: leave)
+        let without = PlannedEvent(title: "Early", labelID: "work", start: start.addingTimeInterval(86_400),
+                                   end: start.addingTimeInterval(86_400 + 8 * 3600))
+        let place = Place(kind: .stop, id: "1", name: "A")
+        let plan = CommutePlan(name: "Work", from: place, to: place, calendarLabelID: "work", calendarEdge: .start, bufferMinutes: 30)
+        let now = start.addingTimeInterval(-86_400)
+        let due = plan.occurrences(after: now, count: 2, calendar: calendar, events: [withLeave, without])
+        XCTAssertEqual(due, [leave, start.addingTimeInterval(86_400 - 30 * 60)])
+        XCTAssertEqual(plan.timing(for: due[0], events: [withLeave, without]), .leaveAt)
+        XCTAssertEqual(plan.timing(for: due[1], events: [withLeave, without]), .arriveBy)
+    }
+
+    func testOldSavedEventsStillLoad() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var event = PlannedEvent(title: "x", start: start, end: start)
+        event.leaveAt = nil
+        let data = try JSONEncoder().encode(event)
+        var object = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        object["leaveAt"] = nil
+        let old = try JSONSerialization.data(withJSONObject: object)
+        XCTAssertNil(try JSONDecoder().decode(PlannedEvent.self, from: old).leaveAt)
+    }
+}

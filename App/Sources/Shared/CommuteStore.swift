@@ -171,7 +171,8 @@ final class CommuteStore {
 
     private func lookUp(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async -> Status {
         // Search a little before the time, so the first connection from it is among the results.
-        let time: BVGClient.TimeReference = plan.effectiveTiming == .leaveAt
+        let timing = plan.timing(for: due, events: plannedEvents)
+        let time: BVGClient.TimeReference = timing == .leaveAt
             ? .departure(due.addingTimeInterval(-5 * 60))
             : .arrival(due)
         do {
@@ -181,7 +182,7 @@ final class CommuteStore {
                 walkingSpeed: speed, preferences: plan.preferences, remarks: true,
                 maxWalkToStop: WalkingStore.savedMaxWalk
             )
-            let journey = plan.pick(from: response.journeys, due: due)
+            let journey = plan.pick(from: response.journeys, due: due, timing: timing)
             let alerts = journey.map { CommuteAlert.check(plan, journey: $0, speed: speed) } ?? []
             return Status(due: due, journey: journey, alerts: alerts, checkedAt: .now,
                           error: journey == nil ? "No connection found for these settings." : nil)

@@ -194,6 +194,13 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
         return calendarEdge == .end ? .leaveAt : .arriveBy
     }
 
+    /// Whether the trip due at `due` leaves then (a shift's usual leave time, or home after a shift)
+    /// or has to arrive by then.
+    public func timing(for due: Date, events: [PlannedEvent]) -> Timing {
+        guard followsCalendar, calendarEdge != .end else { return effectiveTiming }
+        return events.contains { $0.labelID == calendarLabelID && $0.leaveAt == due && due < $0.start } ? .leaveAt : .arriveBy
+    }
+
     /// The next times the plan is due (its `time` on the days it runs), from `now` on,
     /// including one that started up to `grace` ago. When following the calendar, the due times
     /// come from the events: their start (minus the margin) or their end (plus the margin).
@@ -203,7 +210,11 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
             let margin = TimeInterval((bufferMinutes ?? 0) * 60)
             let due = events
                 .filter { $0.labelID == labelID && !$0.allDay }
-                .map { calendarEdge == .end ? $0.end.addingTimeInterval(margin) : $0.start.addingTimeInterval(-margin) }
+                .map { event -> Date in
+                    if calendarEdge == .end { return event.end.addingTimeInterval(margin) }
+                    // The time you usually leave, when the shift has one; else arrive a margin before the start.
+                    return event.leaveAt.flatMap { $0 < event.start ? $0 : nil } ?? event.start.addingTimeInterval(-margin)
+                }
                 .filter { $0 >= now.addingTimeInterval(-grace) && !skippedDays.contains(Self.dayKey($0, calendar: calendar)) }
                 .sorted()
             return Array(due.prefix(count))
@@ -224,11 +235,11 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
     /// The connection to take from a search for `due`: one using the preferred lines if there is
     /// one, then the one leaving soonest after `due` (leave at), or arriving latest before it
     /// (arrive by). Cancelled connections are skipped.
-    public func pick(from journeys: [Journey], due: Date) -> Journey? {
+    public func pick(from journeys: [Journey], due: Date, timing: Timing? = nil) -> Journey? {
         let usable = journeys.filter { journey in !journey.legs.contains(where: \.cancelled) }
         let preferred = usable.filter(preferences.usesPreferredLines)
         let pool = preferred.isEmpty ? usable : preferred
-        switch effectiveTiming {
+        switch timing ?? effectiveTiming {
         case .leaveAt:
             let leaving = pool.filter { ($0.plannedDeparture ?? .distantPast) >= due.addingTimeInterval(-60) }
             return leaving.min { ($0.plannedDeparture ?? .distantFuture) < ($1.plannedDeparture ?? .distantFuture) }
