@@ -204,3 +204,28 @@ final class RideSegmentTests: XCTestCase {
         XCTAssertEqual(TakenLeg.sampled((0..<200).map { c(Double($0)) }, max: 60).count, 60)
     }
 }
+
+final class LineTerminiTests: XCTestCase {
+    func testTerminiAreTheFurthestStations() {
+        let c = { (lat: Double) in Coordinate(latitude: lat, longitude: 13.4) }
+        let map = NetworkMap(lines: [.init(name: "U2", product: .subway, paths: [])], stations: [
+            .init(name: "U Pankow (Berlin)", coordinate: c(52.57), lines: ["U2"]),
+            .init(name: "U Alexanderplatz", coordinate: c(52.52), lines: ["U2"]),
+            .init(name: "U Ruhleben", coordinate: c(52.45), lines: ["U2"]),
+            .init(name: "U Other", coordinate: c(52.0), lines: ["U9"]),
+        ])
+        XCTAssertEqual(StationName.termini(of: "U2", in: map)?.sorted(), ["Pankow", "Ruhleben"])
+        XCTAssertNil(StationName.termini(of: "U5", in: map))
+    }
+
+    func testTowardsAndLastRiddenAreCollected() {
+        var ride = TakenLeg(lineName: "U2", product: .subway, origin: "A", destination: "B", departure: Date(timeIntervalSince1970: 1000), arrival: nil)
+        ride.direction = "U Pankow (Berlin)"
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [ride, ride]
+        let progress = TravelProgress(trips: [trip], map: nil)
+        let entry = progress.modes.first { $0.product == .subway }!.lines.first { $0.name == "U2" }!
+        XCTAssertEqual(entry.towards, ["Pankow"])
+        XCTAssertEqual(entry.lastRidden, Date(timeIntervalSince1970: 1000))
+    }
+}

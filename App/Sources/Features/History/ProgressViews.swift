@@ -136,59 +136,127 @@ struct ProgressListView: View {
 
     var body: some View {
         let mode = self.mode
-        List {
-            Section {
-                Picker("Show", selection: $filter) {
-                    ForEach(Filter.allCases) { Text($0.rawValue).tag($0) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                filterBar
+                switch target.kind {
+                case .lines:
+                    let rows = mode.lines.filter { keep($0.rides > 0) && matches($0.name) }
+                    header(summary(done: mode.linesRidden, total: mode.hasLineCatalogue ? mode.lines.count : nil, word: "lines"),
+                           done: mode.linesRidden, total: mode.hasLineCatalogue ? mode.lines.count : nil)
+                    card(rows) { line in lineRow(line) }
+                case .stopped, .passed:
+                    let stopped = target.kind == .stopped
+                    let rows = mode.stations.filter { keep(stopped ? $0.stopped > 0 : $0.stopped > 0 || $0.passed > 0) && matches($0.name) }
+                    let done = stopped ? mode.stoppedCount : mode.passedCount
+                    header(summary(done: done, total: mode.hasStationCatalogue ? mode.stations.count : nil, word: "stations"),
+                           done: done, total: mode.hasStationCatalogue ? mode.stations.count : nil)
+                    card(rows) { station in stationRow(station, stopped: stopped) }
                 }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-            } footer: {
                 footer(mode)
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 6)
             }
-            switch target.kind {
-            case .lines:
-                let rows = mode.lines.filter { keep($0.rides > 0) && matches($0.name) }
-                Section(summary(done: mode.linesRidden, total: mode.hasLineCatalogue ? mode.lines.count : nil, word: "lines")) {
-                    ForEach(rows) { line in
-                        HStack(spacing: 10) {
-                            tick(line.rides > 0)
-                            LineBadge(line: Line(name: line.name, product: target.product), compact: true)
-                            Spacer()
-                            if line.rides > 0 {
-                                Text(line.rides == 1 ? "1×" : "\(line.rides)×").font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-            case .stopped, .passed:
-                let stopped = target.kind == .stopped
-                let rows = mode.stations.filter { keep(stopped ? $0.stopped > 0 : $0.stopped > 0 || $0.passed > 0) && matches($0.name) }
-                Section(summary(done: stopped ? mode.stoppedCount : mode.passedCount,
-                                total: mode.hasStationCatalogue ? mode.stations.count : nil, word: "stations")) {
-                    ForEach(rows) { station in
-                        HStack(spacing: 10) {
-                            tick(stopped ? station.stopped > 0 : station.stopped > 0 || station.passed > 0)
-                            Text(station.name).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                            Spacer()
-                            if station.stopped > 0 {
-                                Text(stopped ? (station.stopped == 1 ? "1×" : "\(station.stopped)×")
-                                     : (station.stopped == 1 ? "stopped 1×" : "stopped \(station.stopped)×"))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            } else if station.passed > 0 {
-                                Text("passed").font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 24)
         }
+        .background(GlassBackdrop())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: target.kind == .lines ? "Line" : "Station")
         .accessibilityIdentifier("progressList")
+    }
+
+    private var filterBar: some View {
+        HStack(spacing: 4) {
+            ForEach(Filter.allCases) { item in
+                Button { withAnimation(.snappy) { filter = item } } label: {
+                    Text(item.rawValue)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .foregroundStyle(filter == item ? Color.primary : Color.secondary)
+                        .background {
+                            if filter == item { Capsule().fill(.background.opacity(0.85)).shadow(color: .black.opacity(0.08), radius: 4, y: 1) }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .glassCapsule()
+        .padding(.top, 6)
+    }
+
+    private func header(_ text: String, done: Int, total: Int?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(text).font(.title3.weight(.bold))
+            if let total, total > 0 {
+                ProgressView(value: Double(done), total: Double(total)).tint(.green)
+            }
+        }
+        .padding(.horizontal, 6)
+    }
+
+    private func card<Row: Identifiable, Content: View>(_ rows: [Row], @ViewBuilder content: @escaping (Row) -> Content) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                content(row)
+                    .padding(.horizontal, 14).padding(.vertical, 11)
+                if index < rows.count - 1 { Divider().padding(.leading, 52) }
+            }
+            if rows.isEmpty {
+                Text("Nothing here.").font(.subheadline).foregroundStyle(.secondary).padding(20)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .glassPanel(cornerRadius: 26)
+    }
+
+    private func lineRow(_ line: TravelProgress.LineEntry) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            tick(line.rides > 0)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    LineBadge(line: Line(name: line.name, product: target.product), compact: true)
+                    if line.termini.count == 2 {
+                        Text("\(line.termini[0]) ↔ \(line.termini[1])")
+                            .font(.subheadline.weight(.medium))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if line.rides > 0 {
+                    Text(rideText(line)).font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rideText(_ line: TravelProgress.LineEntry) -> String {
+        var parts = [line.rides == 1 ? "Ridden once" : "Ridden \(line.rides)×"]
+        if let last = line.lastRidden { parts.append("last " + last.formatted(.dateTime.day().month(.abbreviated))) }
+        if !line.towards.isEmpty { parts.append("towards " + line.towards.prefix(2).joined(separator: ", ")) }
+        return parts.joined(separator: " · ")
+    }
+
+    private func stationRow(_ station: TravelProgress.StationEntry, stopped: Bool) -> some View {
+        HStack(spacing: 12) {
+            tick(stopped ? station.stopped > 0 : station.stopped > 0 || station.passed > 0)
+            Text(station.name).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if station.stopped > 0 {
+                Text(stopped ? (station.stopped == 1 ? "1×" : "\(station.stopped)×")
+                     : (station.stopped == 1 ? "stopped 1×" : "stopped \(station.stopped)×"))
+                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            } else if station.passed > 0 {
+                Text("passed").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private func footer(_ mode: TravelProgress.Mode) -> some View {
@@ -224,7 +292,9 @@ struct ProgressListView: View {
 
     private func tick(_ done: Bool) -> some View {
         Image(systemName: done ? "checkmark.circle.fill" : "circle")
-            .foregroundStyle(done ? Color.green : Color.secondary.opacity(0.5))
+            .font(.title3)
+            .foregroundStyle(done ? Color.green : Color.secondary.opacity(0.4))
+            .frame(width: 26)
     }
 }
 

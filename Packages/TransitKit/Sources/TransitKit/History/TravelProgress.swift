@@ -2,6 +2,31 @@ import Foundation
 
 /// One station under the different names the timetable gives it ("S+U Yorckstr. (Berlin)", "Yorckstraße").
 public enum StationName {
+    /// The name without "S+U " and "(Berlin)", for showing.
+    public static func display(_ name: String) -> String {
+        var s = name.replacingOccurrences(of: " (Berlin)", with: "").trimmingCharacters(in: .whitespaces)
+        for prefix in ["S+U ", "S+U-", "S ", "U ", "S-", "U-"] where s.hasPrefix(prefix) {
+            s.removeFirst(prefix.count)
+            break
+        }
+        return s
+    }
+
+    /// The two stations of a line that are furthest apart: its ends. Nil for a ring line, where
+    /// the ends meet, and for lines with fewer than two known stations.
+    public static func termini(of line: String, in map: NetworkMap) -> [String]? {
+        let stations = map.stations.filter { $0.lines.contains(line) }
+        guard stations.count >= 2 else { return nil }
+        var best: (Double, NetworkMap.Station, NetworkMap.Station)?
+        for (i, a) in stations.enumerated() {
+            for b in stations[(i + 1)...] {
+                let d = a.coordinate.distance(to: b.coordinate)
+                if best == nil || d > best!.0 { best = (d, a, b) }
+            }
+        }
+        guard let best, best.0 > 800 else { return nil }
+        return [display(best.1.name), display(best.2.name)]
+    }
     public static func key(_ name: String) -> String {
         var s = name.trimmingCharacters(in: .whitespaces)
         s = s.replacingOccurrences(of: " (Berlin)", with: "")
@@ -22,6 +47,11 @@ public struct TravelProgress: Sendable {
     public struct LineEntry: Identifiable, Hashable, Sendable {
         public var name: String
         public var rides: Int
+        /// The two ends of the line, when known.
+        public var termini: [String] = []
+        /// Where the user rode it towards, most often first.
+        public var towards: [String] = []
+        public var lastRidden: Date?
         public var id: String { name }
     }
 
@@ -70,14 +100,27 @@ public struct TravelProgress: Sendable {
 
         // Lines.
         var rides: [String: Int] = [:]
+        var directions: [String: [String: Int]] = [:]
+        var last: [String: Date] = [:]
         for ride in trips.flatMap(\.rides) where product == nil || ride.product == product {
-            if let name = ride.lineName { rides[name.replacingOccurrences(of: " ", with: ""), default: 0] += 1 }
+            if let name = ride.lineName {
+                let key = name.replacingOccurrences(of: " ", with: "")
+                rides[key, default: 0] += 1
+                if let d = ride.direction, !d.isEmpty { directions[key, default: [:]][StationName.display(d), default: 0] += 1 }
+                if let when = ride.departure, when > (last[key] ?? .distantPast) { last[key] = when }
+            }
         }
         var lineNames = hasLines ? catalogueLines.union(product == .bus ? busLines : []) : []
         for name in rides.keys { lineNames.insert(name) }
         let lines = lineNames
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-            .map { LineEntry(name: $0, rides: rides[$0] ?? 0) }
+            .map { name in
+                LineEntry(
+                    name: name, rides: rides[name] ?? 0,
+                    termini: map.flatMap { StationName.termini(of: name, in: $0) } ?? [],
+                    towards: (directions[name] ?? [:]).sorted { $0.value > $1.value }.map(\.key),
+                    lastRidden: last[name])
+            }
 
         // Stations: once per trip.
         var stopped: [String: Int] = [:]
