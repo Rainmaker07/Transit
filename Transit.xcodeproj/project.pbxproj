@@ -30,6 +30,7 @@
 		587CC6181C263CDA868745A8 /* LastTrainCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F5FBD4CA912ED624E9C969 /* LastTrainCard.swift */; };
 		595FCBAFBB552A4CBC93068F /* TimeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BF3B692C0E541FE3270C2F4 /* TimeStyle.swift */; };
 		5F8D37A40A410567582185FE /* OfflineNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F72F8D3806DEE787AB28AF7A /* OfflineNotice.swift */; };
+		61F8D8521FD7B45A5B037840 /* WinterCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8ACE6754F5F10E23892FCC9 /* WinterCard.swift */; };
 		653BA1AAD5D0C15A95E34B21 /* PlaceSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DEA0D92822A26A5CCD6B69E /* PlaceSearchView.swift */; };
 		6A7A45D4DEB11B46AB7A9387 /* GlancePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0518EA2A6305F4ADBA4AD0FE /* GlancePreviewView.swift */; };
 		6B504067E5612D2211983F64 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3327E41B3CCF0A072555933 /* Glass.swift */; };
@@ -163,6 +164,7 @@
 		C88413E8EA73723F2E0CDC95 /* DisruptionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionViews.swift; sourceTree = "<group>"; };
 		CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DBKeysView.swift; sourceTree = "<group>"; };
 		CFC8F98E8DCEFA5011227EB2 /* TakenTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripStore.swift; sourceTree = "<group>"; };
+		D8ACE6754F5F10E23892FCC9 /* WinterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinterCard.swift; sourceTree = "<group>"; };
 		DC078519256119560F89F074 /* platform_exits.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = platform_exits.json; sourceTree = "<group>"; };
 		DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = FlinkWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E07FD8177850497A7F61FAE8 /* InstallInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallInfo.swift; sourceTree = "<group>"; };
@@ -416,6 +418,7 @@
 				20FC610650FE98EF234A3830 /* RainCard.swift */,
 				FA8E9551C3869B8EB8A8BA48 /* TodayView.swift */,
 				79F9C11358B800FD256AFC5D /* UsualTripCard.swift */,
+				D8ACE6754F5F10E23892FCC9 /* WinterCard.swift */,
 			);
 			path = Today;
 			sourceTree = "<group>";
@@ -602,6 +605,7 @@
 				14FD213EAC82801B8F835C4C /* WalkCalibrationView.swift in Sources */,
 				B93DDA7658A61A4F08053765 /* WalkingStore.swift in Sources */,
 				D2724B33042AF96D78F4EB0D /* WeatherStore.swift in Sources */,
+				61F8D8521FD7B45A5B037840 /* WinterCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
