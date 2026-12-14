@@ -1,0 +1,100 @@
+import Foundation
+
+/// The two free timetable servers that answer for Berlin, and which of them to ask.
+/// "Automatic" asks the one that has been quicker lately and falls back to the other when it fails.
+public final class TimetableServers: @unchecked Sendable {
+    public enum Choice: String, CaseIterable, Identifiable, Sendable {
+        case automatic, bvg, vbb
+        public var id: String { rawValue }
+        public var title: String {
+            switch self {
+            case .automatic: return "Automatic"
+            case .bvg: return "BVG"
+            case .vbb: return "VBB"
+            }
+        }
+    }
+
+    public struct Stat: Sendable, Equatable {
+        /// Moving average of the waiting time of successful requests, in seconds.
+        public var average: TimeInterval?
+        public var samples = 0
+        public var lastSample: Date?
+        public var failedAt: Date?
+    }
+
+    public static let bvg = BVGClient.defaultBaseURL
+    public static let vbb = URL(string: "https://v6.vbb.transport.rest")!
+    public static let defaultsKey = "timetableServer"
+    public static let shared = TimetableServers()
+
+    /// A server that failed is left for this long before automatic mode asks it again first.
+    static let penalty: TimeInterval = 5 * 60
+    /// The slower server is tried again after this long, in case it has recovered.
+    static let recheck: TimeInterval = 10 * 60
+
+    private let lock = NSLock()
+    private var stats: [URL: Stat] = [:]
+
+    public init() {}
+
+    public static func name(of url: URL) -> String { url == vbb ? "VBB" : "BVG" }
+
+    public var choice: Choice {
+        get { Choice(rawValue: UserDefaults.standard.string(forKey: Self.defaultsKey) ?? "") ?? .automatic }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: Self.defaultsKey) }
+    }
+
+    public func stat(for url: URL) -> Stat {
+        lock.lock(); defer { lock.unlock() }
+        return stats[url] ?? Stat()
+    }
+
+    public func record(_ url: URL, seconds: TimeInterval, at date: Date = .now) {
+        lock.lock(); defer { lock.unlock() }
+        var stat = stats[url] ?? Stat()
+        stat.average = stat.average.map { $0 * 0.7 + seconds * 0.3 } ?? seconds
+        stat.samples += 1
+        stat.lastSample = date
+        stat.failedAt = nil
+        stats[url] = stat
+    }
+
+    public func recordFailure(_ url: URL, at date: Date = .now) {
+        lock.lock(); defer { lock.unlock() }
+        var stat = stats[url] ?? Stat()
+        stat.failedAt = date
+        stats[url] = stat
+    }
+
+    /// The servers to try, in order. One entry unless the choice is automatic.
+    public func order(for choice: Choice? = nil, now: Date = .now) -> [URL] {
+        switch choice ?? self.choice {
+        case .bvg: return [Self.bvg]
+        case .vbb: return [Self.vbb]
+        case .automatic:
+            let a = stat(for: Self.bvg), b = stat(for: Self.vbb)
+            let failedA = a.failedAt.map { now.timeIntervalSince($0) < Self.penalty } ?? false
+            let failedB = b.failedAt.map { now.timeIntervalSince($0) < Self.penalty } ?? false
+            if failedA != failedB { return failedA ? [Self.vbb, Self.bvg] : [Self.bvg, Self.vbb] }
+            // A server never asked yet gets its turn, to have something to compare.
+            if a.average == nil || b.average == nil { return a.average == nil ? [Self.bvg, Self.vbb] : [Self.vbb, Self.bvg] }
+            let (fast, slow) = a.average! <= b.average! ? (Self.bvg, Self.vbb) : (Self.vbb, Self.bvg)
+            let slowStat = fast == Self.bvg ? b : a
+            if let last = slowStat.lastSample, now.timeIntervalSince(last) > Self.recheck { return [slow, fast] }
+            return [fast, slow]
+        }
+    }
+
+    /// Whether the other server should be asked after this error.
+    static func shouldFailOver(after error: Error, path: String) -> Bool {
+        if error is CancellationError { return false }
+        if let url = error as? URLError { return url.code != .cancelled }
+        if case let BVGError.http(status, _) = error {
+            // A connection refresh or trip id belongs to one server: the other may know it, or says so quickly.
+            if path.hasPrefix("/journeys/") || path.hasPrefix("/trips") { return true }
+            return status >= 500 || status == 429
+        }
+        return false
+    }
+}

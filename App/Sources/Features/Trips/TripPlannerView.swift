@@ -42,6 +42,8 @@ struct TripPlannerView: View {
     @State private var earlierRef: String?
     @State private var laterRef: String?
     @State private var isLoading = false
+    /// Set while the connections shown are an earlier answer to the same search, until the new one arrives.
+    @State private var savedAt: Date?
     @State private var error: String?
     @State private var path: [Journey] = []
 
@@ -191,6 +193,17 @@ struct TripPlannerView: View {
     @ViewBuilder private var results: some View {
         if !journeys.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
+                if let savedAt {
+                    Label {
+                        Text("Saved ") + Text(savedAt, style: .relative) + Text(isLoading ? " ago · updating" : " ago · couldn't update")
+                    } icon: {
+                        Image(systemName: "clock.arrow.circlepath")
+                    }
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let fastest = journeys.compactMap(\.duration).min() {
                     Text("\(journeys.count) routes · fastest \(Format.duration(fastest))")
                         .font(.title3.weight(.heavy))
@@ -261,6 +274,7 @@ struct TripPlannerView: View {
         journeys = []
         earlierRef = nil
         laterRef = nil
+        savedAt = nil
         error = nil
     }
 
@@ -368,6 +382,15 @@ struct TripPlannerView: View {
         guard let from, let to else { return }
         isLoading = true
         history.record(from: from, to: to)
+        // The same search a moment ago: show that answer straight away while the timetable service replies.
+        let cacheKey = JourneyCache.key(from: from, to: to, excluded: excluded, preferences: preferences.wrappedValue)
+        if timeMode == .now, journeys.isEmpty, let saved = JourneyCache.saved(for: cacheKey) {
+            journeys = saved.journeys
+            earlierRef = saved.earlierRef
+            laterRef = saved.laterRef
+            savedAt = saved.at
+            error = nil
+        }
         do {
             // Without route shapes: the connection loads them when it is opened.
             let response = try await client.journeys(from: from, to: to, time: timeReference,
@@ -378,6 +401,8 @@ struct TripPlannerView: View {
             journeys = response.journeys
             earlierRef = response.earlierRef
             laterRef = response.laterRef
+            savedAt = nil
+            if timeMode == .now { JourneyCache.store((response.journeys, response.earlierRef, response.laterRef), for: cacheKey) }
             error = response.journeys.isEmpty ? "No connections found." : nil
             // The connections are there: the weather badges and order follow without holding the button.
             isLoading = false

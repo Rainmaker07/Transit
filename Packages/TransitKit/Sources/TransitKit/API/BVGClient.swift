@@ -309,27 +309,53 @@ public final class BVGClient: Sendable {
     // MARK: Plumbing
 
     private func get<T: Decodable>(_ path: String, _ query: [URLQueryItem]) async throws -> T {
-        guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
-            throw BVGError.badURL
+        // Only the standard address is switched between the two services; a client made for a
+        // test or another address asks exactly that.
+        guard baseURL == Self.defaultBaseURL else {
+            return try await get(path, query, from: baseURL, attempts: 3)
         }
-        components.percentEncodedPath = components.percentEncodedPath + path
-        components.queryItems = query.isEmpty ? nil : query
-        // URLComponents leaves "+" unencoded, which servers read as a space.
-        components.percentEncodedQuery = components.percentEncodedQuery?
-            .replacingOccurrences(of: "+", with: "%2B")
-        guard let url = components.url else { throw BVGError.badURL }
+        let servers = TimetableServers.shared.order()
+        var lastError: Error = BVGError.badURL
+        for (index, server) in servers.enumerated() {
+            let last = index == servers.count - 1
+            do {
+                let started = Date()
+                let result: T = try await get(path, query, from: server, attempts: servers.count == 1 ? 3 : (last ? 2 : 1))
+                TimetableServers.shared.record(server, seconds: Date().timeIntervalSince(started))
+                return result
+            } catch {
+                lastError = error
+                guard !last, TimetableServers.shouldFailOver(after: error, path: path) else { throw error }
+                TimetableServers.shared.recordFailure(server)
+            }
+        }
+        throw lastError
+    }
+
+    private func get<T: Decodable>(_ path: String, _ query: [URLQueryItem], from base: URL, attempts: Int) async throws -> T {
+        func makeURL(_ base: URL) -> URL? {
+            guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
+            components.percentEncodedPath = components.percentEncodedPath + path
+            components.queryItems = query.isEmpty ? nil : query
+            // URLComponents leaves "+" unencoded, which servers read as a space.
+            components.percentEncodedQuery = components.percentEncodedQuery?
+                .replacingOccurrences(of: "+", with: "%2B")
+            return components.url
+        }
+        guard let url = makeURL(base), let keyURL = makeURL(baseURL) else { throw BVGError.badURL }
 
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 20
 
         let cacheable = OfflineCache.isCacheable(path: path)
-        let key = url.absoluteString
+        // Saved answers are kept per request, not per server.
+        let key = keyURL.absoluteString
         let data: Data
         let response: URLResponse
         let started = Date()
         do {
-            (data, response) = try await Self.fetch(request, using: session)
+            (data, response) = try await Self.fetch(request, using: session, attempts: attempts)
         } catch {
             // No connection: show what was saved for the same request, if anything.
             if cacheable, OfflineCache.isOffline(error), let saved = OfflineCache.shared.load(key: key),
@@ -347,7 +373,8 @@ public final class BVGClient: Sendable {
         do {
             let decoded = try JSONDecoder.transit.decode(T.self, from: data)
             RequestTimings.shared.record(path: path, bytes: data.count,
-                                         network: fetched.timeIntervalSince(started), decoding: Date().timeIntervalSince(fetched))
+                                         network: fetched.timeIntervalSince(started), decoding: Date().timeIntervalSince(fetched),
+                                         server: baseURL == Self.defaultBaseURL ? TimetableServers.name(of: base) : nil)
             if cacheable { OfflineCache.shared.store(data, key: key) }
             OfflineCache.shared.notify(nil)
             return decoded

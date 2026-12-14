@@ -11,14 +11,16 @@ public final class RequestTimings: @unchecked Sendable {
         public var bytes: Int
         public var network: TimeInterval
         public var decoding: TimeInterval
+        /// "BVG" or "VBB"; nil for another address.
+        public var server: String?
     }
 
     public static let shared = RequestTimings()
     private let lock = NSLock()
     private var entries: [Entry] = []
 
-    public func record(path: String, bytes: Int, network: TimeInterval, decoding: TimeInterval, at date: Date = .now) {
-        let entry = Entry(date: date, kind: Self.kind(of: path), bytes: bytes, network: network, decoding: decoding)
+    public func record(path: String, bytes: Int, network: TimeInterval, decoding: TimeInterval, server: String? = nil, at date: Date = .now) {
+        let entry = Entry(date: date, kind: Self.kind(of: path), bytes: bytes, network: network, decoding: decoding, server: server)
         lock.lock()
         entries.insert(entry, at: 0)
         if entries.count > 40 { entries.removeLast(entries.count - 40) }
