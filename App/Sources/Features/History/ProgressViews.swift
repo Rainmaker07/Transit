@@ -200,11 +200,12 @@ struct ProgressListView: View {
     }
 
     private func card<Row: Identifiable, Content: View>(_ rows: [Row], @ViewBuilder content: @escaping (Row) -> Content) -> some View {
-        VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+        // Lazy: only the rows on screen are built, however many thousand stops the list has.
+        LazyVStack(spacing: 0) {
+            ForEach(rows) { row in
                 content(row)
                     .padding(.horizontal, 14).padding(.vertical, 11)
-                if index < rows.count - 1 { Divider().padding(.leading, 52) }
+                if row.id != rows.last?.id { Divider().padding(.leading, 52) }
             }
             if rows.isEmpty {
                 Text("Nothing here.").font(.subheadline).foregroundStyle(.secondary).padding(20)

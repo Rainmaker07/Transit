@@ -88,11 +88,34 @@ public struct TravelProgress: Sendable {
     public static let products: [Product] = [.suburban, .subway, .tram, .bus, .ferry]
 
     public init(trips: [TakenTrip], map: NetworkMap?, busLines: [String] = [], busNetwork: BusNetwork? = nil) {
-        modes = Self.products.map { Self.mode($0, trips: trips, map: map, busLines: busLines, busNetwork: busNetwork) }
-        all = Self.mode(nil, trips: trips, map: map, busLines: busLines, busNetwork: busNetwork)
+        // The thousands of bus stops are named and keyed once, not again for every kind of vehicle.
+        let catalogue = busNetwork.map(BusCatalogue.init)
+        modes = Self.products.map { Self.mode($0, trips: trips, map: map, busLines: busLines, busNetwork: busNetwork, catalogue: catalogue) }
+        all = Self.mode(nil, trips: trips, map: map, busLines: busLines, busNetwork: busNetwork, catalogue: catalogue)
     }
 
-    static func mode(_ product: Product?, trips: [TakenTrip], map: NetworkMap?, busLines: [String], busNetwork: BusNetwork? = nil) -> Mode {
+    /// Every stop of the bus and ferry lines, by its station key.
+    struct BusCatalogue {
+        var bus: [String: (name: String, coordinate: Coordinate)] = [:]
+        var ferry: [String: (name: String, coordinate: Coordinate)] = [:]
+
+        init(_ network: BusNetwork) {
+            for (_, line) in network.lines where line.product == "bus" || line.product == "ferry" {
+                let isFerry = line.product == "ferry"
+                for stop in line.stopList {
+                    let key = StationName.key(stop.name)
+                    if isFerry {
+                        if ferry[key] == nil { ferry[key] = (StationName.display(stop.name), stop.coordinate) }
+                    } else if bus[key] == nil {
+                        bus[key] = (StationName.display(stop.name), stop.coordinate)
+                    }
+                }
+            }
+        }
+    }
+
+    static func mode(_ product: Product?, trips: [TakenTrip], map: NetworkMap?, busLines: [String], busNetwork: BusNetwork? = nil,
+                     catalogue: BusCatalogue? = nil) -> Mode {
         let mapLines = (map?.lines ?? []).filter { line in product.map { $0 == line.product } ?? true }
         let catalogueLines = Set(mapLines.map(\.name))
         let busNames = Set(busLines).union(busNetwork?.lines(of: "bus") ?? [])
@@ -162,12 +185,10 @@ public struct TravelProgress: Sendable {
             }
         }
         if hasStations, let busNetwork, wantsBus || wantsFerry {
-            for (_, line) in busNetwork.lines where (line.product == "bus" && wantsBus) || (line.product == "ferry" && wantsFerry) {
-                for stop in line.stopList {
-                    let key = StationName.key(stop.name)
-                    if entries[key] == nil {
-                        entries[key] = StationEntry(id: key, name: StationName.display(stop.name), stopped: 0, passed: 0, coordinate: stop.coordinate)
-                    }
+            let catalogue = catalogue ?? BusCatalogue(busNetwork)
+            for (wanted, stops) in [(wantsBus, catalogue.bus), (wantsFerry, catalogue.ferry)] where wanted {
+                for (key, stop) in stops where entries[key] == nil {
+                    entries[key] = StationEntry(id: key, name: stop.name, stopped: 0, passed: 0, coordinate: stop.coordinate)
                 }
             }
         }
