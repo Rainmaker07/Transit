@@ -164,16 +164,18 @@ struct ProgressListView: View {
                 }
             case .stopped, .passed:
                 let stopped = target.kind == .stopped
-                let rows = mode.stations.filter { keep(stopped ? $0.stopped > 0 : $0.stopped == 0 && $0.passed > 0) && matches($0.name) }
+                let rows = mode.stations.filter { keep(stopped ? $0.stopped > 0 : $0.stopped > 0 || $0.passed > 0) && matches($0.name) }
                 Section(summary(done: stopped ? mode.stoppedCount : mode.passedCount,
                                 total: mode.hasStationCatalogue ? mode.stations.count : nil, word: "stations")) {
                     ForEach(rows) { station in
                         HStack(spacing: 10) {
-                            tick(stopped ? station.stopped > 0 : station.passed > 0 && station.stopped == 0)
+                            tick(stopped ? station.stopped > 0 : station.stopped > 0 || station.passed > 0)
                             Text(station.name).font(.subheadline).fixedSize(horizontal: false, vertical: true)
                             Spacer()
                             if station.stopped > 0 {
-                                Text(station.stopped == 1 ? "1×" : "\(station.stopped)×").font(.caption).foregroundStyle(.secondary)
+                                Text(stopped ? (station.stopped == 1 ? "1×" : "\(station.stopped)×")
+                                     : (station.stopped == 1 ? "stopped 1×" : "stopped \(station.stopped)×"))
+                                    .font(.caption).foregroundStyle(.secondary)
                             } else if station.passed > 0 {
                                 Text("passed").font(.caption).foregroundStyle(.secondary)
                             }
@@ -197,7 +199,7 @@ struct ProgressListView: View {
             if !mode.hasStationCatalogue {
                 Text("Flink has no full list of \(target.product?.displayName ?? "these") stops, so this shows the ones you used.")
             } else if target.kind == .passed {
-                Text("Stations a train went through without you getting on or off. Recorded for trips ticked from this version on.")
+                Text("Every station the vehicle went through, including where you got on and off. Stations in between are recorded for trips ticked from this version on.")
             }
         default:
             EmptyView()

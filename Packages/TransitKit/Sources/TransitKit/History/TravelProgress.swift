@@ -46,7 +46,8 @@ public struct TravelProgress: Sendable {
         public var id: String { product?.rawValue ?? "all" }
         public var linesRidden: Int { lines.filter { $0.rides > 0 }.count }
         public var stoppedCount: Int { stations.filter { $0.stopped > 0 }.count }
-        public var passedCount: Int { stations.filter { $0.stopped == 0 && $0.passed > 0 }.count }
+        /// Every station the vehicle went through, the ones where the user got on or off included.
+        public var passedCount: Int { stations.filter { $0.stopped > 0 || $0.passed > 0 }.count }
     }
 
     /// S-Bahn, U-Bahn, tram, bus and ferry, in that order.

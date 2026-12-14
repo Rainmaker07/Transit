@@ -150,7 +150,8 @@ final class TravelProgressTests: XCTestCase {
         XCTAssertEqual(sbahn.linesRidden, 1)
         XCTAssertEqual(sbahn.stations.count, 3)
         XCTAssertEqual(sbahn.stoppedCount, 2)
-        XCTAssertEqual(sbahn.passedCount, 1)
+        // Passed includes the stations where the user got on and off.
+        XCTAssertEqual(sbahn.passedCount, 3)
         XCTAssertEqual(progress.modes[3].lines.map(\.name), ["283"])
         // Marienfelde is one station although the bus ends and the train starts there.
         XCTAssertEqual(progress.all.stoppedCount, 3)
