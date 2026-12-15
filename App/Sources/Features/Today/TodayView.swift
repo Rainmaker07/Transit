@@ -44,7 +44,7 @@ struct TodayView: View {
                     }
                     placesRow
                     frequentSection
-                    if let stop = recents.stops.first {
+                    if let stop = nearbyRecentStop {
                         FavouriteStopCard(stop: stop)
                     }
                 }
@@ -138,6 +138,15 @@ struct TodayView: View {
         let origin = currentPlace ?? (destination == saved.home ? saved.work : saved.home)
         guard let origin, origin.id != destination.id else { return nil }
         return (origin, destination, destination == saved.home ? "To Home" : "To Work")
+    }
+
+    /// The stop you looked at most recently that is close by. One across town isn't useful on Today.
+    private var nearbyRecentStop: Place? {
+        guard let here = location.coordinate else { return recents.stops.first }
+        return recents.stops.first { stop in
+            guard let coordinate = stop.coordinate else { return false }
+            return here.distance(to: coordinate) < 1500
+        }
     }
 
     /// Whether you are at this place now: within 250 m, or at the same stop.
@@ -345,7 +354,7 @@ struct NextTripCard: View {
     }
 }
 
-/// The next departures at the stop the user looked at most recently.
+/// The next departures at the most recently viewed stop that is near the user.
 struct FavouriteStopCard: View {
     let stop: Place
     @Environment(\.bvgClient) private var client
