@@ -19,6 +19,7 @@
 		16ADA823FEA1A80BD43647A4 /* RequestTimingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDFA68189BA7FEFB61D57FD4 /* RequestTimingsView.swift */; };
 		17FDFD9E974F27B209E8FE31 /* LiveTripViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138A12C87A97364F42618E58 /* LiveTripViews.swift */; };
 		215DCD5CDFA3FB2B5344327E /* PushSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 766BBE705EFE6237B9BA6AFC /* PushSettingsView.swift */; };
+		224EB3D4A32EF20F52CC62E5 /* PreferenceSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C91127DF5B35672D151695E /* PreferenceSync.swift */; };
 		244EB01C7D26E20F02846A64 /* UsualTripCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79F9C11358B800FD256AFC5D /* UsualTripCard.swift */; };
 		267E26CB3BFB31C783FFD039 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = BA9DA96AE6D6260611EC18A7 /* TransitKit */; };
 		27A843445D05090F6408B38C /* TakenTripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */; };
@@ -68,6 +69,7 @@
 		A5F45612E79A2E0022FDED4A /* BrokenLiftsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DC2C95E87B4870B13C3A72 /* BrokenLiftsView.swift */; };
 		A726431FCD55228B0983E874 /* NetworkMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B975323B1F7B093E3AA51 /* NetworkMapView.swift */; };
 		AABDD9207AC3F75921F75D33 /* BackupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07187FA7553B9AA2B625C286 /* BackupView.swift */; };
+		AE93793A880F74A4E740F9E2 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5704CA005EFC3331E5FF1912 /* CloudSync.swift */; };
 		AEEC1A553A0C5D3433A904D5 /* network.json in Resources */ = {isa = PBXBuildFile; fileRef = 4157FB8903FBFDC0384C978E /* network.json */; };
 		B0219D3A6AEA25F8289197C8 /* AddressLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B685C0BCE57E09654578059 /* AddressLookup.swift */; };
 		B3BD45B3E42530E3EF7ACB5B /* TakenTripStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC8F98E8DCEFA5011227EB2 /* TakenTripStore.swift */; };
@@ -82,6 +84,7 @@
 		CA5C91975C1F56277B8F298D /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2E1DE1994915A1567AF20A /* LocationProvider.swift */; };
 		CA6ACD0991C501DB8E7E4E52 /* OfflineNetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABE96D75744A10D712EBC3D /* OfflineNetworkView.swift */; };
 		D2724B33042AF96D78F4EB0D /* WeatherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AE2BD5D23A618502B79EFD1 /* WeatherStore.swift */; };
+		D3374750440A6B7CEBFC8DD1 /* CloudSyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DC73EB373B2AECD3BE58CF /* CloudSyncView.swift */; };
 		D5A753A00356E51AB4DAF607 /* OSMFixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B280CAF8FE2E5833C703F1C /* OSMFixView.swift */; };
 		D5C8DB207D3E3036A95F1081 /* Styling.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA788407340325E330F1841 /* Styling.swift */; };
 		D64E86ADDE80F2221CBE9C58 /* stop_positions.json in Resources */ = {isa = PBXBuildFile; fileRef = 7741689A5ABFEFFB599D7929 /* stop_positions.json */; };
@@ -90,6 +93,8 @@
 		E0CE45BF51CCF42F2B6B157B /* BusLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = B92B81E3207343FCE59E7E15 /* BusLines.swift */; };
 		E57EED4DF7113B7A89E8958F /* TripActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68D0A9705AA93B9ACB330F4B /* TripActivity.swift */; };
 		E7F3ECB5511697E0CA37CD60 /* bus_network.json in Resources */ = {isa = PBXBuildFile; fileRef = CA2872FC2AC1FF92F9BCB71D /* bus_network.json */; };
+		E89520DE6CBFBF77D136D41F /* SyncCoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93250F713F46B22B0003B800 /* SyncCoding.swift */; };
+		F81E306E74C1F3DDE85085B0 /* CloudKitClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6849D5C31F27AD7D4D05B09 /* CloudKitClient.swift */; };
 		FE0A95B92073A444A70BC1E0 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0988966D5EE9CEF0327C0A06 /* CalendarView.swift */; };
 		FE3A03354E50F292A89AA5A9 /* PushStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C7866B60162593688F0E62 /* PushStore.swift */; };
 /* End PBXBuildFile section */
@@ -141,6 +146,7 @@
 		17DCFBF35B7127FDB4BFE16A /* PlannedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedCard.swift; sourceTree = "<group>"; };
 		20FC610650FE98EF234A3830 /* RainCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainCard.swift; sourceTree = "<group>"; };
 		28F58A39E8E2AA1C82DE4B04 /* ExitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitsView.swift; sourceTree = "<group>"; };
+		2C91127DF5B35672D151695E /* PreferenceSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferenceSync.swift; sourceTree = "<group>"; };
 		377E3377D21701EAAF11C90F /* DeparturesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeparturesView.swift; sourceTree = "<group>"; };
 		3C3BC2A70BD0DC4CD657F2D4 /* WalkCalibrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkCalibrationView.swift; sourceTree = "<group>"; };
 		40BAB324F1C234CAE9DEA98F /* CreditsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditsView.swift; sourceTree = "<group>"; };
@@ -151,6 +157,7 @@
 		4AC141463986288C7D0B61CF /* TripEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEditorView.swift; sourceTree = "<group>"; };
 		4D3B9B30C9A9EC8A59C98AB0 /* TripPlannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlannerView.swift; sourceTree = "<group>"; };
 		50C7866B60162593688F0E62 /* PushStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushStore.swift; sourceTree = "<group>"; };
+		5704CA005EFC3331E5FF1912 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		5A197D9EC6F27C42B69F733D /* JourneyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyDetailView.swift; sourceTree = "<group>"; };
 		5A78FEBA186F2AA647CA0D1A /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		5B40B99A369AD8283F9F5F16 /* TripHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripHistory.swift; sourceTree = "<group>"; };
@@ -173,6 +180,8 @@
 		8AE2BD5D23A618502B79EFD1 /* WeatherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherStore.swift; sourceTree = "<group>"; };
 		8BD1FB6739CB809A895CF6BE /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		8BF3B692C0E541FE3270C2F4 /* TimeStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeStyle.swift; sourceTree = "<group>"; };
+		93250F713F46B22B0003B800 /* SyncCoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoding.swift; sourceTree = "<group>"; };
+		94DC73EB373B2AECD3BE58CF /* CloudSyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncView.swift; sourceTree = "<group>"; };
 		95708FC29EA4387EB2F84C2C /* LineAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineAlerts.swift; sourceTree = "<group>"; };
 		983DF9AB264AE545626AC799 /* JourneyShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyShare.swift; sourceTree = "<group>"; };
 		9DEA0D92822A26A5CCD6B69E /* PlaceSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchView.swift; sourceTree = "<group>"; };
@@ -203,6 +212,7 @@
 		E1ABC0B4576D7EE74FD8F243 /* PlannerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerStore.swift; sourceTree = "<group>"; };
 		E42CC12FEAEA0958BBDDAD17 /* CommuteCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteCard.swift; sourceTree = "<group>"; };
 		E61B85AD9F08506689675123 /* RouteOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteOptionsView.swift; sourceTree = "<group>"; };
+		E6849D5C31F27AD7D4D05B09 /* CloudKitClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitClient.swift; sourceTree = "<group>"; };
 		EB5712DA7D17C2390DE2138F /* GlanceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlanceViews.swift; sourceTree = "<group>"; };
 		EEF6C1CA95A02FFA6BFB190D /* JourneyCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyCache.swift; sourceTree = "<group>"; };
 		F1DFD8622EA93AB001CE7019 /* Transit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Transit.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -283,6 +293,7 @@
 			children = (
 				07187FA7553B9AA2B625C286 /* BackupView.swift */,
 				45DC2C95E87B4870B13C3A72 /* BrokenLiftsView.swift */,
+				94DC73EB373B2AECD3BE58CF /* CloudSyncView.swift */,
 				40BAB324F1C234CAE9DEA98F /* CreditsView.swift */,
 				CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */,
 				0518EA2A6305F4ADBA4AD0FE /* GlancePreviewView.swift */,
@@ -350,6 +361,17 @@
 				41F94868DA9FAC1C732CA6AA /* Sources */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		7F7773D219A2D8BB3BA3B029 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				E6849D5C31F27AD7D4D05B09 /* CloudKitClient.swift */,
+				5704CA005EFC3331E5FF1912 /* CloudSync.swift */,
+				2C91127DF5B35672D151695E /* PreferenceSync.swift */,
+				93250F713F46B22B0003B800 /* SyncCoding.swift */,
+			);
+			path = Sync;
 			sourceTree = "<group>";
 		};
 		90DEBDA861B3EBC87324173E /* Commute */ = {
@@ -447,6 +469,7 @@
 				082CBBE9DE5D6E4B636FB6C8 /* WalkingStore.swift */,
 				C3F62460564D47B45A418D46 /* WalkRoute.swift */,
 				8AE2BD5D23A618502B79EFD1 /* WeatherStore.swift */,
+				7F7773D219A2D8BB3BA3B029 /* Sync */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -620,6 +643,9 @@
 				E0CE45BF51CCF42F2B6B157B /* BusLines.swift in Sources */,
 				FE0A95B92073A444A70BC1E0 /* CalendarView.swift in Sources */,
 				530331D0BBA03601976E42DA /* CalendarWeekView.swift in Sources */,
+				F81E306E74C1F3DDE85085B0 /* CloudKitClient.swift in Sources */,
+				AE93793A880F74A4E740F9E2 /* CloudSync.swift in Sources */,
+				D3374750440A6B7CEBFC8DD1 /* CloudSyncView.swift in Sources */,
 				3E654CCB6AA853EA5555D377 /* CommuteCard.swift in Sources */,
 				4EA4F43A418B137F0CC2B60F /* CommuteEditorView.swift in Sources */,
 				9032784585FB657BCB3C1A19 /* CommuteStore.swift in Sources */,
@@ -656,6 +682,7 @@
 				653BA1AAD5D0C15A95E34B21 /* PlaceSearchView.swift in Sources */,
 				3A4BD1F1DC915D4F65F8A12D /* PlannedCard.swift in Sources */,
 				86625E695D792A24E1805005 /* PlannerStore.swift in Sources */,
+				224EB3D4A32EF20F52CC62E5 /* PreferenceSync.swift in Sources */,
 				94DBCE65E271E719D83F034E /* ProgressViews.swift in Sources */,
 				215DCD5CDFA3FB2B5344327E /* PushSettingsView.swift in Sources */,
 				FE3A03354E50F292A89AA5A9 /* PushStore.swift in Sources */,
@@ -667,6 +694,7 @@
 				C4FA5E6F584A110E795C5464 /* SettingsView.swift in Sources */,
 				74C8C8121BC20CE44DE8DC89 /* StopPointViews.swift in Sources */,
 				D5C8DB207D3E3036A95F1081 /* Styling.swift in Sources */,
+				E89520DE6CBFBF77D136D41F /* SyncCoding.swift in Sources */,
 				27A843445D05090F6408B38C /* TakenTripDetailView.swift in Sources */,
 				B3BD45B3E42530E3EF7ACB5B /* TakenTripStore.swift in Sources */,
 				595FCBAFBB552A4CBC93068F /* TimeStyle.swift in Sources */,
@@ -817,6 +845,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Flink.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
