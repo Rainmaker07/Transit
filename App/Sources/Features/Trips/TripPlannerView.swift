@@ -44,6 +44,7 @@ struct TripPlannerView: View {
     @State private var isLoading = false
     /// Set while the connections shown are an earlier answer to the same search, until the new one arrives.
     @State private var savedAt: Date?
+    @State private var showingWhy = false
     @State private var error: String?
     @State private var path: [Journey] = []
 
@@ -205,9 +206,20 @@ struct TripPlannerView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let fastest = journeys.compactMap(\.duration).min() {
-                    Text("\(journeys.count) routes · fastest \(Format.duration(fastest))")
-                        .font(.title3.weight(.heavy))
-                        .padding(.horizontal, 6)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("\(journeys.count) routes · fastest \(Format.duration(fastest))")
+                            .font(.title3.weight(.heavy))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Button { showingWhy = true } label: {
+                            Label("Why this order", systemImage: "info.circle")
+                                .labelStyle(.iconOnly)
+                                .font(.title3)
+                        }
+                        .accessibilityLabel("Why this order")
+                        .accessibilityIdentifier("whyOrder")
+                    }
+                    .padding(.horizontal, 6)
                 }
                 if earlierRef != nil {
                     Button("Earlier") { Task { await page(earlier: true) } }
@@ -245,6 +257,12 @@ struct TripPlannerView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
+            }
+            .sheet(isPresented: $showingWhy) {
+                let learned = learnedPreferences()
+                RankingExplanationView(journeys: ordered(learned: learned), scores: scores(learned: learned),
+                                       arriveBy: timeMode == .arriveBy,
+                                       weatherOn: preferences.wrappedValue.avoidsRain || preferences.wrappedValue.avoidsIce)
             }
         }
     }
@@ -298,13 +316,25 @@ struct TripPlannerView: View {
         return result
     }
 
-    private func ordered(learned: [String: LearnedPreference]) -> [Journey] {
+    /// Minutes walking in rain or on ice per connection, when those options are on.
+    private var weatherExposure: [String: Double]? {
         let prefs = preferences.wrappedValue
-        let exposure: [String: Double]? = (prefs.avoidsRain || prefs.avoidsIce)
-            ? Dictionary(uniqueKeysWithValues: journeys.map { ($0.id, (rainMinutes[$0.id] ?? 0) + (iceMinutes[$0.id] ?? 0)) })
-            : nil
-        return JourneyRanking.order(journeys, rainMinutes: exposure,
-                             learned: learned, learnedFirst: preferences.wrappedValue.putsLearnedFirst)
+        guard prefs.avoidsRain || prefs.avoidsIce else { return nil }
+        var result: [String: Double] = [:]
+        for journey in journeys {
+            result[journey.id] = (prefs.avoidsRain ? rainMinutes[journey.id] ?? 0 : 0) + (prefs.avoidsIce ? iceMinutes[journey.id] ?? 0 : 0)
+        }
+        return result
+    }
+
+    private func ordered(learned: [String: LearnedPreference]) -> [Journey] {
+        JourneyRanking.order(journeys, weatherMinutes: weatherExposure, learned: learned,
+                             learnedFirst: preferences.wrappedValue.putsLearnedFirst, arriveBy: timeMode == .arriveBy)
+    }
+
+    private func scores(learned: [String: LearnedPreference]) -> [String: JourneyRanking.Score] {
+        JourneyRanking.scores(journeys, weatherMinutes: weatherExposure, learned: learned,
+                              learnedFirst: preferences.wrappedValue.putsLearnedFirst, arriveBy: timeMode == .arriveBy)
     }
 
     private func rainTag(for journey: Journey) -> String? {

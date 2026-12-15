@@ -77,7 +77,7 @@ public enum LearnedRoutes {
     }
 }
 
-/// Orders connections by what the user asked for: less walking in rain, and what they took before.
+/// Orders connections: arrival first, then travel time, walking, changes, weather and what the user took before.
 public enum JourneyRanking {
     /// Wet minutes of walking in a journey.
     /// Each walk is measured with the forecast `local` gives for where it starts, else with `forecast`.
@@ -97,50 +97,119 @@ public enum JourneyRanking {
         }
     }
 
-    /// How much later a connection may arrive and still be put first for less rain or for being
-    /// the usual one, in minutes.
-    public static let maxLater: Double = 10
-    /// A minute walking in rain counts like arriving this many minutes later.
-    public static let rainWeight: Double = 1.5
-    /// What being the usual connection is worth, in minutes of arrival.
-    public static let usualBonus: Double = 12
-    public static let partBonus: Double = 4
+    // MARK: Order
 
-    /// Without rain or learned connections the order stays as it is. Otherwise each connection gets
-    /// a cost: its arrival, plus 1.5 min per minute walking in rain, minus a bonus for the usual
-    /// connection. Going down the list, the next one is the cheapest of those arriving at most ten
-    /// minutes after the earliest still to place, so a drier or usual connection can move ahead of
-    /// one arriving up to ten minutes sooner, never more.
-    public static func order(_ journeys: [Journey], rainMinutes: [String: Double]?,
-                             learned: [String: LearnedPreference], learnedFirst: Bool) -> [Journey] {
-        let wet = rainMinutes.map { $0.values.contains { $0 >= 1 } } ?? false
-        let useLearned = learnedFirst && !learned.isEmpty
-        guard wet || useLearned else { return journeys }
-        func arrival(_ j: Journey) -> Double {
-            (j.arrival ?? j.plannedArrival)?.timeIntervalSince1970 ?? .greatestFiniteMagnitude
-        }
-        func cost(_ j: Journey) -> Double {
-            var minutes = arrival(j) / 60
-            if wet { minutes += rainWeight * (rainMinutes?[j.id] ?? 0) }
-            if useLearned, let pref = learned[j.id] {
-                minutes -= pref.isUsual ? usualBonus : (pref.score > 0 ? partBonus : 0)
+    /// What each part of a connection is worth, in minutes of arrival. Lower costs come first.
+    public enum Weight {
+        /// Arriving a minute later (or, for "arrive by", leaving a minute earlier): the main rule.
+        public static let priority = 1.0
+        /// A minute on the way, from leaving to arriving.
+        public static let travel = 0.4
+        /// A minute of walking, at the user's speed.
+        public static let walking = 0.25
+        /// A change between rides.
+        public static let change = 3.0
+        /// A minute of walking in rain, or on ice or snow, on top of the walking minute.
+        public static let weather = 0.75
+        /// The connection the user took before between the same two places.
+        public static let tookBefore = 3.0
+        /// A connection that shares at least one ride with one taken before.
+        public static let partOfUsual = 1.0
+    }
+
+    /// Why a connection is where it is in the list: each part of its cost, in minutes.
+    public struct Score: Equatable, Sendable {
+        /// Minutes it arrives after the earliest connection (or, for "arrive by", leaves before the latest).
+        public var priority: Double = 0
+        public var travel: Double = 0
+        public var walking: Double = 0
+        public var changes: Double = 0
+        public var weather: Double = 0
+        /// Negative: a credit.
+        public var learned: Double = 0
+        /// A cancelled ride puts the connection after all others.
+        public var cancelled = false
+
+        /// The measured amounts behind the parts.
+        public var priorityMinutes: Double = 0
+        public var travelMinutes: Double = 0
+        public var walkingMinutes: Double = 0
+        public var changeCount = 0
+        public var weatherMinutes: Double = 0
+        public var learnedTag: String?
+
+        public var total: Double { priority + travel + walking + changes + weather + learned }
+    }
+
+    /// Minutes of walking in a journey: each walk from its times, else from its distance at about 80 m a minute.
+    public static func walkingMinutes(_ journey: Journey) -> Double {
+        journey.legs.filter(\.walking).reduce(0) { total, leg in
+            if let start = leg.departure ?? leg.plannedDeparture, let end = leg.arrival ?? leg.plannedArrival {
+                return total + max(0, end.timeIntervalSince(start)) / 60
             }
-            return minutes
+            return total + Double(leg.distance ?? 0) / 80
         }
-        var remaining = journeys.enumerated().sorted { a, b in
-            let (x, y) = (arrival(a.element), arrival(b.element))
-            return x != y ? x < y : a.offset < b.offset
-        }
-        var result: [Journey] = []
-        while let earliest = remaining.first {
-            let limit = arrival(earliest.element) + maxLater * 60
-            let window = remaining.indices.filter { arrival(remaining[$0].element) <= limit }
-            let pick = window.min { a, b in
-                let (ca, cb) = (cost(remaining[a].element), cost(remaining[b].element))
-                return ca != cb ? ca < cb : remaining[a].offset < remaining[b].offset
-            } ?? remaining.startIndex
-            result.append(remaining.remove(at: pick).element)
+    }
+
+    /// Each connection's cost, by journey id.
+    /// - Parameters:
+    ///   - weatherMinutes: minutes walking in rain or on ice per journey, when those options are on.
+    ///   - arriveBy: for "arrive by" searches the latest departure leads instead of the earliest arrival.
+    public static func scores(_ journeys: [Journey], weatherMinutes: [String: Double]? = nil,
+                              learned: [String: LearnedPreference] = [:], learnedFirst: Bool = true,
+                              arriveBy: Bool = false) -> [String: Score] {
+        func arrival(_ j: Journey) -> Date? { j.arrival ?? j.plannedArrival }
+        func departure(_ j: Journey) -> Date? { j.departure ?? j.plannedDeparture }
+        let running = journeys.filter { !$0.legs.contains(where: \.cancelled) }
+        let base = running.isEmpty ? journeys : running
+        let earliestArrival = base.compactMap(arrival).min()
+        let latestDeparture = base.compactMap(departure).max()
+        var result: [String: Score] = [:]
+        for journey in journeys {
+            var score = Score()
+            if arriveBy {
+                if let latest = latestDeparture, let d = departure(journey) { score.priorityMinutes = latest.timeIntervalSince(d) / 60 }
+            } else if let earliest = earliestArrival, let a = arrival(journey) {
+                score.priorityMinutes = a.timeIntervalSince(earliest) / 60
+            }
+            if let d = departure(journey), let a = arrival(journey) { score.travelMinutes = max(0, a.timeIntervalSince(d)) / 60 }
+            score.walkingMinutes = walkingMinutes(journey)
+            score.changeCount = journey.transfers
+            score.weatherMinutes = weatherMinutes?[journey.id] ?? 0
+            score.priority = Weight.priority * score.priorityMinutes
+            score.travel = Weight.travel * score.travelMinutes
+            score.walking = Weight.walking * score.walkingMinutes
+            score.changes = Weight.change * Double(score.changeCount)
+            score.weather = Weight.weather * score.weatherMinutes
+            if learnedFirst, let pref = learned[journey.id] {
+                if pref.isUsual {
+                    score.learned = -Weight.tookBefore
+                } else if pref.score > 0 {
+                    score.learned = -Weight.partOfUsual
+                }
+                score.learnedTag = pref.tag
+            }
+            score.cancelled = journey.legs.contains(where: \.cancelled)
+            result[journey.id] = score
         }
         return result
+    }
+
+    /// Connections by cost, lowest first; ones with a cancelled ride after all others. On a tie the
+    /// shorter trip goes first, then the timetable service's order.
+    public static func order(_ journeys: [Journey], weatherMinutes: [String: Double]? = nil,
+                             learned: [String: LearnedPreference] = [:], learnedFirst: Bool = true,
+                             arriveBy: Bool = false) -> [Journey] {
+        let scores = scores(journeys, weatherMinutes: weatherMinutes, learned: learned,
+                            learnedFirst: learnedFirst, arriveBy: arriveBy)
+        return journeys.enumerated().sorted { a, b in
+            let (x, y) = (scores[a.element.id] ?? Score(), scores[b.element.id] ?? Score())
+            if x.cancelled != y.cancelled { return !x.cancelled }
+            // Costs are compared to a tenth of a minute; on a tie the shorter trip goes first.
+            let (cx, cy) = ((x.total * 10).rounded(), (y.total * 10).rounded())
+            if cx != cy { return cx < cy }
+            if x.travelMinutes != y.travelMinutes { return x.travelMinutes < y.travelMinutes }
+            return a.offset < b.offset
+        }.map(\.element)
     }
 }

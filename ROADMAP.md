@@ -46,6 +46,7 @@ The app learns your routes already; this lets you tell it.
 - [x] **Calendar** for shifts and plans: labels (Work, Travel, Friends, … and your own), shift presets, one shift on many days, month and week views, a Today card and a trip shortcut.
 - [x] **Commute trips follow the calendar**: to a shift before it starts, home after it ends, with a margin.
 - [x] **Leave-now countdown** on the lock screen an hour before the next commute trip.
+- [x] **Connection order** from one cost per connection (arrival, travel time, walking, changes, weather, taken before), cancelled ones last, with a "Why this order" sheet.
 - [x] **Timetable server choice**: BVG, VBB or automatic (the quicker one lately, with a fallback), and **saved connections** shown at once while the same search reloads.
 - [x] **Disruption alerts** on the lines you ride most.
 - [x] **Rain and ice**: rain on walks (Open-Meteo), black ice and snow from Open-Meteo and German Weather Service warnings, slower walking, and routes with less walking in bad weather (within ten minutes of the soonest arrival).
