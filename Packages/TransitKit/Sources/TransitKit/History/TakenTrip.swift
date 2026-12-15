@@ -27,6 +27,8 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
         legs = journey.legs.enumerated().map { index, leg in TakenLeg(leg: leg, advice: advice[index]) }
     }
 
+    static let editedPrefix = "edited:"
+
     public var rides: [TakenLeg] { legs.filter(\.isTransit) }
 
     /// Starts and ends still called "Current Location", with where they were when known.
@@ -66,6 +68,9 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
             arrival = last.arrival ?? arrival
         }
         edited = true
+        // No longer the connection it was recorded from: searching it again must not show it as taken,
+        // and following it live must not write the original times over the changes.
+        if !journeyId.hasPrefix(Self.editedPrefix) { journeyId = Self.editedPrefix + journeyId }
     }
 
     public var duration: TimeInterval? { arrival.map { $0.timeIntervalSince(departure) } }

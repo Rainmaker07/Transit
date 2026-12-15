@@ -27,6 +27,17 @@ final class TakenTripTests: XCTestCase {
         XCTAssertEqual(t.rides[1].product, .suburban)
     }
 
+    func testEditedTripIsNoLongerTheRecordedJourney() {
+        var t = trip(Date(timeIntervalSince1970: 1_800_000_000))
+        let original = t.journeyId
+        t.legs[1].destination = "Somewhere else"
+        t.refreshSummary()
+        XCTAssertEqual(t.edited, true)
+        XCTAssertNotEqual(t.journeyId, original)
+        t.refreshSummary()
+        XCTAssertEqual(t.journeyId, "edited:" + original)
+    }
+
     func testStats() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let trips = [trip(now), trip(now.addingTimeInterval(-3600)), trip(now.addingTimeInterval(-7200), bus: "M11")]

@@ -71,13 +71,13 @@ final class TakenTripStore {
     }
 
     func isTaken(_ journey: Journey) -> Bool {
-        trips.contains { $0.journeyId == journey.id }
+        trips.contains { $0.journeyId == journey.id && $0.edited != true }
     }
 
     /// Checks the journey off as taken, or removes it again.
     func toggle(_ journey: Journey, advice: [Int: LegBoardingAdvice]) {
         if isTaken(journey) {
-            trips.removeAll { $0.journeyId == journey.id }
+            trips.removeAll { $0.journeyId == journey.id && $0.edited != true }
         } else {
             trips.append(TakenTrip(journey: journey, advice: advice))
             trips.sort { $0.departure > $1.departure }
@@ -114,7 +114,7 @@ final class TakenTripStore {
 
     /// Takes the latest delays of a taken trip, e.g. from following it live.
     func update(journeyId: String, from journey: Journey) {
-        guard let index = trips.firstIndex(where: { $0.journeyId == journeyId }) else { return }
+        guard let index = trips.firstIndex(where: { $0.journeyId == journeyId && $0.edited != true }) else { return }
         trips[index].update(from: journey)
         persist()
     }
