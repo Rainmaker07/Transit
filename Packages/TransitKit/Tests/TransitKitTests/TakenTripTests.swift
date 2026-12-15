@@ -48,6 +48,8 @@ final class TakenTripTests: XCTestCase {
         let stop = stations.first { $0.name == "Sonnenscheinpfad" }
         XCTAssertEqual(stop?.stopped, 2)
         XCTAssertEqual(Set(stop?.lines.map(\.name) ?? []), ["283", "M11"])
+        // Only lines ridden through a station: the S2 started at S Marienfelde, not at Sonnenscheinpfad.
+        XCTAssertEqual(stations.first { $0.name == "S Marienfelde" }.map { Set($0.lines.map(\.name)) }, ["283", "M11", "S2"])
     }
 
     func testStats() {

@@ -62,7 +62,7 @@ public struct TravelProgress: Sendable {
         public var stopped: Int
         public var passed: Int
         public var coordinate: Coordinate?
-        /// The lines that call here, for showing their badges.
+        /// The lines the user rode through here, for showing their badges.
         public var lines: [LineRef] = []
     }
 
@@ -105,16 +105,12 @@ public struct TravelProgress: Sendable {
     struct BusCatalogue {
         var bus: [String: (name: String, coordinate: Coordinate)] = [:]
         var ferry: [String: (name: String, coordinate: Coordinate)] = [:]
-        /// The lines calling at each stop, by station key.
-        var busLines: [String: Set<String>] = [:]
-        var ferryLines: [String: Set<String>] = [:]
 
         init(_ network: BusNetwork) {
-            for (lineName, line) in network.lines where line.product == "bus" || line.product == "ferry" {
+            for (_, line) in network.lines where line.product == "bus" || line.product == "ferry" {
                 let isFerry = line.product == "ferry"
                 for stop in line.stopList {
                     let key = StationName.key(stop.name)
-                    if isFerry { ferryLines[key, default: []].insert(lineName) } else { busLines[key, default: []].insert(lineName) }
                     if isFerry {
                         if ferry[key] == nil { ferry[key] = (StationName.display(stop.name), stop.coordinate) }
                     } else if bus[key] == nil {
@@ -164,14 +160,18 @@ public struct TravelProgress: Sendable {
         var stopped: [String: Int] = [:]
         var passed: [String: Int] = [:]
         var seenNames: [String: String] = [:]
+        // The lines the user rode through each station: where they got on or off, or went through.
+        var usedLines: [String: [String: Product?]] = [:]
         for trip in trips {
             var stops = Set<String>()
             var through = Set<String>()
             for ride in trip.rides where product == nil || ride.product == product {
+                let lineName = ride.lineName?.replacingOccurrences(of: " ", with: "")
                 for name in [ride.origin, ride.destination] {
                     let key = StationName.key(name)
                     if seenNames[key] == nil { seenNames[key] = name }
                     stops.insert(key)
+                    if let lineName { usedLines[key, default: [:]][lineName] = .some(ride.product) }
                 }
                 var passedNames = ride.passed ?? []
                 if passedNames.isEmpty, ride.product == .bus || ride.product == .ferry, let line = ride.lineName, let net = busNetwork {
@@ -181,6 +181,7 @@ public struct TravelProgress: Sendable {
                     let key = StationName.key(name)
                     if seenNames[key] == nil { seenNames[key] = name }
                     through.insert(key)
+                    if let lineName { usedLines[key, default: [:]][lineName] = .some(ride.product) }
                 }
             }
             for key in stops { stopped[key, default: 0] += 1 }
@@ -211,38 +212,8 @@ public struct TravelProgress: Sendable {
             entries[key]?.passed = passed[key] ?? 0
         }
 
-        // The lines that call at each station: from the rail map, the bus network, and what was ridden.
-        var linesAt: [String: [String: Product?]] = [:]
-        if hasStations, let map {
-            let products = Dictionary(map.lines.map { ($0.name, $0.product) }, uniquingKeysWith: { first, _ in first })
-            for station in map.stations {
-                let key = StationName.key(station.name)
-                guard entries[key] != nil else { continue }
-                for name in station.lines {
-                    let kind = products[name]
-                    if product == nil || kind == product { linesAt[key, default: [:]][name] = .some(kind) }
-                }
-            }
-        }
-        if hasStations, let busNetwork {
-            let catalogue = catalogue ?? BusCatalogue(busNetwork)
-            for (wanted, kind, byStop) in [(wantsBus, Product.bus, catalogue.busLines), (wantsFerry, Product.ferry, catalogue.ferryLines)] where wanted {
-                for (key, names) in byStop where entries[key] != nil {
-                    for name in names { linesAt[key, default: [:]][name] = .some(kind) }
-                }
-            }
-        }
-        for trip in trips {
-            for ride in trip.rides where product == nil || ride.product == product {
-                guard let name = ride.lineName else { continue }
-                let line = name.replacingOccurrences(of: " ", with: "")
-                for station in [ride.origin, ride.destination] {
-                    let key = StationName.key(station)
-                    if entries[key] != nil { linesAt[key, default: [:]][line] = .some(ride.product) }
-                }
-            }
-        }
-        for (key, byName) in linesAt {
+        // Only the lines the user rode through the station, not every line that calls there.
+        for (key, byName) in usedLines {
             entries[key]?.lines = byName
                 .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
                 .map { LineRef(name: $0.key, product: $0.value) }

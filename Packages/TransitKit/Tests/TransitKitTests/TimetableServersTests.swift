@@ -12,10 +12,13 @@ final class TimetableServersTests: XCTestCase {
         XCTAssertEqual(servers.order(for: .bvg), [bvg])
     }
 
-    func testAutomaticTriesTheUnknownServerFirst() {
+    func testAutomaticKeepsAskingTheKnownServerAndProbesTheUnknownOne() {
         let servers = TimetableServers()
         servers.record(bvg, seconds: 4, at: now)
-        XCTAssertEqual(servers.order(for: .automatic, now: now), [vbb, bvg])
+        // The server not asked yet never holds up a search; it is tried in the background.
+        XCTAssertEqual(servers.order(for: .automatic, now: now), [bvg, vbb])
+        XCTAssertEqual(servers.serverToProbe(now: now), vbb)
+        XCTAssertNil(servers.serverToProbe(now: now.addingTimeInterval(30)))
     }
 
     func testAutomaticPrefersTheQuickerServer() {
@@ -37,12 +40,15 @@ final class TimetableServersTests: XCTestCase {
         XCTAssertEqual(servers.order(for: .automatic, now: now.addingTimeInterval(400)), [bvg, vbb])
     }
 
-    func testTheSlowerServerIsRecheckedAfterAWhile() {
+    func testTheSlowerServerIsRecheckedInTheBackgroundAfterAWhile() {
         let servers = TimetableServers()
         servers.record(bvg, seconds: 1, at: now)
         servers.record(vbb, seconds: 3, at: now)
         XCTAssertEqual(servers.order(for: .automatic, now: now.addingTimeInterval(60)), [bvg, vbb])
-        XCTAssertEqual(servers.order(for: .automatic, now: now.addingTimeInterval(700)), [vbb, bvg])
+        XCTAssertNil(servers.serverToProbe(now: now.addingTimeInterval(60)))
+        // Later, a search still asks the quicker server first; the slower one is probed on the side.
+        XCTAssertEqual(servers.order(for: .automatic, now: now.addingTimeInterval(700)), [bvg, vbb])
+        XCTAssertEqual(servers.serverToProbe(now: now.addingTimeInterval(700)), vbb)
     }
 
     func testFailOverOnlyForServerTroubleOrTokens() {

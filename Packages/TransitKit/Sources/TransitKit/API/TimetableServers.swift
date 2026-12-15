@@ -67,6 +67,27 @@ public final class TimetableServers: @unchecked Sendable {
         stats[url] = stat
     }
 
+    /// The slower server, when automatic mode hasn't heard from it for a while. It is asked quietly in the
+    /// background then, never in place of a search the user is waiting for.
+    public func serverToProbe(now: Date = .now) -> URL? {
+        guard choice == .automatic else { return nil }
+        lock.lock(); defer { lock.unlock() }
+        let a = stats[Self.bvg] ?? Stat(), b = stats[Self.vbb] ?? Stat()
+        let slow: URL
+        switch (a.average, b.average) {
+        case (nil, nil): return nil
+        case (nil, _): slow = Self.bvg
+        case (_, nil): slow = Self.vbb
+        case let (x?, y?): slow = x <= y ? Self.vbb : Self.bvg
+        }
+        if let last = stats[slow]?.lastSample, now.timeIntervalSince(last) < Self.recheck { return nil }
+        // Counted as asked now, so one probe at a time.
+        var stat = stats[slow] ?? Stat()
+        stat.lastSample = now
+        stats[slow] = stat
+        return slow
+    }
+
     /// The servers to try, in order. One entry unless the choice is automatic.
     public func order(for choice: Choice? = nil, now: Date = .now) -> [URL] {
         switch choice ?? self.choice {
@@ -77,11 +98,10 @@ public final class TimetableServers: @unchecked Sendable {
             let failedA = a.failedAt.map { now.timeIntervalSince($0) < Self.penalty } ?? false
             let failedB = b.failedAt.map { now.timeIntervalSince($0) < Self.penalty } ?? false
             if failedA != failedB { return failedA ? [Self.vbb, Self.bvg] : [Self.bvg, Self.vbb] }
-            // A server never asked yet gets its turn, to have something to compare.
-            if a.average == nil || b.average == nil { return a.average == nil ? [Self.bvg, Self.vbb] : [Self.vbb, Self.bvg] }
+            // A server never asked yet is tried quietly in the background (serverToProbe), not by a search
+            // the user is waiting for.
+            if a.average == nil || b.average == nil { return b.average == nil ? [Self.bvg, Self.vbb] : [Self.vbb, Self.bvg] }
             let (fast, slow) = a.average! <= b.average! ? (Self.bvg, Self.vbb) : (Self.vbb, Self.bvg)
-            let slowStat = fast == Self.bvg ? b : a
-            if let last = slowStat.lastSample, now.timeIntervalSince(last) > Self.recheck { return [slow, fast] }
             return [fast, slow]
         }
     }

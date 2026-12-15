@@ -315,6 +315,10 @@ public final class BVGClient: Sendable {
             return try await get(path, query, from: baseURL, attempts: 3)
         }
         let servers = TimetableServers.shared.order()
+        if let stale = TimetableServers.shared.serverToProbe() {
+            let session = self.session
+            Task.detached(priority: .background) { await Self.probe(stale, using: session) }
+        }
         var lastError: Error = BVGError.badURL
         for (index, server) in servers.enumerated() {
             let last = index == servers.count - 1
@@ -332,6 +336,27 @@ public final class BVGClient: Sendable {
             }
         }
         throw lastError
+    }
+
+    /// A small request to a server that hasn't been used for a while, to learn whether it has recovered.
+    static func probe(_ server: URL, using session: URLSession) async {
+        guard var components = URLComponents(url: server, resolvingAgainstBaseURL: false) else { return }
+        components.path = "/stops/900078101/departures"
+        components.queryItems = [.init(name: "duration", value: "10"), .init(name: "results", value: "3")]
+        guard let url = components.url else { return }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 30
+        let started = Date()
+        do {
+            let (_, response) = try await session.data(for: request)
+            if let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) {
+                TimetableServers.shared.record(server, seconds: Date().timeIntervalSince(started))
+            } else {
+                TimetableServers.shared.recordFailure(server)
+            }
+        } catch {
+            TimetableServers.shared.recordFailure(server)
+        }
     }
 
     private func get<T: Decodable>(_ path: String, _ query: [URLQueryItem], from base: URL, attempts: Int, timeout: TimeInterval = 20) async throws -> T {
