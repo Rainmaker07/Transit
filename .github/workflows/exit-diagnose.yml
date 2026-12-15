@@ -8,6 +8,7 @@ on:
     branches: [claude/intelligent-cori-ga66nf]
     paths:
       - .github/workflows/exit-diagnose.yml
+      - scripts/exits/missing_u.py
 
 jobs:
   diagnose:
@@ -25,6 +26,9 @@ jobs:
             sleep 240
           done
           grep -a "DIAGNOSE\|^Routes:\|^Wrote " "$RUNNER_TEMP/import.log" | tee -a "$GITHUB_STEP_SUMMARY" || true
+          if [ -s "$RUNNER_TEMP/overpass.json" ] && [ -s "$RUNNER_TEMP/exits.json" ]; then
+            python3 scripts/exits/missing_u.py "$RUNNER_TEMP/exits.json" "$RUNNER_TEMP/overpass.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

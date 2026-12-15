@@ -60,7 +60,7 @@ MERGE_DISTANCE_M = 10.0      # stairs and escalators side by side become one exi
 ENTRANCE_RADIUS_M = 120.0
 TRANSFER_RADIUS_M = 150.0
 MIN_PLATFORM_LENGTH_M = 25.0
-STOP_TO_PLATFORM_M = 8.0     # a stop position on the track beside a platform edge
+STOP_TO_PLATFORM_M = 15.0    # a stop position on the track beside a platform edge
 
 
 # ---------------------------------------------------------------- geometry
