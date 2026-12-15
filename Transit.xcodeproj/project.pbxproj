@@ -44,6 +44,7 @@
 		6A7A45D4DEB11B46AB7A9387 /* GlancePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0518EA2A6305F4ADBA4AD0FE /* GlancePreviewView.swift */; };
 		6B504067E5612D2211983F64 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3327E41B3CCF0A072555933 /* Glass.swift */; };
 		6C2C0D2190B5E63C07E509D4 /* TransitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0535A0A8667C5FBA34D6FFAE /* TransitApp.swift */; };
+		6CF849B5C2AAE8FCAE7AB4BF /* DisruptionLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0D12EA829E92F34162105B /* DisruptionLogView.swift */; };
 		71AA34568794986E78C2660E /* GlanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB5712DA7D17C2390DE2138F /* GlanceViews.swift */; };
 		72AD711CE83EC427B608C8CD /* JourneyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A197D9EC6F27C42B69F733D /* JourneyDetailView.swift */; };
 		73A5A311619BF43E3F6D5BDA /* NavigationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44BE88BDA3990DB0DD8DFDA4 /* NavigationApp.swift */; };
@@ -144,6 +145,7 @@
 		11A31785152EC57E51B3E350 /* ProgressViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressViews.swift; sourceTree = "<group>"; };
 		138A12C87A97364F42618E58 /* LiveTripViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTripViews.swift; sourceTree = "<group>"; };
 		17DCFBF35B7127FDB4BFE16A /* PlannedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedCard.swift; sourceTree = "<group>"; };
+		1A0D12EA829E92F34162105B /* DisruptionLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionLogView.swift; sourceTree = "<group>"; };
 		20FC610650FE98EF234A3830 /* RainCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainCard.swift; sourceTree = "<group>"; };
 		28F58A39E8E2AA1C82DE4B04 /* ExitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitsView.swift; sourceTree = "<group>"; };
 		2C91127DF5B35672D151695E /* PreferenceSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferenceSync.swift; sourceTree = "<group>"; };
@@ -395,6 +397,7 @@
 			isa = PBXGroup;
 			children = (
 				B38ED237AB1FE28DA5971A6B /* DelayHistoryView.swift */,
+				1A0D12EA829E92F34162105B /* DisruptionLogView.swift */,
 				8BD1FB6739CB809A895CF6BE /* HistoryView.swift */,
 				11A31785152EC57E51B3E350 /* ProgressViews.swift */,
 				AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */,
@@ -654,6 +657,7 @@
 				53F685F94017CCD5AE3E9D91 /* DelayHistoryView.swift in Sources */,
 				551359771959C647404D9757 /* DepartureCache.swift in Sources */,
 				38AE71598BECF03FBC22C813 /* DeparturesView.swift in Sources */,
+				6CF849B5C2AAE8FCAE7AB4BF /* DisruptionLogView.swift in Sources */,
 				133D691602FE2F0B334DABE5 /* DisruptionViews.swift in Sources */,
 				4FCAC1B0A3535BF656D333C5 /* EventEditorView.swift in Sources */,
 				C03546A931EC041B4F336DE7 /* ExitEditorView.swift in Sources */,
