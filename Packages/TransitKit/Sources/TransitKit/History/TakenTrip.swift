@@ -140,6 +140,10 @@ public struct TakenLeg: Codable, Hashable, Sendable {
     public var cancelled: Bool?
     /// The timetable's id of this vehicle run, to read its delays again once the trip is over.
     public var tripId: String?
+    /// The run ended early, at or before the stop the user got off at.
+    public var endedEarly: EarlyEnd?
+    /// Departures of this line that were cancelled while the user waited here, so they left later.
+    public var cancelledBefore: [CancelledDeparture]?
     /// The length of the ride in metres, along its route where known. Missing before 0.7.
     public var rideDistance: Int?
     /// The names of the stops the vehicle passed between boarding and getting off. Missing before 0.8
@@ -193,6 +197,7 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         arrivalDelay = leg.arrivalDelay
         cancelled = leg.cancelled
         tripId = leg.walking ? nil : leg.tripId
+        endedEarly = leg.walking ? nil : Self.earlyEnd(of: leg)
         rideDistance = leg.walking ? nil : Self.length(of: leg)
         if !leg.walking {
             let line = leg.polyline.flatMap { $0.count > 1 ? $0 : nil } ?? leg.stopovers?.compactMap(\.stop.coordinate)
@@ -220,6 +225,12 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         arrivalDelay = leg.arrivalDelay ?? arrivalDelay
         cancelled = leg.cancelled
         tripId = tripId ?? leg.tripId
+        if leg.stopovers != nil { endedEarly = Self.earlyEnd(of: leg) }
+    }
+
+    static func earlyEnd(of leg: Leg) -> EarlyEnd? {
+        RideDisruptions.earlyEnd(stopovers: leg.stopovers, destinationId: leg.destination.isStop ? leg.destination.id : nil,
+                                 destinationName: leg.destination.name)
     }
 
     /// Metres along the route: the polyline, else the stops, else a straight line with a detour.

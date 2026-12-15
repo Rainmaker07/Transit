@@ -56,6 +56,9 @@ final class TakenTripStore {
     /// Every ride with a known delay, newest first.
     var delayRecords: [DelayRecord] { remembered("delays") { DelayHistory.records($0) } }
 
+    /// Early ends and cancelled departures on the user's rides, newest first.
+    var disruptionRecords: [DisruptionRecord] { remembered("disruptions") { DisruptionLog.records($0) } }
+
     /// Earlier trips prepared for ranking connections.
     var routeIndex: LearnedRoutes.Index { remembered("routes") { LearnedRoutes.Index(trips: $0) } }
 
@@ -138,13 +141,26 @@ final class TakenTripStore {
                 continue
             }
             var fresh: [Int: Leg] = [:]
+            var cancelled: [Int: [CancelledDeparture]] = [:]
             var failed = false
             for (index, leg) in recorded.legs.enumerated() where leg.isTransit {
                 guard let tripId = leg.tripId else { continue }
                 if let found = try? await client.trip(id: tripId) { fresh[index] = found } else { failed = true }
+                // Whether a departure was cancelled while waiting here: asked once, a miss isn't retried.
+                if index > 0, leg.cancelledBefore == nil, let from = leg.originId, let arrived = recorded.legs[index - 1].arrival,
+                   let took = leg.departure, took > arrived {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    let minutes = min(60, Int(took.timeIntervalSince(arrived) / 60) + 2)
+                    if let board = try? await client.departures(stopId: from, when: arrived.addingTimeInterval(-60), duration: minutes, results: 80) {
+                        cancelled[index] = RideDisruptions.cancelledConnections(
+                            departures: board, lineName: leg.lineName ?? "", direction: leg.direction,
+                            arrivedAtStop: arrived, tookDeparture: took)
+                    }
+                }
             }
             mutate(id) { target in
                 for (index, leg) in fresh where target.legs.indices.contains(index) { target.legs[index].update(from: leg) }
+                for (index, found) in cancelled where target.legs.indices.contains(index) { target.legs[index].cancelledBefore = found }
                 if !failed { target.delaysSettled = true }
             }
             changed = true

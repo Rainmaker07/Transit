@@ -31,6 +31,7 @@ struct HistoryView: View {
             .navigationDestination(for: ProgressTarget.self) { target in
                 ProgressListView(target: target)
             }
+            .navigationDestination(for: DisruptionTarget.self) { _ in DisruptionLogView() }
             .navigationDestination(for: DelayTarget.self) { target in
                 DelayHistoryView(line: target.line)
             }
@@ -193,6 +194,21 @@ struct HistoryView: View {
                     Text("From the delays of the rides you took. A ride counts as late from 3 minutes. Delays are kept from when you tick a trip and while Flink follows it.")
                 }
                 .accessibilityIdentifier("reliability")
+            }
+
+            if !store.disruptionRecords.isEmpty {
+                Section {
+                    NavigationLink(value: DisruptionTarget()) {
+                        LabeledContent {
+                            Text("\(store.disruptionRecords.count)")
+                        } label: {
+                            Label("Cancellations & early ends", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
+                        }
+                    }
+                    .accessibilityIdentifier("disruptionLogLink")
+                } footer: {
+                    Text("Rides that ended early and departures that were cancelled while you waited.")
+                }
             }
 
             Section {

@@ -97,6 +97,16 @@ struct TakenTripDetailView: View {
             }
             Text("\(leg.origin) → \(leg.destination)").font(.subheadline)
             delayLine(leg)
+            if let early = leg.endedEarly {
+                Label("Ended early at \(StationName.display(early.endedAt)) (planned to \(StationName.display(early.plannedEnd)))",
+                      systemImage: "arrow.uturn.backward.circle")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(leg.cancelledBefore ?? [], id: \.self) { missed in
+                Label("The \(Format.time(missed.plannedTime)) was cancelled", systemImage: "xmark.circle")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.red)
+            }
             if leg.platformId != nil {
                 HStack(alignment: .firstTextBaseline) {
                     Image(systemName: "door.left.hand.open").foregroundStyle(.blue)
