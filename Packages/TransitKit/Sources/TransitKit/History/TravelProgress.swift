@@ -62,6 +62,13 @@ public struct TravelProgress: Sendable {
         public var stopped: Int
         public var passed: Int
         public var coordinate: Coordinate?
+        /// The lines that call here, for showing their badges.
+        public var lines: [LineRef] = []
+    }
+
+    public struct LineRef: Hashable, Sendable {
+        public var name: String
+        public var product: Product?
     }
 
     public struct Mode: Identifiable, Sendable {
@@ -98,12 +105,16 @@ public struct TravelProgress: Sendable {
     struct BusCatalogue {
         var bus: [String: (name: String, coordinate: Coordinate)] = [:]
         var ferry: [String: (name: String, coordinate: Coordinate)] = [:]
+        /// The lines calling at each stop, by station key.
+        var busLines: [String: Set<String>] = [:]
+        var ferryLines: [String: Set<String>] = [:]
 
         init(_ network: BusNetwork) {
-            for (_, line) in network.lines where line.product == "bus" || line.product == "ferry" {
+            for (lineName, line) in network.lines where line.product == "bus" || line.product == "ferry" {
                 let isFerry = line.product == "ferry"
                 for stop in line.stopList {
                     let key = StationName.key(stop.name)
+                    if isFerry { ferryLines[key, default: []].insert(lineName) } else { busLines[key, default: []].insert(lineName) }
                     if isFerry {
                         if ferry[key] == nil { ferry[key] = (StationName.display(stop.name), stop.coordinate) }
                     } else if bus[key] == nil {
@@ -199,9 +210,48 @@ public struct TravelProgress: Sendable {
             entries[key]?.stopped = stopped[key] ?? 0
             entries[key]?.passed = passed[key] ?? 0
         }
+
+        // The lines that call at each station: from the rail map, the bus network, and what was ridden.
+        var linesAt: [String: [String: Product?]] = [:]
+        if hasStations, let map {
+            let products = Dictionary(map.lines.map { ($0.name, $0.product) }, uniquingKeysWith: { first, _ in first })
+            for station in map.stations {
+                let key = StationName.key(station.name)
+                guard entries[key] != nil else { continue }
+                for name in station.lines {
+                    let kind = products[name]
+                    if product == nil || kind == product { linesAt[key, default: [:]][name] = .some(kind) }
+                }
+            }
+        }
+        if hasStations, let busNetwork {
+            let catalogue = catalogue ?? BusCatalogue(busNetwork)
+            for (wanted, kind, byStop) in [(wantsBus, Product.bus, catalogue.busLines), (wantsFerry, Product.ferry, catalogue.ferryLines)] where wanted {
+                for (key, names) in byStop where entries[key] != nil {
+                    for name in names { linesAt[key, default: [:]][name] = .some(kind) }
+                }
+            }
+        }
+        for trip in trips {
+            for ride in trip.rides where product == nil || ride.product == product {
+                guard let name = ride.lineName else { continue }
+                let line = name.replacingOccurrences(of: " ", with: "")
+                for station in [ride.origin, ride.destination] {
+                    let key = StationName.key(station)
+                    if entries[key] != nil { linesAt[key, default: [:]][line] = .some(ride.product) }
+                }
+            }
+        }
+        for (key, byName) in linesAt {
+            entries[key]?.lines = byName
+                .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
+                .map { LineRef(name: $0.key, product: $0.value) }
+        }
+
+        // Most visits first; then the stations only passed through, most often first; then the rest by name.
         let stations = entries.values.sorted { a, b in
-            if (a.stopped > 0) != (b.stopped > 0) { return a.stopped > 0 }
-            if (a.passed > 0) != (b.passed > 0) { return a.passed > 0 }
+            if a.stopped != b.stopped { return a.stopped > b.stopped }
+            if a.passed != b.passed { return a.passed > b.passed }
             return a.name.localizedStandardCompare(b.name) == .orderedAscending
         }
         return Mode(product: product, lines: lines, stations: stations,

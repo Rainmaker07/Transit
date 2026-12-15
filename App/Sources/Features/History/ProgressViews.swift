@@ -245,16 +245,28 @@ struct ProgressListView: View {
     }
 
     private func stationRow(_ station: TravelProgress.StationEntry, stopped: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
             tick(stopped ? station.stopped > 0 : station.stopped > 0 || station.passed > 0)
-            Text(station.name).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(station.name).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                if !station.lines.isEmpty {
+                    // The lines that call here, as on the lines ridden list.
+                    FlowLayout(spacing: 4) {
+                        ForEach(station.lines, id: \.self) { line in
+                            LineBadge(line: Line(name: line.name, product: line.product), compact: true)
+                        }
+                    }
+                }
+            }
             Spacer(minLength: 8)
             if station.stopped > 0 {
                 Text(stopped ? (station.stopped == 1 ? "1×" : "\(station.stopped)×")
                      : (station.stopped == 1 ? "stopped 1×" : "stopped \(station.stopped)×"))
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .padding(.top, 2)
             } else if station.passed > 0 {
                 Text("passed").font(.caption).foregroundStyle(.secondary)
+                    .padding(.top, 2)
             }
         }
         .accessibilityElement(children: .combine)

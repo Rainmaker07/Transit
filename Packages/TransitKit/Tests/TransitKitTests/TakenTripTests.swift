@@ -38,6 +38,18 @@ final class TakenTripTests: XCTestCase {
         XCTAssertEqual(t.journeyId, "edited:" + original)
     }
 
+    func testStationsAreSortedByVisitsAndCarryTheirLines() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let progress = TravelProgress(trips: [trip(t0), trip(t0.addingTimeInterval(86_400), bus: "M11")], map: nil)
+        let stations = progress.all.stations
+        // Visited twice (both trips start the bus ride here) before the stations visited once.
+        XCTAssertEqual(stations.first?.stopped, stations.map(\.stopped).max())
+        XCTAssertEqual(stations.map(\.stopped), stations.map(\.stopped).sorted(by: >))
+        let stop = stations.first { $0.name == "Sonnenscheinpfad" }
+        XCTAssertEqual(stop?.stopped, 2)
+        XCTAssertEqual(Set(stop?.lines.map(\.name) ?? []), ["283", "M11"])
+    }
+
     func testStats() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let trips = [trip(now), trip(now.addingTimeInterval(-3600)), trip(now.addingTimeInterval(-7200), bus: "M11")]
