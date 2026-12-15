@@ -60,6 +60,7 @@ MERGE_DISTANCE_M = 10.0      # stairs and escalators side by side become one exi
 ENTRANCE_RADIUS_M = 120.0
 TRANSFER_RADIUS_M = 150.0
 MIN_PLATFORM_LENGTH_M = 25.0
+NEARBY_FOOT_M = 10.0         # second try: a stair's foot this close to the outline still counts
 STOP_TO_PLATFORM_M = 15.0    # a stop position on the track beside a platform edge
 
 
@@ -638,6 +639,33 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                 "position": platform.fraction(point),
                 "osm": f"db{facility.get('equipmentnumber', '')}",
                 "source": "Deutsche Bahn",
+            })
+
+    # Platforms still without any exit: stairs that end a little short of the outline, or that carry
+    # the level of the floor above, are taken in as a second try (and marked as nearby).
+    near_found = []
+    for element in list(ways.values()) + nodes:
+        access = access_points(element)
+        if access:
+            near_found.append((element, *access))
+    for platform in platforms.values():
+        if raw[platform.id] or not any(line.startswith(("U", "S")) for line in platform.lines):
+            continue
+        for element, kind, ends, levels in near_found:
+            distances = [platform.outline_distance(point) for point in ends]
+            inside = [point for point in ends if platform.touches(point)]
+            closest = min(range(len(ends)), key=lambda i: distances[i])
+            if not inside and distances[closest] > NEARBY_FOOT_M:
+                continue
+            if levels and platform.levels and min(abs(a - b) for a in levels for b in platform.levels) > 1:
+                continue
+            foot = inside[0] if inside else ends[closest]
+            raw[platform.id].append({
+                "kind": kind,
+                "coordinate": foot,
+                "position": platform.fraction(foot),
+                "osm": f"{element['type'][0]}{element['id']}",
+                "source": "OpenStreetMap (nearby)",
             })
 
     # Merge stairs and escalators side by side into one exit; lifts stay separate.
