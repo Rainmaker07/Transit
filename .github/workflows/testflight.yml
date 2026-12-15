@@ -41,9 +41,17 @@ jobs:
 
       - name: Select Xcode
         run: |
-          latest=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          echo "Xcode versions on this runner:"; ls -d /Applications/Xcode*.app
+          # App Store Connect only takes apps built with the iOS 26 SDK (Xcode 26) or later.
+          latest=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
           sudo xcode-select -s "$latest"
           xcodebuild -version
+          major=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          if [ "${major:-0}" -lt 26 ]; then
+            echo "::error::This runner's newest Xcode is $major. App Store Connect needs Xcode 26 or later; run the workflow again (the next runner may have it)."
+            exit 1
+          fi
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Install tools
         run: brew install xcodegen
