@@ -18,6 +18,7 @@ struct TodayView: View {
     @State private var showingHistory = false
     @State private var showingCalendar = false
     @Environment(PlannerStore.self) private var planner
+    @Environment(CommuteStore.self) private var commute
 
     var body: some View {
         NavigationStack {
@@ -25,7 +26,8 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     header
                     ReinstallBanner()
-                    PlannedCard()
+                    // With a commute tile the event is shown inside it.
+                    if commute.next == nil { PlannedCard() }
                     UsualLineDisruptions()
                     RainCard()
                     WinterCard()

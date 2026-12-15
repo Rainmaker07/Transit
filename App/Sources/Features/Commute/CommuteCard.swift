@@ -31,6 +31,7 @@ struct CommuteCard: View {
     @Environment(CommuteStore.self) private var store
     @Environment(\.bvgClient) private var client
     @Environment(WalkingStore.self) private var walking
+    @Environment(PlannerStore.self) private var planner
 
     var body: some View {
         if let next = store.next {
@@ -56,6 +57,11 @@ struct CommuteCard: View {
 
     private func card(next: (plan: CommutePlan, due: Date), status: CommuteStore.Status?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            // The shift or event this trip is for sits on the same tile.
+            if PlannedCard.event(in: planner) != nil {
+                PlannedCard(embedded: true)
+                Divider()
+            }
             HStack {
                 Label(next.plan.name.uppercased(), systemImage: "briefcase.fill")
                     .font(.footnote.weight(.bold))
