@@ -432,6 +432,36 @@ def diagnose_unplaced(routes, node_by_id, node_platform, near, candidates, is_ra
         print(f"DIAGNOSE: {key}: {seen[key][0]}", flush=True)
 
 
+def diagnose_no_exits(platforms, ways, nodes) -> None:
+    """Prints, for U-Bahn platforms that end up without exits, which condition stopped the stairs,
+    escalators and lifts nearby from counting, so the importer can be fixed where OpenStreetMap is fine."""
+    found = []
+    for element in list(ways.values()) + nodes:
+        access = access_points(element)
+        if access:
+            found.append((element, *access))
+    lines_out = 0
+    for platform in platforms.values():
+        if platform.exits or not any(line.startswith("U") for line in platform.lines):
+            continue
+        near = level_ok = touching = 0
+        for element, kind, ends, levels in found:
+            if min(platform.outline_distance(point) for point in ends) > 15:
+                continue
+            near += 1
+            if not levels_compatible(levels, platform.levels):
+                continue
+            level_ok += 1
+            if any(platform.touches(point) for point in ends):
+                touching += 1
+        name = platform.station_name or "(no station name)"
+        print(f"DIAGNOSE-NOEXITS: {name} {sorted(platform.lines)} {platform.id}: {platform.length:.0f} m, "
+              f"levels {sorted(platform.levels) or '-'}; access ways within 15 m: {near}, same level: {level_ok}, touching: {touching}",
+              flush=True)
+        lines_out += 1
+    print(f"DIAGNOSE-NOEXITS: {lines_out} U-Bahn platform(s) without exits", flush=True)
+
+
 def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None = None) -> list[dict]:
     elements = osm.get("elements", [])
     routes = [e for e in elements if e["type"] == "relation" and e.get("tags", {}).get("type") == "route"]
@@ -624,6 +654,8 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                 continue
             merged.append({**item, "ids": [item["osm"]], "sources": {item["source"]}})
         platform.exits = merged
+
+    diagnose_no_exits(platforms, ways, nodes)
 
     # Point position 1 of each platform at a neighbouring station, so "towards X" reads well.
     for platform in platforms.values():
