@@ -6,7 +6,10 @@ struct DeparturesView: View {
     @Environment(LocationProvider.self) private var location
     @Environment(RecentPlaces.self) private var recents
 
+    @Environment(AppRouter.self) private var router
     @State private var path: [Place] = []
+    /// The kind of service to show first on the board opened from a connection.
+    @State private var firstKind: BoardKind?
     @State private var nearby: [Place] = []
     @State private var nearbyError: String?
     @State private var isSearching = false
@@ -47,7 +50,10 @@ struct DeparturesView: View {
             .scrollContentBackground(.hidden)
             .background(GlassBackdrop())
             .navigationTitle("Boards")
-            .navigationDestination(for: Place.self) { StationDeparturesView(stop: $0) }
+            .navigationDestination(for: Place.self) { StationDeparturesView(stop: $0, firstKind: path.first == $0 ? firstKind : nil) }
+            .onChange(of: path) { _, new in if new.isEmpty { firstKind = nil } }
+            .onChange(of: router.pendingBoard) { _, _ in openPendingBoard() }
+            .onAppear { openPendingBoard() }
             .sheet(isPresented: $isSearching) {
                 PlaceSearchView(title: "Departures", stopsOnly: true) { path.append($0) }
             }
@@ -56,6 +62,15 @@ struct DeparturesView: View {
             .task(id: location.coordinate) { await loadNearby() }
             .task { await recents.fillMissingLines(client: client) }
         }
+    }
+
+    /// A station tapped in a connection: show its board, on the kind of service that was tapped.
+    private func openPendingBoard() {
+        guard let pending = router.pendingBoard else { return }
+        router.pendingBoard = nil
+        recents.add(pending.stop)
+        firstKind = pending.kind
+        path = [pending.stop]
     }
 
     private func loadNearby() async {
@@ -77,6 +92,7 @@ struct DeparturesView: View {
 
 struct StationDeparturesView: View {
     let stop: Place
+    var firstKind: BoardKind?
 
     @Environment(\.bvgClient) private var client
     @Environment(RecentPlaces.self) private var recents
@@ -93,6 +109,7 @@ struct StationDeparturesView: View {
 
     private var kind: BoardKind? {
         if let selectedKind, kinds.contains(selectedKind) { return selectedKind }
+        if let firstKind, kinds.contains(firstKind) { return firstKind }
         return kinds.first
     }
 

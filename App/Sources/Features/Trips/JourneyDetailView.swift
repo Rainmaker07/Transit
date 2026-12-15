@@ -277,6 +277,7 @@ struct LegTimelineView<Extra: View>: View {
     @State private var addingExit = false
     @ViewBuilder var extra: () -> Extra
     @Environment(WalkingStore.self) private var walking
+    @Environment(AppRouter.self) private var router
     @State private var timing = false
     @AppStorage("describeRoadSide") private var describeRoadSide = false
     @AppStorage(TimeStyle.key) private var scheduledTimes = true
@@ -294,7 +295,7 @@ struct LegTimelineView<Extra: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if showOrigin {
-                stopRow(time: shown(leg.plannedDeparture, leg.departure), delay: leg.walking ? nil : leg.departureDelay, name: leg.origin.name,
+                stopRow(time: shown(leg.plannedDeparture, leg.departure), delay: leg.walking ? nil : leg.departureDelay, name: leg.origin.name, place: leg.origin,
                         platform: leg.departurePlatform, bold: !leg.walking)
             }
             HStack(alignment: .top, spacing: 8) {
@@ -377,7 +378,7 @@ struct LegTimelineView<Extra: View>: View {
                             DisclosureGroup("\(stops) \(stops == 1 ? "stop" : "stops") · \(Format.duration(rideTime))") {
                                 VStack(alignment: .leading, spacing: 5) {
                                     ForEach(Array(stopovers.dropFirst().dropLast().enumerated()), id: \.offset) { _, stopover in
-                                        StopoverRow(stopover: stopover)
+                                        StopoverRow(stopover: stopover, product: leg.line?.product)
                                     }
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -396,10 +397,10 @@ struct LegTimelineView<Extra: View>: View {
                 .padding(.vertical, 8)
             }
             if isLast {
-                stopRow(time: shown(leg.plannedArrival, leg.arrival), delay: leg.walking ? nil : leg.arrivalDelay, name: leg.destination.name,
+                stopRow(time: shown(leg.plannedArrival, leg.arrival), delay: leg.walking ? nil : leg.arrivalDelay, name: leg.destination.name, place: leg.destination,
                         platform: leg.arrivalPlatform, bold: true, final: true)
             } else if !leg.walking {
-                stopRow(time: shown(leg.plannedArrival, leg.arrival), delay: leg.arrivalDelay, name: leg.destination.name,
+                stopRow(time: shown(leg.plannedArrival, leg.arrival), delay: leg.arrivalDelay, name: leg.destination.name, place: leg.destination,
                         platform: leg.arrivalPlatform, bold: true)
             }
         }
@@ -433,7 +434,25 @@ struct LegTimelineView<Extra: View>: View {
         }
     }
 
-    private func stopRow(time: Date?, delay: Int?, name: String, platform: String?, bold: Bool, final: Bool = false) -> some View {
+    /// A stop opens its board, on the tab for the ride it belongs to: the train, not the bus at the same station.
+    @ViewBuilder private func stopName(_ name: String, place: Place, bold: Bool) -> some View {
+        let text = Text(name).font(.subheadline.weight(bold ? .bold : .regular))
+        if place.isStop {
+            Button {
+                router.openBoard(place, kind: BoardKind(product: leg.walking ? nil : leg.line?.product))
+            } label: {
+                (text + Text(" ") + Text(Image(systemName: "chevron.right")).font(.caption2).foregroundColor(.secondary))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows the departures here")
+        } else {
+            text.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func stopRow(time: Date?, delay: Int?, name: String, place: Place, platform: String?, bold: Bool, final: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(Format.time(time))
                 .font(.subheadline.weight(bold ? .bold : .regular))
@@ -449,7 +468,7 @@ struct LegTimelineView<Extra: View>: View {
                 }
             }
             .frame(width: 18)
-            Text(name).font(.subheadline.weight(bold ? .bold : .regular)).fixedSize(horizontal: false, vertical: true)
+            stopName(name, place: place, bold: bold)
             DelayText(seconds: delay, showsOnTime: true)
             Spacer()
             if let platform {
@@ -552,6 +571,8 @@ struct JourneyMap: View {
 /// One stop on the way: the timetable time in a fixed column, the live delay next to it, then the name.
 struct StopoverRow: View {
     let stopover: Stopover
+    var product: Product?
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -574,11 +595,20 @@ struct StopoverRow: View {
             }
             .fixedSize()
             .frame(width: 30, alignment: .leading)
-            Text(stopover.stop.name)
-                .strikethrough(stopover.cancelled)
-                .foregroundStyle(stopover.cancelled ? .secondary : .primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                router.openBoard(stopover.stop, kind: BoardKind(product: product))
+            } label: {
+                Text(stopover.stop.name)
+                    .strikethrough(stopover.cancelled)
+                    .foregroundStyle(stopover.cancelled ? .secondary : .primary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!stopover.stop.isStop)
+            .accessibilityHint("Shows the departures here")
             if let occupancy = Occupancy(loadFactor: stopover.loadFactor) {
                 OccupancyIcon(occupancy: occupancy)
             }

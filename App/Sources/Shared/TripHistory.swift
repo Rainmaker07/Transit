@@ -145,9 +145,22 @@ final class AppRouter {
         var to: Place
     }
 
+    /// A board for the Boards tab to open as soon as it appears, on the tab for this kind of service.
+    struct PendingBoard: Equatable {
+        var id = UUID()
+        var stop: Place
+        var kind: BoardKind?
+    }
+
     var tab: Tab = .today
+    var pendingBoard: PendingBoard?
     /// A trip for the Routes tab to plan as soon as it appears.
     var pendingTrip: PendingTrip?
+
+    func openBoard(_ stop: Place, kind: BoardKind?) {
+        pendingBoard = PendingBoard(stop: stop, kind: kind)
+        tab = .boards
+    }
 
     func plan(from: Place, to: Place) {
         pendingTrip = PendingTrip(from: from, to: to)
