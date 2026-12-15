@@ -111,6 +111,12 @@ final class SavedPlaces {
         work = Self.load("savedWork")
     }
 
+    /// Reads the saved places again, after iCloud changed them.
+    func reload() {
+        home = Self.load("savedHome")
+        work = Self.load("savedWork")
+    }
+
     func setHome(_ place: Place?) { home = place; Self.store(place, "savedHome") }
     func setWork(_ place: Place?) { work = place; Self.store(place, "savedWork") }
 

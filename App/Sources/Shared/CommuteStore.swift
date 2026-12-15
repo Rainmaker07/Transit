@@ -49,6 +49,14 @@ final class CommuteStore {
         }
     }
 
+    /// Reads the saved trips again, after iCloud changed them.
+    func reload() {
+        guard let data = UserDefaults.standard.data(forKey: Self.plansKey),
+              let decoded = try? JSONDecoder().decode([CommutePlan].self, from: data), decoded != plans else { return }
+        plans = decoded
+        statuses = statuses.filter { id, _ in decoded.contains { $0.id == id } }
+    }
+
     // MARK: Plans
 
     func save(_ plan: CommutePlan) {

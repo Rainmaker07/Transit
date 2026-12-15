@@ -38,6 +38,16 @@ final class WalkingStore {
         UserDefaults.standard.data(forKey: "walkingSpeed").flatMap { try? JSONDecoder().decode(WalkingSpeed.self, from: $0) } ?? .normal
     }
 
+    /// Reads the saved values again, after iCloud changed them.
+    func reload() {
+        let walk = Self.savedMaxWalk
+        if walk != maxWalkToStop { maxWalkToStop = walk }
+        if let data = UserDefaults.standard.data(forKey: Self.key),
+           let saved = try? JSONDecoder().decode(WalkingSpeed.self, from: data), saved != speed {
+            speed = saved
+        }
+    }
+
     init() {
         maxWalkToStop = Self.savedMaxWalk
         if let data = UserDefaults.standard.data(forKey: Self.key),

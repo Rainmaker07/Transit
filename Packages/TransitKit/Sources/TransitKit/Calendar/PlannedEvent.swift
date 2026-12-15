@@ -57,9 +57,13 @@ public struct ShiftTemplate: Codable, Hashable, Identifiable, Sendable {
     public var endsNextDay: Bool { end <= start }
 
     public static let defaults: [ShiftTemplate] = [
-        ShiftTemplate(name: "Early", start: TimeOfDay(hour: 6, minute: 0), end: TimeOfDay(hour: 14, minute: 0)),
-        ShiftTemplate(name: "Late", start: TimeOfDay(hour: 14, minute: 0), end: TimeOfDay(hour: 22, minute: 0)),
-        ShiftTemplate(name: "Night", start: TimeOfDay(hour: 22, minute: 0), end: TimeOfDay(hour: 6, minute: 0)),
+        // Fixed ids, so every device has the same ones before any is changed.
+        ShiftTemplate(id: UUID(uuidString: "5F1D2A10-0001-4000-8000-0000000000E1")!, name: "Early",
+                      start: TimeOfDay(hour: 6, minute: 0), end: TimeOfDay(hour: 14, minute: 0)),
+        ShiftTemplate(id: UUID(uuidString: "5F1D2A10-0001-4000-8000-0000000000E2")!, name: "Late",
+                      start: TimeOfDay(hour: 14, minute: 0), end: TimeOfDay(hour: 22, minute: 0)),
+        ShiftTemplate(id: UUID(uuidString: "5F1D2A10-0001-4000-8000-0000000000E3")!, name: "Night",
+                      start: TimeOfDay(hour: 22, minute: 0), end: TimeOfDay(hour: 6, minute: 0)),
     ]
 
     /// The start and end on the given day.

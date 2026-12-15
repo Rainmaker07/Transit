@@ -60,11 +60,13 @@ final class PlannerStore {
 
     func saveTemplate(_ t: ShiftTemplate) {
         if let i = templates.firstIndex(where: { $0.id == t.id }) { templates[i] = t } else { templates.append(t) }
+        persistTemplates()
         persist()
     }
 
     func deleteTemplate(_ t: ShiftTemplate) {
         templates.removeAll { $0.id == t.id }
+        persistTemplates()
         persist()
     }
 
@@ -72,8 +74,84 @@ final class PlannerStore {
         let d = UserDefaults.standard
         if let data = try? JSONEncoder().encode(events) { d.set(data, forKey: Self.eventsKey) }
         if let data = try? JSONEncoder().encode(customLabels) { d.set(data, forKey: Self.labelsKey) }
-        if let data = try? JSONEncoder().encode(templates) { d.set(data, forKey: Self.templatesKey) }
         CommuteStore.shared.calendarChanged()
+        CloudSync.shared.localChanged()
+    }
+
+    /// The templates are only saved once the user has changed them; until then every device has the same defaults.
+    private func persistTemplates() {
+        if let data = try? JSONEncoder().encode(templates) { UserDefaults.standard.set(data, forKey: Self.templatesKey) }
+    }
+
+    // MARK: iCloud
+
+    private var templatesChanged: Bool { UserDefaults.standard.data(forKey: Self.templatesKey) != nil }
+
+    /// Events, the user's own labels and, once changed, the shift templates, as items for iCloud sync.
+    func syncItems() -> [SyncItem] {
+        var items: [SyncItem] = []
+        for event in events {
+            if let data = SyncCoding.encode(event) { items.append(SyncItem(kind: SyncCoding.eventKind, id: event.id.uuidString, payload: data)) }
+        }
+        for label in customLabels {
+            if let data = SyncCoding.encode(label) { items.append(SyncItem(kind: SyncCoding.labelKind, id: label.id, payload: data)) }
+        }
+        if templatesChanged {
+            for template in templates {
+                if let data = SyncCoding.encode(template) { items.append(SyncItem(kind: SyncCoding.templateKind, id: template.id.uuidString, payload: data)) }
+            }
+        }
+        return items
+    }
+
+    func canApply(_ item: SyncItem) -> Bool {
+        switch item.kind {
+        case SyncCoding.eventKind: return SyncCoding.decode(PlannedEvent.self, from: item.payload) != nil
+        case SyncCoding.labelKind: return SyncCoding.decode(EventLabel.self, from: item.payload) != nil
+        case SyncCoding.templateKind: return SyncCoding.decode(ShiftTemplate.self, from: item.payload) != nil
+        default: return false
+        }
+    }
+
+    /// Takes the events, labels and shift templates iCloud added, changed or removed.
+    func applySync(_ outcome: SyncOutcome) {
+        let removals = outcome.remove.compactMap(SyncItem.split)
+        var changed = false
+        var templatesTouched = false
+        for (kind, id) in removals {
+            switch kind {
+            case SyncCoding.eventKind:
+                events.removeAll { $0.id.uuidString == id }; changed = true
+            case SyncCoding.labelKind:
+                customLabels.removeAll { $0.id == id }; changed = true
+            case SyncCoding.templateKind:
+                templates.removeAll { $0.id.uuidString == id }; templatesTouched = true; changed = true
+            default: break
+            }
+        }
+        // Another device's templates replace the defaults this one still has.
+        if !templatesChanged, outcome.apply.contains(where: { $0.kind == SyncCoding.templateKind }) { templates = [] }
+        for item in outcome.apply {
+            switch item.kind {
+            case SyncCoding.eventKind:
+                guard let event = SyncCoding.decode(PlannedEvent.self, from: item.payload) else { continue }
+                if let i = events.firstIndex(where: { $0.id == event.id }) { events[i] = event } else { events.append(event) }
+                changed = true
+            case SyncCoding.labelKind:
+                guard let label = SyncCoding.decode(EventLabel.self, from: item.payload) else { continue }
+                if let i = customLabels.firstIndex(where: { $0.id == label.id }) { customLabels[i] = label } else { customLabels.append(label) }
+                changed = true
+            case SyncCoding.templateKind:
+                guard let template = SyncCoding.decode(ShiftTemplate.self, from: item.payload) else { continue }
+                if let i = templates.firstIndex(where: { $0.id == template.id }) { templates[i] = template } else { templates.append(template) }
+                templatesTouched = true
+                changed = true
+            default: break
+            }
+        }
+        guard changed else { return }
+        if templatesTouched { persistTemplates() }
+        persist()
     }
 }
 

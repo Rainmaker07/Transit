@@ -128,6 +128,21 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
+                        CloudSyncView()
+                    } label: {
+                        LabeledContent {
+                            Text(CloudSync.shared.isEnabled ? "On" : "Off")
+                        } label: {
+                            Label("iCloud sync", systemImage: "icloud")
+                        }
+                    }
+                    .accessibilityIdentifier("icloudLink")
+                } footer: {
+                    Text("Keep your trips, calendar and settings the same on all your devices.")
+                }
+
+                Section {
+                    NavigationLink {
                         BackupView()
                     } label: {
                         LabeledContent {

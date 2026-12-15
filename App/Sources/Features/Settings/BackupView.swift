@@ -13,6 +13,8 @@ enum BackupService {
     static func make() throws -> AppBackup {
         var prefs = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]
         prefs[lastBackupKey] = nil
+        // iCloud sync state belongs to this device; a restore must not switch it on or confuse it.
+        for key in [CloudSync.enabledKey, CloudSync.lastKey, "sync.prefs"] { prefs[key] = nil }
         var files: [String: Data] = [:]
         let names = (try? FileManager.default.contentsOfDirectory(atPath: supportDirectory.path)) ?? []
         for name in names where name.hasSuffix(".json") {

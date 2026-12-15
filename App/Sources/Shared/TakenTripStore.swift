@@ -129,5 +129,37 @@ final class TakenTripStore {
         } catch {
             saveError = "Could not save your trips: \(error.localizedDescription)"
         }
+        CloudSync.shared.localChanged()
+    }
+
+    // MARK: iCloud
+
+    /// Every trip as an item for iCloud sync.
+    func syncItems() -> [SyncItem] {
+        trips.compactMap { trip in
+            SyncCoding.encode(trip).map { SyncItem(kind: SyncCoding.tripKind, id: trip.id.uuidString, payload: $0) }
+        }
+    }
+
+    func canApply(_ item: SyncItem) -> Bool {
+        item.kind == SyncCoding.tripKind && SyncCoding.decode(TakenTrip.self, from: item.payload) != nil
+    }
+
+    /// Takes the trips iCloud added, changed or removed.
+    func applySync(_ outcome: SyncOutcome) {
+        var changed = false
+        let removed = Set(outcome.remove.compactMap(SyncItem.split).filter { $0.kind == SyncCoding.tripKind }.map(\.id))
+        if !removed.isEmpty {
+            trips.removeAll { removed.contains($0.id.uuidString) }
+            changed = true
+        }
+        for item in outcome.apply where item.kind == SyncCoding.tripKind {
+            guard let trip = SyncCoding.decode(TakenTrip.self, from: item.payload) else { continue }
+            if let index = trips.firstIndex(where: { $0.id == trip.id }) { trips[index] = trip } else { trips.append(trip) }
+            changed = true
+        }
+        guard changed else { return }
+        trips.sort { $0.departure > $1.departure }
+        persist()
     }
 }

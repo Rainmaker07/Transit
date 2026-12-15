@@ -55,6 +55,7 @@ The app learns your routes already; this lets you tell it.
 - [x] **Bus and ferry lines** with their stops and ends (OpenStreetMap, VBB timetable file as second source), and **escalator positions** at stations (OpenStreetMap).
 - [x] **Walking time to the nearest station** from Apple Maps, at your pace.
 - [x] **Backup** of everything to a file, and restore.
+- [x] **iCloud sync** of trips, calendar, labels, shift templates (CloudKit) and settings, places, commute (key-value store). Needs on-device testing via TestFlight.
 - [x] Scheduled times by default with live times on a toggle; occupancy from the timetable's notices too; faster decoding and cached calculations.
 
 ## Code

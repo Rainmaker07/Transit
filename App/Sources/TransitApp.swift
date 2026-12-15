@@ -39,6 +39,12 @@ struct TransitApp: App {
                 .environment(router)
                 // A reinstall moves the expiry date, so the reminder is re-scheduled at each launch.
                 .task { await ReinstallReminder.schedule() }
+                .task { CloudSync.shared.attach(trips: takenTrips, planner: planner) }
+                .onReceive(NotificationCenter.default.publisher(for: .preferencesSynced)) { _ in
+                    walking.reload()
+                    saved.reload()
+                    commute.reload()
+                }
                 // Read the bundled network, stopping points and bus lines in the background now,
                 // instead of on the main thread the first time a screen needs them.
                 .task(priority: .utility) {
@@ -53,6 +59,7 @@ struct TransitApp: App {
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
+                        CloudSync.shared.appBecameActive()
                         Task { await commute.checkIfStale(client: BVGClient(), speed: walking.speed) }
                         Task { await liveTrip.refreshIfStale(client: BVGClient(), speed: walking.speed) }
                         Task { await LineAlerts.shared.check(client: BVGClient(), trips: takenTrips.trips) }

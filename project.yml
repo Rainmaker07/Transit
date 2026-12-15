@@ -36,6 +36,10 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Flink uses your location to find nearby stops and to plan trips from where you are."
+      configs:
+        # iCloud sync needs a paid account; Debug (CI and local builds) stays unsigned for it.
+        Release:
+          CODE_SIGN_ENTITLEMENTS: App/Flink.entitlements
   FlinkWidgets:
     type: app-extension
     platform: iOS
