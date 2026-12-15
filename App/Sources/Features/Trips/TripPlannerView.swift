@@ -146,9 +146,12 @@ struct TripPlannerView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(TimeMode.allCases) { mode in
-                    Button(mode.rawValue) { timeMode = mode }
+                    Button { timeMode = mode } label: {
+                        Text(mode.rawValue)
+                            .padding(.horizontal, 14).frame(height: 36)
+                            .contentShape(Capsule())
+                    }
                         .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 14).frame(height: 36)
                         .foregroundStyle(timeMode == mode ? Color.white : Color.primary)
                         .glassCapsule(tint: timeMode == mode ? Color.blue : nil)
                         .buttonStyle(.plain)
@@ -158,9 +161,10 @@ struct TripPlannerView: View {
                 } label: {
                     let count = RouteOptions.activeCount(preferences.wrappedValue)
                     Label(count > 0 ? "Options · \(count)" : "Options", systemImage: "slider.horizontal.3")
+                        .padding(.horizontal, 14).frame(height: 36)
+                        .contentShape(Capsule())
                 }
                 .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14).frame(height: 36)
                 .foregroundStyle(RouteOptions.activeCount(preferences.wrappedValue) > 0 ? Color.white : Color.primary)
                 .glassCapsule(tint: RouteOptions.activeCount(preferences.wrappedValue) > 0 ? Color.blue : nil)
                 .buttonStyle(.plain)
@@ -183,6 +187,8 @@ struct TripPlannerView: View {
             }
             .frame(height: 48)
             .foregroundStyle(.white)
+            // The empty parts of a plain button don't take taps unless the shape says so.
+            .contentShape(Capsule())
             .glassCapsule(tint: .blue)
         }
         .buttonStyle(.plain)
