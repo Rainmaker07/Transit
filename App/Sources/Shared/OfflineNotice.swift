@@ -22,7 +22,7 @@ struct OfflineBanner: View {
 
     var body: some View {
         if let date = notice.savedAt {
-            Label("Offline · showing results saved \(date.formatted(.relative(presentation: .named)))",
+            Label("Can't reach the timetable · showing results saved \(date.formatted(.relative(presentation: .named)))",
                   systemImage: "wifi.slash")
                 .font(.footnote.weight(.semibold))
                 .padding(.horizontal, 14).padding(.vertical, 8)

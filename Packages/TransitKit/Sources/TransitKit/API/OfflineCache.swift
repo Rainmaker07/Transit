@@ -9,6 +9,9 @@ import FoundationNetworking
 public final class OfflineCache: @unchecked Sendable {
     public static let shared = OfflineCache()
 
+    /// A saved answer older than this isn't shown in place of a failed request.
+    public static let maxAge: TimeInterval = 2 * 3600
+
     private let directory: URL
     private let lock = NSLock()
     private var servedHandler: (@Sendable (Date?) -> Void)?

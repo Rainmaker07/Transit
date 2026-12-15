@@ -358,7 +358,9 @@ public final class BVGClient: Sendable {
             (data, response) = try await Self.fetch(request, using: session, attempts: attempts)
         } catch {
             // No connection: show what was saved for the same request, if anything.
+            // Not an answer from hours ago: its departure times are long past.
             if cacheable, OfflineCache.isOffline(error), let saved = OfflineCache.shared.load(key: key),
+               Date().timeIntervalSince(saved.saved) < OfflineCache.maxAge,
                let decoded = try? JSONDecoder.transit.decode(T.self, from: saved.data) {
                 OfflineCache.shared.notify(saved.saved)
                 return decoded
