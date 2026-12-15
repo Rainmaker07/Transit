@@ -391,6 +391,47 @@ def access_points(element: dict) -> tuple[str, list[tuple[float, float]], set[fl
 KIND_RANK = {"escalator": 2, "stairs": 1, "ramp": 0}
 
 
+def diagnose_unplaced(routes, node_by_id, node_platform, near, candidates, is_rail_platform) -> None:
+    """Prints why U-Bahn stops did not land on a platform outline, so gaps in the data can be fixed."""
+    seen: dict[str, list[str]] = {}
+    for route in routes:
+        if route.get("tags", {}).get("route") != "subway":
+            continue
+        line = route["tags"].get("ref", "?")
+        for member in route.get("members", []):
+            if member["type"] != "node" or member["ref"] in node_platform:
+                continue
+            node = node_by_id.get(member["ref"])
+            if not node or "lat" not in node:
+                continue
+            name = node.get("tags", {}).get("name", "(no name)")
+            point = (node["lat"], node["lon"])
+            levels = parse_levels(node.get("tags", {}).get("level"))
+            nearest = None
+            for platform in near(*point):
+                d = platform.outline_distance(point)
+                if nearest is None or d < nearest[0]:
+                    nearest = (d, platform, levels_compatible(levels, platform.levels))
+            if nearest:
+                d, platform, ok = nearest
+                why = (f"nearest platform outline {d:.0f} m away (limit {STOP_TO_PLATFORM_M:.0f} m), "
+                       f"{platform.length:.0f} m long, levels {sorted(platform.levels) or '-'} vs stop {sorted(levels) or '-'}"
+                       f"{'' if ok else ', LEVELS DIFFER'}")
+            else:
+                short = 0
+                for element in candidates:
+                    if not is_rail_platform(element):
+                        continue
+                    geometry = element.get("geometry") or []
+                    if geometry and min(abs(g["lat"] - point[0]) + abs(g["lon"] - point[1]) for g in geometry) < 0.0006:
+                        short += 1
+                why = f"no platform outline within ~1 km grid cell; {short} rail platform(s) within ~60 m dropped (too short or no geometry)"
+            seen.setdefault(f"{name} ({line})", []).append(why)
+    print(f"DIAGNOSE: {len(seen)} U-Bahn stop(s) not placed on a platform", flush=True)
+    for key in sorted(seen):
+        print(f"DIAGNOSE: {key}: {seen[key][0]}", flush=True)
+
+
 def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None = None) -> list[dict]:
     elements = osm.get("elements", [])
     routes = [e for e in elements if e["type"] == "relation" and e.get("tags", {}).get("type") == "route"]
@@ -459,6 +500,8 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                 best = (d, platform.id)
         if best:
             node_platform[nid] = best[1]
+
+    diagnose_unplaced(routes, node_by_id, node_platform, near, candidates, is_rail_platform)
 
     # Lines and neighbouring platforms, from the ordered members of each route.
     route_counts: dict[str, int] = defaultdict(int)
