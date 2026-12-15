@@ -320,7 +320,9 @@ public final class BVGClient: Sendable {
             let last = index == servers.count - 1
             do {
                 let started = Date()
-                let result: T = try await get(path, query, from: server, attempts: servers.count == 1 ? 3 : (last ? 2 : 1))
+                // A server that stays silent for 10 s isn't waited for when another one can be asked.
+                let result: T = try await get(path, query, from: server, attempts: servers.count == 1 ? 3 : (last ? 2 : 1),
+                                              timeout: last ? 20 : 10)
                 TimetableServers.shared.record(server, seconds: Date().timeIntervalSince(started))
                 return result
             } catch {
@@ -332,7 +334,7 @@ public final class BVGClient: Sendable {
         throw lastError
     }
 
-    private func get<T: Decodable>(_ path: String, _ query: [URLQueryItem], from base: URL, attempts: Int) async throws -> T {
+    private func get<T: Decodable>(_ path: String, _ query: [URLQueryItem], from base: URL, attempts: Int, timeout: TimeInterval = 20) async throws -> T {
         func makeURL(_ base: URL) -> URL? {
             guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
             components.percentEncodedPath = components.percentEncodedPath + path
@@ -346,7 +348,7 @@ public final class BVGClient: Sendable {
 
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.timeoutInterval = 20
+        request.timeoutInterval = timeout
 
         let cacheable = OfflineCache.isCacheable(path: path)
         // Saved answers are kept per request, not per server.
