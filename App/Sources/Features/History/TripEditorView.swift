@@ -136,8 +136,32 @@ struct TripEditorView: View {
                 DatePicker("Arrives", selection: time(index, \.arrival), displayedComponents: .hourAndMinute)
             }
             .font(.footnote)
+            if leg?.isTransit == true {
+                // What the delay really was, when the timetable's figure is missing or wrong.
+                Stepper(value: delayMinutes(index, \.departureDelay), in: -10...180) {
+                    Text("Late leaving: \(delayLabel(leg?.departureDelay))").font(.footnote)
+                }
+                Stepper(value: delayMinutes(index, \.arrivalDelay), in: -10...180) {
+                    Text("Late arriving: \(delayLabel(leg?.arrivalDelay))").font(.footnote)
+                }
+                .accessibilityIdentifier("arrivalDelayStepper")
+            }
         }
         .padding(.vertical, 2)
+    }
+
+    private func delayLabel(_ seconds: Int?) -> String {
+        guard let seconds else { return "not recorded" }
+        let minutes = Int((Double(seconds) / 60).rounded())
+        return minutes == 0 ? "on time" : minutes > 0 ? "+\(minutes) min" : "\(minutes) min"
+    }
+
+    /// A delay in whole minutes; an unrecorded one starts at 0.
+    private func delayMinutes(_ index: Int, _ keyPath: WritableKeyPath<TakenLeg, Int?>) -> Binding<Int> {
+        Binding(
+            get: { (trip?.legs[safe: index]?[keyPath: keyPath] ?? 0) / 60 },
+            set: { trip?.legs[index][keyPath: keyPath] = $0 * 60 }
+        )
     }
 
     // MARK: Recalculating

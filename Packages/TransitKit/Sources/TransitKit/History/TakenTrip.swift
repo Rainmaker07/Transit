@@ -15,6 +15,8 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
     public var note: String?
     /// Set once the user has changed the trip by hand.
     public var edited: Bool?
+    /// Set once the delays were read again after the trip ended, or it was too late to.
+    public var delaysSettled: Bool?
 
     public init(journey: Journey, advice: [Int: LegBoardingAdvice] = [:], recordedAt: Date = .now) {
         id = UUID()
@@ -73,6 +75,21 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
         if !journeyId.hasPrefix(Self.editedPrefix) { journeyId = Self.editedPrefix + journeyId }
     }
 
+    /// How long after a trip ended its delays can still be read again from the timetable service.
+    public static let settleWindow: TimeInterval = 8 * 3600
+
+    /// Whether the delays of this trip should be read again now: it is over, not yet settled, not edited by hand.
+    public func needsSettling(at now: Date = .now) -> Bool {
+        guard delaysSettled != true, edited != true else { return false }
+        let end = legs.last?.arrival ?? arrival ?? departure
+        return end < now.addingTimeInterval(-60) && rides.contains { $0.tripId != nil }
+    }
+
+    /// Past the window: the timetable no longer knows the trip, so it is left as recorded.
+    public func isPastSettleWindow(at now: Date = .now) -> Bool {
+        (legs.last?.arrival ?? arrival ?? departure) < now.addingTimeInterval(-Self.settleWindow)
+    }
+
     public var duration: TimeInterval? { arrival.map { $0.timeIntervalSince(departure) } }
 
     /// Takes the latest times and delays from the same journey, e.g. while following it.
@@ -121,6 +138,8 @@ public struct TakenLeg: Codable, Hashable, Sendable {
     public var departureDelay: Int?
     public var arrivalDelay: Int?
     public var cancelled: Bool?
+    /// The timetable's id of this vehicle run, to read its delays again once the trip is over.
+    public var tripId: String?
     /// The length of the ride in metres, along its route where known. Missing before 0.7.
     public var rideDistance: Int?
     /// The names of the stops the vehicle passed between boarding and getting off. Missing before 0.8
@@ -173,6 +192,7 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         departureDelay = leg.departureDelay
         arrivalDelay = leg.arrivalDelay
         cancelled = leg.cancelled
+        tripId = leg.walking ? nil : leg.tripId
         rideDistance = leg.walking ? nil : Self.length(of: leg)
         if !leg.walking {
             let line = leg.polyline.flatMap { $0.count > 1 ? $0 : nil } ?? leg.stopovers?.compactMap(\.stop.coordinate)
@@ -199,6 +219,7 @@ public struct TakenLeg: Codable, Hashable, Sendable {
         departureDelay = leg.departureDelay ?? departureDelay
         arrivalDelay = leg.arrivalDelay ?? arrivalDelay
         cancelled = leg.cancelled
+        tripId = tripId ?? leg.tripId
     }
 
     /// Metres along the route: the polyline, else the stops, else a straight line with a detour.

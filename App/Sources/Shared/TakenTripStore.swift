@@ -119,6 +119,44 @@ final class TakenTripStore {
         persist()
     }
 
+    private var isSettling = false
+
+    /// Reads the delays of trips that have ended again from the timetable service. A trip is recorded
+    /// when it is ticked, often before it has run; what the delays grew to is only known afterwards,
+    /// and only for a few hours.
+    func settleDelays(client: BVGClient) async {
+        guard !isSettling else { return }
+        isSettling = true
+        defer { isSettling = false }
+        let due = trips.filter { $0.needsSettling() }.map(\.id)
+        var changed = false
+        for id in due {
+            guard let recorded = self.trip(id: id) else { continue }
+            if recorded.isPastSettleWindow() {
+                mutate(id) { $0.delaysSettled = true }
+                changed = true
+                continue
+            }
+            var fresh: [Int: Leg] = [:]
+            var failed = false
+            for (index, leg) in recorded.legs.enumerated() where leg.isTransit {
+                guard let tripId = leg.tripId else { continue }
+                if let found = try? await client.trip(id: tripId) { fresh[index] = found } else { failed = true }
+            }
+            mutate(id) { target in
+                for (index, leg) in fresh where target.legs.indices.contains(index) { target.legs[index].update(from: leg) }
+                if !failed { target.delaysSettled = true }
+            }
+            changed = true
+        }
+        if changed { persist() }
+    }
+
+    private func mutate(_ id: UUID, _ change: (inout TakenTrip) -> Void) {
+        guard let index = trips.firstIndex(where: { $0.id == id && $0.edited != true }) else { return }
+        change(&trips[index])
+    }
+
     /// Usual connections, for Today.
     var usual: [UsualTrip] { remembered("usual") { UsualTrips.find(in: $0) } }
 

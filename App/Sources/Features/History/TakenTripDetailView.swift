@@ -62,6 +62,26 @@ struct TakenTripDetailView: View {
         }
     }
 
+    @ViewBuilder private func delayLine(_ leg: TakenLeg) -> some View {
+        if leg.cancelled == true {
+            Label("Cancelled", systemImage: "xmark.circle.fill").font(.caption.weight(.semibold)).foregroundStyle(.red)
+        } else if leg.departureDelay != nil || leg.arrivalDelay != nil {
+            HStack(spacing: 10) {
+                if let d = leg.departureDelay { delayText("Left", d) }
+                if let a = leg.arrivalDelay { delayText("Arrived", a) }
+            }
+            .font(.caption.weight(.semibold))
+        } else {
+            Text("Delay not recorded").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func delayText(_ word: String, _ seconds: Int) -> some View {
+        let minutes = Int((Double(seconds) / 60).rounded())
+        let text = minutes == 0 ? "on time" : minutes > 0 ? "+\(minutes) min" : "\(minutes) min"
+        return Text("\(word) \(text)").foregroundStyle(minutes >= 3 ? Color.red : minutes >= 1 ? Color.orange : Color.green)
+    }
+
     private func rideRow(_ leg: TakenLeg, index: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
@@ -76,6 +96,7 @@ struct TakenTripDetailView: View {
                     .foregroundStyle(.secondary)
             }
             Text("\(leg.origin) → \(leg.destination)").font(.subheadline)
+            delayLine(leg)
             if leg.platformId != nil {
                 HStack(alignment: .firstTextBaseline) {
                     Image(systemName: "door.left.hand.open").foregroundStyle(.blue)

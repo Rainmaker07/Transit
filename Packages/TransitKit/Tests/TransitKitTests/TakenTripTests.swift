@@ -52,6 +52,20 @@ final class TakenTripTests: XCTestCase {
         XCTAssertEqual(stations.first { $0.name == "S Marienfelde" }.map { Set($0.lines.map(\.name)) }, ["283", "M11", "S2"])
     }
 
+    func testTripsAreSettledOnlyAfterTheyEndAndWithinTheWindow() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var t = trip(t0)
+        t.legs[1].tripId = "1|abc"
+        XCTAssertFalse(t.needsSettling(at: t0))
+        XCTAssertTrue(t.needsSettling(at: t0.addingTimeInterval(3600)))
+        XCTAssertFalse(t.isPastSettleWindow(at: t0.addingTimeInterval(3600)))
+        XCTAssertTrue(t.isPastSettleWindow(at: t0.addingTimeInterval(12 * 3600)))
+        t.delaysSettled = true
+        XCTAssertFalse(t.needsSettling(at: t0.addingTimeInterval(3600)))
+        var edited = trip(t0); edited.legs[1].tripId = "1|abc"; edited.edited = true
+        XCTAssertFalse(edited.needsSettling(at: t0.addingTimeInterval(3600)))
+    }
+
     func testStats() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let trips = [trip(now), trip(now.addingTimeInterval(-3600)), trip(now.addingTimeInterval(-7200), bus: "M11")]
