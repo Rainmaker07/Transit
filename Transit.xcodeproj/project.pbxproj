@@ -29,6 +29,7 @@
 		3141E183AB4DBA8187288153 /* LiveActivityPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */; };
 		36C22AACDC34BD35D4CB25A5 /* RecentPlaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10108DF990768A43BDA798A7 /* RecentPlaces.swift */; };
 		38AE71598BECF03FBC22C813 /* DeparturesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377E3377D21701EAAF11C90F /* DeparturesView.swift */; };
+		397B6AE92EF869CC22001ECA /* LiveActivitySweep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12147D9B411474A03E9FE69D /* LiveActivitySweep.swift */; };
 		3A4BD1F1DC915D4F65F8A12D /* PlannedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17DCFBF35B7127FDB4BFE16A /* PlannedCard.swift */; };
 		3BE28D3073176DFE6E0C76E8 /* TripEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC141463986288C7D0B61CF /* TripEditorView.swift */; };
 		3C8ACF24C719FC0DAAF476CD /* ExitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28F58A39E8E2AA1C82DE4B04 /* ExitsView.swift */; };
@@ -149,6 +150,7 @@
 		0B56AEDED2E8142EC7882287 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10108DF990768A43BDA798A7 /* RecentPlaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentPlaces.swift; sourceTree = "<group>"; };
 		11A31785152EC57E51B3E350 /* ProgressViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressViews.swift; sourceTree = "<group>"; };
+		12147D9B411474A03E9FE69D /* LiveActivitySweep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivitySweep.swift; sourceTree = "<group>"; };
 		138A12C87A97364F42618E58 /* LiveTripViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTripViews.swift; sourceTree = "<group>"; };
 		17DCFBF35B7127FDB4BFE16A /* PlannedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedCard.swift; sourceTree = "<group>"; };
 		1A0D12EA829E92F34162105B /* DisruptionLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionLogView.swift; sourceTree = "<group>"; };
@@ -472,6 +474,7 @@
 				75274DCCD71F954522CE4421 /* LiftStatusStore.swift */,
 				95708FC29EA4387EB2F84C2C /* LineAlerts.swift */,
 				24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */,
+				12147D9B411474A03E9FE69D /* LiveActivitySweep.swift */,
 				BC0CEA89A98457F7F497E760 /* LiveTripStore.swift */,
 				BF2E1DE1994915A1567AF20A /* LocationProvider.swift */,
 				44BE88BDA3990DB0DD8DFDA4 /* NavigationApp.swift */,
@@ -693,6 +696,7 @@
 				0E03D33BB84F2FBF12B6DDD5 /* LiftStatusStore.swift in Sources */,
 				C8310F57C33711B41471FA30 /* LineAlerts.swift in Sources */,
 				3141E183AB4DBA8187288153 /* LiveActivityPush.swift in Sources */,
+				397B6AE92EF869CC22001ECA /* LiveActivitySweep.swift in Sources */,
 				D81F1F171C548197E6E22704 /* LiveTripStore.swift in Sources */,
 				17FDFD9E974F27B209E8FE31 /* LiveTripViews.swift in Sources */,
 				CA5C91975C1F56277B8F298D /* LocationProvider.swift in Sources */,
