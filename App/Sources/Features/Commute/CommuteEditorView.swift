@@ -1,7 +1,7 @@
 import SwiftUI
 import TransitKit
 
-/// Sets up one scheduled trip: the route, the days and time, the connection, and alerts.
+/// Sets up one trip that follows the calendar: the route, the connection, and alerts.
 struct CommuteEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.bvgClient) private var client
@@ -15,7 +15,6 @@ struct CommuteEditorView: View {
 
     @State private var picking: PlaceField?
     @State private var linesText: String
-    @State private var extraDay = Date.now
     @State private var dayOff = Date.now
     @State private var preview: CommuteStore.Status?
     @State private var isLoadingPreview = false
@@ -38,7 +37,7 @@ struct CommuteEditorView: View {
     }
 
     private var isComplete: Bool {
-        !plan.from.name.isEmpty && !plan.to.name.isEmpty && (plan.followsCalendar || !plan.weekdays.isEmpty || !plan.extraDays.isEmpty)
+        !plan.from.name.isEmpty && !plan.to.name.isEmpty
     }
 
     var body: some View {
@@ -128,79 +127,41 @@ struct CommuteEditorView: View {
 
     private var scheduleSection: some View {
         Section {
-            Toggle("Follow my calendar", isOn: Binding(
-                get: { plan.followsCalendar },
-                set: { on in
-                    plan.calendarLabelID = on ? (plan.calendarLabelID ?? EventLabel.work.id) : nil
-                    if on, plan.calendarEdge == nil { plan.calendarEdge = .start }
-                }
-            ))
-            .accessibilityIdentifier("followCalendar")
-            if plan.followsCalendar {
-                Picker("Label", selection: Binding(get: { plan.calendarLabelID ?? "work" }, set: { plan.calendarLabelID = $0 })) {
-                    ForEach(planner.labels) { Text($0.name).tag($0.id) }
-                }
-                Picker("Trip", selection: Binding(get: { plan.calendarEdge ?? .start }, set: { plan.calendarEdge = $0 })) {
-                    Text("To it, before it starts").tag(CommutePlan.CalendarEdge.start)
-                    Text("From it, after it ends").tag(CommutePlan.CalendarEdge.end)
-                }
-                Stepper(value: Binding(get: { plan.bufferMinutes ?? 0 }, set: { plan.bufferMinutes = $0 }), in: 0...120, step: 5) {
-                    Text(plan.calendarEdge == .end
-                         ? "Leave \(plan.bufferMinutes ?? 0) min after it ends"
-                         : "Otherwise arrive \(plan.bufferMinutes ?? 0) min before it starts")
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
-                Picker("Time", selection: $plan.timing) {
-                    Text("Leave at").tag(CommutePlan.Timing.leaveAt)
-                    Text("Arrive by").tag(CommutePlan.Timing.arriveBy)
-                }
-                .pickerStyle(.segmented)
-                DatePicker(
-                    plan.timing == .leaveAt ? "I usually leave at" : "I have to be there by",
-                    selection: Binding(
-                        get: { plan.time.on(.now) },
-                        set: { plan.time = TimeOfDay($0) }
-                    ),
-                    displayedComponents: .hourAndMinute
-                )
-                WeekdayPicker(weekdays: $plan.weekdays)
+            Picker("Calendar label", selection: Binding(get: { plan.calendarLabelID ?? EventLabel.work.id }, set: { plan.calendarLabelID = $0 })) {
+                ForEach(planner.labels) { Text($0.name).tag($0.id) }
+            }
+            Picker("Trip", selection: Binding(get: { plan.calendarEdge ?? .start }, set: { plan.calendarEdge = $0 })) {
+                Text("To it, before it starts").tag(CommutePlan.CalendarEdge.start)
+                Text("From it, after it ends").tag(CommutePlan.CalendarEdge.end)
+            }
+            Stepper(value: Binding(get: { plan.bufferMinutes ?? 0 }, set: { plan.bufferMinutes = $0 }), in: 0...120, step: 5) {
+                Text(plan.calendarEdge == .end
+                     ? "Leave \(plan.bufferMinutes ?? 0) min after it ends"
+                     : "Otherwise arrive \(plan.bufferMinutes ?? 0) min before it starts")
+                    .fixedSize(horizontal: false, vertical: true)
             }
         } header: {
-            Text("Schedule")
+            Text("Calendar")
         } footer: {
-            Text(plan.followsCalendar
-                 ? "The trip follows the shifts and events you put in the calendar, so it only runs on days you have one. Use one trip to work and one home. To work it leaves at the usual leave time you set on the shift, or arrives the margin before the start when there is none."
-                 : plan.timing == .leaveAt
-                 ? "Flink picks the first connection from this time."
-                 : "Flink picks the latest connection that gets you there in time, e.g. for the start of a shift.")
+            Text("The trip follows the shifts and events you put in the calendar, so it only runs on days you have one. Use one trip to work and one home. To work it leaves at the usual leave time you set on the shift, or arrives the margin before the start when there is none.")
         }
     }
 
     private var daysSection: some View {
         Section {
             HStack {
-                DatePicker("Extra day", selection: $extraDay, in: Date.now..., displayedComponents: .date)
-                Button("Add") { plan.extraDays.insert(CommutePlan.dayKey(extraDay)) }
-                    .buttonStyle(.borderless)
-            }
-            HStack {
                 DatePicker("Day off", selection: $dayOff, in: Date.now..., displayedComponents: .date)
                 Button("Add") { plan.skippedDays.insert(CommutePlan.dayKey(dayOff)) }
                     .buttonStyle(.borderless)
-            }
-            ForEach(plan.extraDays.sorted(), id: \.self) { day in
-                Label(Self.format(day), systemImage: "plus.circle").foregroundStyle(.green)
-                    .swipeActions { Button("Remove", role: .destructive) { plan.extraDays.remove(day) } }
             }
             ForEach(plan.skippedDays.sorted(), id: \.self) { day in
                 Label(Self.format(day), systemImage: "minus.circle").foregroundStyle(.orange)
                     .swipeActions { Button("Remove", role: .destructive) { plan.skippedDays.remove(day) } }
             }
         } header: {
-            Text("Shifts and days off")
+            Text("Days off")
         } footer: {
-            Text("Add a day outside your usual week, or a holiday when you don't travel. Swipe to remove.")
+            Text("A holiday when you don't travel, even if the calendar has a shift. Swipe to remove.")
         }
     }
 
@@ -289,7 +250,7 @@ struct CommuteEditorView: View {
     private var previewKey: String {
         guard let data = try? JSONEncoder().encode([plan.from, plan.to]) else { return "" }
         let prefs = (try? JSONEncoder().encode(plan.preferences)) ?? Data()
-        return "\(data.hashValue)|\(prefs.hashValue)|\(plan.effectiveTiming)|\(plan.time.label)|\(plan.calendarLabelID ?? "")|\(plan.calendarEdge?.rawValue ?? "")|\(plan.bufferMinutes ?? 0)|\(plan.weekdays.sorted())"
+        return "\(data.hashValue)|\(prefs.hashValue)|\(plan.effectiveTiming)|\(plan.calendarLabelID ?? "")|\(plan.calendarEdge?.rawValue ?? "")|\(plan.bufferMinutes ?? 0)"
     }
 
     private func loadPreview() async {

@@ -188,6 +188,19 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
 
     public var followsCalendar: Bool { calendarLabelID != nil }
 
+    /// Trips run from the calendar only. A trip from before that, with its own weekdays and time,
+    /// now follows the work shifts: to it, before each shift starts.
+    public static func followingCalendar(_ plans: [CommutePlan]) -> [CommutePlan] {
+        plans.map { plan in
+            guard !plan.followsCalendar else { return plan }
+            var plan = plan
+            plan.calendarLabelID = EventLabel.work.id
+            plan.calendarEdge = plan.calendarEdge ?? .start
+            plan.bufferMinutes = plan.bufferMinutes ?? 0
+            return plan
+        }
+    }
+
     /// Leave at, or arrive by: from the calendar edge when following the calendar.
     public var effectiveTiming: Timing {
         guard followsCalendar else { return timing }

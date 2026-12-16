@@ -45,7 +45,8 @@ final class CommuteStore {
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.plansKey),
            let decoded = try? JSONDecoder().decode([CommutePlan].self, from: data) {
-            plans = decoded
+            plans = CommutePlan.followingCalendar(decoded)
+            if plans != decoded { persist() }
         }
     }
 
@@ -53,7 +54,7 @@ final class CommuteStore {
     func reload() {
         guard let data = UserDefaults.standard.data(forKey: Self.plansKey),
               let decoded = try? JSONDecoder().decode([CommutePlan].self, from: data), decoded != plans else { return }
-        plans = decoded
+        plans = CommutePlan.followingCalendar(decoded)
         statuses = statuses.filter { id, _ in decoded.contains { $0.id == id } }
     }
 

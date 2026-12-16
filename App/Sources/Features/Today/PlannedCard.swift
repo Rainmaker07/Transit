@@ -7,8 +7,6 @@ struct PlannedCard: View {
     @Environment(AppRouter.self) private var router
     @Environment(LocationProvider.self) private var location
     @Environment(SavedPlaces.self) private var saved
-    /// Shown inside the commute tile instead of as a tile of its own.
-    var embedded = false
 
     /// The event the card is about: the next one, if it is within a day and a half.
     static func event(in planner: PlannerStore) -> PlannedEvent? {
@@ -42,7 +40,7 @@ struct PlannedCard: View {
                     }
                 }
                 Spacer(minLength: 0)
-                if !embedded, let place = event.place, let from = origin {
+                if let place = event.place, let from = origin {
                     Button { router.plan(from: from, to: place) } label: {
                         Image(systemName: "arrow.triangle.turn.up.right.diamond.fill").frame(width: 44, height: 44)
                     }
@@ -50,19 +48,11 @@ struct PlannedCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .modifier(Tile(embedded: embedded))
+            .padding(14).glassPanel()
         }
     }
 
     private var origin: Place? {
         location.coordinate.map(Place.currentLocation) ?? saved.home
-    }
-}
-
-private struct Tile: ViewModifier {
-    let embedded: Bool
-
-    func body(content: Content) -> some View {
-        if embedded { content } else { content.padding(14).glassPanel() }
     }
 }

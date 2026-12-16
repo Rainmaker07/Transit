@@ -142,3 +142,16 @@ final class UsualLeaveTimeTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(PlannedEvent.self, from: old).leaveAt)
     }
 }
+
+final class CalendarOnlyPlanTests: XCTestCase {
+    func testOldWeekdayTripNowFollowsWorkShifts() {
+        let p = Place(kind: .stop, id: "1", name: "A")
+        let old = CommutePlan(name: "Work", from: p, to: p, weekdays: [2, 3], timing: .leaveAt)
+        let kept = CommutePlan(name: "Home", from: p, to: p, calendarLabelID: "late", calendarEdge: .end, bufferMinutes: 10)
+        let result = CommutePlan.followingCalendar([old, kept])
+        XCTAssertEqual(result[0].calendarLabelID, EventLabel.work.id)
+        XCTAssertEqual(result[0].calendarEdge, .start)
+        XCTAssertTrue(result[0].followsCalendar)
+        XCTAssertEqual(result[1], kept)
+    }
+}

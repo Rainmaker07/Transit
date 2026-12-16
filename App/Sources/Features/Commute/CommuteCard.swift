@@ -57,11 +57,6 @@ struct CommuteCard: View {
 
     private func card(next: (plan: CommutePlan, due: Date), status: CommuteStore.Status?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            // The shift or event this trip is for sits on the same tile.
-            if PlannedCard.event(in: planner) != nil {
-                PlannedCard(embedded: true)
-                Divider()
-            }
             HStack {
                 Label(next.plan.name.uppercased(), systemImage: "briefcase.fill")
                     .font(.footnote.weight(.bold))
@@ -96,6 +91,9 @@ struct CommuteCard: View {
                             .multilineTextAlignment(.leading)
                     }
                 }
+                if let event = event(for: next) {
+                    eventLine(event)
+                }
             } else if let error = status?.error {
                 Text(error).font(.subheadline).foregroundStyle(.secondary)
             } else {
@@ -109,6 +107,33 @@ struct CommuteCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .glassPanel(cornerRadius: 26)
+    }
+
+    /// The shift or event this trip is for: the one of its label whose start or end the trip is timed to.
+    private func event(for next: (plan: CommutePlan, due: Date)) -> PlannedEvent? {
+        let plan = next.plan
+        return planner.upcoming
+            .filter { $0.labelID == plan.calendarLabelID && !$0.allDay }
+            .min { abs(edge($0, plan).timeIntervalSince(next.due)) < abs(edge($1, plan).timeIntervalSince(next.due)) }
+            .flatMap { abs(edge($0, plan).timeIntervalSince(next.due)) < 6 * 3600 ? $0 : nil }
+    }
+
+    private func edge(_ event: PlannedEvent, _ plan: CommutePlan) -> Date {
+        plan.calendarEdge == .end ? event.end : event.start
+    }
+
+    private func eventLine(_ event: PlannedEvent) -> some View {
+        let label = planner.label(event.labelID)
+        return VStack(alignment: .leading, spacing: 1) {
+            Text("\(event.title.isEmpty ? label.name : event.title) · "
+                 + event.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+                 + " to " + event.end.formatted(.dateTime.hour().minute()))
+                .font(.caption).foregroundStyle(.secondary)
+            if let place = event.place {
+                Text(place.name).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func dayLabel(_ date: Date) -> String {
