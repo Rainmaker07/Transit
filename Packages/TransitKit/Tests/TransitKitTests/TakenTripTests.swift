@@ -332,4 +332,39 @@ final class CurrentLocationNameTests: XCTestCase {
         trip.legs = [ride]
         XCTAssertEqual(RideSegments.segments(for: [trip], map: map).first?.coordinates.count, 3)
     }
+
+    func testSwitchingTrainTakesTimesAndStopsFromTheRun() {
+        var leg = TakenLeg(lineName: "S2", product: .suburban, origin: "A", destination: "C",
+                           departure: Date(timeIntervalSince1970: 1000), arrival: Date(timeIntervalSince1970: 2000))
+        leg.originId = "900000001"; leg.destinationId = "900000003"
+        leg.tripId = "old"; leg.passed = ["A", "X", "C"]
+        func stop(_ id: String, _ name: String, arr: Double?, dep: Double?) -> Stopover {
+            Stopover(stop: Place(kind: .stop, id: id, name: name), arrival: arr.map { Date(timeIntervalSince1970: $0) },
+                     departure: dep.map { Date(timeIntervalSince1970: $0) })
+        }
+        let a = Place(kind: .stop, id: "900000001", name: "A"), c = Place(kind: .stop, id: "900000003", name: "C")
+        let run = Leg(origin: a, destination: c, stopovers: [
+            stop("900000001", "A", arr: nil, dep: 400),
+            stop("900000002", "B", arr: 700, dep: 720),
+            stop("900000003", "C", arr: 1500, dep: nil)])
+        let train = Departure(tripId: "new", when: Date(timeIntervalSince1970: 400),
+                              plannedWhen: Date(timeIntervalSince1970: 400), direction: "Blankenfelde")
+        XCTAssertTrue(leg.switchTo(departure: train, run: run))
+        XCTAssertEqual(leg.tripId, "new")
+        XCTAssertEqual(leg.departure, Date(timeIntervalSince1970: 400))
+        XCTAssertEqual(leg.arrival, Date(timeIntervalSince1970: 1500))
+        XCTAssertEqual(leg.passed, ["A", "B", "C"])
+        XCTAssertEqual(leg.direction, "Blankenfelde")
+        XCTAssertNil(leg.route)
+    }
+
+    func testSwitchingToATrainThatMissesTheDestinationChangesNothing() {
+        var leg = TakenLeg(lineName: "S2", product: .suburban, origin: "A", destination: "Z",
+                           departure: nil, arrival: nil)
+        leg.tripId = "old"
+        let p = Place(kind: .stop, id: "1", name: "A")
+        let run = Leg(origin: p, destination: p, stopovers: [Stopover(stop: p), Stopover(stop: Place(kind: .stop, id: "2", name: "B"))])
+        XCTAssertFalse(leg.switchTo(departure: Departure(tripId: "new"), run: run))
+        XCTAssertEqual(leg.tripId, "old")
+    }
 }

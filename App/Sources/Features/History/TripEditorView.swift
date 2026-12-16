@@ -15,6 +15,8 @@ struct TripEditorView: View {
     @State private var recalculating = false
     /// Which stop is being searched for: the leg and whether it is the start.
     @State private var searching: StopSearch?
+    /// The ride whose train is being chosen.
+    @State private var choosingTrain: Int?
 
     struct StopSearch: Identifiable {
         var index: Int
@@ -72,6 +74,17 @@ struct TripEditorView: View {
                     }
                     .disabled(trip?.legs.isEmpty ?? true)
                     .accessibilityIdentifier("saveTrip")
+                }
+            }
+        }
+        .sheet(isPresented: Binding(get: { choosingTrain != nil }, set: { if !$0 { choosingTrain = nil } })) {
+            if let index = choosingTrain, let leg = trip?.legs[safe: index] {
+                TrainPickerView(leg: leg) { changed in
+                    let oldDestination = leg.destination
+                    let oldArrival = leg.arrival
+                    guard trip?.legs.indices.contains(index) == true else { return }
+                    trip?.legs[index] = changed
+                    Task { await recalculate(index, oldDestination: oldDestination, oldArrival: oldArrival, recompute: false) }
                 }
             }
         }
@@ -141,13 +154,24 @@ struct TripEditorView: View {
             .font(.footnote)
             if leg?.isTransit == true {
                 // What the delay really was, when the timetable's figure is missing or wrong.
-                Stepper(value: delayMinutes(index, \.departureDelay), in: -10...180) {
-                    Text("Late leaving: \(delayLabel(leg?.departureDelay))").font(.footnote)
+                VStack(spacing: 12) {
+                    Stepper(value: delayMinutes(index, \.departureDelay), in: -10...180) {
+                        Text("Late leaving: \(delayLabel(leg?.departureDelay))").font(.footnote)
+                    }
+                    Divider()
+                    Stepper(value: delayMinutes(index, \.arrivalDelay), in: -10...180) {
+                        Text("Late arriving: \(delayLabel(leg?.arrivalDelay))").font(.footnote)
+                    }
+                    .accessibilityIdentifier("arrivalDelayStepper")
                 }
-                Stepper(value: delayMinutes(index, \.arrivalDelay), in: -10...180) {
-                    Text("Late arriving: \(delayLabel(leg?.arrivalDelay))").font(.footnote)
+                .padding(.vertical, 6)
+                if leg?.originId != nil, leg?.destinationId != nil {
+                    Button { choosingTrain = index } label: {
+                        Label("Another train of this line", systemImage: "tram.fill").font(.footnote)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("anotherTrain")
                 }
-                .accessibilityIdentifier("arrivalDelayStepper")
             }
         }
         .padding(.vertical, 2)
