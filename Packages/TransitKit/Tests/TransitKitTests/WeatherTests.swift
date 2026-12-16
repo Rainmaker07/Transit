@@ -64,3 +64,26 @@ final class WeatherTests: XCTestCase {
         XCTAssertNil(WalkRain.arrivalNote(forecast([0, 0, 0]), at: base, place: "Home"))
     }
 }
+
+final class WeatherKitStepTests: XCTestCase {
+    func testMinutesBecomeQuarterHourSteps() {
+        let base = Date(timeIntervalSince1970: 900 * 1000)
+        // 15 minutes at 4 mm/h (1 mm), then 15 minutes dry.
+        let samples = (0..<30).map { (time: base.addingTimeInterval(Double($0) * 60), mmPerHour: $0 < 15 ? 4.0 : 0.0) }
+        let steps = Forecast.steps(fromMinutely: samples)
+        XCTAssertEqual(steps.count, 2)
+        XCTAssertEqual(steps[0].mm, 1.0, accuracy: 0.001)
+        XCTAssertEqual(steps[0].end, base.addingTimeInterval(900))
+        XCTAssertEqual(steps[1].mm, 0, accuracy: 0.001)
+    }
+
+    func testReplacingRainKeepsGround() {
+        let ground = [GroundSample(time: .now, airTemp: 1, groundTemp: -1, snowDepth: nil, snowfall: nil, precipitation: nil, code: nil)]
+        let old = Forecast(steps: [.init(end: .now, mm: 1)], temperature: 3, ground: ground)
+        let new = old.replacingRain(steps: [.init(end: .now, mm: 0)], temperature: 5)
+        XCTAssertEqual(new.steps.first?.mm, 0)
+        XCTAssertEqual(new.temperature, 5)
+        XCTAssertEqual(new.ground.count, 1)
+        XCTAssertEqual(old.replacingRain(steps: [], temperature: nil).steps.count, 1)
+    }
+}

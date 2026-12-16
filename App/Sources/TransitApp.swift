@@ -60,6 +60,8 @@ struct TransitApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         CloudSync.shared.appBecameActive()
+                        AppGroup.publish(vbbOnly: UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true,
+                                         plans: commute.plans)
                         Task { await takenTrips.settleDelays(client: BVGClient()) }
                         Task { await commute.checkIfStale(client: BVGClient(), speed: walking.speed) }
                         Task { await liveTrip.refreshIfStale(client: BVGClient(), speed: walking.speed) }

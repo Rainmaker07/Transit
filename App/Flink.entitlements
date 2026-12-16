@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- iCloud sync. Only for builds signed with a paid developer account (TestFlight / App Store):
+<!-- Paid-account capabilities: iCloud sync, push notifications, the App Group shared with the widgets,
+     and WeatherKit. Only for builds signed with a paid developer account (TestFlight / App Store):
      project.yml applies this file to the Release configuration only. -->
 <plist version="1.0">
 <dict>
+	<key>aps-environment</key>
+	<string>development</string>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.de.rainmaker07.transit</string>
+	</array>
+	<key>com.apple.developer.weatherkit</key>
+	<true/>
 	<key>com.apple.developer.icloud-container-identifiers</key>
 	<array>
 		<string>iCloud.de.rainmaker07.transit</string>

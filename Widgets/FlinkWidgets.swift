@@ -154,9 +154,10 @@ struct ConnectionProvider: AppIntentTimelineProvider {
     }
 
     private func entries(for configuration: ConnectionIntent) async -> [ConnectionEntry] {
-        let from = configuration.from ?? StopEntity(stopId: "900078101", name: "U Hermannplatz")
-        let to = configuration.to ?? .alexanderplatz
-        let vbbOnly = UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true
+        let from = configuration.from ?? AppGroup.commuteFrom.map(StopEntity.init(id:))
+            ?? StopEntity(stopId: "900078101", name: "U Hermannplatz")
+        let to = configuration.to ?? AppGroup.commuteTo.map(StopEntity.init(id:)) ?? .alexanderplatz
+        let vbbOnly = AppGroup.vbbOnly
         guard let response = try? await BVGClient().journeys(from: from.place, to: to.place, results: 5,
                                                              excluding: vbbOnly ? [.express] : []) else {
             return [ConnectionEntry(date: .now, from: from.name, to: to.name, journeys: [], failed: true)]

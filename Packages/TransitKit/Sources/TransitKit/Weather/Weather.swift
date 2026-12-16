@@ -236,3 +236,29 @@ extension WeatherClient {
         return DWDAlerts.parse(data)
     }
 }
+
+extension Forecast {
+    /// Quarter-hour steps from rates given minute by minute (millimetres per hour), as Apple's
+    /// WeatherKit gives them. Each step takes the mean rate of the samples inside it.
+    public static func steps(fromMinutely samples: [(time: Date, mmPerHour: Double)]) -> [Step] {
+        var buckets: [Int: (sum: Double, count: Int)] = [:]
+        for sample in samples {
+            let index = Int((sample.time.timeIntervalSince1970 / 900).rounded(.down))
+            let old = buckets[index] ?? (0, 0)
+            buckets[index] = (old.sum + max(0, sample.mmPerHour), old.count + 1)
+        }
+        return buckets.keys.sorted().map { index in
+            let bucket = buckets[index]!
+            return Step(end: Date(timeIntervalSince1970: Double(index + 1) * 900), mm: bucket.sum / Double(bucket.count) / 4)
+        }
+    }
+
+    /// The same forecast with rain and temperature from another source, keeping the ground data
+    /// (soil temperature, snow depth) the other source doesn't have.
+    public func replacingRain(steps newSteps: [Step], temperature newTemperature: Double?) -> Forecast {
+        var copy = self
+        if !newSteps.isEmpty { copy.steps = newSteps }
+        if let newTemperature { copy.temperature = newTemperature }
+        return copy
+    }
+}
