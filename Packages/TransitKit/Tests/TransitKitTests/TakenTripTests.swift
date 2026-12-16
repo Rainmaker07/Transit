@@ -313,6 +313,7 @@ final class CurrentLocationNameTests: XCTestCase {
     }
 
     func testOldRouteAfterEditingTheStopIsIgnored() {
+        func c(_ lat: Double) -> Coordinate { Coordinate(latitude: lat, longitude: 13.4) }
         let path = (0...10).map { c(52.40 + Double($0) * 0.01) }
         let map = NetworkMap(lines: [.init(name: "S2", product: .suburban, paths: [path])], stations: [
             .init(name: "Drei", coordinate: path[3], lines: ["S2"]),
