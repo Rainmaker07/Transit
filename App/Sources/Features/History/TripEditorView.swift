@@ -43,6 +43,14 @@ struct TripEditorView: View {
                                 Label("Add a ride", systemImage: "plus")
                             }
                             .accessibilityIdentifier("addRide")
+                            Button {
+                                let last = trip?.legs.last
+                                trip?.legs.append(TakenLeg(lineName: nil, product: nil, origin: last?.destination ?? "",
+                                                           destination: "", departure: last?.arrival, arrival: nil, walking: true))
+                            } label: {
+                                Label("Add a walk", systemImage: "figure.walk")
+                            }
+                            .accessibilityIdentifier("addWalk")
                         } header: {
                             HStack {
                                 Text("Route")
@@ -66,7 +74,7 @@ struct TripEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         if var trip {
-                            trip.legs.removeAll { $0.isTransit && ($0.lineName ?? "").isEmpty && $0.origin.isEmpty && $0.destination.isEmpty }
+                            trip.legs.removeAll { ($0.isTransit || $0.walking) && ($0.lineName ?? "").isEmpty && $0.origin.isEmpty && $0.destination.isEmpty }
                             trip.refreshSummary()
                             store.save(trip)
                         }

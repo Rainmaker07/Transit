@@ -367,4 +367,28 @@ final class CurrentLocationNameTests: XCTestCase {
         XCTAssertFalse(leg.switchTo(departure: Departure(tripId: "new"), run: run))
         XCTAssertEqual(leg.tripId, "old")
     }
+
+    func testRecapCountsOnlyThePeriodAndFindsNewStations() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        func trip(_ day: Int, from: String, to: String) -> TakenTrip {
+            let start = calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: 8))!
+            let leg = TakenLeg(lineName: "U2", product: .subway, origin: from, destination: to,
+                               departure: start, arrival: start.addingTimeInterval(600))
+            var t = TakenTrip(journey: Journey(legs: [Leg(origin: Place(kind: .stop, id: "1", name: from),
+                                                          destination: Place(kind: .stop, id: "2", name: to))]))
+            t.departure = start
+            t.legs = [leg]
+            return t
+        }
+        let all = [trip(1, from: "A", to: "B"), trip(10, from: "A", to: "C"), trip(11, from: "A", to: "C")]
+        let now = calendar.date(from: DateComponents(year: 2026, month: 3, day: 12))!
+        let march = Recap(trips: all, period: .month, containing: now, calendar: calendar)
+        XCTAssertEqual(march.trips, 3)
+        let week = Recap(trips: all, period: .week, containing: now, calendar: calendar)
+        XCTAssertEqual(week.trips, 2)
+        XCTAssertTrue(week.newStations.contains("C"))
+        XCTAssertFalse(week.newStations.contains("A"))
+        XCTAssertEqual(week.topStation?.key, "A")
+    }
 }

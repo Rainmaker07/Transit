@@ -4,6 +4,7 @@ import TransitKit
 
 /// The connections the user checked off, with statistics: how often, which modes, which lines.
 struct NetworkHeatTarget: Hashable {}
+struct RecapTarget: Hashable {}
 
 struct HistoryView: View {
     @Environment(\.dismiss) private var dismiss
@@ -35,6 +36,7 @@ struct HistoryView: View {
             .navigationDestination(for: DelayTarget.self) { target in
                 DelayHistoryView(line: target.line)
             }
+            .navigationDestination(for: RecapTarget.self) { _ in RecapView() }
             .navigationDestination(for: NetworkHeatTarget.self) { _ in
                 NetworkHeatView().navigationTitle("Your network").navigationBarTitleDisplayMode(.inline)
             }
@@ -80,6 +82,15 @@ struct HistoryView: View {
                 .listRowInsets(EdgeInsets())
             }
             .accessibilityIdentifier("historyStats")
+
+            Section {
+                Button { path.append(RecapTarget()) } label: {
+                    Label("Your week, month and year", systemImage: "sparkles.rectangle.stack.fill")
+                }
+                .accessibilityIdentifier("recapButton")
+            } header: {
+                Text("Recap")
+            }
 
             Section {
                 ProgressSection(progress: store.progress) { target in
