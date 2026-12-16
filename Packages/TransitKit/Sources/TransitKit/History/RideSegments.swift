@@ -31,7 +31,9 @@ public enum RideSegments {
     }
 
     static func coordinates(of ride: TakenLeg, map: NetworkMap?) -> [Coordinate]? {
-        if let route = ride.route, route.count > 1 { return route }
+        // A route recorded with the ride, if it still starts and ends at the stops. After the trip was
+        // edited (another stop to get off at) the old route runs somewhere else and is ignored.
+        if let route = ride.route, route.count > 1, endsAtStops(route, of: ride, map: map) { return route }
         guard let map, let name = ride.lineName,
               let line = map.lines.first(where: { LearnedRoutes.lineKey($0.name) == LearnedRoutes.lineKey(name) }),
               let from = station(ride.origin, on: line, in: map), let to = station(ride.destination, on: line, in: map)
@@ -46,6 +48,20 @@ public enum RideSegments {
         }
         if let best, best.points.count > 1 { return best.points }
         return [from, to]
+    }
+
+    /// Whether the ends of a route lie near the stops the ride names. Stops the network data doesn't
+    /// know (most bus stops) can't be checked, so the route is trusted then.
+    static func endsAtStops(_ route: [Coordinate], of ride: TakenLeg, map: NetworkMap?) -> Bool {
+        guard let map, let first = route.first, let last = route.last else { return true }
+        func known(_ name: String) -> Coordinate? {
+            let key = StationName.key(name)
+            return map.stations.first { StationName.key($0.name) == key }?.coordinate
+        }
+        let reach = 800.0
+        if let from = known(ride.origin), from.distance(to: first) > reach, from.distance(to: last) > reach { return false }
+        if let to = known(ride.destination), to.distance(to: last) > reach, to.distance(to: first) > reach { return false }
+        return true
     }
 
     private static func station(_ name: String, on line: NetworkMap.Line, in map: NetworkMap) -> Coordinate? {

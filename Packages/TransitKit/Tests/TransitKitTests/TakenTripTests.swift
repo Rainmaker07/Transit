@@ -311,4 +311,24 @@ final class CurrentLocationNameTests: XCTestCase {
         XCTAssertEqual(trip.origin, "Tauentzienstraße 13")
         XCTAssertTrue(trip.currentLocationEnds.isEmpty)
     }
+
+    func testOldRouteAfterEditingTheStopIsIgnored() {
+        let path = (0...10).map { c(52.40 + Double($0) * 0.01) }
+        let map = NetworkMap(lines: [.init(name: "S2", product: .suburban, paths: [path])], stations: [
+            .init(name: "Drei", coordinate: path[3], lines: ["S2"]),
+            .init(name: "Sieben", coordinate: path[7], lines: ["S2"]),
+            .init(name: "Ende", coordinate: path[10], lines: ["S2"]),
+        ])
+        // The route was recorded for a ride to the end of the line; the user then changed the stop to Sieben.
+        var ride = TakenLeg(lineName: "S2", product: .suburban, origin: "Drei", destination: "Sieben", departure: nil, arrival: nil)
+        ride.route = [path[3], path[6], path[10]]
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [ride]
+        let segment = RideSegments.segments(for: [trip], map: map).first
+        XCTAssertEqual(segment?.coordinates.last, path[7])
+        // A route that does end at the stops is kept as recorded.
+        ride.route = [path[3], path[5], path[7]]
+        trip.legs = [ride]
+        XCTAssertEqual(RideSegments.segments(for: [trip], map: map).first?.coordinates.count, 3)
+    }
 }

@@ -93,6 +93,9 @@ struct TripEditorView: View {
                     trip?.legs[search.index].section = nil
                 }
                 trip?.legs[search.index].rideDistance = nil
+                // The route and the stops passed belonged to the old stop.
+                trip?.legs[search.index].route = nil
+                trip?.legs[search.index].passed = nil
                 let index = search.index
                 Task { await recalculate(index, oldDestination: oldDestination, oldArrival: oldArrival, recompute: true) }
             }
@@ -305,6 +308,8 @@ struct TripEditorView: View {
                 if origin { trip?.legs[index].origin = value; trip?.legs[index].originId = nil }
                 else { trip?.legs[index].destination = value; trip?.legs[index].destinationId = nil }
                 trip?.legs[index].rideDistance = nil
+                trip?.legs[index].route = nil
+                trip?.legs[index].passed = nil
                 if !origin { trip?.legs[index].platformId = nil; trip?.legs[index].exitId = nil
                     trip?.legs[index].exitName = nil; trip?.legs[index].section = nil }
             }
