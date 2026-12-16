@@ -104,3 +104,10 @@ test("the APNs token is a valid ES256 JWT", async () => {
   assert.ok(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pair.publicKey, raw(s), new TextEncoder().encode(`${h}.${p}`)));
   assert.equal(parseTime("nonsense"), null);
 });
+
+test("health says when the Apple key is unreadable", async () => {
+  const store = new MemoryStore();
+  const apns = new APNs({ APNS_KEY_P8: "not a key", APNS_KEY_ID: "k", APNS_TEAM_ID: "t" });
+  const body = await (await handle(req("GET", "/health"), {}, store, apns)).json();
+  assert.match(body.apnsKey, /^unreadable/);
+});

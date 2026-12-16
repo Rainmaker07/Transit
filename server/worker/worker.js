@@ -279,7 +279,12 @@ export async function handle(request, env, store, apns) {
   const url = new URL(request.url);
   const parts = url.pathname.split("/").filter(Boolean);
   if (request.method === "GET") {
-    if (parts[0] === "health" && parts.length === 1) return json(200, { ok: true, ...(await store.counts()), apns: apns.configured });
+    if (parts[0] === "health" && parts.length === 1) {
+      // Say whether the Apple key can be read, so a bad .p8 shows here and not as a bare 500.
+      let key = "not set";
+      if (apns.configured) { try { await apns.token(); key = "ok"; } catch (error) { key = `unreadable: ${error.message}`; } }
+      return json(200, { ok: true, ...(await store.counts()), apns: apns.configured, apnsKey: key });
+    }
     return json(404);
   }
   if (env.FLINK_PUSH_SECRET && request.headers.get("authorization") !== `Bearer ${env.FLINK_PUSH_SECRET}`) return json(401);
@@ -294,8 +299,12 @@ export async function handle(request, env, store, apns) {
     const device = body.token ? await store.device(body.token) : null;
     if (!device) return json(404);
     if (!apns.configured) return json(503, { error: "APNs key not configured" });
-    const status = await apns.send(device, "Flink push works", "Delays and cancellations of your trips will reach you here.");
-    return json(status === 200 ? 200 : 502, { apns: status });
+    try {
+      const status = await apns.send(device, "Flink push works", "Delays and cancellations of your trips will reach you here.");
+      return json(status === 200 ? 200 : 502, { apns: status });
+    } catch (error) {
+      return json(502, { error: error.message });
+    }
   }
   if (request.method === "PUT" && parts.length === 3 && parts[0] === "v1" && parts[1] === "activities") {
     const watch = await store.watch(parts[2]);
@@ -334,6 +343,9 @@ export async function handle(request, env, store, apns) {
 }
 
 export default {
-  fetch: (request, env) => handle(request, env, new D1Store(env.DB), new APNs(env)),
+  fetch: async (request, env) => {
+    try { return await handle(request, env, new D1Store(env.DB), new APNs(env)); }
+    catch (error) { console.log(`error: ${error.message}`); return json(500, { error: error.message }); }
+  },
   scheduled: (_event, env, ctx) => ctx.waitUntil(checkAll(env, new D1Store(env.DB), new APNs(env))),
 };
