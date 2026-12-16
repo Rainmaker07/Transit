@@ -17,6 +17,9 @@ struct TripPlannerView: View {
     @Environment(TripHistory.self) private var history
     @Environment(AppRouter.self) private var router
     @Environment(ExitStore.self) private var exitStore
+    @Environment(LocationProvider.self) private var location
+    /// The start is filled with the current position once, when the screen first has one.
+    @State private var startDefaulted = false
 
     @State private var from: Place?
     @State private var to: Place?
@@ -80,7 +83,7 @@ struct TripPlannerView: View {
             .navigationDestination(for: Journey.self) { JourneyDetailView(journey: $0) }
             .sheet(item: $editing) { field in
                 PlaceSearchView(title: field == .from ? "From" : "To") { place in
-                    if field == .from { from = place } else { to = place }
+                    if field == .from { from = place; startDefaulted = true } else { to = place }
                 }
             }
             .onChange(of: from) { _, _ in clearResults() }
@@ -89,7 +92,12 @@ struct TripPlannerView: View {
             .onChange(of: preferencesData) { _, _ in if !journeys.isEmpty { Task { await search() } } }
             .sheet(isPresented: $showingOptions) { RouteOptionsView(preferences: preferences) }
             .onChange(of: router.pendingTrip) { _, _ in takePendingTrip() }
-            .onAppear { takePendingTrip() }
+            .onAppear {
+                takePendingTrip()
+                if from == nil, !startDefaulted { location.request() }
+                defaultStart()
+            }
+            .onChange(of: location.coordinate) { _, _ in defaultStart() }
         }
     }
 
@@ -281,8 +289,18 @@ struct TripPlannerView: View {
 
     // MARK: Actions
 
+    /// Starts from where you are, unless a start is already chosen.
+    private func defaultStart() {
+        guard !startDefaulted else { return }
+        if from != nil || router.pendingTrip != nil { startDefaulted = true; return }
+        guard let here = location.coordinate else { return }
+        startDefaulted = true
+        from = .currentLocation(here)
+    }
+
     private func takePendingTrip() {
         guard let trip = router.pendingTrip else { return }
+        startDefaulted = true
         router.pendingTrip = nil
         from = trip.from
         to = trip.to
