@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		00B2394DB6DFBC0265544EC1 /* LeaveNowActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5A7DB3B0FF3B79A2E60B6F /* LeaveNowActivity.swift */; };
 		07FB27832A86ECF14922F2BE /* escalators.json in Resources */ = {isa = PBXBuildFile; fileRef = A54064C6AB40FF4AD6C64301 /* escalators.json */; };
+		0A59DEC8B8AF88051B66524F /* WeatherKitSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80B7474112A1B80F6E656BF /* WeatherKitSource.swift */; };
 		0A69598F2FDD5A20C8BAA940 /* bus_lines.json in Resources */ = {isa = PBXBuildFile; fileRef = F7D6E19EE1302E490FC4D1F9 /* bus_lines.json */; };
 		0D45997822FF319644058AC6 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2E6FA9D052BE13AF62299DD9 /* TransitKit */; };
 		0E03D33BB84F2FBF12B6DDD5 /* LiftStatusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75274DCCD71F954522CE4421 /* LiftStatusStore.swift */; };
@@ -23,6 +24,7 @@
 		244EB01C7D26E20F02846A64 /* UsualTripCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79F9C11358B800FD256AFC5D /* UsualTripCard.swift */; };
 		267E26CB3BFB31C783FFD039 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = BA9DA96AE6D6260611EC18A7 /* TransitKit */; };
 		27A843445D05090F6408B38C /* TakenTripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */; };
+		3141E183AB4DBA8187288153 /* LiveActivityPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */; };
 		36C22AACDC34BD35D4CB25A5 /* RecentPlaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10108DF990768A43BDA798A7 /* RecentPlaces.swift */; };
 		38AE71598BECF03FBC22C813 /* DeparturesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377E3377D21701EAAF11C90F /* DeparturesView.swift */; };
 		3A4BD1F1DC915D4F65F8A12D /* PlannedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17DCFBF35B7127FDB4BFE16A /* PlannedCard.swift */; };
@@ -149,6 +151,7 @@
 		17DCFBF35B7127FDB4BFE16A /* PlannedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedCard.swift; sourceTree = "<group>"; };
 		1A0D12EA829E92F34162105B /* DisruptionLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionLogView.swift; sourceTree = "<group>"; };
 		20FC610650FE98EF234A3830 /* RainCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainCard.swift; sourceTree = "<group>"; };
+		24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityPush.swift; sourceTree = "<group>"; };
 		28F58A39E8E2AA1C82DE4B04 /* ExitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitsView.swift; sourceTree = "<group>"; };
 		2C91127DF5B35672D151695E /* PreferenceSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferenceSync.swift; sourceTree = "<group>"; };
 		377E3377D21701EAAF11C90F /* DeparturesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeparturesView.swift; sourceTree = "<group>"; };
@@ -210,6 +213,7 @@
 		CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DBKeysView.swift; sourceTree = "<group>"; };
 		CFC8F98E8DCEFA5011227EB2 /* TakenTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripStore.swift; sourceTree = "<group>"; };
 		D64CB4DB7871CFF0383BCA91 /* DepartureCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepartureCache.swift; sourceTree = "<group>"; };
+		D80B7474112A1B80F6E656BF /* WeatherKitSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherKitSource.swift; sourceTree = "<group>"; };
 		D8ACE6754F5F10E23892FCC9 /* WinterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinterCard.swift; sourceTree = "<group>"; };
 		DC078519256119560F89F074 /* platform_exits.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = platform_exits.json; sourceTree = "<group>"; };
 		DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = FlinkWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -461,6 +465,7 @@
 				5F5A7DB3B0FF3B79A2E60B6F /* LeaveNowActivity.swift */,
 				75274DCCD71F954522CE4421 /* LiftStatusStore.swift */,
 				95708FC29EA4387EB2F84C2C /* LineAlerts.swift */,
+				24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */,
 				BC0CEA89A98457F7F497E760 /* LiveTripStore.swift */,
 				BF2E1DE1994915A1567AF20A /* LocationProvider.swift */,
 				44BE88BDA3990DB0DD8DFDA4 /* NavigationApp.swift */,
@@ -475,6 +480,7 @@
 				5B40B99A369AD8283F9F5F16 /* TripHistory.swift */,
 				082CBBE9DE5D6E4B636FB6C8 /* WalkingStore.swift */,
 				C3F62460564D47B45A418D46 /* WalkRoute.swift */,
+				D80B7474112A1B80F6E656BF /* WeatherKitSource.swift */,
 				8AE2BD5D23A618502B79EFD1 /* WeatherStore.swift */,
 				7F7773D219A2D8BB3BA3B029 /* Sync */,
 			);
@@ -680,6 +686,7 @@
 				00B2394DB6DFBC0265544EC1 /* LeaveNowActivity.swift in Sources */,
 				0E03D33BB84F2FBF12B6DDD5 /* LiftStatusStore.swift in Sources */,
 				C8310F57C33711B41471FA30 /* LineAlerts.swift in Sources */,
+				3141E183AB4DBA8187288153 /* LiveActivityPush.swift in Sources */,
 				D81F1F171C548197E6E22704 /* LiveTripStore.swift in Sources */,
 				17FDFD9E974F27B209E8FE31 /* LiveTripViews.swift in Sources */,
 				CA5C91975C1F56277B8F298D /* LocationProvider.swift in Sources */,
@@ -717,6 +724,7 @@
 				14FD213EAC82801B8F835C4C /* WalkCalibrationView.swift in Sources */,
 				8192388A1528814C42CCB2A4 /* WalkRoute.swift in Sources */,
 				B93DDA7658A61A4F08053765 /* WalkingStore.swift in Sources */,
+				0A59DEC8B8AF88051B66524F /* WeatherKitSource.swift in Sources */,
 				D2724B33042AF96D78F4EB0D /* WeatherStore.swift in Sources */,
 				61F8D8521FD7B45A5B037840 /* WinterCard.swift in Sources */,
 			);
@@ -899,6 +907,7 @@
 		C86F03E9B0DB1BC1600CA417 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/FlinkWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
