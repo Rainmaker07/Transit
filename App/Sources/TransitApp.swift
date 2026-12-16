@@ -61,6 +61,7 @@ struct TransitApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         CloudSync.shared.appBecameActive()
+                        Task { await LiveActivitySweep.run() }
                         AppGroup.publish(vbbOnly: UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true,
                                          plans: commute.plans)
                         Task { await takenTrips.settleDelays(client: BVGClient()) }
@@ -73,10 +74,12 @@ struct TransitApp: App {
         // iOS wakes the app now and then before a scheduled trip; see CommuteStore.scheduleBackgroundCheck.
         .backgroundTask(.appRefresh(CommuteStore.refreshTaskId)) {
             await CommuteStore.backgroundCheck()
+            await LiveActivitySweep.run()
         }
         // And while a ticked trip is under way, to follow its delays.
         .backgroundTask(.appRefresh(LiveTripStore.refreshTaskId)) {
             await LiveTripStore.backgroundRefresh()
+            await LiveActivitySweep.run()
         }
     }
 }

@@ -271,12 +271,12 @@ class APNs:
         return self._post(device, device["token"], payload, "alert", device.get("bundleId", ""))
 
     def live_activity(self, device: dict, token: str, event: str, state: dict,
-                      attributes: dict | None = None) -> int:
+                      attributes: dict | None = None, dismiss_after: int = 300) -> int:
         """Updates, ends or (with `attributes` and a push-to-start token) starts a Live Activity."""
         aps = {"timestamp": int(time.time()), "event": event, "content-state": state,
                "stale-date": int(state["arrival"]) + 10 * 60}
         if event == "end":
-            aps["dismissal-date"] = int(time.time()) + 5 * 60
+            aps["dismissal-date"] = int(time.time()) + dismiss_after
         if event == "start":
             aps["attributes-type"] = "TripActivityAttributes"
             aps["attributes"] = attributes or {}
@@ -296,10 +296,13 @@ def update_activity(state: State, apns: APNs, watch_id: str, watch: dict, device
         new_state = activity_state(journey, activity.get("state"))
         if not new_state:
             return
-        arrived = new_state["arrival"] < time.time() - 120
+        # A trip ends two minutes after arriving; a "leave now" countdown a minute after its first ride left.
+        commute = bool(watch.get("kind") == "commute")
+        arrived = (new_state["rides"][0]["departure"] + 60 if commute else new_state["arrival"] + 120) < time.time()
         signature = activity_signature(new_state)
         if arrived or signature != activity.get("sent"):
-            status = apns.live_activity(device, activity["token"], "end" if arrived else "update", new_state)
+            status = apns.live_activity(device, activity["token"], "end" if arrived else "update", new_state,
+                                        dismiss_after=0 if commute else 300)
             with state.lock:
                 if watch_id in state.watches:
                     if status == 200 and not arrived:

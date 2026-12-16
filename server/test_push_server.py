@@ -104,7 +104,7 @@ class FakeAPNs:
     def __init__(self):
         self.sent = []
 
-    def live_activity(self, device, token, event, state, attributes=None):
+    def live_activity(self, device, token, event, state, attributes=None, dismiss_after=300):
         self.sent.append((event, token, state, attributes))
         return 200
 

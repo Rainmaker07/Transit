@@ -140,10 +140,10 @@ export class APNs {
       "thread-id": thread, "interruption-level": "time-sensitive" } }, "alert", device.bundleId ?? "");
   }
 
-  liveActivity(device, token, event, state, attributes = null) {
+  liveActivity(device, token, event, state, attributes = null, dismissAfter = 300) {
     const now = Math.floor(Date.now() / 1000);
     const aps = { timestamp: now, event, "content-state": state, "stale-date": Math.floor(state.arrival) + 600 };
-    if (event === "end") aps["dismissal-date"] = now + 300;
+    if (event === "end") aps["dismissal-date"] = now + dismissAfter;
     if (event === "start") {
       aps["attributes-type"] = "TripActivityAttributes";
       aps.attributes = attributes ?? {};
@@ -213,10 +213,12 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
   if (activity) {
     const next = activityState(journey, activity.state);
     if (!next) return;
-    const arrived = next.arrival < nowSec - 120;
+    // A trip ends two minutes after arriving; a "leave now" countdown a minute after its first ride left.
+    const commute = watch.kind === "commute";
+    const arrived = (commute ? next.rides[0].departure + 60 : next.arrival + 120) < nowSec;
     const signature = activitySignature(next);
     if (arrived || signature !== activity.sent) {
-      const status = await apns.liveActivity(device, activity.token, arrived ? "end" : "update", next);
+      const status = await apns.liveActivity(device, activity.token, arrived ? "end" : "update", next, null, commute ? 0 : 300);
       if (status === 200 && !arrived) { activity.sent = signature; activity.state = next; }
       else if (status === 400 || status === 410 || arrived) delete watch.activity;
       await store.saveWatch(id, watch);
