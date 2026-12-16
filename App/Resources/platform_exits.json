@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-15T22:25:48Z",
- "importerVersion": "53f5ab7bbb9e",
+ "generatedAt": "2026-12-16T06:00:10Z",
+ "importerVersion": "167714f26343",
  "sources": [
   "OpenStreetMap"
  ],
@@ -4948,6 +4948,102 @@
    "doorSide": {
     "away": "left",
     "towards": "left"
+   }
+  },
+  {
+   "id": "osm-r11785587",
+   "stationId": "osm-r1424606",
+   "stationName": "Mühlenbeck-Mönchmühle, S-Bahnhof",
+   "lines": [
+    "S8"
+   ],
+   "towardsStopName": "Schönfließ, S-Bahnhof",
+   "ends": [
+    {
+     "latitude": 52.654537,
+     "longitude": 13.386914
+    },
+    {
+     "latitude": 52.655126,
+     "longitude": 13.384755
+    }
+   ],
+   "center": {
+    "latitude": 52.654821,
+    "longitude": 13.385875
+   },
+   "platformRefs": [
+    "1"
+   ],
+   "lengthMeters": 160,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w876449497",
+     "name": "Stairs, west end",
+     "position": 0.999,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.655108,
+      "longitude": 13.384746
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right",
+    "towards": "left"
+   }
+  },
+  {
+   "id": "osm-w47974161",
+   "stationId": "osm-r1389334",
+   "stationName": "Neuenhagen, S-Bahnhof",
+   "lines": [
+    "S5"
+   ],
+   "towardsStopName": "Hoppegarten, S-Bahnhof",
+   "ends": [
+    {
+     "latitude": 52.520912,
+     "longitude": 13.701702
+    },
+    {
+     "latitude": 52.520687,
+     "longitude": 13.699408
+    }
+   ],
+   "center": {
+    "latitude": 52.520758,
+    "longitude": 13.700133
+   },
+   "platformRefs": [
+    "1"
+   ],
+   "lengthMeters": 157,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w1049156561",
+     "name": "Stairs, west part",
+     "position": 0.772,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.520797,
+      "longitude": 13.699915
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "right",
+    "away": "left"
    }
   },
   {
@@ -10292,6 +10388,55 @@
    }
   },
   {
+   "id": "osm-r11786212",
+   "stationId": "osm-r3102699",
+   "stationName": "S Heiligensee",
+   "lines": [
+    "S25"
+   ],
+   "towardsStopName": "S Schulzendorf",
+   "ends": [
+    {
+     "latitude": 52.624939,
+     "longitude": 13.228827
+    },
+    {
+     "latitude": 52.62386,
+     "longitude": 13.23028
+    }
+   ],
+   "center": {
+    "latitude": 52.624574,
+    "longitude": 13.229319
+   },
+   "platformRefs": [
+    "1",
+    "2"
+   ],
+   "lengthMeters": 155,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w48059069",
+     "name": "Stairs, north end",
+     "position": 0.0,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.625004,
+      "longitude": 13.228729
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left",
+    "away": "left"
+   }
+  },
+  {
    "id": "osm-r7028066",
    "stationId": "osm-r1368191",
    "stationName": "S Hermannstraße",
@@ -12852,6 +12997,105 @@
    }
   },
   {
+   "id": "osm-r11765383",
+   "stationId": "osm-r1389335",
+   "stationName": "S Nöldnerplatz",
+   "lines": [
+    "S5",
+    "S7",
+    "S75"
+   ],
+   "towardsStopName": "S Lichtenberg",
+   "ends": [
+    {
+     "latitude": 52.503506,
+     "longitude": 13.484446
+    },
+    {
+     "latitude": 52.504286,
+     "longitude": 13.486393
+    }
+   ],
+   "center": {
+    "latitude": 52.503885,
+    "longitude": 13.485394
+   },
+   "platformRefs": [
+    "1",
+    "2"
+   ],
+   "lengthMeters": 158,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w43596970",
+     "name": "Stairs, west end",
+     "position": 0.0,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.503467,
+      "longitude": 13.484351
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right",
+    "towards": "left"
+   }
+  },
+  {
+   "id": "osm-r11766057",
+   "stationId": "osm-r1378773",
+   "stationName": "S Oberspree",
+   "lines": [
+    "S47"
+   ],
+   "towardsStopName": "S Schöneweide",
+   "ends": [
+    {
+     "latitude": 52.452622,
+     "longitude": 13.539263
+    },
+    {
+     "latitude": 52.452241,
+     "longitude": 13.536925
+    }
+   ],
+   "center": {
+    "latitude": 52.452443,
+    "longitude": 13.538166
+   },
+   "platformRefs": [
+    "1"
+   ],
+   "lengthMeters": 164,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w26321261",
+     "name": "Stairs, east end",
+     "position": 0.135,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.452577,
+      "longitude": 13.538944
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right",
+    "towards": "right"
+   }
+  },
+  {
    "id": "osm-r4106239",
    "stationId": "osm-r7371662",
    "stationName": "S Olympiastadion",
@@ -14652,6 +14896,55 @@
    }
   },
   {
+   "id": "osm-r11765435",
+   "stationId": "osm-r1389326",
+   "stationName": "S Raoul-Wallenberg-Straße",
+   "lines": [
+    "S7"
+   ],
+   "towardsStopName": "S Marzahn",
+   "ends": [
+    {
+     "latitude": 52.551332,
+     "longitude": 13.548118
+    },
+    {
+     "latitude": 52.550058,
+     "longitude": 13.546994
+    }
+   ],
+   "center": {
+    "latitude": 52.550731,
+    "longitude": 13.547588
+   },
+   "platformRefs": [
+    "1",
+    "2"
+   ],
+   "lengthMeters": 160,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w59470542",
+     "name": "Stairs, middle",
+     "position": 0.513,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.55068,
+      "longitude": 13.547538
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left",
+    "away": "left"
+   }
+  },
+  {
    "id": "osm-r11762598",
    "stationId": "osm-r5882449",
    "stationName": "S Rathaus Steglitz",
@@ -15892,6 +16185,54 @@
    }
   },
   {
+   "id": "osm-r11766058",
+   "stationId": "osm-r10253322",
+   "stationName": "S Spindlersfeld",
+   "lines": [
+    "S47"
+   ],
+   "towardsStopName": "S Oberspree",
+   "ends": [
+    {
+     "latitude": 52.446351,
+     "longitude": 13.562063
+    },
+    {
+     "latitude": 52.447629,
+     "longitude": 13.561065
+    }
+   ],
+   "center": {
+    "latitude": 52.446951,
+    "longitude": 13.561595
+   },
+   "platformRefs": [
+    "1"
+   ],
+   "lengthMeters": 157,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w1160111786",
+     "name": "Stairs, north part",
+     "position": 0.638,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.447221,
+      "longitude": 13.561612
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "left",
+    "towards": "right"
+   }
+  },
+  {
    "id": "osm-r11765406",
    "stationId": "osm-r1389336",
    "stationName": "S Springpfuhl",
@@ -16590,6 +16931,55 @@
    }
   },
   {
+   "id": "osm-r6087813",
+   "stationId": "osm-r3102658",
+   "stationName": "S Tegel",
+   "lines": [
+    "S25"
+   ],
+   "towardsStopName": "S Schulzendorf",
+   "ends": [
+    {
+     "latitude": 52.587465,
+     "longitude": 13.290199
+    },
+    {
+     "latitude": 52.588603,
+     "longitude": 13.289452
+    }
+   ],
+   "center": {
+    "latitude": 52.588263,
+    "longitude": 13.289676
+   },
+   "platformRefs": [
+    "1",
+    "5"
+   ],
+   "lengthMeters": 136,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w30737272-w29913310",
+     "name": "Stairs, north end",
+     "position": 0.983,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.588572,
+      "longitude": 13.28942
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "left",
+    "towards": "right"
+   }
+  },
+  {
    "id": "osm-r11764745",
    "stationId": "osm-r1368186",
    "stationName": "S Tempelhof",
@@ -17224,6 +17614,55 @@
      "source": "OpenStreetMap"
     }
    ]
+  },
+  {
+   "id": "osm-r2368460",
+   "stationId": "osm-r1389331",
+   "stationName": "S Wartenberg",
+   "lines": [
+    "S75"
+   ],
+   "towardsStopName": "S Hohenschönhausen",
+   "ends": [
+    {
+     "latitude": 52.573631,
+     "longitude": 13.503008
+    },
+    {
+     "latitude": 52.572503,
+     "longitude": 13.504474
+    }
+   ],
+   "center": {
+    "latitude": 52.573013,
+    "longitude": 13.503811
+   },
+   "platformRefs": [
+    "1",
+    "2"
+   ],
+   "lengthMeters": 159,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w177292213",
+     "name": "Stairs, middle",
+     "position": 0.491,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.573069,
+      "longitude": 13.503711
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "left",
+    "towards": "left"
+   }
   },
   {
    "id": "osm-r5559039",
@@ -20697,6 +21136,66 @@
    }
   },
   {
+   "id": "osm-w462572445",
+   "stationId": "osm-r7721070",
+   "stationName": "U Berliner Straße",
+   "lines": [
+    "U9"
+   ],
+   "towardsStopName": "U Kurfürstendamm",
+   "ends": [
+    {
+     "latitude": 52.486773,
+     "longitude": 13.331061
+    },
+    {
+     "latitude": 52.487858,
+     "longitude": 13.331039
+    }
+   ],
+   "center": {
+    "latitude": 52.487397,
+    "longitude": 13.331048
+   },
+   "platformRefs": [],
+   "lengthMeters": 120,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-n4580339027",
+     "name": "Lift, middle",
+     "position": 0.499,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [
+      "U7"
+     ],
+     "coordinate": {
+      "latitude": 52.487313,
+      "longitude": 13.330953
+     },
+     "source": "OpenStreetMap (nearby)"
+    },
+    {
+     "id": "osm-w394374267-w462661434-w462661428-w462661433-w462661435-w462661430-w462661431",
+     "name": "Escalator, middle",
+     "position": 0.527,
+     "kind": "escalator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.487346,
+      "longitude": 13.331211
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left"
+   }
+  },
+  {
    "id": "osm-w381182892",
    "stationId": "osm-r1650242",
    "stationName": "U Bernauer Straße",
@@ -20785,6 +21284,51 @@
    ],
    "doorSide": {
     "towards": "left"
+   }
+  },
+  {
+   "id": "osm-w43888163",
+   "stationId": "osm-r7720980",
+   "stationName": "U Biesdorf-Süd",
+   "lines": [
+    "U5"
+   ],
+   "towardsStopName": "U Elsterwerdaer Platz",
+   "ends": [
+    {
+     "latitude": 52.49955,
+     "longitude": 13.545745
+    },
+    {
+     "latitude": 52.500082,
+     "longitude": 13.547849
+    }
+   ],
+   "center": {
+    "latitude": 52.499863,
+    "longitude": 13.546983
+   },
+   "platformRefs": [],
+   "lengthMeters": 154,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w465605363",
+     "name": "Stairs, east part",
+     "position": 0.799,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.499981,
+      "longitude": 13.547423
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right"
    }
   },
   {
@@ -21818,6 +22362,52 @@
    ],
    "doorSide": {
     "towards": "right"
+   }
+  },
+  {
+   "id": "osm-r5837145",
+   "stationId": "osm-r2302439",
+   "stationName": "U Cottbusser Platz",
+   "lines": [
+    "U5"
+   ],
+   "towardsStopName": "U Hellersdorf",
+   "ends": [
+    {
+     "latitude": 52.53362,
+     "longitude": 13.595638
+    },
+    {
+     "latitude": 52.534096,
+     "longitude": 13.597259
+    }
+   ],
+   "center": {
+    "latitude": 52.533882,
+    "longitude": 13.59653
+   },
+   "platformRefs": [],
+   "lengthMeters": 122,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w128976633",
+     "name": "Stairs, middle",
+     "position": 0.576,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.533885,
+      "longitude": 13.596578
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left",
+    "away": "left"
    }
   },
   {
@@ -23095,6 +23685,52 @@
    "doorSide": {
     "away": "right",
     "towards": "left"
+   }
+  },
+  {
+   "id": "osm-w381943201",
+   "stationId": "osm-r5683976",
+   "stationName": "U Grenzallee",
+   "lines": [
+    "U7"
+   ],
+   "towardsStopName": "U Neukölln",
+   "ends": [
+    {
+     "latitude": 52.462321,
+     "longitude": 13.445161
+    },
+    {
+     "latitude": 52.463288,
+     "longitude": 13.444495
+    }
+   ],
+   "center": {
+    "latitude": 52.462668,
+    "longitude": 13.444922
+   },
+   "platformRefs": [],
+   "lengthMeters": 116,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-n10185805650",
+     "name": "Lift, south end",
+     "position": 0.076,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.462393,
+      "longitude": 13.445104
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left",
+    "away": "left"
    }
   },
   {
@@ -25242,6 +25878,128 @@
    }
   },
   {
+   "id": "osm-r18138776",
+   "stationId": "osm-r5837156",
+   "stationName": "U Kienberg (Gärten der Welt)",
+   "lines": [
+    "U5"
+   ],
+   "towardsStopName": "U Kaulsdorf-Nord",
+   "ends": [
+    {
+     "latitude": 52.52903,
+     "longitude": 13.590838
+    },
+    {
+     "latitude": 52.527996,
+     "longitude": 13.590287
+    }
+   ],
+   "center": {
+    "latitude": 52.528306,
+    "longitude": 13.590452
+   },
+   "platformRefs": [],
+   "lengthMeters": 120,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w177161410",
+     "name": "Stairs, south end",
+     "position": 1.0,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.527929,
+      "longitude": 13.590212
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right",
+    "towards": "left"
+   }
+  },
+  {
+   "id": "osm-w523783892",
+   "stationId": "osm-r5885769",
+   "stationName": "U Kleistpark",
+   "lines": [
+    "U7"
+   ],
+   "towardsStopName": "U Eisenacher Straße",
+   "ends": [
+    {
+     "latitude": 52.490333,
+     "longitude": 13.36101
+    },
+    {
+     "latitude": 52.490419,
+     "longitude": 13.359419
+    }
+   ],
+   "center": {
+    "latitude": 52.490384,
+    "longitude": 13.360066
+   },
+   "platformRefs": [],
+   "lengthMeters": 108,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w1578988892",
+     "name": "Stairs, east end",
+     "position": 0.139,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.490385,
+      "longitude": 13.360796
+     },
+     "source": "OpenStreetMap (nearby)"
+    },
+    {
+     "id": "osm-w523986453-w523986461",
+     "name": "Escalator to U7",
+     "position": 0.279,
+     "kind": "escalator",
+     "leadsTo": [
+      "U7"
+     ],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.490368,
+      "longitude": 13.360568
+     },
+     "source": "OpenStreetMap (nearby)"
+    },
+    {
+     "id": "osm-w523986444-w523986437",
+     "name": "Escalator to U7",
+     "position": 0.714,
+     "kind": "escalator",
+     "leadsTo": [
+      "U7"
+     ],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.490384,
+      "longitude": 13.359873
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left",
+    "away": "left"
+   }
+  },
+  {
    "id": "osm-w199426674",
    "stationId": "osm-r1645144",
    "stationName": "U Klosterstraße",
@@ -25672,6 +26430,53 @@
    "doorSide": {
     "towards": "left",
     "away": "right"
+   }
+  },
+  {
+   "id": "osm-w387362916",
+   "stationId": "osm-r5864581",
+   "stationName": "U Kurfürstenstraße",
+   "lines": [
+    "U1",
+    "U3"
+   ],
+   "towardsStopName": "U Gleisdreieck",
+   "ends": [
+    {
+     "latitude": 52.500323,
+     "longitude": 13.360722
+    },
+    {
+     "latitude": 52.499904,
+     "longitude": 13.362182
+    }
+   ],
+   "center": {
+    "latitude": 52.500133,
+    "longitude": 13.361385
+   },
+   "platformRefs": [],
+   "lengthMeters": 109,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-n12439552386",
+     "name": "Lift, east end",
+     "position": 1.0,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.499862,
+      "longitude": 13.362261
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left",
+    "away": "left"
    }
   },
   {
@@ -26743,6 +27548,99 @@
    }
   },
   {
+   "id": "osm-w107287720",
+   "stationId": "osm-r5838063",
+   "stationName": "U Möckernbrücke",
+   "lines": [
+    "U1",
+    "U3"
+   ],
+   "towardsStopName": "U Gleisdreieck",
+   "ends": [
+    {
+     "latitude": 52.499171,
+     "longitude": 13.383556
+    },
+    {
+     "latitude": 52.499106,
+     "longitude": 13.381868
+    }
+   ],
+   "center": {
+    "latitude": 52.499142,
+    "longitude": 13.382808
+   },
+   "platformRefs": [],
+   "lengthMeters": 115,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w152369126",
+     "name": "Stairs, west part",
+     "position": 0.636,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [
+      "U7"
+     ],
+     "coordinate": {
+      "latitude": 52.499045,
+      "longitude": 13.382491
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ]
+  },
+  {
+   "id": "osm-w107287721",
+   "stationId": "osm-r5838063",
+   "stationName": "U Möckernbrücke",
+   "lines": [
+    "U1",
+    "U3"
+   ],
+   "towardsStopName": "U Gleisdreieck",
+   "ends": [
+    {
+     "latitude": 52.49909,
+     "longitude": 13.383547
+    },
+    {
+     "latitude": 52.499013,
+     "longitude": 13.381889
+    }
+   ],
+   "center": {
+    "latitude": 52.499054,
+    "longitude": 13.382775
+   },
+   "platformRefs": [],
+   "lengthMeters": 113,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w152369126",
+     "name": "Stairs, west part",
+     "position": 0.712,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [
+      "U7"
+     ],
+     "coordinate": {
+      "latitude": 52.499035,
+      "longitude": 13.382368
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right"
+   }
+  },
+  {
    "id": "osm-w390222694",
    "stationId": "osm-r7720941",
    "stationName": "U Möckernbrücke",
@@ -27701,6 +28599,52 @@
    ]
   },
   {
+   "id": "osm-w524013457",
+   "stationId": "osm-r7720939",
+   "stationName": "U Osloer Straße",
+   "lines": [
+    "U8",
+    "U9"
+   ],
+   "towardsStopName": "U Franz-Neumann-Platz",
+   "ends": [
+    {
+     "latitude": 52.556738,
+     "longitude": 13.373768
+    },
+    {
+     "latitude": 52.557509,
+     "longitude": 13.372748
+    }
+   ],
+   "center": {
+    "latitude": 52.557189,
+    "longitude": 13.373171
+   },
+   "platformRefs": [],
+   "lengthMeters": 110,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-n9694631898",
+     "name": "Lift, south part",
+     "position": 0.282,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.556964,
+      "longitude": 13.373497
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left"
+   }
+  },
+  {
    "id": "osm-w199642454",
    "stationId": "osm-r7720926",
    "stationName": "U Pankow",
@@ -27909,6 +28853,52 @@
    }
   },
   {
+   "id": "osm-w463896633",
+   "stationId": "osm-r7721737",
+   "stationName": "U Paradestraße",
+   "lines": [
+    "U6"
+   ],
+   "towardsStopName": "U Tempelhof",
+   "ends": [
+    {
+     "latitude": 52.478903,
+     "longitude": 13.386317
+    },
+    {
+     "latitude": 52.477755,
+     "longitude": 13.386268
+    }
+   ],
+   "center": {
+    "latitude": 52.478393,
+    "longitude": 13.386295
+   },
+   "platformRefs": [],
+   "lengthMeters": 127,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-n3949521967-n3949521967",
+     "name": "Lift, south part",
+     "position": 0.691,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.478109,
+      "longitude": 13.386269
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "left",
+    "towards": "left"
+   }
+  },
+  {
    "id": "osm-w458254210",
    "stationId": "osm-r7721085",
    "stationName": "U Parchimer Allee",
@@ -28036,6 +29026,65 @@
    ],
    "doorSide": {
     "away": "left",
+    "towards": "left"
+   }
+  },
+  {
+   "id": "osm-w385410302",
+   "stationId": "osm-r5734448",
+   "stationName": "U Platz der Luftbrücke",
+   "lines": [
+    "U6"
+   ],
+   "towardsStopName": "U Paradestraße",
+   "ends": [
+    {
+     "latitude": 52.486627,
+     "longitude": 13.3859
+    },
+    {
+     "latitude": 52.485325,
+     "longitude": 13.385882
+    }
+   ],
+   "center": {
+    "latitude": 52.486044,
+    "longitude": 13.385892
+   },
+   "platformRefs": [],
+   "lengthMeters": 144,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w1185270473",
+     "name": "Stairs, north end",
+     "position": 0.02,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.486601,
+      "longitude": 13.385718
+     },
+     "source": "OpenStreetMap (nearby)"
+    },
+    {
+     "id": "osm-w421613555",
+     "name": "Stairs, south end",
+     "position": 1.0,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.485275,
+      "longitude": 13.38589
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right",
     "towards": "left"
    }
   },
@@ -28593,6 +29642,78 @@
    }
   },
   {
+   "id": "osm-w242650415",
+   "stationId": "osm-r7721093",
+   "stationName": "U Reinickendorfer Straße",
+   "lines": [
+    "U6"
+   ],
+   "towardsStopName": "U Schwartzkopffstraße",
+   "ends": [
+    {
+     "latitude": 52.540505,
+     "longitude": 13.369535
+    },
+    {
+     "latitude": 52.53972,
+     "longitude": 13.370762
+    }
+   ],
+   "center": {
+    "latitude": 52.540191,
+    "longitude": 13.370025
+   },
+   "platformRefs": [],
+   "lengthMeters": 120,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w520220511-w242650422",
+     "name": "Escalator, north end",
+     "position": 0.001,
+     "kind": "escalator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.540507,
+      "longitude": 13.369542
+     },
+     "source": "OpenStreetMap (nearby)"
+    },
+    {
+     "id": "osm-n2501078845",
+     "name": "Lift, north part",
+     "position": 0.225,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.540326,
+      "longitude": 13.369806
+     },
+     "source": "OpenStreetMap (nearby)"
+    },
+    {
+     "id": "osm-w242650417-w242650419",
+     "name": "Stairs, south end",
+     "position": 1.0,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.539717,
+      "longitude": 13.370756
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "left",
+    "towards": "left"
+   }
+  },
+  {
    "id": "osm-w386178010",
    "stationId": "osm-r7720982",
    "stationName": "U Residenzstraße",
@@ -28852,6 +29973,52 @@
    "doorSide": {
     "towards": "left",
     "away": "right"
+   }
+  },
+  {
+   "id": "osm-w539171016",
+   "stationId": "osm-r8671131",
+   "stationName": "U Rosenthaler Platz",
+   "lines": [
+    "U8"
+   ],
+   "towardsStopName": "U Weinmeisterstraße",
+   "ends": [
+    {
+     "latitude": 52.530895,
+     "longitude": 13.400279
+    },
+    {
+     "latitude": 52.529854,
+     "longitude": 13.40115
+    }
+   ],
+   "center": {
+    "latitude": 52.530375,
+    "longitude": 13.400715
+   },
+   "platformRefs": [],
+   "lengthMeters": 129,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-n3836989073",
+     "name": "Lift, south end",
+     "position": 0.978,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.529832,
+      "longitude": 13.400989
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "left",
+    "towards": "left"
    }
   },
   {
@@ -30134,6 +31301,52 @@
    }
   },
   {
+   "id": "osm-w199847300",
+   "stationId": "osm-r1942386",
+   "stationName": "U Stadtmitte U2",
+   "lines": [
+    "U2"
+   ],
+   "towardsStopName": "U Anton-Wilhelm-Amo-Straße",
+   "ends": [
+    {
+     "latitude": 52.512196,
+     "longitude": 13.391323
+    },
+    {
+     "latitude": 52.512109,
+     "longitude": 13.389782
+    }
+   ],
+   "center": {
+    "latitude": 52.512149,
+    "longitude": 13.390499
+   },
+   "platformRefs": [],
+   "lengthMeters": 105,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w199847257",
+     "name": "Stairs, west end",
+     "position": 1.0,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.512117,
+      "longitude": 13.389696
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left",
+    "away": "left"
+   }
+  },
+  {
    "id": "osm-r18138765",
    "stationId": "osm-r5842759",
    "stationName": "U Strausberger Platz",
@@ -31188,6 +32401,152 @@
    ],
    "doorSide": {
     "away": "left",
+    "towards": "left"
+   }
+  },
+  {
+   "id": "osm-w379339107",
+   "stationId": "osm-r2077135",
+   "stationName": "U Warschauer Straße",
+   "lines": [
+    "U1",
+    "U3"
+   ],
+   "towardsStopName": "U Schlesisches Tor",
+   "ends": [
+    {
+     "latitude": 52.505226,
+     "longitude": 13.449181
+    },
+    {
+     "latitude": 52.504228,
+     "longitude": 13.448377
+    }
+   ],
+   "center": {
+    "latitude": 52.504803,
+    "longitude": 13.44884
+   },
+   "platformRefs": [
+    "1",
+    "2"
+   ],
+   "lengthMeters": 123,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w379339111",
+     "name": "Stairs to Warschauer Straße/Stralauer Allee/Mühlenstraße/East Side Mall",
+     "position": 0.0,
+     "kind": "stairs",
+     "leadsTo": [
+      "Warschauer Straße/Stralauer Allee/Mühlenstraße/East Side Mall",
+      "Rudolfstraße/Rotherstraße/Warschauer Platz/Fundbüro",
+      "Warschauer Straße/Stralauer Allee/Mühlenstraße/Helsingforser Straße/East Side Mall"
+     ],
+     "transfers": [
+      "S3",
+      "S5",
+      "S7",
+      "S9",
+      "S75"
+     ],
+     "coordinate": {
+      "latitude": 52.505325,
+      "longitude": 13.449171
+     },
+     "source": "OpenStreetMap (nearby)"
+    },
+    {
+     "id": "osm-w23910869",
+     "name": "Stairs, south end",
+     "position": 0.909,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.504317,
+      "longitude": 13.448458
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right",
+    "towards": "left"
+   }
+  },
+  {
+   "id": "osm-w379339108",
+   "stationId": "osm-r2077135",
+   "stationName": "U Warschauer Straße",
+   "lines": [
+    "U3"
+   ],
+   "towardsStopName": "U Schlesisches Tor",
+   "ends": [
+    {
+     "latitude": 52.505184,
+     "longitude": 13.449333
+    },
+    {
+     "latitude": 52.504355,
+     "longitude": 13.448592
+    }
+   ],
+   "center": {
+    "latitude": 52.504825,
+    "longitude": 13.449012
+   },
+   "platformRefs": [
+    "3"
+   ],
+   "lengthMeters": 104,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-n4012956709",
+     "name": "Lift to Warschauer Straße/Stralauer Allee/Mühlenstraße/East Side Mall",
+     "position": 0.0,
+     "kind": "elevator",
+     "leadsTo": [
+      "Warschauer Straße/Stralauer Allee/Mühlenstraße/East Side Mall",
+      "Rudolfstraße/Rotherstraße/Warschauer Platz/Fundbüro",
+      "Warschauer Straße/Stralauer Allee/Mühlenstraße/Helsingforser Straße/East Side Mall"
+     ],
+     "transfers": [
+      "S3",
+      "S5",
+      "S7",
+      "S9",
+      "S75"
+     ],
+     "coordinate": {
+      "latitude": 52.505285,
+      "longitude": 13.449321
+     },
+     "source": "OpenStreetMap (nearby)"
+    },
+    {
+     "id": "osm-w23910869",
+     "name": "Stairs, south end",
+     "position": 1.0,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [
+      "U1"
+     ],
+     "coordinate": {
+      "latitude": 52.504317,
+      "longitude": 13.448458
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right",
     "towards": "left"
    }
   },
@@ -32421,6 +33780,102 @@
    ]
   },
   {
+   "id": "osm-r19895562",
+   "stationId": "osm-r11788179",
+   "stationName": "Waßmannsdorf, S-Bahnhof",
+   "lines": [
+    "S9",
+    "S85"
+   ],
+   "towardsStopName": "S Schönefeld (bei Berlin) [Bahnhof] (S-Bahn)",
+   "ends": [
+    {
+     "latitude": 52.368125,
+     "longitude": 13.463226
+    },
+    {
+     "latitude": 52.36935,
+     "longitude": 13.464125
+    }
+   ],
+   "center": {
+    "latitude": 52.3687,
+    "longitude": 13.463648
+   },
+   "platformRefs": [
+    "2"
+   ],
+   "lengthMeters": 149,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w1005601581",
+     "name": "Stairs, south end",
+     "position": 0.003,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.368154,
+      "longitude": 13.463139
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left"
+   }
+  },
+  {
+   "id": "osm-r19895563",
+   "stationId": "osm-r11788179",
+   "stationName": "Waßmannsdorf, S-Bahnhof",
+   "lines": [
+    "S9",
+    "S85"
+   ],
+   "towardsStopName": "S Schönefeld (bei Berlin) [Bahnhof] (S-Bahn)",
+   "ends": [
+    {
+     "latitude": 52.368341,
+     "longitude": 13.463508
+    },
+    {
+     "latitude": 52.369532,
+     "longitude": 13.464509
+    }
+   ],
+   "center": {
+    "latitude": 52.368816,
+    "longitude": 13.463908
+   },
+   "platformRefs": [
+    "1"
+   ],
+   "lengthMeters": 148,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w288102881",
+     "name": "Stairs, south end",
+     "position": 0.062,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.368369,
+      "longitude": 13.463711
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "towards": "left"
+   }
+  },
+  {
    "id": "osm-r7028703",
    "stationId": "osm-r1368192",
    "stationName": "Wildau,S-Bahnhof",
@@ -32651,6 +34106,56 @@
    "doorSide": {
     "towards": "left",
     "away": "right"
+   }
+  },
+  {
+   "id": "osm-r11765966",
+   "stationId": "osm-r1368198",
+   "stationName": "Zeuthen, S-Bahnhof",
+   "lines": [
+    "S8",
+    "S46"
+   ],
+   "towardsStopName": "Eichwalde, S-Bahnhof",
+   "ends": [
+    {
+     "latitude": 52.347828,
+     "longitude": 13.628131
+    },
+    {
+     "latitude": 52.349223,
+     "longitude": 13.627015
+    }
+   ],
+   "center": {
+    "latitude": 52.348374,
+    "longitude": 13.627695
+   },
+   "platformRefs": [
+    "3",
+    "4"
+   ],
+   "lengthMeters": 172,
+   "verified": false,
+   "source": "OpenStreetMap (nearby)",
+   "exits": [
+    {
+     "id": "osm-w36936020",
+     "name": "Stairs, north end",
+     "position": 1.0,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.349268,
+      "longitude": 13.627014
+     },
+     "source": "OpenStreetMap (nearby)"
+    }
+   ],
+   "doorSide": {
+    "away": "right",
+    "towards": "right"
    }
   },
   {
