@@ -7,12 +7,17 @@ pushes delays and cancellations straight away, even when Flink hasn't run.
 
 ## 1. Apple side (paid account)
 
-1. In Xcode, select the **Transit** target › Signing & Capabilities › **+ Capability** › **Push
-   Notifications**. (Or add `App/Push.entitlements` as the target's Code Signing Entitlements.)
-   Install Flink again.
-2. On developer.apple.com › Certificates, Identifiers & Profiles › **Keys**, create a key with
-   **Apple Push Notifications service (APNs)**. Download the `.p8` file once and note its **Key ID**
-   and your **Team ID**.
+The app already carries the Push Notifications capability in its Release entitlements
+(`App/Flink.entitlements`), together with the App Group and WeatherKit. Before building for
+TestFlight, switch these on for both app IDs on developer.apple.com › Identifiers:
+
+- `de.rainmaker07.transit`: Push Notifications, App Groups (with the group
+  `group.de.rainmaker07.transit`), WeatherKit (under App Services), iCloud with CloudKit.
+- `de.rainmaker07.transit.widgets`: App Groups with the same group.
+
+Then create the push key: Certificates, Identifiers & Profiles › **Keys**, a key with **Apple Push
+Notifications service (APNs)**. Download the `.p8` file once and note its **Key ID** and your
+**Team ID**. (This is a different key from the App Store Connect API key.)
 
 ## 2. Run the server
 
@@ -38,6 +43,14 @@ python3 push_server.py
 Settings › Live trips › **Push notifications**: turn it on, enter the server's address and the
 secret, tap **Save and connect**, then **Send a test notification**.
 
+### Live Activities by push
+
+With push on, Flink starts its trip and "leave now" Live Activities with push enabled and tells the
+server their tokens. The server then updates the countdown whenever times, platforms, cancellations
+or the delay change, also while Flink sleeps, and ends it after arrival. For a commute with alerts it
+can also start the "leave now" countdown an hour before you have to leave, even if Flink isn't
+running (iOS 17.2 or later; Flink sends the server the token for that).
+
 While push is on, Flink sends the server each trip you tick and the next connection of each commute
 with alerts. The server checks them every minute from two hours before departure until arrival, and
 pushes a cancelled ride or a change of departure or arrival of 3 minutes or more. Flink keeps its own
@@ -49,8 +62,10 @@ JSON over HTTPS; with `FLINK_PUSH_SECRET` set every write needs `Authorization: 
 
 | Method | Path | Body |
 |---|---|---|
-| POST | `/v1/devices` | `{token, environment, bundleId, appVersion}` |
+| POST | `/v1/devices` | `{token, environment, bundleId, appVersion, startToken?}` |
 | DELETE | `/v1/devices/{token}` | |
+| PUT | `/v1/activities/{watchId}` | `{token, activityToken, destination, state}` |
+| DELETE | `/v1/activities/{watchId}?token=` | |
 | PUT | `/v1/watches/{id}` | `{id, token, kind, refreshToken, title, destination, departure, arrival, threshold}` |
 | DELETE | `/v1/watches/{id}?token=` | |
 | POST | `/v1/test` | `{token}` |

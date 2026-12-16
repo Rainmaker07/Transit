@@ -8,9 +8,9 @@ struct PlannedCard: View {
     @Environment(LocationProvider.self) private var location
     @Environment(SavedPlaces.self) private var saved
 
-    /// The event the card is about: the next one, if it is within a day and a half.
+    /// The event the card is about: the next one, if it is within 24 hours.
     static func event(in planner: PlannerStore) -> PlannedEvent? {
-        guard let event = planner.upcoming.first, event.start.timeIntervalSinceNow < 36 * 3600 else { return nil }
+        guard let event = planner.upcoming.first, event.start.timeIntervalSinceNow < 24 * 3600 else { return nil }
         return event
     }
 

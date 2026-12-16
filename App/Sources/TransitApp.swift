@@ -39,6 +39,7 @@ struct TransitApp: App {
                 .environment(router)
                 // A reinstall moves the expiry date, so the reminder is re-scheduled at each launch.
                 .task { await ReinstallReminder.schedule() }
+                .task { LiveActivityPush.start() }
                 .task { CloudSync.shared.attach(trips: takenTrips, planner: planner) }
                 .onReceive(NotificationCenter.default.publisher(for: .preferencesSynced)) { _ in
                     walking.reload()

@@ -34,6 +34,8 @@ final class PushStore {
     private(set) var status: Status = .off
     private(set) var deviceToken: String?
     private(set) var lastSent: Date?
+    /// The token with which the server may start a Live Activity (iOS 17.2 and later).
+    private(set) var startToken: String?
 
     var enabled: Bool {
         didSet {
@@ -99,7 +101,8 @@ final class PushStore {
             token: token,
             environment: Self.apsEnvironment,
             bundleId: Bundle.main.bundleIdentifier ?? "",
-            appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+            appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+            startToken: startToken
         )
         do {
             try await request("POST", "v1/devices", body: device)
@@ -134,6 +137,30 @@ final class PushStore {
         guard isActive, let token = deviceToken else { return }
         let id = PushProtocol.Watch.id(for: journey, kind: kind)
         try? await request("DELETE", "v1/watches/\(id)?token=\(token)", body: Optional<Int>.none)
+    }
+
+    // MARK: Live Activities
+
+    func didReceive(startToken data: Data) {
+        let token = PushProtocol.hex(data)
+        guard token != startToken else { return }
+        startToken = token
+        Task { await sendDevice() }
+    }
+
+    private struct ActivityRegistration<State: Encodable>: Encodable {
+        var token: String
+        var activityToken: String
+        var destination: String
+        var state: State
+    }
+
+    /// Tells the server which Live Activity follows a journey and what it shows now, so it can
+    /// update it by push.
+    func register<State: Encodable>(activityToken data: Data, watchId: String, destination: String, state: State) async {
+        guard isActive, let token = deviceToken else { return }
+        let body = ActivityRegistration(token: token, activityToken: PushProtocol.hex(data), destination: destination, state: state)
+        try? await request("PUT", "v1/activities/\(watchId)", body: body)
     }
 
     // MARK: Server

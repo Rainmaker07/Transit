@@ -56,6 +56,11 @@ struct CreditsView: View {
                     links: [("brightsky.dev", "https://brightsky.dev"), ("dwd.de", "https://www.dwd.de")]
                 )
                 credit(
+                    title: "Apple Weather",
+                    detail: "The rain forecast for the next hour, when this install may use WeatherKit.",
+                    links: [("Apple Weather legal attribution", WeatherKitSource.attributionURL.absoluteString)]
+                )
+                credit(
                     title: "Open-Meteo",
                     detail: "Rain forecasts for walking hints, from open weather data including the German Weather Service (DWD). Free for non-commercial use, under CC BY 4.0.",
                     links: [("open-meteo.com", "https://open-meteo.com")]

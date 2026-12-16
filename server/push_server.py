@@ -87,8 +87,24 @@ class State:
             # Keep what was last seen, so a repeated watch doesn't notify again.
             watch["seen"] = old.get("seen") or {"departure": watch.get("departure"), "arrival": watch.get("arrival"),
                                                   "cancelled": []}
+            for key in ("activity", "activityStarted"):
+                if key in old:
+                    watch[key] = old[key]
             self.watches[watch_id] = watch
             self.save()
+
+    def put_activity(self, watch_id: str, body: dict) -> bool:
+        """The Live Activity following a watch: its push token and the state the app last showed."""
+        with self.lock:
+            watch = self.watches.get(watch_id)
+            if not watch or watch.get("token") != body.get("token") or not body.get("activityToken"):
+                return False
+            old = watch.get("activity") or {}
+            watch["activity"] = {"token": body["activityToken"], "state": body.get("state") or old.get("state"),
+                                 "destination": body.get("destination", watch.get("destination", "")),
+                                 "sent": old.get("sent") if old.get("token") == body["activityToken"] else None}
+            self.save()
+            return True
 
     def remove_watch(self, watch_id: str, token: str | None):
         with self.lock:
@@ -131,6 +147,73 @@ def change(seen: dict, current: dict, threshold_min: int, destination: str) -> t
     return None
 
 
+# ---------------------------------------------------------------- Live Activities
+
+WALK_SPEED_MS = 1.25  # when the app didn't send a state, to time the walk to the first stop
+
+
+def _ts(value: str | None) -> float | None:
+    parsed = parse_time(value)
+    return parsed.timestamp() if parsed else None
+
+
+def activity_state(journey: dict, base: dict | None = None, at: float | None = None) -> dict | None:
+    """The Live Activity's content state for a journey, with times as seconds since 1970.
+
+    `base` is the state the app sent last: its hints and exits are kept, the times, platforms and
+    cancellations come from the timetable. None when the journey has no ride.
+    """
+    legs = journey.get("legs", [])
+    rides_legs = [leg for leg in legs if not leg.get("walking") and leg.get("line")]
+    old_rides = (base or {}).get("rides", [])
+    rides = []
+    for index, leg in enumerate(rides_legs):
+        departure = _ts(leg.get("departure") or leg.get("plannedDeparture"))
+        arrival = _ts(leg.get("arrival") or leg.get("plannedArrival"))
+        if departure is None or arrival is None:
+            continue
+        old = old_rides[index] if index < len(old_rides) else {}
+        line = leg["line"]
+        ride = {
+            **old,
+            "line": line.get("name", "?"),
+            "direction": leg.get("direction") or leg.get("destination", {}).get("name", ""),
+            "from": leg.get("origin", {}).get("name", ""),
+            "to": leg.get("destination", {}).get("name", ""),
+            "departure": departure,
+            "arrival": arrival,
+            "cancelled": bool(leg.get("cancelled")),
+        }
+        if line.get("product"):
+            ride["product"] = line["product"]
+        platform = leg.get("departurePlatform") or leg.get("platform") or old.get("platform")
+        if platform:
+            ride["platform"] = platform
+        rides.append(ride)
+    if not rides:
+        return None
+    if base and base.get("rides") and base.get("leaveAt") is not None:
+        leave_at = base["leaveAt"] + (rides[0]["departure"] - base["rides"][0]["departure"])
+    else:
+        first_ride = next((i for i, leg in enumerate(legs) if leg in rides_legs), 0)
+        walk = sum((leg.get("distance") or 0) / WALK_SPEED_MS for leg in legs[:first_ride] if leg.get("walking"))
+        leave_at = rides[0]["departure"] - walk
+    last = legs[-1]
+    return {
+        "rides": rides,
+        "leaveAt": leave_at,
+        "arrival": _ts(last.get("arrival") or last.get("plannedArrival")) or rides[-1]["arrival"],
+        "delayMinutes": int((last.get("arrivalDelay") or 0) / 60),
+        "updated": at if at is not None else time.time(),
+    }
+
+
+def activity_signature(state: dict) -> list:
+    """What a viewer would notice; the `updated` stamp alone is no reason to send a push."""
+    return [state["leaveAt"], state["arrival"], state["delayMinutes"],
+            [[r["departure"], r["arrival"], r.get("platform"), r["cancelled"]] for r in state["rides"]]]
+
+
 # ---------------------------------------------------------------- timetable and Apple
 
 def fetch_journey(refresh_token: str) -> dict:
@@ -166,26 +249,82 @@ class APNs:
             self._jwt_at = time.time()
         return self._jwt
 
-    def send(self, device: dict, title: str, body: str, thread: str = "flink") -> int:
+    def _post(self, device: dict, token: str, payload: dict, push_type: str, topic: str) -> int:
         import httpx
 
         if self._client is None:
             self._client = httpx.Client(http2=True, timeout=20)
         host = "api.sandbox.push.apple.com" if device.get("environment") == "development" else "api.push.apple.com"
-        payload = {"aps": {"alert": {"title": title, "body": body}, "sound": "default",
-                           "thread-id": thread, "interruption-level": "time-sensitive"}}
         response = self._client.post(
-            f"https://{host}/3/device/{device['token']}",
+            f"https://{host}/3/device/{token}",
             json=payload,
-            headers={"authorization": f"bearer {self._token()}", "apns-topic": device.get("bundleId", ""),
-                     "apns-push-type": "alert", "apns-priority": "10"},
+            headers={"authorization": f"bearer {self._token()}", "apns-topic": topic,
+                     "apns-push-type": push_type, "apns-priority": "10"},
         )
         if response.status_code != 200:
             print(f"APNs {response.status_code}: {response.text}", flush=True)
         return response.status_code
 
+    def send(self, device: dict, title: str, body: str, thread: str = "flink") -> int:
+        payload = {"aps": {"alert": {"title": title, "body": body}, "sound": "default",
+                           "thread-id": thread, "interruption-level": "time-sensitive"}}
+        return self._post(device, device["token"], payload, "alert", device.get("bundleId", ""))
+
+    def live_activity(self, device: dict, token: str, event: str, state: dict,
+                      attributes: dict | None = None) -> int:
+        """Updates, ends or (with `attributes` and a push-to-start token) starts a Live Activity."""
+        aps = {"timestamp": int(time.time()), "event": event, "content-state": state,
+               "stale-date": int(state["arrival"]) + 10 * 60}
+        if event == "end":
+            aps["dismissal-date"] = int(time.time()) + 5 * 60
+        if event == "start":
+            aps["attributes-type"] = "TripActivityAttributes"
+            aps["attributes"] = attributes or {}
+            aps["alert"] = {"title": "Time to leave soon", "body": "Your trip is ready on the lock screen."}
+        topic = device.get("bundleId", "") + ".push-type.liveactivity"
+        return self._post(device, token, {"aps": aps}, "liveactivity", topic)
+
 
 # ---------------------------------------------------------------- following journeys
+
+def update_activity(state: State, apns: APNs, watch_id: str, watch: dict, device: dict, journey: dict):
+    """Pushes the Live Activity of a watch when what it shows has changed; ends it after arrival."""
+    if not apns.configured:
+        return
+    activity = watch.get("activity")
+    if activity:
+        new_state = activity_state(journey, activity.get("state"))
+        if not new_state:
+            return
+        arrived = new_state["arrival"] < time.time() - 120
+        signature = activity_signature(new_state)
+        if arrived or signature != activity.get("sent"):
+            status = apns.live_activity(device, activity["token"], "end" if arrived else "update", new_state)
+            with state.lock:
+                if watch_id in state.watches:
+                    if status == 200 and not arrived:
+                        state.watches[watch_id]["activity"]["sent"] = signature
+                        state.watches[watch_id]["activity"]["state"] = new_state
+                    elif status in (400, 410) or arrived:  # the activity is gone or over
+                        state.watches[watch_id].pop("activity", None)
+                    state.save()
+        return
+    # A commute without a Live Activity yet: start one an hour before leaving, if the app allows it.
+    start_token = device.get("startToken")
+    if watch.get("kind") != "commute" or not start_token or watch.get("activityStarted"):
+        return
+    new_state = activity_state(journey)
+    if not new_state or not (0 < new_state["rides"][0]["departure"] - time.time()
+                             and new_state["leaveAt"] - time.time() <= 3600):
+        return
+    attributes = {"destination": watch.get("title") or watch.get("destination", ""), "leaveNow": True,
+                  "watchId": watch_id}
+    status = apns.live_activity(device, start_token, "start", new_state, attributes)
+    with state.lock:
+        if watch_id in state.watches:
+            state.watches[watch_id]["activityStarted"] = status == 200
+            state.save()
+
 
 def check_all(state: State, apns: APNs):
     current_time = now()
@@ -199,7 +338,8 @@ def check_all(state: State, apns: APNs):
         if departure and departure > current_time + dt.timedelta(hours=2):
             continue
         try:
-            current = summarize(fetch_journey(watch["refreshToken"]))
+            journey = fetch_journey(watch["refreshToken"])
+            current = summarize(journey)
         except Exception as error:  # noqa: BLE001 - try again next round
             print(f"{watch_id}: timetable error {error}", flush=True)
             continue
@@ -215,6 +355,12 @@ def check_all(state: State, apns: APNs):
             status = apns.send(device, *note, thread=watch.get("kind", "trip"))
             if status == 410:  # the app was deleted or push turned off
                 state.remove_device(watch["token"])
+                continue
+        if device:
+            try:
+                update_activity(state, apns, watch_id, state.watches.get(watch_id, watch), device, journey)
+            except Exception as error:  # noqa: BLE001 - the alert matters more than the countdown
+                print(f"{watch_id}: live activity error {error}", flush=True)
 
 
 def follow(state: State, apns: APNs):
@@ -282,6 +428,8 @@ def make_handler(state: State, apns: APNs):
                 return self._reply(401)
             parts, _ = self._route()
             body = self._body()
+            if len(parts) == 3 and parts[:2] == ["v1", "activities"]:
+                return self._reply(200 if state.put_activity(parts[2], body) else 404)
             if len(parts) == 3 and parts[:2] == ["v1", "watches"] and body.get("token") in state.devices \
                     and body.get("refreshToken"):
                 state.put_watch(parts[2], body)
@@ -294,6 +442,13 @@ def make_handler(state: State, apns: APNs):
             parts, query = self._route()
             if len(parts) == 3 and parts[:2] == ["v1", "devices"]:
                 state.remove_device(parts[2])
+                return self._reply(200, {"ok": True})
+            if len(parts) == 3 and parts[:2] == ["v1", "activities"]:
+                with state.lock:
+                    watch = state.watches.get(parts[2])
+                    if watch and watch.get("token") == (query.get("token") or [None])[0]:
+                        watch.pop("activity", None)
+                        state.save()
                 return self._reply(200, {"ok": True})
             if len(parts) == 3 and parts[:2] == ["v1", "watches"]:
                 state.remove_watch(parts[2], (query.get("token") or [None])[0])

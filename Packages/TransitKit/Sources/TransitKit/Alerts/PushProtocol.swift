@@ -13,8 +13,11 @@ public enum PushProtocol {
         public var environment: String
         public var bundleId: String
         public var appVersion: String
+        /// Lets the server start a Live Activity while the app isn't running (iOS 17.2 and later).
+        public var startToken: String?
 
-        public init(token: String, environment: String, bundleId: String, appVersion: String) {
+        public init(token: String, environment: String, bundleId: String, appVersion: String, startToken: String? = nil) {
+            self.startToken = startToken
             self.token = token
             self.environment = environment
             self.bundleId = bundleId

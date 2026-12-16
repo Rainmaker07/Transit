@@ -34,7 +34,8 @@ struct CommuteCard: View {
     @Environment(PlannerStore.self) private var planner
 
     var body: some View {
-        if let next = store.next {
+        // Nothing due in the next 24 hours: no tile.
+        if let next = store.next, next.due.timeIntervalSinceNow < 24 * 3600 {
             let status = store.statuses[next.plan.id]
             Group {
                 if let journey = status?.journey {

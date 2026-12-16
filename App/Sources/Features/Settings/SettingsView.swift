@@ -18,6 +18,7 @@ struct SettingsView: View {
     @AppStorage("describeRoadSide") private var describeRoadSide = false
     @AppStorage(TimeStyle.key) private var scheduledTimes = true
     @AppStorage(WeatherStore.enabledKey) private var weatherHints = true
+    @AppStorage(WeatherKitSource.key) private var appleWeather = true
     @AppStorage(WeatherStore.winterKey) private var winterHints = true
     @AppStorage(WeatherStore.winterStrengthKey) private var winterStrength = "normal"
     @AppStorage(WeatherStore.precisionKey) private var weatherPrecision = LocationPrecision.default.rawValue
@@ -250,6 +251,10 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("winterStrength")
                 }
+                Toggle(isOn: $appleWeather) {
+                    Label("Apple Weather for rain", systemImage: "apple.logo")
+                }
+                .accessibilityIdentifier("appleWeatherToggle")
                 Picker(selection: $weatherPrecision) {
                     ForEach(LocationPrecision.allCases) { Text($0.displayName).tag($0.rawValue) }
                 } label: {
@@ -260,7 +265,7 @@ struct SettingsView: View {
         } header: {
             Text("Weather")
         } footer: {
-            Text("Flink asks Open-Meteo, a free weather service using German Weather Service data, whether it will rain where you walk, and whether the ground is likely icy or snowy (a guess from temperatures, rain and snow), and asks Bright Sky for the German Weather Service's ice and snow warnings. On ice and snow, walks take longer: about 25% on ice, 12% for possible black ice, 2% per cm of snow, scaled by the setting above. Only the position goes along, no name or other detail, moved to the middle of a square of the size you choose: about 250 m is the default, exact sends your position as it is, about 1 km gives away the least.")
+            Text("With Apple Weather on, the rain forecast for the next hour comes from Apple Weather (WeatherKit), when this install is allowed to use it; otherwise, and for the ground, from Open-Meteo. Flink asks Open-Meteo, a free weather service using German Weather Service data, whether it will rain where you walk, and whether the ground is likely icy or snowy (a guess from temperatures, rain and snow), and asks Bright Sky for the German Weather Service's ice and snow warnings. On ice and snow, walks take longer: about 25% on ice, 12% for possible black ice, 2% per cm of snow, scaled by the setting above. Only the position goes along, no name or other detail, moved to the middle of a square of the size you choose: about 250 m is the default, exact sends your position as it is, about 1 km gives away the least.")
         }
     }
 

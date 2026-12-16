@@ -87,5 +87,104 @@ class ServerTests(unittest.TestCase):
         self.assertNotIn("old", self.state.watches)
 
 
+def full_journey(departure_delay_s=0, arrival_delay_s=0):
+    return {"legs": [
+        {"walking": True, "distance": 250, "departure": "2026-12-12T07:40:00+01:00", "arrival": "2026-12-12T07:44:00+01:00"},
+        {"line": {"name": "U8", "product": "subway"}, "direction": "Wittenau", "origin": {"name": "Hermannplatz"},
+         "destination": {"name": "Alexanderplatz"}, "departurePlatform": "2",
+         "plannedDeparture": "2026-12-12T08:00:00+01:00", "departure": "2026-12-12T08:00:00+01:00",
+         "plannedArrival": "2026-12-12T08:20:00+01:00", "arrival": "2026-12-12T08:20:00+01:00",
+         "arrivalDelay": arrival_delay_s},
+    ]}
+
+
+class FakeAPNs:
+    configured = True
+
+    def __init__(self):
+        self.sent = []
+
+    def live_activity(self, device, token, event, state, attributes=None):
+        self.sent.append((event, token, state, attributes))
+        return 200
+
+
+class ActivityTests(unittest.TestCase):
+    def test_state_from_journey(self):
+        state = ps.activity_state(full_journey(arrival_delay_s=-120), at=5.0)
+        ride = state["rides"][0]
+        self.assertEqual(ride["line"], "U8")
+        self.assertEqual(ride["platform"], "2")
+        self.assertEqual(ride["product"], "subway")
+        self.assertEqual(state["delayMinutes"], -2)
+        self.assertEqual(state["updated"], 5.0)
+        # 250 m at 1.25 m/s is 200 s before the first departure.
+        self.assertAlmostEqual(state["leaveAt"], ride["departure"] - 200)
+        self.assertIsNone(ps.activity_state({"legs": [{"walking": True}]}))
+
+    def test_base_state_keeps_hints_and_shifts_leave_time(self):
+        base = ps.activity_state(full_journey())
+        base["rides"][0]["hint"] = "Board at the front"
+        late = full_journey()
+        late["legs"][1]["departure"] = "2026-12-12T08:05:00+01:00"
+        state = ps.activity_state(late, base)
+        self.assertEqual(state["rides"][0]["hint"], "Board at the front")
+        self.assertAlmostEqual(state["leaveAt"], base["leaveAt"] + 300)
+
+    def test_signature_ignores_the_update_stamp(self):
+        a = ps.activity_state(full_journey(), at=1.0)
+        b = ps.activity_state(full_journey(), at=99.0)
+        self.assertEqual(ps.activity_signature(a), ps.activity_signature(b))
+        self.assertNotEqual(ps.activity_signature(a), ps.activity_signature(ps.activity_state(full_journey(arrival_delay_s=300))))
+
+    def test_register_and_update_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = ps.State(Path(directory) / "s.json")
+            state.add_device({"token": "dev", "bundleId": "app"})
+            state.put_watch("w", {"token": "dev", "kind": "trip", "refreshToken": "r", "destination": "d"})
+            self.assertFalse(state.put_activity("w", {"token": "other", "activityToken": "t"}))
+            self.assertTrue(state.put_activity("w", {"token": "dev", "activityToken": "act", "state": ps.activity_state(full_journey())}))
+            apns = FakeAPNs()
+            journey = full_journey(arrival_delay_s=360)
+            journey["legs"][1]["arrival"] = "2026-12-12T08:26:00+01:00"
+            # In the past, so the activity ends.
+            ps.update_activity(state, apns, "w", state.watches["w"], state.devices["dev"], journey)
+            self.assertEqual(apns.sent[0][0], "end")
+            self.assertNotIn("activity", state.watches["w"])
+
+    def test_update_then_no_repeat(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = ps.State(Path(directory) / "s.json")
+            state.add_device({"token": "dev", "bundleId": "app"})
+            state.put_watch("w", {"token": "dev", "kind": "trip", "refreshToken": "r", "destination": "d"})
+            soon = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30)).isoformat()
+            later = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=50)).isoformat()
+            journey = full_journey()
+            journey["legs"][1].update({"departure": soon, "arrival": later})
+            journey["legs"][0]["departure"] = soon
+            state.put_activity("w", {"token": "dev", "activityToken": "act"})
+            apns = FakeAPNs()
+            for _ in range(2):
+                ps.update_activity(state, apns, "w", state.watches["w"], state.devices["dev"], journey)
+            self.assertEqual([e[0] for e in apns.sent], ["update"])
+
+    def test_start_for_commute(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = ps.State(Path(directory) / "s.json")
+            state.add_device({"token": "dev", "bundleId": "app", "startToken": "start"})
+            state.put_watch("c", {"token": "dev", "kind": "commute", "refreshToken": "r", "title": "Work", "destination": "d"})
+            soon = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30)).isoformat()
+            later = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=50)).isoformat()
+            journey = full_journey()
+            journey["legs"][1].update({"departure": soon, "arrival": later})
+            apns = FakeAPNs()
+            for _ in range(2):
+                ps.update_activity(state, apns, "c", state.watches["c"], state.devices["dev"], journey)
+            self.assertEqual(len(apns.sent), 1)
+            event, token, _, attributes = apns.sent[0]
+            self.assertEqual((event, token), ("start", "start"))
+            self.assertEqual(attributes, {"destination": "Work", "leaveNow": True, "watchId": "c"})
+
+
 if __name__ == "__main__":
     unittest.main()

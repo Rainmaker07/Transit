@@ -47,7 +47,15 @@ final class WeatherStore {
         let point = precision.apply(to: coordinate)
         let key = "\(precision.rawValue):\(String(format: "%.4f,%.4f", point.latitude, point.longitude))"
         if let cached = cache[key], Date.now.timeIntervalSince(cached.fetchedAt) < 600 { return cached }
-        guard let fresh = try? await client.forecast(near: coordinate, precision: precision) else { return cache[key] }
+        async let apple = WeatherKitSource.rain(near: point)
+        var fresh = try? await client.forecast(near: coordinate, precision: precision)
+        // Apple Weather's minute-by-minute rain replaces Open-Meteo's, which keeps the ground data
+        // (soil temperature, snow depth) Apple doesn't give. Either one alone is enough.
+        if let rain = await apple {
+            let steps = Forecast.steps(fromMinutely: rain.minutes)
+            fresh = (fresh ?? Forecast(steps: [])).replacingRain(steps: steps, temperature: rain.temperature)
+        }
+        guard let fresh else { return cache[key] }
         cache[key] = fresh
         return fresh
     }

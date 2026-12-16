@@ -74,9 +74,11 @@ The app learns your routes already; this lets you tell it.
 
 ## Later: with a paid Apple developer account
 
-- [ ] **Turn on push notifications.** The app side and the server are ready (0.7); with the paid account, add the Push Notifications capability, create an APNs key and run the server (server/README.md).
+- [x] **Push notifications** switched on in the Release build (entitlement). They work once the capability is on the app ID, an APNs key exists and the server runs (server/README.md).
 - [x] **TestFlight** builds from GitHub (Actions › TestFlight), so no weekly reinstall: see the README.
-- [ ] **Live Activities by push**, updating the lock screen without the app running.
+- [x] **Live Activities by push**: the server updates, ends and (for commutes) starts the lock screen countdown.
+- [x] **App Group** `group.de.rainmaker07.transit`: widgets use the VBB-only switch and your first commute's stops.
+- [x] **WeatherKit** for the next hour's rain, with Open-Meteo for the ground data and as the fallback.
 
 ## Limits to know
 

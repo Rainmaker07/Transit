@@ -182,8 +182,13 @@ final class LiveTripStore {
 
     private func startActivity(_ journey: Journey, speed: WalkingSpeed) {
         guard Self.activityOn, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        let attributes = TripActivityAttributes(destination: saved?.destination ?? "")
-        _ = try? Activity.request(attributes: attributes, content: content(journey, speed: speed))
+        let attributes = TripActivityAttributes(destination: saved?.destination ?? "",
+                                                watchId: PushProtocol.Watch.id(for: journey, kind: .trip))
+        // With push on, the server can keep the activity up to date while the app sleeps.
+        if let activity = try? Activity.request(attributes: attributes, content: content(journey, speed: speed),
+                                                pushType: PushStore.shared.isActive ? .token : nil) {
+            LiveActivityPush.observe(activity)
+        }
     }
 
     private func updateActivity(_ journey: Journey, speed: WalkingSpeed) async {

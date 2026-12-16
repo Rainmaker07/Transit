@@ -29,7 +29,12 @@ enum LeaveNowActivity {
         guard Activity<TripActivityAttributes>.activities.allSatisfy(\.attributes.leaveNow),
               ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         await endAll()
-        _ = try? Activity.request(attributes: TripActivityAttributes(destination: plan.name, leaveNow: true), content: content)
+        let attributes = TripActivityAttributes(destination: plan.name, leaveNow: true,
+                                                watchId: PushProtocol.Watch.id(for: journey, kind: .commute))
+        if let activity = try? Activity.request(attributes: attributes, content: content,
+                                                pushType: PushStore.shared.isActive ? .token : nil) {
+            LiveActivityPush.observe(activity)
+        }
     }
 
     static func endAll() async {

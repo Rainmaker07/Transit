@@ -46,6 +46,78 @@ struct TripActivityAttributes: ActivityAttributes {
     var destination: String
     /// A countdown to leaving for the next commute trip, rather than a trip under way.
     var leaveNow: Bool = false
+    /// The push server's id for the journey this activity follows, so it can update it by push.
+    var watchId: String?
+}
+
+/// Dates travel as seconds since 1970, so a push from the server (which can't know Apple's
+/// reference date) decodes the same as an update made by the app.
+private enum Seconds {
+    static func decode<K: CodingKey>(_ container: KeyedDecodingContainer<K>, _ key: K) throws -> Date {
+        Date(timeIntervalSince1970: try container.decode(Double.self, forKey: key))
+    }
+
+    static func encode<K: CodingKey>(_ date: Date, _ container: inout KeyedEncodingContainer<K>, _ key: K) throws {
+        try container.encode(date.timeIntervalSince1970, forKey: key)
+    }
+}
+
+extension TripActivityAttributes.Ride {
+    private enum CodingKeys: String, CodingKey {
+        case line, product, direction, from, to, departure, arrival, platform, hint, exit, cancelled
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        line = try c.decode(String.self, forKey: .line)
+        product = try c.decodeIfPresent(String.self, forKey: .product)
+        direction = try c.decode(String.self, forKey: .direction)
+        from = try c.decode(String.self, forKey: .from)
+        to = try c.decode(String.self, forKey: .to)
+        departure = try Seconds.decode(c, .departure)
+        arrival = try Seconds.decode(c, .arrival)
+        platform = try c.decodeIfPresent(String.self, forKey: .platform)
+        hint = try c.decodeIfPresent(String.self, forKey: .hint)
+        exit = try c.decodeIfPresent(String.self, forKey: .exit)
+        cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(line, forKey: .line)
+        try c.encodeIfPresent(product, forKey: .product)
+        try c.encode(direction, forKey: .direction)
+        try c.encode(from, forKey: .from)
+        try c.encode(to, forKey: .to)
+        try Seconds.encode(departure, &c, .departure)
+        try Seconds.encode(arrival, &c, .arrival)
+        try c.encodeIfPresent(platform, forKey: .platform)
+        try c.encodeIfPresent(hint, forKey: .hint)
+        try c.encodeIfPresent(exit, forKey: .exit)
+        try c.encode(cancelled, forKey: .cancelled)
+    }
+}
+
+extension TripActivityAttributes.ContentState {
+    private enum CodingKeys: String, CodingKey { case rides, leaveAt, arrival, delayMinutes, updated }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        rides = try c.decode([TripActivityAttributes.Ride].self, forKey: .rides)
+        leaveAt = try Seconds.decode(c, .leaveAt)
+        arrival = try Seconds.decode(c, .arrival)
+        delayMinutes = try c.decodeIfPresent(Int.self, forKey: .delayMinutes) ?? 0
+        updated = try Seconds.decode(c, .updated)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(rides, forKey: .rides)
+        try Seconds.encode(leaveAt, &c, .leaveAt)
+        try Seconds.encode(arrival, &c, .arrival)
+        try c.encode(delayMinutes, forKey: .delayMinutes)
+        try Seconds.encode(updated, &c, .updated)
+    }
 }
 
 extension TripActivityAttributes.ContentState {
