@@ -10,6 +10,7 @@ struct TodayView: View {
     @Environment(LocationProvider.self) private var location
     @Environment(AppRouter.self) private var router
     @Environment(RecentPlaces.self) private var recents
+    @Environment(TakenTripStore.self) private var takenTrips
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var editing: Editing?
@@ -123,8 +124,14 @@ struct TodayView: View {
         location.coordinate.map(Place.currentLocation)
     }
 
-    /// A frequent trip due soon, else the commute that fits the time of day.
+    /// A trip you took often from here at this time of day, else a frequent searched trip due soon,
+    /// else the commute that fits the time of day.
     private var nextTarget: (from: Place, to: Place, title: String)? {
+        // First what you took before from here, at about this hour, on a like day.
+        if let from = currentPlace ?? saved.home,
+           let suggestion = NextTripSuggester.best(from: takenTrips.trips, here: location.coordinate) {
+            return (from, suggestion.destination, "To \(suggestion.destination.name)")
+        }
         if let trip = history.upcoming() {
             // Start from where you are now; the start you used before is only a fallback without a position.
             if !isHere(trip.to) {
