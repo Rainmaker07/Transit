@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		00B2394DB6DFBC0265544EC1 /* LeaveNowActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5A7DB3B0FF3B79A2E60B6F /* LeaveNowActivity.swift */; };
+		072B77C795CB9F6A844BA212 /* TrainPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12CCDC7DF40C6E90BDC64B0 /* TrainPickerView.swift */; };
 		07FB27832A86ECF14922F2BE /* escalators.json in Resources */ = {isa = PBXBuildFile; fileRef = A54064C6AB40FF4AD6C64301 /* escalators.json */; };
 		0A59DEC8B8AF88051B66524F /* WeatherKitSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80B7474112A1B80F6E656BF /* WeatherKitSource.swift */; };
 		0A69598F2FDD5A20C8BAA940 /* bus_lines.json in Resources */ = {isa = PBXBuildFile; fileRef = F7D6E19EE1302E490FC4D1F9 /* bus_lines.json */; };
@@ -199,6 +200,7 @@
 		A43F84740D51D14E73188CF3 /* RankingExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingExplanationView.swift; sourceTree = "<group>"; };
 		A54064C6AB40FF4AD6C64301 /* escalators.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = escalators.json; sourceTree = "<group>"; };
 		AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripDetailView.swift; sourceTree = "<group>"; };
+		B12CCDC7DF40C6E90BDC64B0 /* TrainPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainPickerView.swift; sourceTree = "<group>"; };
 		B31A507AD99D2019616A8E8D /* CommuteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteStore.swift; sourceTree = "<group>"; };
 		B38ED237AB1FE28DA5971A6B /* DelayHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DelayHistoryView.swift; sourceTree = "<group>"; };
 		B92B81E3207343FCE59E7E15 /* BusLines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusLines.swift; sourceTree = "<group>"; };
@@ -409,6 +411,7 @@
 				8BD1FB6739CB809A895CF6BE /* HistoryView.swift */,
 				11A31785152EC57E51B3E350 /* ProgressViews.swift */,
 				AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */,
+				B12CCDC7DF40C6E90BDC64B0 /* TrainPickerView.swift */,
 				4AC141463986288C7D0B61CF /* TripEditorView.swift */,
 			);
 			path = History;
@@ -715,6 +718,7 @@
 				B3BD45B3E42530E3EF7ACB5B /* TakenTripStore.swift in Sources */,
 				595FCBAFBB552A4CBC93068F /* TimeStyle.swift in Sources */,
 				7E1415E6E2A18A43D9C04E5A /* TodayView.swift in Sources */,
+				072B77C795CB9F6A844BA212 /* TrainPickerView.swift in Sources */,
 				6C2C0D2190B5E63C07E509D4 /* TransitApp.swift in Sources */,
 				E57EED4DF7113B7A89E8958F /* TripActivity.swift in Sources */,
 				3BE28D3073176DFE6E0C76E8 /* TripEditorView.swift in Sources */,
