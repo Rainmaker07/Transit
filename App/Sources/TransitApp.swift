@@ -17,12 +17,14 @@ struct TransitApp: App {
     @State private var weather = WeatherStore()
     @State private var push = PushStore.shared
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
     @State private var saved = SavedPlaces()
     @State private var router = AppRouter()
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).colorScheme)
                 .environment(exitStore)
                 .environment(location)
                 .environment(recents)

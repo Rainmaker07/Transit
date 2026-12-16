@@ -22,6 +22,7 @@ struct SettingsView: View {
     @AppStorage(WeatherStore.winterKey) private var winterHints = true
     @AppStorage(WeatherStore.winterStrengthKey) private var winterStrength = "normal"
     @AppStorage(WeatherStore.precisionKey) private var weatherPrecision = LocationPrecision.default.rawValue
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
     @AppStorage(NavigationApp.key) private var navigationApp = NavigationApp.apple.rawValue
     @AppStorage("lastTrainReminder") private var lastTrainReminder = true
     @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
@@ -48,6 +49,18 @@ struct SettingsView: View {
                 commuteSection
 
                 installSection
+
+                Section {
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("appearancePicker")
+                } header: {
+                    Text("Appearance")
+                } footer: {
+                    Text("System follows iOS. Choose Dark or Light to keep Flink in one look.")
+                }
 
                 Section {
                     Toggle("VBB ticket only", isOn: $vbbOnly)
