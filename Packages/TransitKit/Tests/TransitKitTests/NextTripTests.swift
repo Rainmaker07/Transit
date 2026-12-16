@@ -84,3 +84,49 @@ final class NextTripTests: XCTestCase {
         XCTAssertEqual(NextTripSuggester.minuteDistance(23 * 60 + 50, 10), 20)
     }
 }
+
+final class TransferRiskTests: XCTestCase {
+    private func place(_ id: String) -> Place { Place(kind: .stop, id: id, name: "Stop \(id)") }
+    private func t(_ minute: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(minute) * 60) }
+
+    private func ride(_ from: String, _ to: String, _ line: String, _ dep: Int, _ arr: Int, trip: String) -> Leg {
+        var leg = Leg(origin: place(from), destination: place(to), departure: t(dep), arrival: t(arr),
+                      line: Line(name: line, product: .suburban))
+        leg.tripId = trip
+        return leg
+    }
+
+    /// The first journey: bus to X, then the 10:20 train. The second: another bus, then the 10:10 train.
+    private func journeys(busDelaySeconds: Int, plannedBusArrival: Int = 10) -> [Journey] {
+        var bus = ride("A", "X", "M19", 0, plannedBusArrival, trip: "bus1")
+        bus.arrival = t(plannedBusArrival).addingTimeInterval(Double(busDelaySeconds))
+        let late = ride("X", "Y", "S2", 20, 40, trip: "s2-late")
+        let early = ride("X", "Y", "S2", 10, 30, trip: "s2-early")
+        let other = ride("A", "X", "283", -10, 5, trip: "bus2")
+        return [Journey(legs: [bus, late]), Journey(legs: [other, early])]
+    }
+
+    func testChangeMissedByOneMinuteIsKeptAsAnOption() {
+        let misses = TransferRisks.nearMisses(in: journeys(busDelaySeconds: 60))
+        XCTAssertEqual(misses.count, 1)
+        let miss = misses[0]
+        XCTAssertEqual(miss.legs.map { $0.line?.name }, ["M19", "S2"])
+        XCTAssertEqual(miss.arrival, t(30))
+        XCTAssertEqual(miss.transferRisk?.lateBy, 60)
+        XCTAssertTrue(miss.transferRisk?.message.contains("Might not work") == true)
+    }
+
+    func testMissedByMoreThanTwoMinutesIsNotKept() {
+        XCTAssertTrue(TransferRisks.nearMisses(in: journeys(busDelaySeconds: 180)).isEmpty)
+    }
+
+    func testAChangeThatWorksIsNotARisk() {
+        // The bus is on time: it arrives at 10:00 + 10 = 10:10 and the train leaves at 10:10 (not missed).
+        XCTAssertTrue(TransferRisks.nearMisses(in: journeys(busDelaySeconds: 0)).isEmpty)
+    }
+
+    func testAChangeThatWasNeverPlannedIsNotKept() {
+        // Planned arrival 10:11 is after the 10:10 departure: late or not, it was never possible.
+        XCTAssertTrue(TransferRisks.nearMisses(in: journeys(busDelaySeconds: 0, plannedBusArrival: 11)).isEmpty)
+    }
+}

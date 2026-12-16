@@ -183,6 +183,9 @@ public struct Journey: Decodable, Hashable, Identifiable, Sendable {
     public var refreshToken: String?
     /// Tickets for the journey, when asked for.
     public var tickets: [Ticket]?
+    /// Set on a connection Flink put together itself, whose change is missed by the live times by a
+    /// minute or two (see `TransferRisks`). Never set on what the timetable returned.
+    public var transferRisk: TransferRisk?
 
     private enum CodingKeys: String, CodingKey { case legs, refreshToken, tickets }
 

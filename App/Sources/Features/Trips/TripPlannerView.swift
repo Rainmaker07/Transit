@@ -251,13 +251,14 @@ struct TripPlannerView: View {
                         .accessibilityIdentifier("lastTrainBanner")
                 }
                 let learned = learnedPreferences()
-                ForEach(ordered(learned: learned)) { journey in
+                ForEach(withNearMisses(ordered(learned: learned))) { journey in
                     NavigationLink(value: journey) {
                         JourneyRow(journey: journey, boardingHint: boardingHint(for: journey),
                                    tag: lastTrain?.last == journey ? "Last train" : (LastTrain.needsNightLine(journey) ? "Night line" : nil),
                                    habitTag: learned[journey.id]?.tag,
                                    rainTag: rainTag(for: journey),
-                                   iceTag: iceTag(for: journey))
+                                   iceTag: iceTag(for: journey),
+                                   riskNote: journey.transferRisk?.message)
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .glassPanel(cornerRadius: 22)
@@ -354,6 +355,22 @@ struct TripPlannerView: View {
     private func ordered(learned: [String: LearnedPreference]) -> [Journey] {
         JourneyRanking.order(journeys, weatherMinutes: weatherExposure, learned: learned,
                              learnedFirst: preferences.wrappedValue.putsLearnedFirst, arriveBy: timeMode == .arriveBy)
+    }
+
+    /// Connections whose change the live times miss by a minute or two, each placed after the
+    /// connection it was made from, so the ranking of the real ones stays as it is.
+    private func withNearMisses(_ list: [Journey]) -> [Journey] {
+        var result = list
+        for miss in TransferRisks.nearMisses(in: journeys) {
+            guard let base = miss.transferRisk?.baseJourneyId, let index = result.firstIndex(where: { $0.id == base })
+            else { continue }
+            var at = index + 1
+            // After the ones already put there, earliest first.
+            while at < result.count, result[at].transferRisk?.baseJourneyId == base,
+                  (result[at].arrival ?? .distantFuture) <= (miss.arrival ?? .distantFuture) { at += 1 }
+            result.insert(miss, at: at)
+        }
+        return result
     }
 
     private func scores(learned: [String: LearnedPreference]) -> [String: JourneyRanking.Score] {
@@ -511,6 +528,8 @@ struct JourneyRow: View {
     var rainTag: String?
     /// "6 min walking on ice or snow".
     var iceTag: String?
+    /// For a connection the timetable dropped because a delay makes the change just impossible.
+    var riskNote: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -591,6 +610,13 @@ struct JourneyRow: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            if let riskNote {
+                Label(riskNote, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("transferRisk")
+            }
             FareLine(journey: journey)
             DisruptionNote(disruptions: journey.disruptions)
         }
