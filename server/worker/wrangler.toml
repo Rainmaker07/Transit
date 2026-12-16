@@ -1,0 +1,13 @@
+name = "flink-push"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Every minute: follow the watched trips.
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flink-push"
+# Filled in by the deploy workflow (.github/workflows/push-worker.yml).
+database_id = "DB_ID_PLACEHOLDER"

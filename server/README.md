@@ -19,7 +19,26 @@ Then create the push key: Certificates, Identifiers & Profiles › **Keys**, a k
 Notifications service (APNs)**. Download the `.p8` file once and note its **Key ID** and your
 **Team ID**. (This is a different key from the App Store Connect API key.)
 
-## 2. Run the server
+## 2a. Or: a free Cloudflare Worker (no machine of your own)
+
+`server/worker/` is the same server as a Cloudflare Worker with a D1 database, run every minute by a
+cron trigger. It fits the free plan for a handful of followed trips: it checks up to 12 a minute, the
+ones leaving soonest first (the free plan allows 50 outgoing requests per run). Set it up with the
+GitHub workflow **Push worker**:
+
+1. Make a free account at dash.cloudflare.com; open **Workers & Pages** once, so it makes you a
+   `workers.dev` address. Copy the **Account ID** (right side of that page).
+2. Profile › API Tokens › Create Token › template **Edit Cloudflare Workers**, then add the
+   permission Account › **D1 › Edit**. Copy the token once.
+3. Make the APNs key (step 1) and a shared secret: `openssl rand -hex 24`, or any long random text.
+4. In the repository on GitHub, Settings › Secrets and variables › Actions, add `CLOUDFLARE_API_TOKEN`,
+   `CLOUDFLARE_ACCOUNT_ID`, `APNS_KEY_P8` (the whole `.p8` text), `APNS_KEY_ID` and `FLINK_PUSH_SECRET`.
+5. Actions › **Push worker** › Run workflow. The run summary shows the worker's address.
+6. In Flink enter that address and the secret (step 3 below).
+
+Tests: `cd server/worker && node --test`.
+
+## 2. Run the server on your own machine
 
 Any small always-on machine works: a Raspberry Pi at home, a cheap VPS, or a free tier of a
 container host. It needs Python 3.10 or newer and must be reachable from your phone over HTTPS

@@ -1,0 +1,86 @@
+name: Push worker
+
+# The Flink push server as a free Cloudflare Worker (server/worker). Tests run on every change to it;
+# deploying is by hand: GitHub > Actions > Push worker > Run workflow.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   a token with Workers Scripts: Edit and D1: Edit
+#   CLOUDFLARE_ACCOUNT_ID  the account id from the Cloudflare dashboard
+#   APNS_KEY_P8            the APNs key file (.p8) as text
+#   APNS_KEY_ID            its Key ID
+#   FLINK_PUSH_SECRET      the shared secret to enter in Flink (make one with: openssl rand -hex 24)
+on:
+  workflow_dispatch:
+  push:
+    paths: ["server/worker/**", ".github/workflows/push-worker.yml"]
+    branches-ignore: [main, screenshots]
+
+env:
+  TEAM_ID: KYBXFYJGQS
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test
+        working-directory: server/worker
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: server/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Check the secrets are there
+        env:
+          APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
+          APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
+          FLINK_PUSH_SECRET: ${{ secrets.FLINK_PUSH_SECRET }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID APNS_KEY_P8 APNS_KEY_ID FLINK_PUSH_SECRET; do
+            if [ -z "${!name}" ]; then echo "::error::The secret $name is missing"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Create the database and put its id in the config
+        run: |
+          npx --yes wrangler@4 d1 create flink-push || echo "(the database exists already)"
+          ID=$(npx --yes wrangler@4 d1 info flink-push --json | jq -r '.uuid // .database_id // .id')
+          test -n "$ID" && [ "$ID" != null ]
+          sed -i "s/DB_ID_PLACEHOLDER/$ID/" wrangler.toml
+          npx --yes wrangler@4 d1 execute flink-push --remote --file=schema.sql
+
+      - name: Deploy
+        run: npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+
+      - name: Put the keys on the worker
+        env:
+          APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
+          APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
+          FLINK_PUSH_SECRET: ${{ secrets.FLINK_PUSH_SECRET }}
+        run: |
+          printf '%s' "$APNS_KEY_P8" | npx --yes wrangler@4 secret put APNS_KEY_P8
+          printf '%s' "$APNS_KEY_ID" | npx --yes wrangler@4 secret put APNS_KEY_ID
+          printf '%s' "$TEAM_ID" | npx --yes wrangler@4 secret put APNS_TEAM_ID
+          printf '%s' "$FLINK_PUSH_SECRET" | npx --yes wrangler@4 secret put FLINK_PUSH_SECRET
+
+      - name: Check it answers
+        run: |
+          URL=$(grep -oE 'https://[^ ]+\.workers\.dev' deploy.log | head -1)
+          echo "Worker address: $URL"
+          echo "### Worker address: $URL" >> "$GITHUB_STEP_SUMMARY"
+          sleep 5
+          curl -fsS "$URL/health" | tee -a "$GITHUB_STEP_SUMMARY"

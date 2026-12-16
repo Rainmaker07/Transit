@@ -1,0 +1,106 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { summarize, change, activityState, handle, checkAll, APNs, parseTime } from "./worker.js";
+
+class MemoryStore {
+  constructor() { this.devices = {}; this.watches = {}; }
+  async counts() { return { devices: Object.keys(this.devices).length, watches: Object.keys(this.watches).length }; }
+  async device(t) { return this.devices[t] ?? null; }
+  async putDevice(d) { this.devices[d.token] = d; }
+  async removeDevice(t) { delete this.devices[t]; for (const [k, w] of Object.entries(this.watches)) if (w.token === t) delete this.watches[k]; }
+  async watch(id) { return this.watches[id] ? structuredClone(this.watches[id]) : null; }
+  async saveWatch(id, w) { this.watches[id] = structuredClone(w); }
+  async removeWatch(id) { delete this.watches[id]; }
+  async allWatches() { return Object.entries(this.watches).map(([k, w]) => [k, structuredClone(w)]); }
+}
+
+const journey = (dep, arr, extra = {}) => ({ legs: [{ line: { name: "S2", product: "suburban" }, origin: { name: "A" },
+  destination: { name: "B" }, departure: dep, arrival: arr, ...extra }] });
+const fakeApns = () => { const sent = []; return { sent, configured: true,
+  send: async (d, t, b) => { sent.push([t, b]); return 200; },
+  liveActivity: async (d, tok, ev) => { sent.push(["activity", ev]); return 200; } }; };
+const req = (method, path, body) => new Request(`https://x.test${path}`, { method, body: body ? JSON.stringify(body) : undefined });
+
+test("summarize lists the cancelled rides", () => {
+  const s = summarize(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z", { cancelled: true }));
+  assert.deepEqual(s.cancelled, ["S2 from A"]);
+});
+
+test("change reports a delay at the threshold only", () => {
+  const seen = { departure: "2026-01-01T10:00:00Z", arrival: "2026-01-01T10:20:00Z", cancelled: [] };
+  assert.equal(change(seen, { ...seen, arrival: "2026-01-01T10:22:00Z" }, 3, "Home"), null);
+  const note = change(seen, { ...seen, arrival: "2026-01-01T10:24:00Z" }, 3, "Home");
+  assert.match(note[0], /^4 min later: now arrives 11:24$/);
+});
+
+test("a new cancellation wins over a delay", () => {
+  const seen = { departure: "2026-01-01T10:00:00Z", arrival: "2026-01-01T10:20:00Z", cancelled: [] };
+  const note = change(seen, { ...seen, cancelled: ["S2 from A"] }, 3, "Home");
+  assert.match(note[0], /^Cancelled: S2 from A/);
+});
+
+test("activity state keeps hints and shifts the leave time", () => {
+  const first = activityState(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z"));
+  const base = { ...first, leaveAt: first.leaveAt - 300, rides: [{ ...first.rides[0], hint: "front" }] };
+  const later = activityState(journey("2026-01-01T10:05:00Z", "2026-01-01T10:25:00Z"), base);
+  assert.equal(later.rides[0].hint, "front");
+  assert.equal(later.leaveAt, base.leaveAt + 300);
+});
+
+test("devices and watches over HTTP, with the secret", async () => {
+  const store = new MemoryStore(), apns = fakeApns(), env = { FLINK_PUSH_SECRET: "s" };
+  const auth = (r) => new Request(r, { headers: { authorization: "Bearer s" } });
+  assert.equal((await handle(req("POST", "/v1/devices", { token: "t" }), env, store, apns)).status, 401);
+  assert.equal((await handle(auth(req("POST", "/v1/devices", { token: "t", bundleId: "b" })), env, store, apns)).status, 200);
+  assert.equal((await handle(auth(req("PUT", "/v1/watches/w1", { token: "t", refreshToken: "r", departure: "d", arrival: "a" })), env, store, apns)).status, 200);
+  assert.equal((await handle(req("GET", "/health"), env, store, apns).then((r) => r.json())).watches, 1);
+  assert.equal((await handle(auth(req("PUT", "/v1/watches/w2", { token: "nobody", refreshToken: "r" })), env, store, apns)).status, 404);
+  assert.equal((await handle(auth(req("DELETE", "/v1/watches/w1?token=wrong")), env, store, apns)).status, 200);
+  assert.equal(Object.keys(store.watches).length, 1);
+  await handle(auth(req("DELETE", "/v1/watches/w1?token=t")), env, store, apns);
+  assert.equal(Object.keys(store.watches).length, 0);
+});
+
+test("a delayed trip sends one alert and then stays quiet", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  const now = new Date("2026-01-01T09:30:00Z");
+  await store.putDevice({ token: "t", bundleId: "b" });
+  await store.saveWatch("w", { token: "t", refreshToken: "r", destination: "Home", threshold: 3,
+    departure: "2026-01-01T10:00:00Z", arrival: "2026-01-01T10:20:00Z",
+    seen: { departure: "2026-01-01T10:00:00Z", arrival: "2026-01-01T10:20:00Z", cancelled: [] } });
+  const fetchFn = async () => new Response(JSON.stringify({ journey: journey("2026-01-01T10:05:00Z", "2026-01-01T10:25:00Z") }));
+  await checkAll({}, store, apns, fetchFn, now);
+  assert.equal(apns.sent.filter((s) => s[0] !== "activity").length, 1);
+  await checkAll({}, store, apns, fetchFn, now);
+  assert.equal(apns.sent.filter((s) => s[0] !== "activity").length, 1);
+});
+
+test("old and far-off watches are skipped or removed", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  const now = new Date("2026-01-01T09:30:00Z");
+  await store.putDevice({ token: "t" });
+  await store.saveWatch("old", { token: "t", refreshToken: "r", arrival: "2026-01-01T08:00:00Z", seen: {} });
+  await store.saveWatch("far", { token: "t", refreshToken: "r", departure: "2026-01-01T15:00:00Z", seen: {} });
+  let calls = 0;
+  await checkAll({}, store, apns, async () => { calls++; return new Response("{}"); }, now);
+  assert.equal(calls, 0);
+  assert.deepEqual(Object.keys(store.watches), ["far"]);
+});
+
+test("the APNs token is a valid ES256 JWT", async () => {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const der = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+  const pem = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der))}\n-----END PRIVATE KEY-----`;
+  const calls = [];
+  const apns = new APNs({ APNS_KEY_P8: pem, APNS_KEY_ID: "KID", APNS_TEAM_ID: "TEAM" },
+    async (url, init) => { calls.push([url, init]); return new Response("{}", { status: 200 }); });
+  assert.equal(await apns.send({ token: "dev", bundleId: "b", environment: "development" }, "T", "B"), 200);
+  assert.match(calls[0][0], /^https:\/\/api\.sandbox\.push\.apple\.com\/3\/device\/dev$/);
+  const jwt = calls[0][1].headers.authorization.replace("bearer ", "");
+  const [h, p, s] = jwt.split(".");
+  const raw = (x) => Uint8Array.from(atob(x.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+  assert.equal(JSON.parse(new TextDecoder().decode(raw(h))).kid, "KID");
+  assert.equal(JSON.parse(new TextDecoder().decode(raw(p))).iss, "TEAM");
+  assert.ok(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pair.publicKey, raw(s), new TextEncoder().encode(`${h}.${p}`)));
+  assert.equal(parseTime("nonsense"), null);
+});
