@@ -60,8 +60,14 @@ struct JourneyDetailView: View {
         let stopChanges = work.stopChanges
         ScrollView {
             VStack(spacing: 0) {
-                JourneyMap(legs: journey.legs)
-                    .frame(height: 260)
+                // Pulling down (to refresh) stretches the map instead of leaving the top empty.
+                GeometryReader { proxy in
+                    let stretch = max(0, proxy.frame(in: .named("journeyScroll")).minY)
+                    JourneyMap(legs: journey.legs)
+                        .frame(width: proxy.size.width, height: 260 + stretch)
+                        .offset(y: -stretch)
+                }
+                .frame(height: 260)
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -147,6 +153,7 @@ struct JourneyDetailView: View {
                 .offset(y: -30)
             }
         }
+        .coordinateSpace(name: "journeyScroll")
         .refreshable {
             await refresh()
             await loadBoards()
