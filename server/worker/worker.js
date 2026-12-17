@@ -114,7 +114,8 @@ const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)))
 
 export class APNs {
   constructor(env, fetchFn = fetch) {
-    this.env = env; this.fetch = fetchFn; this.jwt = null; this.jwtAt = 0;
+    // Called through a wrapper: Workers refuse the global fetch as a method of another object.
+    this.env = env; this.fetch = (...args) => fetchFn(...args); this.jwt = null; this.jwtAt = 0;
   }
   get configured() { return Boolean(this.env.APNS_KEY_P8 && this.env.APNS_KEY_ID && this.env.APNS_TEAM_ID); }
 

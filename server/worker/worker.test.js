@@ -131,3 +131,15 @@ test("the activity is drawn again as its moments pass", async () => {
   assert.notEqual(activitySignature(state, state.leaveAt - 10), activitySignature(state, state.leaveAt + 10));
   assert.equal(nextStale(state, state.leaveAt - 10), Math.floor(state.leaveAt) + 1);
 });
+
+test("fetch is not called as a method of the APNs object", async () => {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const der = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+  const pem = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der))}\n-----END PRIVATE KEY-----`;
+  let boundTo = "unset";
+  const apns = new APNs({ APNS_KEY_P8: pem, APNS_KEY_ID: "k", APNS_TEAM_ID: "t" }, function () {
+    boundTo = this; return Promise.resolve(new Response("{}", { status: 200 }));
+  });
+  await apns.send({ token: "d", bundleId: "b" }, "T", "B");
+  assert.equal(boundTo, undefined);
+});
