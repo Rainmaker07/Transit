@@ -62,7 +62,9 @@ struct JourneyDetailView: View {
             VStack(spacing: 0) {
                 // Pulling down (to refresh) stretches the map instead of leaving the top empty.
                 GeometryReader { proxy in
-                    let stretch = max(0, proxy.frame(in: .named("journeyScroll")).minY)
+                    // From the top of the screen, so the strip iOS holds open for the spinner while refreshing is
+                    // covered too. The page ignores the top safe area, so at rest the map starts at 0.
+                    let stretch = max(0, proxy.frame(in: .global).minY)
                     JourneyMap(legs: journey.legs)
                         .frame(width: proxy.size.width, height: 260 + stretch)
                         .offset(y: -stretch)
@@ -153,7 +155,6 @@ struct JourneyDetailView: View {
                 .offset(y: -30)
             }
         }
-        .coordinateSpace(name: "journeyScroll")
         .refreshable {
             await refresh()
             await loadBoards()
