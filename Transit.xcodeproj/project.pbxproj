@@ -74,6 +74,7 @@
 		A47D6B6779AA431247FB74DA /* RouteOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61B85AD9F08506689675123 /* RouteOptionsView.swift */; };
 		A5F45612E79A2E0022FDED4A /* BrokenLiftsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DC2C95E87B4870B13C3A72 /* BrokenLiftsView.swift */; };
 		A726431FCD55228B0983E874 /* NetworkMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B975323B1F7B093E3AA51 /* NetworkMapView.swift */; };
+		A79B0BF3D599875A4853AAF0 /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05C3E81CAAB3BB836827FD5 /* Appearance.swift */; };
 		AABDD9207AC3F75921F75D33 /* BackupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07187FA7553B9AA2B625C286 /* BackupView.swift */; };
 		ABB80527FC625DA40C5CAF8C /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5398F50A0E4A86AD2E24AA14 /* AppGroup.swift */; };
 		AC565959FE45A8E9F590A3FA /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5398F50A0E4A86AD2E24AA14 /* AppGroup.swift */; };
@@ -212,6 +213,7 @@
 		BAA788407340325E330F1841 /* Styling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Styling.swift; sourceTree = "<group>"; };
 		BC0CEA89A98457F7F497E760 /* LiveTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTripStore.swift; sourceTree = "<group>"; };
 		BF2E1DE1994915A1567AF20A /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationProvider.swift; sourceTree = "<group>"; };
+		C05C3E81CAAB3BB836827FD5 /* Appearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appearance.swift; sourceTree = "<group>"; };
 		C3F62460564D47B45A418D46 /* WalkRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkRoute.swift; sourceTree = "<group>"; };
 		C88413E8EA73723F2E0CDC95 /* DisruptionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionViews.swift; sourceTree = "<group>"; };
 		CA2872FC2AC1FF92F9BCB71D /* bus_network.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = bus_network.json; sourceTree = "<group>"; };
@@ -461,6 +463,7 @@
 			isa = PBXGroup;
 			children = (
 				7B685C0BCE57E09654578059 /* AddressLookup.swift */,
+				C05C3E81CAAB3BB836827FD5 /* Appearance.swift */,
 				B92B81E3207343FCE59E7E15 /* BusLines.swift */,
 				B31A507AD99D2019616A8E8D /* CommuteStore.swift */,
 				D64CB4DB7871CFF0383BCA91 /* DepartureCache.swift */,
@@ -659,6 +662,7 @@
 			files = (
 				B0219D3A6AEA25F8289197C8 /* AddressLookup.swift in Sources */,
 				AC565959FE45A8E9F590A3FA /* AppGroup.swift in Sources */,
+				A79B0BF3D599875A4853AAF0 /* Appearance.swift in Sources */,
 				AABDD9207AC3F75921F75D33 /* BackupView.swift in Sources */,
 				50993C832455AFD4689BF1A9 /* BoardStyles.swift in Sources */,
 				88E9527FD1FEC17A8C28D86C /* BoardingAdviceView.swift in Sources */,
