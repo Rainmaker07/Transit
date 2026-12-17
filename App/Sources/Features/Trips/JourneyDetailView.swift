@@ -167,7 +167,15 @@ struct JourneyDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: JourneyShare.text(for: journey)) {
+                Menu {
+                    ShareLink(item: TripETA.message(for: journey)) {
+                        Label("Share my arrival time", systemImage: "clock.badge.checkmark")
+                    }
+                    .accessibilityIdentifier("shareETA")
+                    ShareLink(item: JourneyShare.text(for: journey)) {
+                        Label("Share the connection", systemImage: "list.bullet")
+                    }
+                } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
                 .accessibilityLabel("Share this trip")

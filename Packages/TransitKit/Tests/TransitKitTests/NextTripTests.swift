@@ -130,3 +130,31 @@ final class TransferRiskTests: XCTestCase {
         XCTAssertTrue(TransferRisks.nearMisses(in: journeys(busDelaySeconds: 0, plannedBusArrival: 11)).isEmpty)
     }
 }
+
+
+final class TripETATests: XCTestCase {
+    private func journey(delay: Int? = nil) -> Journey {
+        let a = Place(kind: .stop, id: "1", name: "A"), b = Place(kind: .stop, id: "2", name: "B")
+        var ride = Leg(origin: a, destination: b, departure: Date(timeIntervalSince1970: 1000),
+                       arrival: Date(timeIntervalSince1970: 2000), line: Line(name: "S2", product: .suburban),
+                       direction: "Buch")
+        ride.arrivalDelay = delay
+        return Journey(legs: [ride])
+    }
+    private let utc = TimeZone(identifier: "UTC")!
+
+    func testBeforeDuringAndAfter() {
+        let j = journey()
+        XCTAssertEqual(TripETA.message(for: j, now: Date(timeIntervalSince1970: 500), timeZone: utc),
+                       "I leave at 0:16 and should be at B around 0:33.")
+        XCTAssertEqual(TripETA.message(for: j, now: Date(timeIntervalSince1970: 1500), timeZone: utc),
+                       "I'm on the S2 towards Buch and should be at B around 0:33.")
+        XCTAssertEqual(TripETA.message(for: j, now: Date(timeIntervalSince1970: 2500), timeZone: utc),
+                       "I have arrived at B.")
+    }
+
+    func testMentionsALateArrival() {
+        let text = TripETA.message(for: journey(delay: 180), now: Date(timeIntervalSince1970: 1500), timeZone: utc)
+        XCTAssertTrue(text.contains("(3 min late)"))
+    }
+}

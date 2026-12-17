@@ -35,6 +35,8 @@ public struct Recap: Sendable {
     public var topLine: TripStats.Count<TripStats.LineKey>?
     public var topStation: TripStats.Count<String>?
     public var topRoute: TripStats.Count<String>?
+    /// Trips per weekday, index 0 = Sunday … 6 = Saturday.
+    public var weekdayCounts: [Int]
     /// Weekday (1 = Sunday) with the most trips.
     public var busiestWeekday: Int?
     /// Hour of the day with the most departures.
@@ -72,6 +74,9 @@ public struct Recap: Sendable {
         topRoute = stats.routes.first
         let weekdays = TripStats.ranked(mine.map { calendar.component(.weekday, from: $0.departure) })
         busiestWeekday = weekdays.first?.key
+        var perWeekday = [Int](repeating: 0, count: 7)
+        for trip in mine { perWeekday[calendar.component(.weekday, from: trip.departure) - 1] += 1 }
+        weekdayCounts = perWeekday
         busiestHour = TripStats.ranked(mine.map { calendar.component(.hour, from: $0.departure) }).first?.key
         longestTrip = mine.max { ($0.duration ?? 0) < ($1.duration ?? 0) }
         var late = 0.0

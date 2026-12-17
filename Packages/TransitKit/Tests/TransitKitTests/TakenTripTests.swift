@@ -390,5 +390,7 @@ final class CurrentLocationNameTests: XCTestCase {
         XCTAssertTrue(week.newStations.contains("C"))
         XCTAssertFalse(week.newStations.contains("A"))
         XCTAssertEqual(week.topStation?.key, "A")
+        XCTAssertEqual(week.weekdayCounts.reduce(0, +), 2)
+        XCTAssertEqual(week.weekdayCounts[calendar.component(.weekday, from: now) - 1], 0)
     }
 }
