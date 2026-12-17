@@ -33,6 +33,8 @@ public struct Recap: Sendable {
     public var activeDays: Int
     public var modes: [TripStats.Count<Product>]
     public var topLine: TripStats.Count<TripStats.LineKey>?
+    /// The five most ridden lines.
+    public var topLines: [TripStats.Count<TripStats.LineKey>]
     public var topStation: TripStats.Count<String>?
     public var topRoute: TripStats.Count<String>?
     /// Trips per weekday, index 0 = Sunday … 6 = Saturday.
@@ -70,6 +72,7 @@ public struct Recap: Sendable {
         let stats = TripStats(trips: mine, now: date, calendar: calendar)
         modes = stats.modes
         topLine = stats.lines.first
+        topLines = Array(stats.lines.prefix(5))
         topStation = stats.stations.first
         topRoute = stats.routes.first
         let weekdays = TripStats.ranked(mine.map { calendar.component(.weekday, from: $0.departure) })

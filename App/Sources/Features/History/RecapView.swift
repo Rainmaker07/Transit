@@ -113,8 +113,14 @@ struct RecapView: View {
                                   bars: r.modes.prefix(5).map { RecapBar(label: $0.key.displayName, value: Double($0.count) / top, text: "\($0.count)", highlight: $0.count == r.modes.first?.count) }))
         }
         if let line = r.topLine {
+            let top = Double(max(1, line.count))
             list.append(RecapCard(icon: "arrow.triangle.swap", headline: "Your line", big: line.key.name, unitText: "",
-                                  detail: "Ridden \(line.count) time\(line.count == 1 ? "" : "s").", colors: [.purple, .blue]))
+                                  detail: "Ridden \(line.count) time\(line.count == 1 ? "" : "s").", colors: [.purple, .blue],
+                                  bars: r.topLines.dropFirst().map {
+                                      RecapBar(label: $0.key.name, value: Double($0.count) / top, text: "\($0.count)", highlight: false,
+                                               line: Line(name: $0.key.name, product: $0.key.product))
+                                  },
+                                  bigLine: Line(name: line.key.name, product: line.key.product)))
         }
         if let station = r.topStation {
             list.append(RecapCard(icon: "mappin.circle.fill", headline: "Your station", big: station.key, unitText: "",
@@ -164,6 +170,8 @@ struct RecapBar: Identifiable {
     var value: Double
     var text: String
     var highlight: Bool
+    /// When set, the line's badge is drawn in place of the label.
+    var line: Line?
 }
 
 struct RecapCard: Identifiable {
@@ -175,6 +183,8 @@ struct RecapCard: Identifiable {
     var detail: String
     var colors: [Color]
     var bars: [RecapBar] = []
+    /// When set, the line's badge is drawn in place of the big text.
+    var bigLine: Line?
 }
 
 private struct RecapCardView: View {
@@ -199,11 +209,17 @@ private struct RecapCardView: View {
                     .padding(12).background(.white.opacity(0.22), in: Circle())
                 Spacer(minLength: 0)
                 Text(card.headline.uppercased()).font(.footnote.weight(.bold)).tracking(1.2).opacity(0.85)
-                Text(card.big)
-                    .font(.system(size: 76, weight: .black, design: .rounded))
-                    .minimumScaleFactor(0.45)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let line = card.bigLine {
+                    LineBadge(line: line)
+                        .scaleEffect(2.6, anchor: .leading)
+                        .padding(.vertical, 22)
+                } else {
+                    Text(card.big)
+                        .font(.system(size: 76, weight: .black, design: .rounded))
+                        .minimumScaleFactor(0.45)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !card.unitText.isEmpty {
                     Text(card.unitText).font(.title2.weight(.bold)).opacity(0.95)
                 }
@@ -211,7 +227,14 @@ private struct RecapCardView: View {
                     VStack(spacing: 7) {
                         ForEach(card.bars) { bar in
                             HStack(spacing: 8) {
-                                Text(bar.label).font(.caption.weight(.semibold)).frame(width: 74, alignment: .leading)
+                                Group {
+                                    if let line = bar.line {
+                                        LineBadge(line: line, compact: true)
+                                    } else {
+                                        Text(bar.label).font(.caption.weight(.semibold))
+                                    }
+                                }
+                                .frame(width: 74, alignment: .leading)
                                 GeometryReader { geometry in
                                     Capsule().fill(.white.opacity(bar.highlight ? 0.95 : 0.4))
                                         .frame(width: max(6, geometry.size.width * (grown ? bar.value : 0)))
@@ -268,8 +291,14 @@ struct RecapPosterView: View {
                     stat(String(format: "%.1f kg", recap.savedKg), "CO₂ saved")
                 }
                 Spacer(minLength: 0)
-                if let line = recap.topLine {
-                    row("Top line", line.key.name)
+                if !recap.topLines.isEmpty {
+                    HStack(alignment: .center, spacing: 8) {
+                        Text("Top lines").font(.footnote).opacity(0.8)
+                        Spacer()
+                        ForEach(recap.topLines.prefix(4), id: \.key) { entry in
+                            LineBadge(line: Line(name: entry.key.name, product: entry.key.product), compact: true)
+                        }
+                    }
                 }
                 if let station = recap.topStation {
                     row("Top station", station.key)
