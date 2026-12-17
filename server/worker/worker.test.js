@@ -111,3 +111,16 @@ test("health says when the Apple key is unreadable", async () => {
   const body = await (await handle(req("GET", "/health"), {}, store, apns)).json();
   assert.match(body.apnsKey, /^unreadable/);
 });
+
+test("a refused test push passes Apple's reason on", async () => {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const der = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+  const pem = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der))}\n-----END PRIVATE KEY-----`;
+  const apns = new APNs({ APNS_KEY_P8: pem, APNS_KEY_ID: "k", APNS_TEAM_ID: "t" },
+    async () => new Response(JSON.stringify({ reason: "BadDeviceToken" }), { status: 400 }));
+  const store = new MemoryStore();
+  await store.putDevice({ token: "dev", bundleId: "b" });
+  const response = await handle(req("POST", "/v1/test", { token: "dev" }), {}, store, apns);
+  assert.equal(response.status, 502);
+  assert.match((await response.json()).error, /BadDeviceToken/);
+});

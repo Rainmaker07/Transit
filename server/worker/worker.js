@@ -131,7 +131,12 @@ export class APNs {
         "apns-push-type": pushType, "apns-priority": "10", "content-type": "application/json" },
       body: JSON.stringify(payload),
     });
-    if (response.status !== 200) console.log(`APNs ${response.status}: ${await response.text()}`);
+    this.lastReason = null;
+    if (response.status !== 200) {
+      const text = await response.text();
+      console.log(`APNs ${response.status}: ${text}`);
+      try { this.lastReason = JSON.parse(text).reason ?? text; } catch { this.lastReason = text; }
+    }
     return response.status;
   }
 
@@ -301,7 +306,7 @@ export async function handle(request, env, store, apns) {
     if (!apns.configured) return json(503, { error: "APNs key not configured" });
     try {
       const status = await apns.send(device, "Flink push works", "Delays and cancellations of your trips will reach you here.");
-      return json(status === 200 ? 200 : 502, { apns: status });
+      return json(status === 200 ? 200 : 502, { apns: status, error: apns.lastReason ? `Apple says: ${apns.lastReason}` : undefined });
     } catch (error) {
       return json(502, { error: error.message });
     }
