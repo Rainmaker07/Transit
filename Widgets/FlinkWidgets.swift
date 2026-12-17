@@ -187,7 +187,7 @@ struct ConnectionWidget: Widget {
 struct TripLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TripActivityAttributes.self) { context in
-            TripLockScreenView(destination: context.attributes.destination, state: context.state)
+            TripLockScreenView(destination: context.attributes.destination, state: context.state, isStale: context.isStale)
                 .activityBackgroundTint(Color.black.opacity(0.25))
         } dynamicIsland: { context in
             let ride = context.state.currentRide(at: .now)

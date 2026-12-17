@@ -137,6 +137,14 @@ class ActivityTests(unittest.TestCase):
         self.assertEqual(ps.activity_signature(a), ps.activity_signature(b))
         self.assertNotEqual(ps.activity_signature(a), ps.activity_signature(ps.activity_state(full_journey(arrival_delay_s=300))))
 
+    def test_signature_changes_as_moments_pass(self):
+        state = ps.activity_state(full_journey(), at=1.0)
+        leave = state["leaveAt"]
+        before = ps.activity_signature(state, at=leave - 10)
+        after = ps.activity_signature(state, at=leave + 10)
+        self.assertNotEqual(before, after)
+        self.assertEqual(ps.next_stale(state, at=leave - 10), int(leave) + 1)
+
     def test_register_and_update_once(self):
         with tempfile.TemporaryDirectory() as directory:
             state = ps.State(Path(directory) / "s.json")

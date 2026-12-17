@@ -177,7 +177,8 @@ final class LiveTripStore {
     private func content(_ journey: Journey, speed: WalkingSpeed) -> ActivityContent<TripActivityAttributes.ContentState> {
         let state = TripActivityAttributes.ContentState(journey: journey, speed: speed,
                                                         hints: saved?.hints ?? [:], exits: saved?.exits ?? [:])
-        return ActivityContent(state: state, staleDate: state.arrival.addingTimeInterval(10 * 60))
+        // Stale at the next change (leaving, a ride departing or arriving), which makes the lock screen draw again.
+        return ActivityContent(state: state, staleDate: state.nextChange(after: .now)?.addingTimeInterval(1) ?? state.arrival.addingTimeInterval(10 * 60))
     }
 
     private func startActivity(_ journey: Journey, speed: WalkingSpeed) {

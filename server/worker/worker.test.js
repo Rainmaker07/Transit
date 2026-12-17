@@ -124,3 +124,10 @@ test("a refused test push passes Apple's reason on", async () => {
   assert.equal(response.status, 502);
   assert.match((await response.json()).error, /BadDeviceToken/);
 });
+
+test("the activity is drawn again as its moments pass", async () => {
+  const { activitySignature, nextStale } = await import("./worker.js");
+  const state = activityState(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z"));
+  assert.notEqual(activitySignature(state, state.leaveAt - 10), activitySignature(state, state.leaveAt + 10));
+  assert.equal(nextStale(state, state.leaveAt - 10), Math.floor(state.leaveAt) + 1);
+});

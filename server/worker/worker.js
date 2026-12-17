@@ -94,8 +94,18 @@ export function activityState(journey, base = null, at = null) {
   };
 }
 
-export const activitySignature = (s) => JSON.stringify([s.leaveAt, s.arrival, s.delayMinutes,
-  s.rides.map((r) => [r.departure, r.arrival, r.platform ?? null, r.cancelled])]);
+// The moments the lock screen should change: leaving, each ride departing and arriving.
+export const eventTimes = (s) => [s.leaveAt, ...s.rides.flatMap((r) => [r.departure, r.arrival])];
+
+// The last item counts the moments already passed, so the activity is drawn again as time moves on.
+export const activitySignature = (s, at = Date.now() / 1000) => JSON.stringify([s.leaveAt, s.arrival, s.delayMinutes,
+  s.rides.map((r) => [r.departure, r.arrival, r.platform ?? null, r.cancelled]),
+  eventTimes(s).filter((t) => t <= at).length]);
+
+export function nextStale(s, at = Date.now() / 1000) {
+  const later = eventTimes(s).filter((t) => t > at);
+  return later.length ? Math.floor(Math.min(...later)) + 1 : Math.floor(s.arrival) + 600;
+}
 
 // ------------------------------------------------------------ Apple
 
@@ -147,7 +157,7 @@ export class APNs {
 
   liveActivity(device, token, event, state, attributes = null, dismissAfter = 300) {
     const now = Math.floor(Date.now() / 1000);
-    const aps = { timestamp: now, event, "content-state": state, "stale-date": Math.floor(state.arrival) + 600 };
+    const aps = { timestamp: now, event, "content-state": state, "stale-date": nextStale(state) };
     if (event === "end") aps["dismissal-date"] = now + dismissAfter;
     if (event === "start") {
       aps["attributes-type"] = "TripActivityAttributes";
@@ -221,7 +231,7 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
     // A trip ends two minutes after arriving; a "leave now" countdown a minute after its first ride left.
     const commute = watch.kind === "commute";
     const arrived = (commute ? next.rides[0].departure + 60 : next.arrival + 120) < nowSec;
-    const signature = activitySignature(next);
+    const signature = activitySignature(next, nowSec);
     if (arrived || signature !== activity.sent) {
       const status = await apns.liveActivity(device, activity.token, arrived ? "end" : "update", next, null, commute ? 0 : 300);
       if (status === 200 && !arrived) { activity.sent = signature; activity.state = next; }

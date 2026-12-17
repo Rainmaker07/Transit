@@ -208,10 +208,20 @@ def activity_state(journey: dict, base: dict | None = None, at: float | None = N
     }
 
 
-def activity_signature(state: dict) -> list:
-    """What a viewer would notice; the `updated` stamp alone is no reason to send a push."""
+def event_times(state: dict) -> list[float]:
+    """The moments the lock screen should change: leaving, each ride departing and arriving."""
+    return [state["leaveAt"]] + [t for r in state["rides"] for t in (r["departure"], r["arrival"])]
+
+
+def activity_signature(state: dict, at: float | None = None) -> list:
+    """What a viewer would notice; the `updated` stamp alone is no reason to send a push.
+
+    The last item counts the moments already passed, so the activity is drawn again as time moves on.
+    """
+    at = time.time() if at is None else at
     return [state["leaveAt"], state["arrival"], state["delayMinutes"],
-            [[r["departure"], r["arrival"], r.get("platform"), r["cancelled"]] for r in state["rides"]]]
+            [[r["departure"], r["arrival"], r.get("platform"), r["cancelled"]] for r in state["rides"]],
+            sum(1 for t in event_times(state) if t <= at)]
 
 
 # ---------------------------------------------------------------- timetable and Apple
@@ -222,6 +232,13 @@ def fetch_journey(refresh_token: str) -> dict:
     with urllib.request.urlopen(request, timeout=30) as response:
         data = json.loads(response.read())
     return data.get("journey", data)
+
+
+def next_stale(state: dict, at: float | None = None) -> int:
+    """When the lock screen next needs to look different, or ten minutes after arrival."""
+    at = time.time() if at is None else at
+    later = [t for t in event_times(state) if t > at]
+    return int(min(later) + 1) if later else int(state["arrival"]) + 10 * 60
 
 
 class APNs:
@@ -274,7 +291,7 @@ class APNs:
                       attributes: dict | None = None, dismiss_after: int = 300) -> int:
         """Updates, ends or (with `attributes` and a push-to-start token) starts a Live Activity."""
         aps = {"timestamp": int(time.time()), "event": event, "content-state": state,
-               "stale-date": int(state["arrival"]) + 10 * 60}
+               "stale-date": next_stale(state)}
         if event == "end":
             aps["dismissal-date"] = int(time.time()) + dismiss_after
         if event == "start":

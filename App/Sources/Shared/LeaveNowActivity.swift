@@ -19,7 +19,7 @@ enum LeaveNowActivity {
         let firstDeparture = state.rides.first?.departure ?? state.leaveAt
         let showing = state.leaveAt.timeIntervalSince(now) <= lead && firstDeparture > now
         guard showing else { await endAll(); return }
-        let content = ActivityContent(state: state, staleDate: firstDeparture.addingTimeInterval(60))
+        let content = ActivityContent(state: state, staleDate: state.nextChange(after: now)?.addingTimeInterval(1) ?? firstDeparture.addingTimeInterval(60))
         if let current = ours.first(where: { $0.attributes.destination == plan.name }) {
             await current.update(content)
             for other in ours where other.id != current.id { await other.end(nil, dismissalPolicy: .immediate) }

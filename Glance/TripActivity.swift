@@ -37,6 +37,11 @@ struct TripActivityAttributes: ActivityAttributes {
             rides.first { $0.arrival > date } ?? rides.last
         }
 
+        /// The next moment the lock screen should look different: leaving, a ride departing or arriving.
+        func nextChange(after date: Date) -> Date? {
+            ([leaveAt] + rides.flatMap { [$0.departure, $0.arrival] }).filter { $0 > date }.min()
+        }
+
         func ride(after ride: Ride) -> Ride? {
             guard let index = rides.firstIndex(of: ride), index + 1 < rides.count else { return nil }
             return rides[index + 1]
@@ -151,11 +156,29 @@ struct TripLockScreenView: View {
     let destination: String
     let state: TripActivityAttributes.ContentState
     var now: Date = .now
+    /// The system marks an activity stale once its stale date passes; that is when it is drawn again,
+    /// so a countdown that has run out can give way to what comes next.
+    var isStale = false
 
     var body: some View {
         let ride = state.currentRide(at: now)
-        VStack(alignment: .leading, spacing: 8) {
-            if state.leaveAt > now {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Label("To \(destination)", systemImage: "tram.fill")
+                    .font(.footnote.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 6)
+                Text("arrive \(state.arrival.formatted(date: .omitted, time: .shortened))")
+                    .font(.footnote.weight(.semibold))
+                    .monospacedDigit()
+                if state.delayMinutes != 0 {
+                    Text(state.delayMinutes > 0 ? "+\(state.delayMinutes)" : "\(state.delayMinutes)")
+                        .font(.caption.bold())
+                        .foregroundStyle(state.delayMinutes > 0 ? .red : .green)
+                }
+            }
+            // Only while there is still time to leave: once it has passed the countdown would sit at 0:00.
+            if state.leaveAt > now, !isStale {
                 HStack(alignment: .firstTextBaseline) {
                     Label("Leave in", systemImage: "figure.walk.departure")
                         .font(.subheadline.weight(.semibold))
@@ -168,20 +191,6 @@ struct TripLockScreenView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            HStack(alignment: .firstTextBaseline) {
-                Label("To \(destination)", systemImage: "tram.fill")
-                    .font(.subheadline.weight(.bold))
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer()
-                Text("arrive \(state.arrival.formatted(date: .omitted, time: .shortened))")
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                if state.delayMinutes != 0 {
-                    Text(state.delayMinutes > 0 ? "+\(state.delayMinutes)" : "\(state.delayMinutes)")
-                        .font(.caption.bold())
-                        .foregroundStyle(state.delayMinutes > 0 ? .red : .green)
-                }
-            }
             if let ride {
                 HStack(spacing: 10) {
                     LineBadge(line: ride.lineValue)
@@ -189,22 +198,23 @@ struct TripLockScreenView: View {
                         if ride.cancelled {
                             Text("Cancelled – open Flink").font(.headline).foregroundStyle(.red)
                         } else if ride.departure > now {
-                            Text("\(ride.from) · \(ride.departure.formatted(date: .omitted, time: .shortened))\(ride.platform.map { " · Pl. \($0)" } ?? "")")
-                                .font(.headline)
+                            Text("\(ride.from) · \(ride.departure.formatted(date: .omitted, time: .shortened))")
+                                .font(.subheadline.weight(.semibold))
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(ride.hint ?? "to \(ride.direction)").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            Text([ride.platform.map { "Pl. \($0)" }, ride.hint ?? "to \(ride.direction)"].compactMap { $0 }.joined(separator: " · "))
+                                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         } else {
-                            Text("Get off at \(ride.to)").font(.headline).fixedSize(horizontal: false, vertical: true)
+                            Text("Get off at \(ride.to)").font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                             Text(ride.exit.map { "Exit: \($0)" } ?? "at \(ride.arrival.formatted(date: .omitted, time: .shortened))")
                                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Spacer(minLength: 4)
                     Text(timerInterval: now...max(now, ride.departure > now ? ride.departure : ride.arrival), countsDown: true)
-                        .font(.title2.weight(.heavy))
+                        .font(.title3.weight(.heavy))
                         .monospacedDigit()
                         .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 110)
+                        .frame(maxWidth: 90)
                         .minimumScaleFactor(0.6)
                 }
                 if let next = state.ride(after: ride) {
@@ -218,6 +228,6 @@ struct TripLockScreenView: View {
                 }
             }
         }
-        .padding(14)
+        .padding(12)
     }
 }
