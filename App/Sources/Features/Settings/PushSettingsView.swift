@@ -8,6 +8,7 @@ struct PushSettingsView: View {
     @State private var secret = ""
     @State private var testResult: String?
     @State private var testing = false
+    @State private var connecting = false
 
     var body: some View {
         @Bindable var push = push
@@ -37,9 +38,20 @@ struct PushSettingsView: View {
                 SecureField("Shared secret (optional)", text: $secret)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button("Save and connect") {
+                Button {
                     push.secret = secret
-                    Task { await push.sendDevice() }
+                    connecting = true
+                    testResult = nil
+                    Task {
+                        await push.sendDevice()
+                        connecting = false
+                        testResult = push.isActive ? "Saved. The server knows this phone now." : push.status.text
+                    }
+                } label: {
+                    HStack {
+                        Text("Save and connect")
+                        if connecting { Spacer(); ProgressView() }
+                    }
                 }
                 .disabled(PushProtocol.baseURL(push.serverAddress) == nil || push.deviceToken == nil)
                 if push.isActive {

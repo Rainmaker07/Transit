@@ -184,7 +184,10 @@ final class PushStore {
         if let body { request.httpBody = try PushProtocol.encoder().encode(body) }
         let (data, response) = try await URLSession.shared.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "HTTP \(http.statusCode)"])
+            // The server says why in {"error": "..."}; show that too.
+            let reason = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
+            let text = reason.map { "HTTP \(http.statusCode): \($0)" } ?? "HTTP \(http.statusCode)"
+            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: text])
         }
         return data
     }
