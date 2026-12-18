@@ -14,26 +14,60 @@ public enum RideSegments {
     /// A stop this far from the line is not taken to be on it.
     static let tolerance: Double = 500
 
-    /// One segment for each stretch ridden, however often. Rides recorded with their route use it;
-    /// older rides take the stretch of the line between the two stations, from the network data.
+    /// One segment for each stretch ridden, however often. Lines in the network data (S-Bahn, U-Bahn,
+    /// trams) follow the track from there, so every ride of a line lies on the same drawing. Other
+    /// rides (buses, ferries) use the route recorded with them; a ride on a line that was drawn
+    /// before, between points that lie on that drawing, reuses it, and only a different route gets a
+    /// line of its own.
     public static func segments(for trips: [TakenTrip], map: NetworkMap?) -> [RideSegment] {
         var order: [String] = []
         var grouped: [String: RideSegment] = [:]
+        var recorded: [String: Bool] = [:]
         for ride in trips.flatMap(\.rides) {
             guard let name = ride.lineName else { continue }
             let key = "\(LearnedRoutes.lineKey(name))|\(StationName.key(ride.origin))|\(StationName.key(ride.destination))"
             if grouped[key] != nil { grouped[key]?.count += 1; continue }
-            guard let points = coordinates(of: ride, map: map) else { continue }
+            guard let (points, fromNetwork) = coordinates(of: ride, map: map) else { continue }
             grouped[key] = RideSegment(line: name, product: ride.product, coordinates: points, count: 1, id: key)
+            recorded[key] = !fromNetwork
             order.append(key)
+        }
+        // Longer drawings first, so shorter stretches of a line are cut out of them.
+        var drawn: [String: [[Coordinate]]] = [:]
+        let longestFirst = order.sorted { length(grouped[$0]!.coordinates) > length(grouped[$1]!.coordinates) }
+        for key in longestFirst {
+            guard var segment = grouped[key] else { continue }
+            let line = LearnedRoutes.lineKey(segment.line)
+            if recorded[key] == true {
+                for known in drawn[line] ?? [] {
+                    if let clipped = RouteClip.clip(segment.coordinates, to: known) { segment.coordinates = clipped; break }
+                }
+                grouped[key] = segment
+            }
+            drawn[line, default: []].append(segment.coordinates)
         }
         return order.compactMap { grouped[$0] }
     }
 
-    static func coordinates(of ride: TakenLeg, map: NetworkMap?) -> [Coordinate]? {
+    private static func length(_ points: [Coordinate]) -> Double {
+        zip(points, points.dropFirst()).reduce(0) { $0 + $1.0.distance(to: $1.1) }
+    }
+
+    /// The points of a ride and whether they come from the network data.
+    static func coordinates(of ride: TakenLeg, map: NetworkMap?) -> ([Coordinate], Bool)? {
+        if let points = networkStretch(of: ride, map: map) { return (points, true) }
         // A route recorded with the ride, if it still starts and ends at the stops. After the trip was
         // edited (another stop to get off at) the old route runs somewhere else and is ignored.
-        if let route = ride.route, route.count > 1, endsAtStops(route, of: ride, map: map) { return route }
+        if let route = ride.route, route.count > 1, endsAtStops(route, of: ride, map: map) { return (route, false) }
+        guard let map, let name = ride.lineName,
+              let line = map.lines.first(where: { LearnedRoutes.lineKey($0.name) == LearnedRoutes.lineKey(name) }),
+              let from = station(ride.origin, on: line, in: map), let to = station(ride.destination, on: line, in: map)
+        else { return nil }
+        return ([from, to], false)
+    }
+
+    /// The stretch of a network line between the two stations, along its track.
+    static func networkStretch(of ride: TakenLeg, map: NetworkMap?) -> [Coordinate]? {
         guard let map, let name = ride.lineName,
               let line = map.lines.first(where: { LearnedRoutes.lineKey($0.name) == LearnedRoutes.lineKey(name) }),
               let from = station(ride.origin, on: line, in: map), let to = station(ride.destination, on: line, in: map)
@@ -47,7 +81,7 @@ public enum RideSegments {
             if best == nil || di + dj < best!.score { best = (di + dj, i <= j ? points : Array(points.reversed())) }
         }
         if let best, best.points.count > 1 { return best.points }
-        return [from, to]
+        return nil
     }
 
     /// Whether the ends of a route lie near the stops the ride names. Stops the network data doesn't

@@ -297,6 +297,38 @@ final class BusNetworkTests: XCTestCase {
     }
 }
 
+final class BusRouteReuseTests: XCTestCase {
+    private func c(_ lat: Double, _ lon: Double = 13.4) -> Coordinate { Coordinate(latitude: lat, longitude: lon) }
+
+    private func ride(_ from: String, _ to: String, _ route: [Coordinate]) -> TakenLeg {
+        var leg = TakenLeg(lineName: "283", product: .bus, origin: from, destination: to, departure: nil, arrival: nil)
+        leg.route = route
+        return leg
+    }
+
+    func testShorterRideOfTheSameBusLineLiesOnTheEarlierDrawing() {
+        let long = (0...10).map { c(52.40 + Double($0) * 0.003) }
+        // Another ride over part of the route, recorded with slightly different points beside it.
+        let part = [c(52.4091, 13.40005), c(52.4151, 13.39995), c(52.4181, 13.40003)]
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [ride("A", "Z", long), ride("C", "F", part)]
+        let segments = RideSegments.segments(for: [trip], map: nil)
+        let clipped = segments.first { $0.id.lowercased().hasSuffix("|c|f") }
+        XCTAssertNotNil(clipped)
+        // Cut out of the long drawing: its middle points are the long route's own.
+        XCTAssertTrue(long.contains(clipped!.coordinates[1]))
+    }
+
+    func testADifferentRouteKeepsItsOwnLine() {
+        let long = (0...10).map { c(52.40 + Double($0) * 0.003) }
+        let elsewhere = [c(52.40, 13.45), c(52.41, 13.45), c(52.42, 13.45)]
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [ride("A", "Z", long), ride("X", "Y", elsewhere)]
+        let segments = RideSegments.segments(for: [trip], map: nil)
+        XCTAssertEqual(segments.first { $0.id.lowercased().hasSuffix("|x|y") }?.coordinates, elsewhere)
+    }
+}
+
 final class CurrentLocationNameTests: XCTestCase {
     func testRenamesStartAndKeepsSummaryInStep() {
         var walk = TakenLeg(lineName: nil, product: nil, origin: "Current Location", destination: "S Zoo", departure: nil, arrival: nil, walking: true)
@@ -327,10 +359,10 @@ final class CurrentLocationNameTests: XCTestCase {
         trip.legs = [ride]
         let segment = RideSegments.segments(for: [trip], map: map).first
         XCTAssertEqual(segment?.coordinates.last, path[7])
-        // A route that does end at the stops is kept as recorded.
+        // A line in the network data is drawn from the network, whatever was recorded.
         ride.route = [path[3], path[5], path[7]]
         trip.legs = [ride]
-        XCTAssertEqual(RideSegments.segments(for: [trip], map: map).first?.coordinates.count, 3)
+        XCTAssertEqual(RideSegments.segments(for: [trip], map: map).first?.coordinates.count, 5)
     }
 
     func testSwitchingTrainTakesTimesAndStopsFromTheRun() {
