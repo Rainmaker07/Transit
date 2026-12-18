@@ -8,7 +8,7 @@ let package = Package(
         .library(name: "TransitKit", targets: ["TransitKit"]),
     ],
     targets: [
-        .target(name: "TransitKit"),
+        .target(name: "TransitKit", swiftSettings: [.enableExperimentalFeature("StrictConcurrency")]),
         .testTarget(
             name: "TransitKitTests",
             dependencies: ["TransitKit"],

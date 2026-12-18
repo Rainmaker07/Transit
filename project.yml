@@ -28,6 +28,7 @@ targets:
         MARKETING_VERSION: "0.8.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.9"
+        SWIFT_STRICT_CONCURRENCY: complete
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         # Background refresh for commute alerts; the generated keys are merged into this file.
@@ -58,6 +59,7 @@ targets:
         MARKETING_VERSION: "0.8.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.9"
+        SWIFT_STRICT_CONCURRENCY: complete
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_FILE: Widgets/Info.plist
         GENERATE_INFOPLIST_FILE: NO
@@ -79,6 +81,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Transit
         SWIFT_VERSION: "5.9"
+        SWIFT_STRICT_CONCURRENCY: complete
 schemes:
   Transit:
     build:

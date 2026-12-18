@@ -35,7 +35,7 @@ These services have their own privacy policies and see your network address like
 
 Push notifications and Live Activity updates while the app is closed need a small server. You choose whether to use one, and which. It is switched off until you enter a server address in Settings › Push.
 
-If you switch it on, the server receives your phone's push token (an address Apple gives so that it can reach your phone), and for each trip you tick "I took this" the trip's identifier and times, so it can follow the trip and send updates. The server forwards them through Apple's push service. Trips are removed from the server when they end. The server runs on Cloudflare Workers with a Cloudflare D1 database.
+If you switch it on, the server receives your phone's push token (an address Apple gives so that it can reach your phone), and for each trip you tick "I took this" the trip's identifier and times, so it can follow the trip and send updates. The server forwards them through Apple's push service. A trip is removed from the server 15 minutes after it ends, or when you stop following it. The server runs on Cloudflare Workers with a Cloudflare D1 database.
 
 ## Crash reports
 
