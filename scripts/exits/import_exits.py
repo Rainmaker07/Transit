@@ -851,7 +851,11 @@ def coordinate(latlon) -> dict:
 # ---------------------------------------------------------------- main
 
 def importer_version() -> str:
-    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
+    """Changes with the importer and with the hand corrections, so editing either rebuilds the data."""
+    digest = hashlib.sha256(Path(__file__).read_bytes())
+    if MANUAL.exists():
+        digest.update(MANUAL.read_bytes())
+    return digest.hexdigest()[:12]
 
 
 def is_fresh(max_age_days: float) -> bool:

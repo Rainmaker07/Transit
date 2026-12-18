@@ -1,1 +1,251 @@
-[]
+[
+  {
+    "id": "manual-rathaus-steglitz-u9",
+    "stationId": "manual-rathaus-steglitz",
+    "stationName": "S+U Rathaus Steglitz",
+    "lines": [
+      "U9"
+    ],
+    "towardsStopName": "U Schloßstraße",
+    "ends": [
+      {
+        "latitude": 52.45589,
+        "longitude": 13.32058
+      },
+      {
+        "latitude": 52.45678,
+        "longitude": 13.32102
+      }
+    ],
+    "center": {
+      "latitude": 52.45634,
+      "longitude": 13.3208
+    },
+    "platformRefs": [],
+    "lengthMeters": 103,
+    "verified": false,
+    "notes": "The line ends here: one island platform between two tracks. Position 1 is the far end towards Schloßstraße, position 0 the buffer end. Layout from memory, to check on site.",
+    "source": "Manual entry from memory, not checked on site",
+    "exits": [
+      {
+        "id": "rs-far-12-stairs",
+        "name": "Stairs, far end, to stops 1 and 2",
+        "position": 0.88,
+        "kind": "stairs",
+        "leadsTo": [
+          "Stop 1",
+          "Stop 2",
+          "Grunewaldstraße"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45645,
+          "longitude": 13.3203
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-12-escalator",
+        "name": "Escalator, far end, to stops 1 and 2",
+        "position": 0.88,
+        "kind": "escalator",
+        "leadsTo": [
+          "Stop 1",
+          "Stop 2",
+          "Grunewaldstraße"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45645,
+          "longitude": 13.3203
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-34-stairs",
+        "name": "Stairs, far end, to stops 3 and 4",
+        "position": 0.94,
+        "kind": "stairs",
+        "leadsTo": [
+          "Stop 3",
+          "Stop 4",
+          "Schloßstraße"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45699,
+          "longitude": 13.32144
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-34-escalator",
+        "name": "Escalator, far end, to stops 3 and 4",
+        "position": 0.94,
+        "kind": "escalator",
+        "leadsTo": [
+          "Stop 3",
+          "Stop 4",
+          "Schloßstraße"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45699,
+          "longitude": 13.32144
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-34-lift-elevator",
+        "name": "Far end, lift to stops 3, 4 and 5",
+        "position": 0.94,
+        "kind": "elevator",
+        "leadsTo": [
+          "Stop 3",
+          "Stop 4",
+          "Stop 5"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45699,
+          "longitude": 13.32144
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-schloss-stairs",
+        "name": "Stairs, far end, in front of Das Schloss",
+        "position": 0.97,
+        "kind": "stairs",
+        "leadsTo": [
+          "Das Schloss",
+          "Schloßstraße"
+        ],
+        "transfers": [],
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-schloss-escalator",
+        "name": "Escalator, far end, in front of Das Schloss",
+        "position": 0.97,
+        "kind": "escalator",
+        "leadsTo": [
+          "Das Schloss",
+          "Schloßstraße"
+        ],
+        "transfers": [],
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-concourse-stairs",
+        "name": "Stairs, far end, underground concourse to Das Schloss",
+        "position": 0.99,
+        "kind": "stairs",
+        "leadsTo": [
+          "Das Schloss"
+        ],
+        "transfers": [],
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-concourse-escalator",
+        "name": "Escalator, far end, underground concourse to Das Schloss",
+        "position": 0.99,
+        "kind": "escalator",
+        "leadsTo": [
+          "Das Schloss"
+        ],
+        "transfers": [],
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-buf-terminal-stairs",
+        "name": "Stairs, buffer end, to the bus terminal (stops 6, 7, 8)",
+        "position": 0.08,
+        "kind": "stairs",
+        "leadsTo": [
+          "Stop 6",
+          "Stop 7",
+          "Stop 8",
+          "Bus terminal"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45567,
+          "longitude": 13.3209
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-buf-terminal-escalator",
+        "name": "Escalator, buffer end, to the bus terminal (stops 6, 7, 8)",
+        "position": 0.08,
+        "kind": "escalator",
+        "leadsTo": [
+          "Stop 6",
+          "Stop 7",
+          "Stop 8",
+          "Bus terminal"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45567,
+          "longitude": 13.3209
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-buf-s1-stairs",
+        "name": "Stairs, buffer end, to the S1",
+        "position": 0.04,
+        "kind": "stairs",
+        "leadsTo": [
+          "S1",
+          "Kuhligkshofstraße"
+        ],
+        "transfers": [
+          "S1"
+        ],
+        "coordinate": {
+          "latitude": 52.4556,
+          "longitude": 13.32215
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-buf-s1-escalator",
+        "name": "Escalator, buffer end, to the S1",
+        "position": 0.04,
+        "kind": "escalator",
+        "leadsTo": [
+          "S1",
+          "Kuhligkshofstraße"
+        ],
+        "transfers": [
+          "S1"
+        ],
+        "coordinate": {
+          "latitude": 52.4556,
+          "longitude": 13.32215
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-buf-lift-elevator",
+        "name": "Buffer end, lift to the S1 and stop 9",
+        "position": 0.02,
+        "kind": "elevator",
+        "leadsTo": [
+          "S1",
+          "Stop 9"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.456,
+          "longitude": 13.3224
+        },
+        "source": "Manual entry from memory, not checked on site"
+      }
+    ]
+  }
+]
