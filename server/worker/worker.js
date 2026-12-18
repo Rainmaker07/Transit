@@ -250,6 +250,27 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
   await store.saveWatch(id, watch);
 }
 
+// A finished trip may no longer be fetchable from the timetable, so ending its activity can't wait for a fresh journey.
+async function endFinishedActivity(store, apns, id, watch, nowSec) {
+  const activity = watch.activity;
+  if (!activity || !apns.configured) return;
+  const commute = watch.kind === "commute";
+  const state = activity.state ?? {};
+  const watched = parseTime(watch.arrival);
+  const finish = commute
+    ? (state.rides?.[0]?.departure ?? null) !== null ? state.rides[0].departure + 60 : null
+    : (state.arrival ?? (watched ? watched.getTime() / 1000 : null)) !== null
+      ? (state.arrival ?? watched.getTime() / 1000) + 120 : null;
+  if (finish === null || finish >= nowSec) return;
+  const device = await store.device(watch.token);
+  if (!device) return;
+  const status = await apns.liveActivity(device, activity.token, "end", state, null, commute ? 0 : 300);
+  if (status === 200 || status === 400 || status === 410) {
+    delete watch.activity;
+    await store.saveWatch(id, watch);
+  }
+}
+
 export async function checkAll(env, store, apns, fetchFn = fetch, now = new Date()) {
   const limit = Number(env.MAX_WATCHES_PER_RUN || 12);
   let checked = 0;
@@ -257,6 +278,8 @@ export async function checkAll(env, store, apns, fetchFn = fetch, now = new Date
   // The ones leaving soonest first, so a long list never starves what matters.
   all.sort((a, b) => (a[1].departure ?? "").localeCompare(b[1].departure ?? ""));
   for (const [id, watch] of all) {
+    try { await endFinishedActivity(store, apns, id, watch, now.getTime() / 1000); }
+    catch (error) { console.log(`${id}: ending activity failed ${error.message}`); }
     const arrival = parseTime(watch.arrival);
     if (arrival && arrival < new Date(now - 15 * 60000)) { await store.removeWatch(id); continue; }
     const departure = parseTime(watch.departure);

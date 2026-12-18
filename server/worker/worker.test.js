@@ -143,3 +143,24 @@ test("fetch is not called as a method of the APNs object", async () => {
   await apns.send({ token: "d", bundleId: "b" }, "T", "B");
   assert.equal(boundTo, undefined);
 });
+
+test("an activity is ended even when the finished trip can no longer be fetched", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  const now = new Date("2026-01-01T10:30:00Z");
+  await store.putDevice({ token: "t" });
+  const state = activityState(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z"));
+  await store.saveWatch("w", { token: "t", refreshToken: "r", arrival: "2026-01-01T10:20:00Z", activity: { token: "a", state }, seen: {} });
+  await checkAll({}, store, apns, async () => new Response("gone", { status: 404 }), now);
+  assert.deepEqual(apns.sent, [["activity", "end"]]);
+  assert.equal(store.watches.w.activity, undefined);
+});
+
+test("a commute countdown is ended a minute after the first ride leaves", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  const now = new Date("2026-01-01T10:02:00Z");
+  await store.putDevice({ token: "t" });
+  const state = activityState(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z"));
+  await store.saveWatch("w", { token: "t", kind: "commute", refreshToken: "r", arrival: "2026-01-01T10:20:00Z", activity: { token: "a", state }, seen: {} });
+  await checkAll({}, store, apns, async () => new Response("gone", { status: 404 }), now);
+  assert.deepEqual(apns.sent, [["activity", "end"]]);
+});
