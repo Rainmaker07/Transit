@@ -28,37 +28,49 @@
     "source": "Manual entry from memory, not checked on site",
     "exits": [
       {
-        "id": "rs-far-12-stairs",
-        "name": "Stairs, far end, to stops 1 and 2",
-        "position": 0.88,
+        "id": "rs-far-concourse-stairs",
+        "name": "Stairs, far end, underground concourse to Das Schloss",
+        "position": 0.99,
         "kind": "stairs",
         "leadsTo": [
-          "Stop 1",
-          "Stop 2",
-          "Grunewaldstraße"
+          "Das Schloss"
         ],
         "transfers": [],
-        "coordinate": {
-          "latitude": 52.45645,
-          "longitude": 13.3203
-        },
         "source": "Manual entry from memory, not checked on site"
       },
       {
-        "id": "rs-far-12-escalator",
-        "name": "Escalator, far end, to stops 1 and 2",
-        "position": 0.88,
+        "id": "rs-far-concourse-escalator",
+        "name": "Escalator, far end, underground concourse to Das Schloss",
+        "position": 0.99,
         "kind": "escalator",
         "leadsTo": [
-          "Stop 1",
-          "Stop 2",
-          "Grunewaldstraße"
+          "Das Schloss"
         ],
         "transfers": [],
-        "coordinate": {
-          "latitude": 52.45645,
-          "longitude": 13.3203
-        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-schloss-stairs",
+        "name": "Stairs, far end, in front of Das Schloss",
+        "position": 0.97,
+        "kind": "stairs",
+        "leadsTo": [
+          "Das Schloss",
+          "Schloßstraße"
+        ],
+        "transfers": [],
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-schloss-escalator",
+        "name": "Escalator, far end, in front of Das Schloss",
+        "position": 0.97,
+        "kind": "escalator",
+        "leadsTo": [
+          "Das Schloss",
+          "Schloßstraße"
+        ],
+        "transfers": [],
         "source": "Manual entry from memory, not checked on site"
       },
       {
@@ -113,49 +125,67 @@
         "source": "Manual entry from memory, not checked on site"
       },
       {
-        "id": "rs-far-schloss-stairs",
-        "name": "Stairs, far end, in front of Das Schloss",
-        "position": 0.97,
+        "id": "rs-far-12-stairs",
+        "name": "Stairs, far end, to stops 1 and 2",
+        "position": 0.88,
         "kind": "stairs",
         "leadsTo": [
-          "Das Schloss",
+          "Stop 1",
+          "Stop 2",
+          "Grunewaldstraße"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45645,
+          "longitude": 13.3203
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-far-12-escalator",
+        "name": "Escalator, far end, to stops 1 and 2",
+        "position": 0.88,
+        "kind": "escalator",
+        "leadsTo": [
+          "Stop 1",
+          "Stop 2",
+          "Grunewaldstraße"
+        ],
+        "transfers": [],
+        "coordinate": {
+          "latitude": 52.45645,
+          "longitude": 13.3203
+        },
+        "source": "Manual entry from memory, not checked on site"
+      },
+      {
+        "id": "rs-mid-stairs",
+        "name": "Stairs, middle",
+        "position": 0.5,
+        "kind": "stairs",
+        "leadsTo": [
           "Schloßstraße"
         ],
         "transfers": [],
+        "coordinate": {
+          "latitude": 52.4561,
+          "longitude": 13.32105
+        },
         "source": "Manual entry from memory, not checked on site"
       },
       {
-        "id": "rs-far-schloss-escalator",
-        "name": "Escalator, far end, in front of Das Schloss",
-        "position": 0.97,
+        "id": "rs-mid-escalator",
+        "name": "Escalator, middle",
+        "position": 0.5,
         "kind": "escalator",
         "leadsTo": [
-          "Das Schloss",
           "Schloßstraße"
         ],
         "transfers": [],
-        "source": "Manual entry from memory, not checked on site"
-      },
-      {
-        "id": "rs-far-concourse-stairs",
-        "name": "Stairs, far end, underground concourse to Das Schloss",
-        "position": 0.99,
-        "kind": "stairs",
-        "leadsTo": [
-          "Das Schloss"
-        ],
-        "transfers": [],
-        "source": "Manual entry from memory, not checked on site"
-      },
-      {
-        "id": "rs-far-concourse-escalator",
-        "name": "Escalator, far end, underground concourse to Das Schloss",
-        "position": 0.99,
-        "kind": "escalator",
-        "leadsTo": [
-          "Das Schloss"
-        ],
-        "transfers": [],
+        "coordinate": {
+          "latitude": 52.4561,
+          "longitude": 13.32105
+        },
         "source": "Manual entry from memory, not checked on site"
       },
       {

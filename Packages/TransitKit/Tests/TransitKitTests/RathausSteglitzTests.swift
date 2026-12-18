@@ -59,6 +59,12 @@ final class RathausSteglitzTests: XCTestCase {
         XCTAssertEqual(advice.recommended?.section, .front)
     }
 
+    func testTheMiddleExitIsInTheMiddleOfTheTrain() throws {
+        let advice = try advice(changingTo: "M48", product: .bus, at: Coordinate(latitude: 52.457214, longitude: 13.321255))
+        XCTAssertEqual(advice.option(for: "rs-mid-stairs")?.section, .middle)
+        XCTAssertEqual(advice.option(for: "rs-mid-escalator")?.section, .middle)
+    }
+
     func testEveryExitIsOnThePlatform() throws {
         let platform = try XCTUnwrap(database().platforms.first)
         XCTAssertEqual(platform.lines, ["U9"])
