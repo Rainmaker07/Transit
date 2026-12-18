@@ -12,8 +12,8 @@ import TransitKit
 @Observable
 final class CloudSync {
     static let shared = CloudSync()
-    static let enabledKey = "icloudSync"
-    static let lastKey = "icloudLastSynced"
+    nonisolated static let enabledKey = "icloudSync"
+    nonisolated static let lastKey = "icloudLastSynced"
 
     enum State: Equatable {
         case off, idle, syncing, signedOut

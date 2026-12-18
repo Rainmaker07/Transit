@@ -2,6 +2,7 @@ import XCTest
 
 /// Walks through the main screens against the live timetable API and saves screenshots.
 /// Set SCREENSHOT_DIR (TEST_RUNNER_SCREENSHOT_DIR when run through xcodebuild) to write PNGs to disk.
+@MainActor
 final class ScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
 

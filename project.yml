@@ -27,8 +27,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: "0.8.0"
         CURRENT_PROJECT_VERSION: "1"
-        SWIFT_VERSION: "5.9"
-        SWIFT_STRICT_CONCURRENCY: complete
+        SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         # Background refresh for commute alerts; the generated keys are merged into this file.
@@ -58,8 +57,7 @@ targets:
         DEVELOPMENT_TEAM: ""
         MARKETING_VERSION: "0.8.0"
         CURRENT_PROJECT_VERSION: "1"
-        SWIFT_VERSION: "5.9"
-        SWIFT_STRICT_CONCURRENCY: complete
+        SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_FILE: Widgets/Info.plist
         GENERATE_INFOPLIST_FILE: NO
@@ -80,8 +78,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.rainmaker07.transit.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Transit
-        SWIFT_VERSION: "5.9"
-        SWIFT_STRICT_CONCURRENCY: complete
+        SWIFT_VERSION: "6.0"
 schemes:
   Transit:
     build:

@@ -17,7 +17,17 @@ struct WalkRoute: Equatable, Sendable {
         max(1, Int((seconds / 60 * Self.appleKmh / speed.kmh).rounded()))
     }
 
-    private static var cache: [String: (route: WalkRoute, at: Date)] = [:]
+    /// Routes asked for lately; several screens can ask at once, so it is locked.
+    private final class Cache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var entries: [String: (route: WalkRoute, at: Date)] = [:]
+        subscript(key: String) -> (route: WalkRoute, at: Date)? {
+            get { lock.withLock { entries[key] } }
+            set { lock.withLock { entries[key] = newValue } }
+        }
+    }
+
+    private static let cache = Cache()
 
     static func between(_ from: Coordinate, _ to: Coordinate) async -> WalkRoute? {
         // Same cell (about 25 m) and destination: reuse for five minutes.
