@@ -183,6 +183,17 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
+                        CrashReportsView()
+                    } label: {
+                        Label("Crash reports", systemImage: "ladybug")
+                    }
+                    .accessibilityIdentifier("crashReportsLink")
+                } footer: {
+                    Text("If Flink crashes, iOS keeps a technical report on your phone. You can share it with the developer from here.")
+                }
+
+                Section {
+                    NavigationLink {
                         CreditsView()
                     } label: {
                         Label("Credits", systemImage: "heart.text.square")
