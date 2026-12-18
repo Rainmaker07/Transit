@@ -164,12 +164,12 @@
         "position": 0.5,
         "kind": "stairs",
         "leadsTo": [
-          "Schloßstraße"
+          "Schloßstraße, south-east side, opposite stops 1 and 2"
         ],
         "transfers": [],
         "coordinate": {
-          "latitude": 52.4561,
-          "longitude": 13.32105
+          "latitude": 52.45625,
+          "longitude": 13.3207
         },
         "source": "Manual entry from memory, not checked on site"
       },
@@ -179,12 +179,12 @@
         "position": 0.5,
         "kind": "escalator",
         "leadsTo": [
-          "Schloßstraße"
+          "Schloßstraße, south-east side, opposite stops 1 and 2"
         ],
         "transfers": [],
         "coordinate": {
-          "latitude": 52.4561,
-          "longitude": 13.32105
+          "latitude": 52.45625,
+          "longitude": 13.3207
         },
         "source": "Manual entry from memory, not checked on site"
       },
