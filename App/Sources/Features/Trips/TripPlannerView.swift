@@ -418,7 +418,7 @@ struct TripPlannerView: View {
         let store = weather
         await withTaskGroup(of: (String, Forecast?, [WinterAlert]?).self) { group in
             for (key, coordinate) in places.prefix(6) {
-                group.addTask { @MainActor in
+                group.addTask {
                     let found = await store.forecast(near: coordinate)
                     let alerts: [WinterAlert]? = wantsAlerts ? await store.alerts(near: coordinate) : nil
                     return (key, found, alerts)
