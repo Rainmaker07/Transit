@@ -93,6 +93,36 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         return items
     }
 
+    /// How long the options of one search (via stop, modes, change limit, bike) last once they are set.
+    public static let searchFilterLifetime: TimeInterval = 60 * 60
+
+    /// Whether any option that belongs to one search is on. The others (step-free, time to change, rain
+    /// and ice, preferred lines) describe the traveller and stay.
+    public var hasSearchFilters: Bool { via != nil || !avoid.isEmpty || maxTransfers != nil || bike }
+
+    /// The same preferences with the options of one search cleared.
+    public var withoutSearchFilters: ConnectionPreferences {
+        var copy = self
+        copy.via = nil
+        copy.avoid = []
+        copy.maxTransfers = nil
+        copy.bike = false
+        return copy
+    }
+
+    /// Whether `other` has the same options of one search.
+    public func sameSearchFilters(as other: ConnectionPreferences) -> Bool {
+        via?.id == other.via?.id && avoid == other.avoid && maxTransfers == other.maxTransfers && bike == other.bike
+    }
+
+    /// These preferences, with the options of one search cleared once they were set longer ago than
+    /// `searchFilterLifetime`. Options with no known time are cleared too.
+    public func expiringSearchFilters(setAt: Date?, now: Date = .now) -> ConnectionPreferences {
+        guard hasSearchFilters else { return self }
+        if let setAt, now.timeIntervalSince(setAt) < Self.searchFilterLifetime { return self }
+        return withoutSearchFilters
+    }
+
     /// Whether the journey uses every preferred line (true when none are set).
     public func usesPreferredLines(_ journey: Journey) -> Bool {
         guard !preferredLines.isEmpty else { return true }

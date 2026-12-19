@@ -87,6 +87,8 @@ struct RouteOptionsView: View {
                     if preferences.via != nil {
                         Button("Remove via stop", role: .destructive) { preferences.via = nil }
                     }
+                } footer: {
+                    Text("The via stop, modes, bike and change limit are for one search: they clear themselves an hour after you set them.")
                 }
 
                 Section {

@@ -132,3 +132,46 @@ final class RoutePreferenceTests: XCTestCase {
         XCTAssertEqual(JourneyRanking.rainMinutes(journey, forecast: forecast), 10, accuracy: 0.01)
     }
 }
+
+final class SearchFilterExpiryTests: XCTestCase {
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+    private let via = Place(kind: .stop, id: "900000100", name: "S+U Alexanderplatz")
+
+    private func filtered() -> ConnectionPreferences {
+        ConnectionPreferences(via: via, avoid: [.bus], maxTransfers: 1, transferBuffer: 2, stepFree: true, bike: true,
+                              preferredLines: ["U8"], rainAware: true)
+    }
+
+    func testFiltersLastAnHour() {
+        let kept = filtered().expiringSearchFilters(setAt: start, now: start.addingTimeInterval(59 * 60))
+        XCTAssertEqual(kept, filtered())
+    }
+
+    func testFiltersClearAfterAnHour() {
+        let cleared = filtered().expiringSearchFilters(setAt: start, now: start.addingTimeInterval(61 * 60))
+        XCTAssertNil(cleared.via)
+        XCTAssertTrue(cleared.avoid.isEmpty)
+        XCTAssertNil(cleared.maxTransfers)
+        XCTAssertFalse(cleared.bike)
+        XCTAssertFalse(cleared.hasSearchFilters)
+    }
+
+    func testWhatDescribesTheTravellerStays() {
+        let cleared = filtered().expiringSearchFilters(setAt: start, now: start.addingTimeInterval(3 * 3600))
+        XCTAssertTrue(cleared.stepFree)
+        XCTAssertEqual(cleared.transferBuffer, 2)
+        XCTAssertEqual(cleared.preferredLines, ["U8"])
+        XCTAssertTrue(cleared.avoidsRain)
+    }
+
+    func testFiltersWithoutAKnownTimeClear() {
+        XCTAssertFalse(filtered().expiringSearchFilters(setAt: nil, now: start).hasSearchFilters)
+    }
+
+    func testNothingToClearChangesNothing() {
+        let plain = ConnectionPreferences(stepFree: true)
+        XCTAssertEqual(plain.expiringSearchFilters(setAt: nil, now: start), plain)
+        XCTAssertTrue(plain.sameSearchFilters(as: ConnectionPreferences()))
+        XCTAssertFalse(filtered().sameSearchFilters(as: plain))
+    }
+}

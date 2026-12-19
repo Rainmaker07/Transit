@@ -31,8 +31,22 @@ struct TripPlannerView: View {
     @AppStorage(RouteOptions.key) private var preferencesData = Data()
     @State private var showingOptions = false
 
+    /// When the options of one search (via, modes, change limit, bike) were last changed, in seconds since 1970.
+    @AppStorage("routeFiltersSetAt") private var filtersSetAt: Double = 0
+    @Environment(\.scenePhase) private var scenePhase
+
     private var preferences: Binding<ConnectionPreferences> {
-        Binding(get: { RouteOptions.load(preferencesData) }, set: { preferencesData = RouteOptions.save($0) })
+        Binding(get: { RouteOptions.load(preferencesData) }, set: { new in
+            if !new.sameSearchFilters(as: RouteOptions.load(preferencesData)) { filtersSetAt = Date.now.timeIntervalSince1970 }
+            preferencesData = RouteOptions.save(new)
+        })
+    }
+
+    /// Via, modes, the change limit and bike are for one search: they clear themselves after an hour.
+    private func expireFilters() {
+        let current = RouteOptions.load(preferencesData)
+        let kept = current.expiringSearchFilters(setAt: filtersSetAt > 0 ? Date(timeIntervalSince1970: filtersSetAt) : nil)
+        if !kept.sameSearchFilters(as: current) { preferencesData = RouteOptions.save(kept) }
     }
 
     @State private var journeys: [Journey] = []
@@ -92,7 +106,9 @@ struct TripPlannerView: View {
             .onChange(of: preferencesData) { _, _ in if !journeys.isEmpty { Task { await search() } } }
             .sheet(isPresented: $showingOptions) { RouteOptionsView(preferences: preferences) }
             .onChange(of: router.pendingTrip) { _, _ in takePendingTrip() }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { expireFilters() } }
             .onAppear {
+                expireFilters()
                 takePendingTrip()
                 if from == nil, !startDefaulted { location.request() }
                 defaultStart()
@@ -451,6 +467,7 @@ struct TripPlannerView: View {
 
     private func search() async {
         guard let from, let to else { return }
+        expireFilters()
         isLoading = true
         history.record(from: from, to: to)
         // The same search a moment ago: show that answer straight away while the timetable service replies.
