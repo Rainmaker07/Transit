@@ -76,7 +76,7 @@ struct RouteOptionsView: View {
                     Text("When rain is forecast where you start, connections with less walking in it come first, and each shows how long you would walk in rain. When ice or snow is likely where you walk (a guess from temperatures, rain and snow, and German Weather Service warnings), connections with less walking on it come first. Connections like ones you took before between the same two stations show a note and come next. Slow detours never jump ahead. Flink asks for up to 8 connections so there is a choice. Turn the second switch off to keep the list in time order.")
                 }
 
-                Section("Via") {
+                Section {
                     Button { pickingVia = true } label: {
                         LabeledContent("Travel via") {
                             Text(preferences.via?.name ?? "Any stop").foregroundStyle(.secondary)
@@ -87,6 +87,8 @@ struct RouteOptionsView: View {
                     if preferences.via != nil {
                         Button("Remove via stop", role: .destructive) { preferences.via = nil }
                     }
+                } header: {
+                    Text("Via")
                 } footer: {
                     Text("The via stop, modes, bike and change limit are for one search: they clear themselves an hour after you set them.")
                 }
