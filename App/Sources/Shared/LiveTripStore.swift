@@ -72,9 +72,11 @@ final class LiveTripStore {
         if Self.alertsOn, await CommuteStore.requestPermission() {
             await scheduleAlerts(for: journey, speed: speed)
         }
+        // The server must know the trip before it is told about the activity, or it refuses the activity's token.
+        await PushStore.shared.watch(journey, kind: .trip, title: "Your trip to \(journey.legs.last?.destination.name ?? "your destination")")
         startActivity(journey, speed: speed)
         scheduleBackgroundRefresh()
-        await PushStore.shared.watch(journey, kind: .trip, title: "Your trip to \(journey.legs.last?.destination.name ?? "your destination")")
+        await LiveActivityPush.resync()
     }
 
     func stop() {
@@ -100,7 +102,7 @@ final class LiveTripStore {
     /// notifications and the Live Activity to the new times. Ends the trip once it has arrived.
     func refresh(client: BVGClient, speed: WalkingSpeed) async {
         guard let saved else { return }
-        if saved.arrival < .now.addingTimeInterval(-10 * 60) {
+        if saved.arrival < .now.addingTimeInterval(-LiveActivitySweep.tripGrace) {
             stop()
             return
         }
@@ -118,9 +120,12 @@ final class LiveTripStore {
             persist()
             if Self.alertsOn { await scheduleAlerts(for: fresh, speed: speed) }
             await updateActivity(fresh, speed: speed)
+            await LiveActivityPush.resync()
             scheduleBackgroundRefresh()
         } catch {
             self.error = error.localizedDescription
+            // A finished trip may no longer be known to the timetable; it must still go.
+            if saved.arrival < .now.addingTimeInterval(-LiveActivitySweep.tripGrace) { stop() }
         }
     }
 
@@ -138,7 +143,13 @@ final class LiveTripStore {
     private func scheduleBackgroundRefresh() {
         guard isActive else { return }
         let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskId)
-        request.earliestBeginDate = .now.addingTimeInterval(5 * 60)
+        // Every five minutes, but at least once after the trip is over, so the activity can be ended.
+        var begin = Date.now.addingTimeInterval(5 * 60)
+        if let arrival = saved?.arrival {
+            let afterTrip = arrival.addingTimeInterval(LiveActivitySweep.tripGrace + 30)
+            if afterTrip > .now { begin = min(begin, afterTrip) }
+        }
+        request.earliestBeginDate = begin
         try? BGTaskScheduler.shared.submit(request)
     }
 

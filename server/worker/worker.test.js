@@ -164,3 +164,16 @@ test("a commute countdown is ended a minute after the first ride leaves", async 
   await checkAll({}, store, apns, async () => new Response("gone", { status: 404 }), now);
   assert.deepEqual(apns.sent, [["activity", "end"]]);
 });
+
+test("a finished trip stays five minutes and is then ended for good", async () => {
+  const state = activityState(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z"));
+  const run = async (now) => {
+    const store = new MemoryStore(), apns = fakeApns();
+    await store.putDevice({ token: "t" });
+    await store.saveWatch("w", { token: "t", refreshToken: "r", arrival: "2026-01-01T10:20:00Z", activity: { token: "a", state }, seen: {} });
+    await checkAll({}, store, apns, async () => new Response("gone", { status: 404 }), new Date(now));
+    return apns.sent;
+  };
+  assert.deepEqual(await run("2026-01-01T10:24:00Z"), []);
+  assert.deepEqual(await run("2026-01-01T10:26:00Z"), [["activity", "end"]]);
+});

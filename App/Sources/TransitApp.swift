@@ -64,7 +64,10 @@ struct TransitApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         CloudSync.shared.appBecameActive()
-                        Task { await LiveActivitySweep.run() }
+                        Task {
+                            await LiveActivitySweep.run()
+                            await LiveActivityPush.resync()
+                        }
                         AppGroup.publish(vbbOnly: UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true,
                                          plans: commute.plans)
                         Task { await takenTrips.settleDelays(client: BVGClient()) }

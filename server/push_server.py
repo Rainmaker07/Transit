@@ -315,11 +315,11 @@ def update_activity(state: State, apns: APNs, watch_id: str, watch: dict, device
             return
         # A trip ends two minutes after arriving; a "leave now" countdown a minute after its first ride left.
         commute = bool(watch.get("kind") == "commute")
-        arrived = (new_state["rides"][0]["departure"] + 60 if commute else new_state["arrival"] + 120) < time.time()
+        arrived = (new_state["rides"][0]["departure"] + 60 if commute else new_state["arrival"] + 300) < time.time()
         signature = activity_signature(new_state)
         if arrived or signature != activity.get("sent"):
             status = apns.live_activity(device, activity["token"], "end" if arrived else "update", new_state,
-                                        dismiss_after=0 if commute else 300)
+                                        dismiss_after=0)
             with state.lock:
                 if watch_id in state.watches:
                     if status == 200 and not arrived:

@@ -229,12 +229,12 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
   if (activity) {
     const next = activityState(journey, activity.state);
     if (!next) return;
-    // A trip ends two minutes after arriving; a "leave now" countdown a minute after its first ride left.
+    // A trip ends five minutes after arriving; a "leave now" countdown a minute after its first ride left.
     const commute = watch.kind === "commute";
-    const arrived = (commute ? next.rides[0].departure + 60 : next.arrival + 120) < nowSec;
+    const arrived = (commute ? next.rides[0].departure + 60 : next.arrival + TRIP_GRACE) < nowSec;
     const signature = activitySignature(next, nowSec);
     if (arrived || signature !== activity.sent) {
-      const status = await apns.liveActivity(device, activity.token, arrived ? "end" : "update", next, null, commute ? 0 : 300);
+      const status = await apns.liveActivity(device, activity.token, arrived ? "end" : "update", next, null, 0);
       if (status === 200 && !arrived) { activity.sent = signature; activity.state = next; }
       else if (status === 400 || status === 410 || arrived) delete watch.activity;
       await store.saveWatch(id, watch);
@@ -250,6 +250,9 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
   await store.saveWatch(id, watch);
 }
 
+// How long a followed trip stays on the lock screen after arriving, in seconds.
+const TRIP_GRACE = 300;
+
 // A finished trip may no longer be fetchable from the timetable, so ending its activity can't wait for a fresh journey.
 async function endFinishedActivity(store, apns, id, watch, nowSec) {
   const activity = watch.activity;
@@ -260,11 +263,11 @@ async function endFinishedActivity(store, apns, id, watch, nowSec) {
   const finish = commute
     ? (state.rides?.[0]?.departure ?? null) !== null ? state.rides[0].departure + 60 : null
     : (state.arrival ?? (watched ? watched.getTime() / 1000 : null)) !== null
-      ? (state.arrival ?? watched.getTime() / 1000) + 120 : null;
+      ? (state.arrival ?? watched.getTime() / 1000) + TRIP_GRACE : null;
   if (finish === null || finish >= nowSec) return;
   const device = await store.device(watch.token);
   if (!device) return;
-  const status = await apns.liveActivity(device, activity.token, "end", state, null, commute ? 0 : 300);
+  const status = await apns.liveActivity(device, activity.token, "end", state, null, 0);
   if (status === 200 || status === 400 || status === 410) {
     delete watch.activity;
     await store.saveWatch(id, watch);
