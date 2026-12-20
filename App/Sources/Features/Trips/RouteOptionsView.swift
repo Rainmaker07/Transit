@@ -15,7 +15,7 @@ enum RouteOptions {
 
     /// How many options differ from the defaults, for the badge on the button.
     static func activeCount(_ preferences: ConnectionPreferences) -> Int {
-        [preferences.via != nil, !preferences.avoid.isEmpty, preferences.maxTransfers != nil,
+        [preferences.via != nil, !preferences.mustUse.isEmpty, !preferences.avoid.isEmpty, preferences.maxTransfers != nil,
          preferences.transferBuffer > 0, preferences.stepFree, preferences.bike, preferences.avoidsRain, preferences.avoidsIce].filter { $0 }.count
     }
 }
@@ -27,6 +27,8 @@ struct RouteOptionsView: View {
     @AppStorage("vbbOnly") private var vbbOnly = true
     @Environment(\.dismiss) private var dismiss
     @State private var pickingVia = false
+    /// The required lines as typed; applied when the keyboard's return key, Done or leaving the screen commits them.
+    @State private var requiredText = ""
 
     var body: some View {
         NavigationStack {
@@ -94,6 +96,19 @@ struct RouteOptionsView: View {
                 }
 
                 Section {
+                    TextField("e.g. S5, M41", text: $requiredText)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit(commitRequiredLines)
+                        .accessibilityIdentifier("requiredLinesField")
+                } header: {
+                    Text("Must include")
+                } footer: {
+                    Text("Only connections that ride all of these lines are shown. Separate several with commas. Flink looks through later departures to find them, so this can take a moment. Clears itself an hour after you set it.")
+                }
+
+                Section {
                     Toggle(isOn: $preferences.bike) {
                         Label("I'm taking my bike", systemImage: "bicycle")
                     }
@@ -136,7 +151,7 @@ struct RouteOptionsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.accessibilityIdentifier("routeOptionsDone")
+                    Button("Done") { commitRequiredLines(); dismiss() }.accessibilityIdentifier("routeOptionsDone")
                 }
             }
             .sheet(isPresented: $pickingVia) {
@@ -144,7 +159,18 @@ struct RouteOptionsView: View {
                     preferences.via = place
                 }
             }
+            .onAppear { requiredText = preferences.mustUse.joined(separator: ", ") }
+            .onDisappear(perform: commitRequiredLines)
         }
+    }
+
+    /// Typing doesn't search; the lines count once they are committed.
+    private func commitRequiredLines() {
+        let lines = requiredText.split(whereSeparator: { ",;".contains($0) })
+            .map { $0.trimmingCharacters(in: .whitespaces).uppercased() }
+            .filter { !$0.isEmpty }
+        let value = lines.isEmpty ? nil : lines
+        if value != preferences.requiredLines { preferences.requiredLines = value }
     }
 }
 

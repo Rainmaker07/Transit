@@ -175,3 +175,54 @@ final class SearchFilterExpiryTests: XCTestCase {
         XCTAssertFalse(filtered().sameSearchFilters(as: plain))
     }
 }
+
+final class RequiredLineTests: XCTestCase {
+    private let a = Place(kind: .stop, id: "1", name: "A")
+    private let b = Place(kind: .stop, id: "2", name: "B")
+    private let c = Place(kind: .stop, id: "3", name: "C")
+
+    private func journey(_ lines: [String]) -> Journey {
+        var legs: [Leg] = []
+        for (index, name) in lines.enumerated() {
+            legs.append(Leg(origin: index == 0 ? a : b, destination: index == lines.count - 1 ? c : b,
+                            line: Line(name: name, product: .suburban)))
+        }
+        return Journey(legs: legs)
+    }
+
+    func testNoRequiredLineAcceptsEverything() {
+        XCTAssertTrue(ConnectionPreferences().usesRequiredLines(journey(["S1"])))
+        XCTAssertTrue(ConnectionPreferences(requiredLines: []).usesRequiredLines(journey(["S1"])))
+    }
+
+    func testTheLineMustBeRidden() {
+        let prefs = ConnectionPreferences(requiredLines: ["S5"])
+        XCTAssertTrue(prefs.usesRequiredLines(journey(["U2", "S5"])))
+        XCTAssertFalse(prefs.usesRequiredLines(journey(["S3", "U2"])))
+    }
+
+    func testSpacesAndCaseDontMatterAndAllLinesAreNeeded() {
+        let prefs = ConnectionPreferences(requiredLines: ["s 5", "m41"])
+        XCTAssertTrue(prefs.usesRequiredLines(journey(["S5", "M41"])))
+        XCTAssertFalse(prefs.usesRequiredLines(journey(["S5"])))
+    }
+
+    func testItIsAFilterOfOneSearch() {
+        let prefs = ConnectionPreferences(stepFree: true, requiredLines: ["S5"])
+        XCTAssertTrue(prefs.hasSearchFilters)
+        XCTAssertFalse(prefs.sameSearchFilters(as: ConnectionPreferences(stepFree: true)))
+        let cleared = prefs.expiringSearchFilters(setAt: nil)
+        XCTAssertTrue(cleared.mustUse.isEmpty)
+        XCTAssertTrue(cleared.stepFree)
+    }
+
+    func testTextOfTheLines() {
+        XCTAssertEqual(ConnectionPreferences(requiredLines: ["S5"]).requiredLinesText, "S5")
+        XCTAssertEqual(ConnectionPreferences(requiredLines: ["S5", "M41", "100"]).requiredLinesText, "S5, M41 and 100")
+    }
+
+    func testOldSavedPreferencesStillDecode() throws {
+        let old = Data(#"{"avoid":[],"transferBuffer":0,"stepFree":false,"bike":false,"preferredLines":[]}"#.utf8)
+        XCTAssertTrue(try JSONDecoder().decode(ConnectionPreferences.self, from: old).mustUse.isEmpty)
+    }
+}

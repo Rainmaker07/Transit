@@ -482,16 +482,20 @@ struct TripPlannerView: View {
         do {
             // Without route shapes: the connection loads them when it is opened.
             let response = try await client.journeys(from: from, to: to, time: timeReference,
-                                                     results: preferences.wrappedValue.avoidsRain || preferences.wrappedValue.avoidsIce ? 8 : 5, excluding: excluded,
+                                                     results: preferences.wrappedValue.avoidsRain || preferences.wrappedValue.avoidsIce || !preferences.wrappedValue.mustUse.isEmpty ? 8 : 5, excluding: excluded,
                                                      walkingSpeed: walking.speed, preferences: preferences.wrappedValue,
                                                      remarks: true, tickets: true, maxWalkToStop: walking.maxWalkToStop,
                                                      polylines: false)
-            journeys = response.journeys
-            earlierRef = response.earlierRef
-            laterRef = response.laterRef
+            let kept = try await keepingRequiredLines(response, from: from, to: to)
+            journeys = kept.journeys
+            earlierRef = kept.earlierRef
+            laterRef = kept.laterRef
             savedAt = nil
-            if timeMode == .now { JourneyCache.store((response.journeys, response.earlierRef, response.laterRef), for: cacheKey) }
-            error = response.journeys.isEmpty ? "No connections found." : nil
+            if timeMode == .now { JourneyCache.store((kept.journeys, kept.earlierRef, kept.laterRef), for: cacheKey) }
+            let required = preferences.wrappedValue.requiredLinesText
+            error = kept.journeys.isEmpty
+                ? (required.isEmpty ? "No connections found." : "No connection with \(required) in the next few hours.")
+                : nil
             // The connections are there: the weather badges and order follow without holding the button.
             isLoading = false
             await updateRain()
@@ -499,6 +503,27 @@ struct TripPlannerView: View {
             self.error = error.localizedDescription
         }
         isLoading = false
+    }
+
+    /// With required lines, only the connections that ride them are kept, and later departures are
+    /// searched until a few are found (or the search has gone on for several hours).
+    private func keepingRequiredLines(_ response: JourneysResponse, from: Place, to: Place)
+        async throws -> (journeys: [Journey], earlierRef: String?, laterRef: String?) {
+        let prefs = preferences.wrappedValue
+        guard !prefs.mustUse.isEmpty else { return (response.journeys, response.earlierRef, response.laterRef) }
+        var found = response.journeys.filter(prefs.usesRequiredLines)
+        var later = response.laterRef
+        var rounds = 0
+        while found.count < 3, let ref = later, rounds < 6 {
+            let more = try await client.journeys(from: from, to: to, page: .later(ref), excluding: excluded,
+                                                 walkingSpeed: walking.speed, preferences: prefs, remarks: true, tickets: true,
+                                                 maxWalkToStop: walking.maxWalkToStop, polylines: false)
+            let known = Set(found.map(\.id))
+            found += more.journeys.filter { prefs.usesRequiredLines($0) && !known.contains($0.id) }
+            later = more.laterRef
+            rounds += 1
+        }
+        return (found, response.earlierRef, later)
     }
 
     private func page(earlier: Bool) async {
@@ -518,7 +543,7 @@ struct TripPlannerView: View {
                 polylines: false
             )
             let known = Set(journeys.map(\.id))
-            let fresh = response.journeys.filter { !known.contains($0.id) }
+            let fresh = response.journeys.filter { !known.contains($0.id) && preferences.wrappedValue.usesRequiredLines($0) }
             if earlier {
                 journeys.insert(contentsOf: fresh, at: 0)
                 earlierRef = response.earlierRef

@@ -45,6 +45,8 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
     public var bike: Bool
     /// Lines to prefer, e.g. ["U8", "M41"]. Connections using them rank first.
     public var preferredLines: [String]
+    /// Lines every connection shown must use, e.g. ["S5"]. nil or empty for none.
+    public var requiredLines: [String]?
     /// When rain is forecast, connections with less walking in it come first. nil is off.
     public var rainAware: Bool?
     /// Connections like ones taken before come first. nil is on.
@@ -67,7 +69,8 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         preferredLines: [String] = [],
         rainAware: Bool? = nil,
         learnedFirst: Bool? = nil,
-        winterAware: Bool? = nil
+        winterAware: Bool? = nil,
+        requiredLines: [String]? = nil
     ) {
         self.via = via
         self.avoid = avoid
@@ -79,6 +82,7 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         self.rainAware = rainAware
         self.learnedFirst = learnedFirst
         self.winterAware = winterAware
+        self.requiredLines = requiredLines
     }
 
     /// Query parameters for /journeys, apart from the modes to avoid (the client merges those
@@ -98,7 +102,10 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
 
     /// Whether any option that belongs to one search is on. The others (step-free, time to change, rain
     /// and ice, preferred lines) describe the traveller and stay.
-    public var hasSearchFilters: Bool { via != nil || !avoid.isEmpty || maxTransfers != nil || bike }
+    public var hasSearchFilters: Bool { via != nil || !avoid.isEmpty || maxTransfers != nil || bike || !mustUse.isEmpty }
+
+    /// The lines every connection must use.
+    public var mustUse: [String] { requiredLines ?? [] }
 
     /// The same preferences with the options of one search cleared.
     public var withoutSearchFilters: ConnectionPreferences {
@@ -107,12 +114,14 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         copy.avoid = []
         copy.maxTransfers = nil
         copy.bike = false
+        copy.requiredLines = nil
         return copy
     }
 
     /// Whether `other` has the same options of one search.
     public func sameSearchFilters(as other: ConnectionPreferences) -> Bool {
         via?.id == other.via?.id && avoid == other.avoid && maxTransfers == other.maxTransfers && bike == other.bike
+            && mustUse == other.mustUse
     }
 
     /// These preferences, with the options of one search cleared once they were set longer ago than
@@ -121,6 +130,21 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         guard hasSearchFilters else { return self }
         if let setAt, now.timeIntervalSince(setAt) < Self.searchFilterLifetime { return self }
         return withoutSearchFilters
+    }
+
+    /// Whether the journey rides every required line (true when none are required). Spaces and case don't matter.
+    public func usesRequiredLines(_ journey: Journey) -> Bool {
+        guard !mustUse.isEmpty else { return true }
+        func key(_ name: String) -> String { name.uppercased().replacingOccurrences(of: " ", with: "") }
+        let used = Set(journey.transitLegs.compactMap { $0.line?.name }.map(key))
+        return mustUse.allSatisfy { used.contains(key($0)) }
+    }
+
+    /// "S5", "S5 and M41", "S5, M41 and 100".
+    public var requiredLinesText: String {
+        let lines = mustUse
+        guard lines.count > 1 else { return lines.first ?? "" }
+        return lines.dropLast().joined(separator: ", ") + " and " + lines[lines.count - 1]
     }
 
     /// Whether the journey uses every preferred line (true when none are set).
