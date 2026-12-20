@@ -426,3 +426,57 @@ final class CurrentLocationNameTests: XCTestCase {
         XCTAssertEqual(week.weekdayCounts[calendar.component(.weekday, from: now) - 1], 0)
     }
 }
+
+/// A ride changed to another line between the same stops: the stations in between are the new line's.
+final class EditedLineProgressTests: XCTestCase {
+    private func c(_ lat: Double) -> Coordinate { Coordinate(latitude: lat, longitude: 13.4) }
+
+    private var map: NetworkMap {
+        let track = [c(52.50), c(52.53)]
+        return NetworkMap(lines: [
+            .init(name: "U8", product: .subway, paths: [track]),
+            .init(name: "U2", product: .subway, paths: [track]),
+        ], stations: [
+            .init(name: "Anfang", coordinate: c(52.50), lines: ["U8", "U2"]),
+            .init(name: "Bruecke", coordinate: c(52.51), lines: ["U8"]),
+            .init(name: "Markt", coordinate: c(52.515), lines: ["U2"]),
+            .init(name: "Ring", coordinate: c(52.52), lines: ["U8"]),
+            .init(name: "Ende", coordinate: c(52.53), lines: ["U8", "U2"]),
+        ])
+    }
+
+    private func progress(line: String, passed: [String]?) -> TravelProgress {
+        var ride = TakenLeg(lineName: line, product: .subway, origin: "Anfang", destination: "Ende", departure: nil, arrival: nil)
+        ride.passed = passed
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [ride]
+        return TravelProgress(trips: [trip], map: map)
+    }
+
+    private func entry(_ name: String, in progress: TravelProgress) -> TravelProgress.StationEntry? {
+        progress.all.stations.first { $0.name == name }
+    }
+
+    func testRidesWithoutRecordedStopsPassTheStationsOfTheLine() {
+        let result = progress(line: "U8", passed: nil)
+        XCTAssertEqual(entry("Bruecke", in: result)?.passed, 1)
+        XCTAssertEqual(entry("Ring", in: result)?.passed, 1)
+        XCTAssertEqual(entry("Markt", in: result)?.passed, 0)
+        XCTAssertEqual(entry("Anfang", in: result)?.stopped, 1)
+        XCTAssertEqual(entry("Ende", in: result)?.stopped, 1)
+    }
+
+    func testStopsRecordedForAnotherLineAreIgnored() {
+        // The ride was the U8 (Bruecke, Ring) and was changed to the U2, which calls at Markt.
+        let result = progress(line: "U2", passed: ["Bruecke", "Ring"])
+        XCTAssertEqual(entry("Markt", in: result)?.passed, 1)
+        XCTAssertEqual(entry("Bruecke", in: result)?.passed, 0)
+        XCTAssertEqual(entry("Ring", in: result)?.passed, 0)
+    }
+
+    func testRecordedStopsOfTheSameLineAreKept() {
+        let result = progress(line: "U8", passed: ["Bruecke"])
+        XCTAssertEqual(entry("Bruecke", in: result)?.passed, 1)
+        XCTAssertEqual(entry("Ring", in: result)?.passed, 0)
+    }
+}

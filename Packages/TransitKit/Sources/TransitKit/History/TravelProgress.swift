@@ -156,6 +156,12 @@ public struct TravelProgress: Sendable {
                     lastRidden: last[name])
             }
 
+        // Which stations each network line calls at, to tell stops recorded for another line (a ride edited to a different line).
+        let knownStations = Set((map?.stations ?? []).map { StationName.key($0.name) })
+        var stationsOfLine: [String: Set<String>] = [:]
+        for line in map?.lines ?? [] {
+            stationsOfLine[LearnedRoutes.lineKey(line.name)] = Set((map?.stations ?? []).filter { $0.lines.contains(line.name) }.map { StationName.key($0.name) })
+        }
         // Stations: once per trip.
         var stopped: [String: Int] = [:]
         var passed: [String: Int] = [:]
@@ -174,6 +180,14 @@ public struct TravelProgress: Sendable {
                     if let lineName { usedLines[key, default: [:]][lineName] = .some(ride.product) }
                 }
                 var passedNames = ride.passed ?? []
+                // Stops that none of this line's stations match belong to the line the ride was before it was edited.
+                if let onLine = stationsOfLine[LearnedRoutes.lineKey(ride.lineName)], !onLine.isEmpty {
+                    let known = Set(passedNames.map(StationName.key)).intersection(knownStations)
+                    if !known.isEmpty, known.isDisjoint(with: onLine) { passedNames = [] }
+                }
+                if passedNames.isEmpty, ride.isTransit, ride.product != .bus, ride.product != .ferry, map != nil {
+                    passedNames = RideSegments.stationsAlong(ride, map: map)
+                }
                 if passedNames.isEmpty, ride.product == .bus || ride.product == .ferry, let line = ride.lineName, let net = busNetwork {
                     passedNames = net.stops(on: line.replacingOccurrences(of: " ", with: ""), from: ride.origin, to: ride.destination)
                 }

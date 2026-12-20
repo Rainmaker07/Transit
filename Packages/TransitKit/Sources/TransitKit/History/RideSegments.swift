@@ -84,6 +84,45 @@ public enum RideSegments {
         return nil
     }
 
+    /// The stations of the ride's network line between its two stops, in riding order. For rides with no
+    /// recorded stops: entered by hand, from before 0.8, or edited to another line.
+    static func stationsAlong(_ ride: TakenLeg, map: NetworkMap?) -> [String] {
+        guard let map, let name = ride.lineName,
+              let line = map.lines.first(where: { LearnedRoutes.lineKey($0.name) == LearnedRoutes.lineKey(name) }),
+              let stretch = networkStretch(of: ride, map: map), stretch.count > 1 else { return [] }
+        let ends: Set<String> = [StationName.key(ride.origin), StationName.key(ride.destination)]
+        var found: [(along: Double, name: String)] = []
+        var seen = Set<String>()
+        for station in map.stations where station.lines.contains(line.name) {
+            let key = StationName.key(station.name)
+            guard !ends.contains(key), !seen.contains(key),
+                  let along = progress(of: station.coordinate, along: stretch, within: 150) else { continue }
+            seen.insert(key)
+            found.append((along, station.name))
+        }
+        return found.sorted { $0.along < $1.along }.map(\.name)
+    }
+
+    /// How far along `path` (in metres from its start) the point lies, when it is within `limit` metres of it.
+    private static func progress(of point: Coordinate, along path: [Coordinate], within limit: Double) -> Double? {
+        func xy(_ c: Coordinate) -> (Double, Double) {
+            ((c.longitude - point.longitude) * 111_320 * cos(point.latitude * .pi / 180), (c.latitude - point.latitude) * 110_540)
+        }
+        var best: (distance: Double, along: Double)?
+        var walked = 0.0
+        for index in 1..<path.count {
+            let (ax, ay) = xy(path[index - 1]), (bx, by) = xy(path[index])
+            let dx = bx - ax, dy = by - ay
+            let length = (dx * dx + dy * dy).squareRoot()
+            let t = length == 0 ? 0 : max(0, min(1, -(ax * dx + ay * dy) / (length * length)))
+            let distance = ((ax + t * dx) * (ax + t * dx) + (ay + t * dy) * (ay + t * dy)).squareRoot()
+            if best == nil || distance < best!.distance { best = (distance, walked + t * length) }
+            walked += length
+        }
+        guard let best, best.distance <= limit else { return nil }
+        return best.along
+    }
+
     /// Whether the ends of a route lie near the stops the ride names. Stops the network data doesn't
     /// know (most bus stops) can't be checked, so the route is trusted then.
     static func endsAtStops(_ route: [Coordinate], of ride: TakenLeg, map: NetworkMap?) -> Bool {

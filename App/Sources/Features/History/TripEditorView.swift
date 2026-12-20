@@ -323,12 +323,28 @@ struct TripEditorView: View {
 
     private func text(_ index: Int, _ keyPath: WritableKeyPath<TakenLeg, String?>) -> Binding<String> {
         Binding(get: { trip?.legs[index][keyPath: keyPath] ?? "" },
-                set: { if trip?.legs.indices.contains(index) == true { trip?.legs[index][keyPath: keyPath] = $0 } })
+                set: {
+                    guard trip?.legs.indices.contains(index) == true else { return }
+                    trip?.legs[index][keyPath: keyPath] = $0
+                    if keyPath == \TakenLeg.lineName { forgetTheOldLine(index) }
+                })
     }
 
     private func product(_ index: Int) -> Binding<Product> {
         Binding(get: { trip?.legs[index].product ?? .subway },
-                set: { if trip?.legs.indices.contains(index) == true { trip?.legs[index].product = $0 } })
+                set: {
+                    guard trip?.legs.indices.contains(index) == true else { return }
+                    trip?.legs[index].product = $0
+                    forgetTheOldLine(index)
+                })
+    }
+
+    /// A ride changed to another line no longer has the stops, route or train of the old one.
+    /// The stops in between are worked out again from the network.
+    private func forgetTheOldLine(_ index: Int) {
+        trip?.legs[index].passed = nil
+        trip?.legs[index].route = nil
+        trip?.legs[index].tripId = nil
     }
 
     /// Changing a stop drops what was known about the old one (its id, distance and exit).
