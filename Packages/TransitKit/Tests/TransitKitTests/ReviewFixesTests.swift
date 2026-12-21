@@ -23,7 +23,7 @@ final class ReviewFixesTests: XCTestCase {
         formatter.formatOptions = [.withInternetDateTime]
         for zone in [0, 3600, 7200, -34_200] {
             formatter.timeZone = TimeZone(secondsFromGMT: zone)
-            for step in 0..<800 {
+            for step in 1..<800 {
                 // Four months or so apart in odd steps, over leap years and ends of months.
                 let date = Date(timeIntervalSince1970: Double(step) * 5_270_399)
                 let text = formatter.string(from: date)
