@@ -83,6 +83,9 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
     /// How full the vehicle is expected to be, when the timetable says: "low-to-medium", "high",
     /// "very-high" or "exceptionally-high".
     public var loadFactor: String?
+    /// A walk Flink put before or after what the timetable returned, because the address has no stop
+    /// close by. The timetable doesn't know it.
+    public var isAddedWalk = false
 
     public struct Cycle: Codable, Hashable, Sendable {
         /// Shortest and longest gap between runs, in seconds.
@@ -210,6 +213,76 @@ public struct Journey: Decodable, Hashable, Identifiable, Sendable {
     public init(legs: [Leg], refreshToken: String? = nil) {
         self.legs = legs
         self.refreshToken = refreshToken
+    }
+}
+
+/// The walks between an address and the stop nearest to it that Flink adds to a journey when the
+/// timetable finds no stop close by. Kept so they can be put back after the journey is looked up again.
+public struct AddedWalks: Codable, Hashable, Sendable {
+    public struct Walk: Codable, Hashable, Sendable {
+        /// The address, and the stop walked to or from.
+        public var address: Place
+        public var stop: Place
+        public var metres: Int
+        public var seconds: TimeInterval
+    }
+
+    public var start: Walk?
+    public var end: Walk?
+
+    public init(start: Walk? = nil, end: Walk? = nil) {
+        self.start = start
+        self.end = end
+    }
+}
+
+extension Journey {
+    /// The journey as the timetable knows it.
+    public var withoutAddedWalks: Journey {
+        var journey = self
+        journey.legs.removeAll(where: \.isAddedWalk)
+        return journey
+    }
+
+    /// The walks Flink added, or nil when there are none.
+    public var addedWalks: AddedWalks? {
+        func walk(_ leg: Leg?, address: Place?, stop: Place?) -> AddedWalks.Walk? {
+            guard let leg, leg.isAddedWalk, let address, let stop, let from = leg.departure, let to = leg.arrival else { return nil }
+            return .init(address: address, stop: stop, metres: leg.distance ?? 0, seconds: to.timeIntervalSince(from))
+        }
+        let walks = AddedWalks(start: walk(legs.first, address: legs.first?.origin, stop: legs.first?.destination),
+                               end: legs.count > 1 ? walk(legs.last, address: legs.last?.destination, stop: legs.last?.origin) : nil)
+        return walks.start == nil && walks.end == nil ? nil : walks
+    }
+
+    /// The journey with a walk before its first and after its last leg, timed to fit it.
+    public func adding(_ walks: AddedWalks?) -> Journey {
+        guard let walks else { return self }
+        var journey = self
+        if let walk = walks.start, let departs = departure {
+            var leg = Leg(origin: walk.address, destination: walk.stop, departure: departs.addingTimeInterval(-walk.seconds),
+                          arrival: departs, walking: true)
+            leg.distance = walk.metres
+            leg.isAddedWalk = true
+            // It moves with the ride, so it is planned and late like the ride.
+            leg.departureDelay = legs.first?.departureDelay
+            leg.arrivalDelay = legs.first?.departureDelay
+            leg.plannedDeparture = legs.first?.plannedDeparture?.addingTimeInterval(-walk.seconds) ?? leg.departure
+            leg.plannedArrival = legs.first?.plannedDeparture ?? leg.arrival
+            journey.legs.insert(leg, at: 0)
+        }
+        if let walk = walks.end, let arrives = arrival {
+            var leg = Leg(origin: walk.stop, destination: walk.address, departure: arrives,
+                          arrival: arrives.addingTimeInterval(walk.seconds), walking: true)
+            leg.distance = walk.metres
+            leg.isAddedWalk = true
+            leg.departureDelay = legs.last?.arrivalDelay
+            leg.arrivalDelay = legs.last?.arrivalDelay
+            leg.plannedDeparture = legs.last?.plannedArrival ?? leg.departure
+            leg.plannedArrival = legs.last?.plannedArrival?.addingTimeInterval(walk.seconds) ?? leg.arrival
+            journey.legs.append(leg)
+        }
+        return journey
     }
 }
 

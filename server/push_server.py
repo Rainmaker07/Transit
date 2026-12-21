@@ -201,10 +201,14 @@ def activity_state(journey: dict, base: dict | None = None, at: float | None = N
         walk = sum((leg.get("distance") or 0) / WALK_SPEED_MS for leg in legs[:first_ride] if leg.get("walking"))
         leave_at = rides[0]["departure"] - walk
     last = legs[-1]
+    arrives = _ts(last.get("arrival") or last.get("plannedArrival")) or rides[-1]["arrival"]
+    if len(old_rides) == len(rides) and base.get("arrival") is not None:
+        # The app may have added a walk to the address, which the timetable doesn't know.
+        arrives = base["arrival"] + (rides[-1]["arrival"] - old_rides[-1]["arrival"])
     return {
         "rides": rides,
         "leaveAt": leave_at,
-        "arrival": _ts(last.get("arrival") or last.get("plannedArrival")) or rides[-1]["arrival"],
+        "arrival": arrives,
         "delayMinutes": int((last.get("arrivalDelay") or 0) / 60),
         "updated": at if at is not None else time.time(),
     }

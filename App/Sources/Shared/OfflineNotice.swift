@@ -11,7 +11,10 @@ final class OfflineNotice {
 
     func connect() {
         OfflineCache.shared.onServed { date in
-            Task { @MainActor in OfflineNotice.shared.savedAt = date }
+            Task { @MainActor in
+                // Every answer reports here; only a change may redraw the banner.
+                if OfflineNotice.shared.savedAt != date { OfflineNotice.shared.savedAt = date }
+            }
         }
     }
 }

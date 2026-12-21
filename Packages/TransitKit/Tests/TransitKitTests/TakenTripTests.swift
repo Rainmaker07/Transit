@@ -500,4 +500,42 @@ final class OutAndBackLineTests: XCTestCase {
         XCTAssertLessThanOrEqual(lats.max() ?? 99, 52.45 + 0.0001)
         XCTAssertLessThanOrEqual(stretch?.count ?? 99, 4)
     }
+
+    private func stretch(on path: [Coordinate], from a: Coordinate, to b: Coordinate) -> [Coordinate] {
+        let map = NetworkMap(lines: [.init(name: "S2", product: .suburban, paths: [path])], stations: [
+            .init(name: "Alpha", coordinate: a, lines: ["S2"]), .init(name: "Beta", coordinate: b, lines: ["S2"]),
+        ])
+        let ride = TakenLeg(lineName: "S2", product: .suburban, origin: "Alpha", destination: "Beta", departure: nil, arrival: nil)
+        return RideSegments.networkStretch(of: ride, map: map) ?? []
+    }
+
+    /// The drawing reaches the stations themselves, also when its points are far apart or there are
+    /// several of them near a station.
+    func testStretchIsNotCutShort() {
+        let sparse = [Coordinate(latitude: 52.40, longitude: 13.4), Coordinate(latitude: 52.50, longitude: 13.4)]
+        let dense = (0...100).map { Coordinate(latitude: 52.40 + Double($0) * 0.001, longitude: 13.4) }
+        let a = Coordinate(latitude: 52.4205, longitude: 13.4), b = Coordinate(latitude: 52.4605, longitude: 13.4)
+        for path in [sparse, dense] {
+            let points = stretch(on: path, from: a, to: b)
+            XCTAssertLessThan(points.first?.distance(to: a) ?? 999, 5)
+            XCTAssertLessThan(points.last?.distance(to: b) ?? 999, 5)
+            let back = stretch(on: path, from: b, to: a)
+            XCTAssertLessThan(back.first?.distance(to: b) ?? 999, 5)
+            XCTAssertLessThan(back.last?.distance(to: a) ?? 999, 5)
+        }
+    }
+
+    /// A ride over the point where a ring's drawing begins and ends takes the short way round.
+    func testRingIsRiddenAcrossItsSeam() {
+        func on(_ degrees: Double) -> Coordinate {
+            Coordinate(latitude: 52.5 + 0.03 * sin(degrees * .pi / 180), longitude: 13.4 + 0.05 * cos(degrees * .pi / 180))
+        }
+        let ring = stride(from: 0.0, through: 360, by: 10).map(on)
+        for (a, b) in [(340.0, 20.0), (20.0, 340.0)] {
+            let points = stretch(on: ring, from: on(a), to: on(b))
+            XCTAssertLessThan(points.first?.distance(to: on(a)) ?? 999, 5)
+            XCTAssertLessThan(points.last?.distance(to: on(b)) ?? 999, 5)
+            XCTAssertGreaterThan(points.map(\.longitude).min() ?? 0, 13.44)
+        }
+    }
 }

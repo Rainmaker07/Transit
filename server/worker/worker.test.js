@@ -48,6 +48,13 @@ test("activity state keeps hints and shifts the leave time", () => {
   assert.equal(later.leaveAt, base.leaveAt + 300);
 });
 
+test("activity state keeps a walk to the address that only the app knows", () => {
+  const first = activityState(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z"));
+  const base = { ...first, arrival: first.arrival + 600 };
+  const later = activityState(journey("2026-01-01T10:05:00Z", "2026-01-01T10:25:00Z"), base);
+  assert.equal(later.arrival, base.arrival + 300);
+});
+
 test("devices and watches over HTTP, with the secret", async () => {
   const store = new MemoryStore(), apns = fakeApns(), env = { FLINK_PUSH_SECRET: "s" };
   const auth = (r) => new Request(r, { headers: { authorization: "Bearer s" } });

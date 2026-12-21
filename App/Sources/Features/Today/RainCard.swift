@@ -31,7 +31,11 @@ struct RainCard: View {
         }
         .task(id: taskKey) {
             guard enabled, let place else { forecast = nil; return }
-            forecast = await weather.forecast(near: place)
+            // Again every ten minutes: staying in one place, nothing else would load it anew.
+            while !Task.isCancelled {
+                forecast = await weather.forecast(near: place)
+                try? await Task.sleep(for: .seconds(610))
+            }
         }
     }
 

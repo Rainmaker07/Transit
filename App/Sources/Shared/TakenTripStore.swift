@@ -22,11 +22,24 @@ final class TakenTripStore {
 
     init() {
         defer { Self.shared = self }
-        if let data = try? Data(contentsOf: fileURL),
-           let decoded = try? JSONDecoder().decode([TakenTrip].self, from: data) {
-            trips = decoded.sorted { $0.departure > $1.departure }
+        if let data = try? Data(contentsOf: fileURL) {
+            var decoded = try? JSONDecoder().decode([TakenTrip].self, from: data)
+            if decoded == nil {
+                // Something in the file can't be read. Keep a copy of it, and every trip that can be read:
+                // the next save would otherwise replace the whole history.
+                try? data.write(to: fileURL.deletingPathExtension().appendingPathExtension("damaged"), options: .atomic)
+                decoded = (try? JSONDecoder().decode([Readable].self, from: data))?.compactMap(\.trip)
+                saveError = "Some of your trips could not be read. A copy of the file was kept."
+            }
+            trips = (decoded ?? []).sorted { $0.departure > $1.departure }
         }
         Task { await resolveCurrentLocations() }
+    }
+
+    /// A trip, or nil when it can't be read.
+    private struct Readable: Decodable {
+        var trip: TakenTrip?
+        init(from decoder: Decoder) { trip = try? TakenTrip(from: decoder) }
     }
 
     /// Replaces "Current Location" in every trip by the street address there, or for trips from
@@ -34,16 +47,16 @@ final class TakenTripStore {
     func resolveCurrentLocations() async {
         var changed = false
         for id in trips.map(\.id) {
-            guard var updated = self.trip(id: id) else { continue }
-            for end in updated.currentLocationEnds {
+            guard let recorded = self.trip(id: id) else { continue }
+            for end in recorded.currentLocationEnds {
                 var name: String?
                 if let point = end.point { name = await AddressLookup.address(for: point) }
-                if name == nil, end.point == nil { name = updated.nearbyStopName(leg: end.leg, isStart: end.isStart) }
-                guard let name else { continue }
-                updated.rename(leg: end.leg, isStart: end.isStart, to: name)
+                if name == nil, end.point == nil { name = recorded.nearbyStopName(leg: end.leg, isStart: end.isStart) }
+                // Onto the trip as it is now: it may have been changed while the address was looked up.
+                guard let name, let index = trips.firstIndex(where: { $0.id == id }), trips[index].legs.indices.contains(end.leg) else { continue }
+                trips[index].rename(leg: end.leg, isStart: end.isStart, to: name)
                 changed = true
             }
-            if let index = trips.firstIndex(where: { $0.id == id }) { trips[index] = updated }
         }
         if changed { persist() }
     }
@@ -65,7 +78,14 @@ final class TakenTripStore {
     /// The ridden stretches for the network map.
     var rideSegments: [RideSegment] { remembered("segments") { RideSegments.segments(for: $0, map: OfflineNetwork.shared?.map) } }
 
-    private func remembered<T>(_ key: String, _ make: ([TakenTrip]) -> T) -> T {
+    func recap(period: Recap.Period, containing date: Date) -> Recap {
+        remembered("recap-\(period.rawValue)-\(Calendar.current.startOfDay(for: date).timeIntervalSince1970)") {
+            Recap(trips: $0, period: period, containing: date)
+        }
+    }
+
+    /// Works something out from the trips once per change of them.
+    func remembered<T>(_ key: String, _ make: ([TakenTrip]) -> T) -> T {
         let current = trips  // read through observation, so views update
         if let hit = memo[key], hit.revision == revision, let value = hit.value as? T { return value }
         let value = make(current)
@@ -176,15 +196,26 @@ final class TakenTripStore {
     /// Usual connections, for Today.
     var usual: [UsualTrip] { remembered("usual") { UsualTrips.find(in: $0) } }
 
+    @ObservationIgnored private var writing: Task<Void, Never>?
+
+    /// Writes the trips to the disk, off the main thread and in the order of the changes: with a
+    /// long history it takes long enough to be felt.
     private func persist() {
-        do {
-            try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(trips).write(to: fileURL, options: .atomic)
-        } catch {
-            saveError = "Could not save your trips: \(error.localizedDescription)"
+        let current = trips, url = fileURL, previous = writing
+        writing = Task.detached(priority: .userInitiated) { [weak self] in
+            await previous?.value
+            do {
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try JSONEncoder().encode(current).write(to: url, options: .atomic)
+            } catch {
+                let message = "Could not save your trips: \(error.localizedDescription)"
+                await self?.report(message)
+            }
         }
         CloudSync.shared.localChanged()
     }
+
+    private func report(_ message: String) { saveError = message }
 
     // MARK: iCloud
 

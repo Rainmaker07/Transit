@@ -265,8 +265,11 @@ struct NextTripCard: View {
     @Environment(ExitStore.self) private var exitStore
     @Environment(AppRouter.self) private var router
 
+    @AppStorage("vbbOnly") private var vbbOnly = true
     @State private var journey: Journey?
     @State private var failed = false
+    /// The trip `journey` belongs to.
+    @State private var loadedTrip: String?
 
     private var firstRide: (index: Int, leg: Leg)? {
         guard let journey, let index = journey.legs.firstIndex(where: \.isTransit) else { return nil }
@@ -302,6 +305,9 @@ struct NextTripCard: View {
                                 .opacity(0.9)
                         }
                         Text(subtitle(for: ride.index)).font(.subheadline)
+                    } else if let journey {
+                        Text(Format.duration(journey.duration)).font(.system(size: 40, weight: .heavy))
+                        Text("Walking is quickest from here.").font(.subheadline)
                     } else if failed {
                         Text("Couldn't load the next connection.").font(.subheadline)
                     } else {
@@ -330,7 +336,7 @@ struct NextTripCard: View {
     /// Changes when the start moves by about 100 m, so a new position loads a new connection.
     private var reloadKey: String {
         let position = from.coordinate.map { String(format: "%.3f,%.3f", $0.latitude, $0.longitude) } ?? ""
-        return "\(from.id)@\(position)->\(to.id)#\(refreshTick)"
+        return "\(from.id)@\(position)->\(to.id)#\(refreshTick)#\(vbbOnly)"
     }
 
     private func minutes(until date: Date?, now: Date) -> String {
@@ -350,13 +356,26 @@ struct NextTripCard: View {
     }
 
     private func load() async {
+        let trip = "\(from.id)->\(to.id)"
+        if loadedTrip != trip {
+            // Not the old trip's times under the new trip's name.
+            loadedTrip = trip
+            journey = nil
+            failed = false
+        }
         do {
-            journey = try await client.journeys(from: from, to: to, results: 2, walkingSpeed: WalkingStore.savedSpeed,
-                                           maxWalkToStop: WalkingStore.savedMaxWalk).journeys
-                .first { ($0.departure ?? .distantPast) > .now.addingTimeInterval(-60) }
+            let found = try await client.journeys(from: from, to: to, results: 3, excluding: vbbOnly ? [.express] : [],
+                                                  walkingSpeed: WalkingStore.savedSpeed,
+                                                  maxWalkToStop: WalkingStore.savedMaxWalk).journeys
+                .filter { ($0.departure ?? .distantPast) > .now.addingTimeInterval(-60) }
+            guard !Task.isCancelled else { return }
+            journey = found.first { !$0.legs.contains(where: \.cancelled) } ?? found.first
             failed = journey == nil
         } catch {
+            guard !Task.isCancelled else { return }
             failed = true
+            // A connection that has left is no longer the next one.
+            if let leaves = firstRide?.leg.departure ?? journey?.departure, leaves < .now { journey = nil }
         }
     }
 }
@@ -380,15 +399,24 @@ struct FavouriteStopCard: View {
                     WalkPill(to: stop)
                 }
             }
-            if departures.isEmpty {
-                Text("No departures loaded").font(.subheadline).foregroundStyle(.secondary)
-            }
-            ForEach(departures.prefix(3)) { departure in
-                HStack(spacing: 8) {
-                    LineBadge(line: departure.line, compact: true)
-                    Text(departure.direction ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    Text(Format.relative(departure.bestTime)).font(.subheadline.bold()).monospacedDigit()
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                let coming = departures.filter { ($0.bestTime ?? .distantPast) > context.date.addingTimeInterval(-30) }
+                VStack(alignment: .leading, spacing: 8) {
+                    if coming.isEmpty {
+                        Text("No departures loaded").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    ForEach(coming.prefix(3)) { departure in
+                        HStack(spacing: 8) {
+                            LineBadge(line: departure.line, compact: true)
+                            Text(departure.direction ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                            Spacer()
+                            if departure.cancelled {
+                                Text("Cancelled").font(.subheadline.bold()).foregroundStyle(.red)
+                            } else {
+                                Text(Format.relative(departure.bestTime, now: context.date)).font(.subheadline.bold()).monospacedDigit()
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -397,13 +425,17 @@ struct FavouriteStopCard: View {
         .glassPanel(cornerRadius: 24)
         .onTapGesture { router.tab = .boards }
         .task(id: stop.id) {
-            if let cached = DepartureCache.departures(for: stop.id) {
-                departures = cached.items
-                if cached.age < DepartureCache.freshFor { return }
-            }
-            if let fresh = try? await client.departures(stopId: stop.id, duration: 30) {
-                departures = fresh
-                DepartureCache.store(fresh, for: stop.id)
+            // Not the departures of the stop shown before.
+            departures = []
+            while !Task.isCancelled {
+                let cached = DepartureCache.departures(for: stop.id)
+                if let cached { departures = cached.items }
+                if cached == nil || cached!.age >= DepartureCache.freshFor,
+                   let fresh = try? await client.departures(stopId: stop.id, duration: 30), !Task.isCancelled {
+                    departures = fresh
+                    DepartureCache.store(fresh, for: stop.id)
+                }
+                try? await Task.sleep(for: .seconds(60))
             }
         }
     }

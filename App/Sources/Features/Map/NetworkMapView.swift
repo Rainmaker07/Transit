@@ -248,26 +248,31 @@ struct NetworkMapView: View {
             return
         }
         status = nil
-        await loadStops(in: region)
+        var hasStops = await loadStops(in: region)
         while !Task.isCancelled {
-            await loadVehicles(in: region)
+            let hasVehicles = await loadVehicles(in: region)
+            if !hasStops { hasStops = await loadStops(in: region) }
+            // An error goes away once loading works again.
+            if hasStops, hasVehicles, !Task.isCancelled, status != nil { status = nil }
             try? await Task.sleep(for: .seconds(15))
         }
     }
 
-    private func loadStops(in region: MKCoordinateRegion) async {
+    private func loadStops(in region: MKCoordinateRegion) async -> Bool {
         let center = Coordinate(latitude: region.center.latitude, longitude: region.center.longitude)
         // Half the diagonal of the region, in metres (1° latitude ≈ 111 km).
         let radius = Int(111_000 * hypot(region.span.latitudeDelta, region.span.longitudeDelta * 0.61) / 2)
         do {
             stops = try await client.nearbyStops(near: center, results: 80, maxDistance: max(300, radius))
+            return true
         } catch is CancellationError {
         } catch {
             status = error.localizedDescription
         }
+        return false
     }
 
-    private func loadVehicles(in region: MKCoordinateRegion) async {
+    private func loadVehicles(in region: MKCoordinateRegion) async -> Bool {
         let halfLat = region.span.latitudeDelta / 2
         let halfLon = region.span.longitudeDelta / 2
         do {
@@ -277,10 +282,12 @@ struct NetworkMapView: View {
                 south: region.center.latitude - halfLat,
                 east: region.center.longitude + halfLon
             )
+            return true
         } catch is CancellationError {
         } catch {
             status = error.localizedDescription
         }
+        return false
     }
 }
 

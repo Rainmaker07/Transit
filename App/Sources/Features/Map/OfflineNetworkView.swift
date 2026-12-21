@@ -81,8 +81,10 @@ struct OfflineNetworkView: View {
     // MARK: Drawing
 
     private func mapCanvas(_ network: OfflineNetwork, size: CGSize) -> some View {
-        let scale = self.scale * gestureScale
-        let offset = CGSize(width: self.offset.width + gestureOffset.width, height: self.offset.height + gestureOffset.height)
+        // The offset grows with the scale, so what is in the middle stays there while pinching.
+        let factor = zoomFactor(gestureScale)
+        let scale = self.scale * factor
+        let offset = CGSize(width: self.offset.width * factor + gestureOffset.width, height: self.offset.height * factor + gestureOffset.height)
         let visible = network.map.lines(of: products)
         let names = Set(visible.map(\.name))
         return Canvas { context, size in
@@ -134,8 +136,8 @@ struct OfflineNetworkView: View {
             SimultaneousGesture(
                 MagnifyGesture().onChanged { gestureScale = $0.magnification }
                     .onEnded { value in
-                        let factor = value.magnification
-                        self.scale = clampScale(self.scale * factor)
+                        let factor = zoomFactor(value.magnification)
+                        self.scale *= factor
                         self.offset = CGSize(width: self.offset.width * factor, height: self.offset.height * factor)
                         gestureScale = 1
                     },
@@ -160,6 +162,9 @@ struct OfflineNetworkView: View {
         default: return 2
         }
     }
+
+    /// How far a pinch really zooms, within the limits.
+    private func zoomFactor(_ magnification: Double) -> Double { clampScale(scale * magnification) / scale }
 
     private func clampScale(_ value: Double) -> Double { min(max(value, 0.004), 0.5) }
 

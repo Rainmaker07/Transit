@@ -15,6 +15,8 @@ final class CommuteStore {
         var alerts: [CommuteAlert]
         var checkedAt: Date
         var error: String?
+        /// The timetable couldn't be reached, as opposed to having no connection.
+        var unreachable = false
 
         /// When to leave the start: the connection's planned departure, or the plan's time.
         var leaveBy: Date? { journey?.plannedDeparture }
@@ -103,6 +105,8 @@ final class CommuteStore {
         guard plans.contains(where: \.followsCalendar) else { return }
         recheck = Task {
             try? await Task.sleep(for: .seconds(2))
+            // A check under way still uses the old times, so wait for it rather than skip this one.
+            while isChecking, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled else { return }
             await checkAll(client: BVGClient(), speed: WalkingStore.savedSpeed)
         }
@@ -137,13 +141,31 @@ final class CommuteStore {
         isChecking = true
         defer { isChecking = false }
         lastCheck = .now
+        // All plans are looked up at once; what comes back is handled one after the other.
+        var checks: [(plan: CommutePlan, due: Date, lookUp: Task<Status, Never>)] = []
         for plan in plans {
             guard let due = plan.occurrences(after: .now, count: 1, events: plannedEvents).first,
                   due.timeIntervalSinceNow < window else {
                 statuses[plan.id] = nil
                 continue
             }
-            await check(plan, due: due, client: client, speed: speed)
+            checks.append((plan, due, Task { await lookUp(plan, due: due, client: client, speed: speed) }))
+        }
+        for check in checks {
+            var status = await check.lookUp.value
+            if status.unreachable {
+                // Try again soon rather than in five minutes.
+                lastCheck = Date.now.addingTimeInterval(-4 * 60)
+                // Without a connection the one found before still counts, with its reminder and countdown.
+                if let before = statuses[check.plan.id], before.due == check.due, before.journey != nil {
+                    status.journey = before.journey
+                    status.alerts = before.alerts
+                    status.checkedAt = before.checkedAt
+                }
+            }
+            // The plan was changed or deleted meanwhile.
+            guard plans.contains(check.plan) else { continue }
+            await handle(status, of: check.plan, due: check.due, speed: speed)
         }
         await scheduleReminders()
         scheduleBackgroundCheck()
@@ -155,15 +177,19 @@ final class CommuteStore {
         return await lookUp(plan, due: due, client: client, speed: speed)
     }
 
-    private func check(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async {
-        let status = await lookUp(plan, due: due, client: client, speed: speed)
+    private func handle(_ status: Status, of plan: CommutePlan, due: Date, speed: WalkingSpeed) async {
+        let before = statuses[plan.id]?.journey
         statuses[plan.id] = status
+        if plan.alerts, let journey = status.journey {
+            // The server must know the connection before it is told about the countdown, and forget the one before.
+            if let before, before.id != journey.id { await PushStore.shared.unwatch(before, kind: .commute) }
+            await PushStore.shared.watch(journey, kind: .commute, title: plan.name)
+        }
         if next?.plan.id == plan.id {
             await LeaveNowActivity.refresh(plan: plan, journey: status.journey, speed: speed)
         }
-        if plan.alerts, let journey = status.journey {
+        if plan.alerts, !status.unreachable, let journey = status.journey {
             await send(status.alerts + (await winterAlert(for: plan, journey: journey)), for: plan, due: due)
-            await PushStore.shared.watch(journey, kind: .commute, title: plan.name)
         }
     }
 
@@ -196,7 +222,7 @@ final class CommuteStore {
             return Status(due: due, journey: journey, alerts: alerts, checkedAt: .now,
                           error: journey == nil ? "No connection found for these settings." : nil)
         } catch {
-            return Status(due: due, journey: nil, alerts: [], checkedAt: .now, error: error.localizedDescription)
+            return Status(due: due, journey: nil, alerts: [], checkedAt: .now, error: error.localizedDescription, unreachable: true)
         }
     }
 

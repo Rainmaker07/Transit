@@ -9,13 +9,21 @@ struct UsualTripCard: View {
     @Environment(AppRouter.self) private var router
     @State private var departure: Departure?
     @State private var loaded = false
+    /// The trip `departure` belongs to.
+    @State private var loadedTrip: String?
 
     var body: some View {
         VStack {
             if let due = UsualTrips.due(taken.usual, at: .now) {
                 Button { plan(due.trip) } label: { card(due.trip, at: due.at) }
                     .buttonStyle(.plain)
-                    .task(id: "\(due.trip.id)#\(refreshTick)") { await load(due.trip, at: due.at) }
+                    .task(id: "\(due.trip.id)#\(refreshTick)") {
+                        // Delays change while the card is on screen.
+                        while !Task.isCancelled {
+                            await load(due.trip, at: due.at)
+                            try? await Task.sleep(for: .seconds(60))
+                        }
+                    }
             }
         }
     }
@@ -64,9 +72,15 @@ struct UsualTripCard: View {
     }
 
     private func load(_ trip: UsualTrip, at time: Date) async {
-        let departures = (try? await client.departures(stopId: trip.originId, when: time.addingTimeInterval(-10 * 60),
-                                                        duration: 25)) ?? []
-        departure = UsualTrips.match(trip, at: time, in: departures)
+        if loadedTrip != trip.id {
+            loadedTrip = trip.id
+            departure = nil
+            loaded = false
+        }
+        let departures = try? await client.departures(stopId: trip.originId, when: time.addingTimeInterval(-10 * 60), duration: 25)
+        guard !Task.isCancelled else { return }
+        // Without an answer the last known state stays.
+        if let departures { departure = UsualTrips.match(trip, at: time, in: departures) }
         loaded = true
     }
 

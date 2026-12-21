@@ -73,7 +73,7 @@ struct HistoryView: View {
                     StatTile(value: "\(stats.rides)", label: stats.rides == 1 ? "ride" : "rides", icon: "tram.fill", tint: .blue)
                     StatTile(value: hours(stats.timeOnBoard), label: "on board", icon: "clock.fill", tint: .orange)
                     StatTile(value: "\(stats.tripsThisMonth)", label: "this month", icon: "calendar", tint: .purple)
-                    let carbon = CarbonSavings.total(store.trips)
+                    let carbon = store.remembered("carbon") { CarbonSavings.total($0) }
                     StatTile(value: kilometres(carbon.kilometres), label: "by public transport", icon: "point.topleft.down.to.point.bottomright.curvepath.fill", tint: .teal)
                     StatTile(value: kilograms(carbon.savedKg), label: "CO₂ saved against driving", icon: "leaf.fill", tint: .green)
                         .accessibilityIdentifier("co2Saved")
@@ -171,7 +171,7 @@ struct HistoryView: View {
                 .accessibilityIdentifier("usualTrips")
             }
 
-            let reliability = LineReliability.of(store.trips)
+            let reliability = store.remembered("reliability") { LineReliability.of($0) }
             if !reliability.isEmpty || !store.delayRecords.isEmpty {
                 Section {
                     NavigationLink(value: DelayTarget(line: nil)) {
@@ -274,9 +274,11 @@ struct HistoryView: View {
         var id: String { title }
     }
 
-    private var months: [Month] {
+    private var months: [Month] { store.remembered("months", Self.months) }
+
+    private static func months(of trips: [TakenTrip]) -> [Month] {
         var result: [Month] = []
-        for trip in store.trips {
+        for trip in trips {
             let title = trip.departure.formatted(.dateTime.month(.wide).year())
             if let index = result.firstIndex(where: { $0.title == title }) {
                 result[index].trips.append(trip)

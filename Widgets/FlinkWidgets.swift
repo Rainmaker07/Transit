@@ -87,21 +87,28 @@ struct DeparturesProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: DeparturesIntent, in context: Context) async -> Timeline<DeparturesEntry> {
         let list = await entries(for: configuration)
-        return Timeline(entries: list, policy: .after(.now.addingTimeInterval(15 * 60)))
+        // Without an answer, sooner again.
+        let wait: Double = list.first?.failed == true ? 5 : 15
+        return Timeline(entries: list, policy: .after(.now.addingTimeInterval(wait * 60)))
     }
 
-    /// One entry a minute for the next quarter of an hour, each without the departures gone by then.
+    /// One entry a minute for the next hour, each without the departures gone by then. iOS often reloads
+    /// a widget later than asked, and until then the countdown must go on.
     private func entries(for configuration: DeparturesIntent) async -> [DeparturesEntry] {
         let stop = configuration.stop ?? .alexanderplatz
-        guard let departures = try? await BVGClient().departures(stopId: stop.stopId, duration: 60, results: 30) else {
+        guard let departures = try? await BVGClient().departures(stopId: stop.stopId, duration: 60, results: 60) else {
             return [DeparturesEntry(date: .now, stopName: stop.name, departures: [], failed: true)]
         }
         let sorted = departures.sorted { ($0.bestTime ?? .distantFuture) < ($1.bestTime ?? .distantFuture) }
-        return (0..<15).map { minute in
-            let date = Date.now.addingTimeInterval(Double(minute * 60))
-            return DeparturesEntry(date: date, stopName: stop.name,
-                                   departures: sorted.filter { ($0.bestTime ?? .distantPast) > date.addingTimeInterval(-30) })
+        let start = Date.now
+        let entries = (0..<60).map { minute in
+            let date = start.addingTimeInterval(Double(minute * 60))
+            let coming = sorted.filter { ($0.bestTime ?? .distantPast) > date.addingTimeInterval(-30) }
+            return DeparturesEntry(date: date, stopName: stop.name, departures: Array(coming.prefix(8)))
         }
+        // Not "nothing leaves" only because what was loaded has run out.
+        let filled = entries.filter { !$0.departures.isEmpty }
+        return filled.isEmpty ? Array(entries.prefix(1)) : filled
     }
 }
 
@@ -150,7 +157,9 @@ struct ConnectionProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: ConnectionIntent, in context: Context) async -> Timeline<ConnectionEntry> {
         let list = await entries(for: configuration)
-        return Timeline(entries: list, policy: .after(.now.addingTimeInterval(15 * 60)))
+        // Without an answer, sooner again.
+        let wait: Double = list.first?.failed == true ? 5 : 15
+        return Timeline(entries: list, policy: .after(.now.addingTimeInterval(wait * 60)))
     }
 
     private func entries(for configuration: ConnectionIntent) async -> [ConnectionEntry] {
@@ -162,11 +171,14 @@ struct ConnectionProvider: AppIntentTimelineProvider {
                                                              excluding: vbbOnly ? [.express] : []) else {
             return [ConnectionEntry(date: .now, from: from.name, to: to.name, journeys: [], failed: true)]
         }
-        return (0..<15).map { minute in
-            let date = Date.now.addingTimeInterval(Double(minute * 60))
+        let start = Date.now
+        let entries = (0..<60).map { minute in
+            let date = start.addingTimeInterval(Double(minute * 60))
             return ConnectionEntry(date: date, from: from.name, to: to.name,
                                    journeys: response.journeys.filter { ($0.departure ?? .distantPast) > date })
         }
+        let filled = entries.filter { !$0.journeys.isEmpty }
+        return filled.isEmpty ? Array(entries.prefix(1)) : filled
     }
 }
 

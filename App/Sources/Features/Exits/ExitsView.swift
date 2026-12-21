@@ -117,11 +117,17 @@ func product(for lineName: String) -> Product? {
 }
 
 struct PlatformDetailView: View {
-    let platform: PlatformExitInfo
+    private let opened: PlatformExitInfo
     @Environment(ExitStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
+    init(platform: PlatformExitInfo) { opened = platform }
+
+    /// As it is now: it may have been edited from here.
+    private var platform: PlatformExitInfo { store.platform(id: opened.id) ?? opened }
+
     var body: some View {
+        let platform = self.platform
         List {
             Section {
                 ForEach([true, false], id: \.self) { towards in

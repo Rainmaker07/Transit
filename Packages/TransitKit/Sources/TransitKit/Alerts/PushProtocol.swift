@@ -57,15 +57,19 @@ public enum PushProtocol {
         /// A watch for a journey, or nil when the journey can't be refreshed.
         public init?(journey: Journey, token: String, kind: Kind, title: String) {
             guard let refreshToken = journey.refreshToken else { return nil }
+            // The server compares these with what the timetable says, which doesn't know the added walks.
+            let known = journey.withoutAddedWalks
             self.init(id: Self.id(for: journey, kind: kind), token: token, kind: kind, refreshToken: refreshToken,
                       title: title, destination: journey.legs.last?.destination.name ?? "",
-                      departure: journey.departure, arrival: journey.arrival)
+                      departure: known.departure, arrival: known.arrival)
         }
 
         /// Stable for the same journey, and short enough for a URL path.
-        public static func id(for journey: Journey, kind: Kind) -> String {
+        public static func id(for journey: Journey, kind: Kind) -> String { id(journeyId: journey.id, kind: kind) }
+
+        public static func id(journeyId: String, kind: Kind) -> String {
             var hash: UInt64 = 14_695_981_039_346_656_037
-            for byte in "\(kind.rawValue)|\(journey.id)".utf8 {
+            for byte in "\(kind.rawValue)|\(journeyId)".utf8 {
                 hash ^= UInt64(byte)
                 hash = hash &* 1_099_511_628_211
             }

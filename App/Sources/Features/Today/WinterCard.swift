@@ -41,7 +41,10 @@ struct WinterCard: View {
         }
         .task(id: taskKey) {
             guard enabled, winter, let place = location.coordinate else { advice = nil; return }
-            advice = await weather.groundAdvice(near: place, at: .now)
+            while !Task.isCancelled {
+                advice = await weather.groundAdvice(near: place, at: .now)
+                try? await Task.sleep(for: .seconds(910))
+            }
         }
     }
 }

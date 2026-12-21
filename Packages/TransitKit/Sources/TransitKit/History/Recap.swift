@@ -54,12 +54,15 @@ public struct Recap: Sendable {
 
     public var isEmpty: Bool { trips == 0 }
 
+    /// `DateInterval.contains` counts the end too, which already belongs to the next period.
+    private static func covers(_ interval: DateInterval, _ date: Date) -> Bool { date >= interval.start && date < interval.end }
+
     public init(trips all: [TakenTrip], period: Period, containing date: Date = .now, calendar: Calendar = .current) {
         self.period = period
         let interval = calendar.dateInterval(of: period.component, for: date)
             ?? DateInterval(start: date, duration: 86_400)
         self.interval = interval
-        let mine = all.filter { interval.contains($0.departure) }
+        let mine = all.filter { Self.covers(interval, $0.departure) }
         trips = mine.count
         let rides = mine.flatMap(\.rides)
         self.rides = rides.count
@@ -101,7 +104,7 @@ public struct Recap: Sendable {
         newStations = fresh
         if let previous = calendar.date(byAdding: period.component, value: -1, to: interval.start),
            let range = calendar.dateInterval(of: period.component, for: previous) {
-            previousTrips = all.filter { range.contains($0.departure) }.count
+            previousTrips = all.filter { Self.covers(range, $0.departure) }.count
         } else {
             previousTrips = 0
         }

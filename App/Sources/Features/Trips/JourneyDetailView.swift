@@ -25,6 +25,8 @@ struct JourneyDetailView: View {
         var advice: [Int: LegBoardingAdvice] = [:]
         var tight: [Int: TightChange] = [:]
         var stopChanges: [Int: StopChange] = [:]
+        var stopPoints: [Int: StopPointAdvice] = [:]
+        var stopSides: [Int: RoadSide] = [:]
     }
     @State private var derived = Derived()
 
@@ -49,6 +51,15 @@ struct JourneyDetailView: View {
             uniquingKeysWith: { first, _ in first }
         )
         derived.stopChanges = StopChange.changes(in: journey, index: StopPositions.index, exits: advice)
+        derived.stopPoints = [:]
+        derived.stopSides = [:]
+        for (index, leg) in journey.legs.enumerated() where leg.isTransit {
+            let point = StopPositions.index.boarding(for: leg)
+            derived.stopPoints[index] = point
+            derived.stopSides[index] = RoadSide.boarding(
+                leg: leg, stop: point?.position.coordinate,
+                approach: RoadSide.approach(before: index, in: journey, change: derived.stopChanges[index]?.from))
+        }
         derived.key = key
         return derived
     }
@@ -121,12 +132,8 @@ struct JourneyDetailView: View {
                                             service: LegService.of(leg, departures: boards[index] ?? []),
                                             tightChange: tight[index],
                                             canTimeWalk: takenTrips.isTaken(journey),
-                                            stopPoint: StopPositions.index.boarding(for: leg),
-                                            stopSide: RoadSide.boarding(
-                                                leg: leg,
-                                                stop: StopPositions.index.boarding(for: leg)?.position.coordinate,
-                                                approach: RoadSide.approach(before: index, in: journey,
-                                                                            change: stopChanges[index]?.from)),
+                                            stopPoint: work.stopPoints[index],
+                                            stopSide: work.stopSides[index],
                                             stopChange: stopChanges[index],
                                             changePlatform: changePlatform(for: index, advice: advice)) {
                                 if let legAdvice = advice[index] {
@@ -197,7 +204,7 @@ struct JourneyDetailView: View {
         }
         do {
             let tickets = journey.tickets
-            journey = try await client.refreshJourney(token: token, remarks: true, tickets: true)
+            journey = try await client.refreshJourney(token: token, keeping: journey.addedWalks, remarks: true, tickets: true)
             if journey.tickets?.isEmpty ?? true { journey.tickets = tickets }
             updated = .now
             refreshError = nil

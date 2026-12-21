@@ -35,7 +35,15 @@ final class RecentPlaces {
         let missing = places.filter { $0.isStop && ($0.lines ?? []).isEmpty }
         guard !missing.isEmpty else { return }
         var changed = false
-        for place in missing {
+        // The app's own data knows almost every stop; only the rest is asked for.
+        let known = await Task.detached(priority: .utility) { missing.map { LocalStopLines.bundled.lines(for: $0) } }.value
+        for (place, lines) in zip(missing, known) {
+            if let lines, !lines.isEmpty {
+                guard let index = places.firstIndex(where: { $0.id == place.id }) else { continue }
+                places[index].lines = lines
+                changed = true
+                continue
+            }
             guard let fresh = try? await client.stop(id: place.id), let lines = fresh.lines, !lines.isEmpty,
                   let index = places.firstIndex(where: { $0.id == place.id }) else { continue }
             places[index].lines = lines

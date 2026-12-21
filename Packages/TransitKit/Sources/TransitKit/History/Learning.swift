@@ -35,7 +35,7 @@ public struct UsualTrip: Hashable, Identifiable, Sendable {
     public func next(after now: Date, calendar: Calendar = .current) -> Date? {
         for offset in 0...1 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)),
-                  let date = calendar.date(byAdding: .minute, value: minute, to: day) else { continue }
+                  let date = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) else { continue }
             if date > now.addingTimeInterval(-10 * 60), runs(on: date, calendar: calendar) { return date }
         }
         return nil

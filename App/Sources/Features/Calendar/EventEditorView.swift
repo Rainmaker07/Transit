@@ -7,11 +7,10 @@ struct EventEditorView: View {
     @Environment(PlannerStore.self) private var planner
     @State var event: PlannedEvent
     @State private var choosingPlace = false
-    private let isNew: Bool
+    private var isNew: Bool { !planner.events.contains { $0.id == event.id } }
 
     init(event: PlannedEvent) {
         _event = State(initialValue: event)
-        isNew = event.title.isEmpty && event.note.isEmpty
     }
 
     var body: some View {
@@ -261,7 +260,9 @@ struct LabelsAndShiftsView: View {
         let ui = UIColor(color)
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         ui.getRed(&r, green: &g, blue: &b, alpha: &a)
-        return (Int(r * 255) << 16) | (Int(g * 255) << 8) | Int(b * 255)
+        // Colours from the wide picker can lie outside 0...1.
+        func byte(_ value: CGFloat) -> Int { Int((min(max(value, 0), 1) * 255).rounded()) }
+        return (byte(r) << 16) | (byte(g) << 8) | byte(b)
     }
 }
 

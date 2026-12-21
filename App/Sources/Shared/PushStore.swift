@@ -108,6 +108,8 @@ final class PushStore {
             try await request("POST", "v1/devices", body: device)
             status = .active
             lastSent = .now
+            // Live Activities that got their token before the server could be reached.
+            await LiveActivityPush.resync()
         } catch {
             status = .failed("The push server didn't answer: \(error.localizedDescription)")
         }
@@ -134,8 +136,12 @@ final class PushStore {
     }
 
     func unwatch(_ journey: Journey, kind: PushProtocol.Watch.Kind) async {
+        await unwatch(journeyId: journey.id, kind: kind)
+    }
+
+    func unwatch(journeyId: String, kind: PushProtocol.Watch.Kind) async {
         guard isActive, let token = deviceToken else { return }
-        let id = PushProtocol.Watch.id(for: journey, kind: kind)
+        let id = PushProtocol.Watch.id(journeyId: journeyId, kind: kind)
         try? await request("DELETE", "v1/watches/\(id)?token=\(token)", body: Optional<Int>.none)
     }
 

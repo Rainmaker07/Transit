@@ -4,6 +4,8 @@ import TransitKit
 @main
 struct TransitApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    /// First of all, before the stores below read their files.
+    private let hasRestored = BackupService.applyPending()
     @State private var exitStore = ExitStore()
     @State private var location = LocationProvider()
     @State private var recents = RecentPlaces()

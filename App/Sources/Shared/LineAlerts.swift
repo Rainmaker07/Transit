@@ -26,19 +26,33 @@ final class LineAlerts {
         lines = UsualLines.find(in: trips)
         guard !lines.isEmpty else { disruptions = []; return }
         var found: [Disruption] = []
-        for line in lines {
-            guard let departures = try? await client.departures(stopId: line.stopId, duration: 120, remarks: true) else { continue }
+        var unreachable = Set<String>()
+        let boards = lines.map { line in
+            (line: line, load: Task { try? await client.departures(stopId: line.stopId, duration: 120, remarks: true) })
+        }
+        for (line, load) in boards {
+            guard let departures = await load.value else {
+                unreachable.insert(line.name.uppercased())
+                continue
+            }
             let ofLine = departures.filter { ($0.line?.name ?? "").replacingOccurrences(of: " ", with: "").uppercased() == line.name.uppercased() }
             for notice in Disruption.collect(ofLine.map { ($0.line, $0.remarks) }) where !found.contains(where: { $0.headline == notice.headline }) {
                 found.append(notice)
             }
+        }
+        if !unreachable.isEmpty {
+            // What was known about lines that couldn't be asked stays, and they are asked again soon.
+            for notice in disruptions where notice.lines.contains(where: { unreachable.contains($0.uppercased()) })
+                && !found.contains(where: { $0.headline == notice.headline }) { found.append(notice) }
+            lastCheck = Date.now.addingTimeInterval(-13 * 60)
         }
         disruptions = UsualLines.relevant(found, to: lines)
         await notifyNew()
     }
 
     private func notifyNew() async {
-        var seen = Set(UserDefaults.standard.stringArray(forKey: Self.seenKey) ?? [])
+        // In the order they were seen, so that the oldest are the ones forgotten.
+        var seen = UserDefaults.standard.stringArray(forKey: Self.seenKey) ?? []
         let fresh = disruptions.filter { !seen.contains($0.headline) }
         guard !fresh.isEmpty else { return }
         let center = UNUserNotificationCenter.current()
@@ -48,9 +62,9 @@ final class LineAlerts {
             content.title = "\(notice.lines.joined(separator: ", ")): \(notice.headline)"
             content.body = notice.details ?? "A disruption on a line you often take."
             content.sound = .default
-            try? await center.add(UNNotificationRequest(identifier: "line-\(notice.headline.hashValue)", content: content, trigger: nil))
+            try? await center.add(UNNotificationRequest(identifier: "line-\(SyncEngine.fingerprint(Data(notice.headline.utf8)))", content: content, trigger: nil))
         }
-        seen.formUnion(fresh.map(\.headline))
+        seen += fresh.map(\.headline)
         UserDefaults.standard.set(Array(seen.suffix(200)), forKey: Self.seenKey)
     }
 }

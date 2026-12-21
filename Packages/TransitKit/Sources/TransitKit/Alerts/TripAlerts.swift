@@ -88,7 +88,23 @@ public enum TripAlerts {
     /// An alert to send now when the refreshed timetable changes the trip: a ride cancelled, or
     /// the arrival `threshold` minutes later (or earlier) than the user was last told.
     public static func change(from old: Journey, to new: Journey, threshold: Int = 3) -> TripAlert? {
-        let wasCancelled = Set(old.transitLegs.filter(\.cancelled).map(\.id))
+        change(from: Told(old), to: new, threshold: threshold)
+    }
+
+    /// What the user last heard about a trip. A new time is compared with this, not with the last
+    /// look-up, or a delay that grows a minute at a time would never be told.
+    public struct Told: Codable, Hashable, Sendable {
+        public var arrival: Date?
+        public var cancelled: Set<String>
+
+        public init(_ journey: Journey) {
+            arrival = journey.arrival
+            cancelled = Set(journey.transitLegs.filter(\.cancelled).map(\.id))
+        }
+    }
+
+    public static func change(from old: Told, to new: Journey, threshold: Int = 3) -> TripAlert? {
+        let wasCancelled = old.cancelled
         if let cancelled = new.transitLegs.first(where: { $0.cancelled && !wasCancelled.contains($0.id) }) {
             return TripAlert(id: "cancelled-\(cancelled.id)", kind: .cancelled, fireDate: .now,
                              title: "\(cancelled.line?.name ?? "A ride") is cancelled",

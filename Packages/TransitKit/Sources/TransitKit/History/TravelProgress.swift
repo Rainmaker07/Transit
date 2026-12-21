@@ -27,7 +27,13 @@ public enum StationName {
         guard let best, best.0 > 800 else { return nil }
         return [display(best.1.name), display(best.2.name)]
     }
-    public static func key(_ name: String) -> String {
+
+    private static let keys = TextCache()
+
+    /// The name reduced to what tells stations apart, the same for every way of writing it.
+    public static func key(_ name: String) -> String { keys.value(for: name, make: makeKey) }
+
+    private static func makeKey(_ name: String) -> String {
         var s = name.trimmingCharacters(in: .whitespaces)
         s = s.replacingOccurrences(of: " (Berlin)", with: "")
         for prefix in ["S+U ", "S+U-", "S ", "U ", "S-", "U-"] where s.hasPrefix(prefix) {
@@ -97,8 +103,10 @@ public struct TravelProgress: Sendable {
     public init(trips: [TakenTrip], map: NetworkMap?, busLines: [String] = [], busNetwork: BusNetwork? = nil) {
         // The thousands of bus stops are named and keyed once, not again for every kind of vehicle.
         let catalogue = busNetwork.map(BusCatalogue.init)
-        modes = Self.products.map { Self.mode($0, trips: trips, map: map, busLines: busLines, busNetwork: busNetwork, catalogue: catalogue) }
-        all = Self.mode(nil, trips: trips, map: map, busLines: busLines, busNetwork: busNetwork, catalogue: catalogue)
+        // So are the stations each ride went through, which are looked up along the line's drawing.
+        let passed = Self.passedStations(of: trips, map: map, busNetwork: busNetwork)
+        modes = Self.products.map { Self.mode($0, trips: trips, passedStations: passed, map: map, busLines: busLines, busNetwork: busNetwork, catalogue: catalogue) }
+        all = Self.mode(nil, trips: trips, passedStations: passed, map: map, busLines: busLines, busNetwork: busNetwork, catalogue: catalogue)
     }
 
     /// Every stop of the bus and ferry lines, by its station key.
@@ -121,7 +129,36 @@ public struct TravelProgress: Sendable {
         }
     }
 
-    static func mode(_ product: Product?, trips: [TakenTrip], map: NetworkMap?, busLines: [String], busNetwork: BusNetwork? = nil,
+    /// The stations between the two stops of every ride, by trip and ride.
+    static func passedStations(of trips: [TakenTrip], map: NetworkMap?, busNetwork: BusNetwork?) -> [[[String]]] {
+        // Which stations each network line calls at, to tell stops recorded for another line (a ride edited to a different line).
+        var knownStations = Set<String>()
+        var stationsOfLine: [String: Set<String>] = [:]
+        for station in map?.stations ?? [] {
+            let key = StationName.key(station.name)
+            knownStations.insert(key)
+            for line in station.lines { stationsOfLine[LearnedRoutes.lineKey(line), default: []].insert(key) }
+        }
+        return trips.map { trip in
+            trip.rides.map { ride in
+                var names = ride.passed ?? []
+                // Stops that none of this line's stations match belong to the line the ride was before it was edited.
+                if !names.isEmpty, let onLine = stationsOfLine[LearnedRoutes.lineKey(ride.lineName)] {
+                    let known = Set(names.map(StationName.key)).intersection(knownStations)
+                    if !known.isEmpty, known.isDisjoint(with: onLine) { names = [] }
+                }
+                if names.isEmpty, ride.isTransit, ride.product != .bus, ride.product != .ferry, map != nil {
+                    names = RideSegments.stationsAlong(ride, map: map)
+                }
+                if names.isEmpty, ride.product == .bus || ride.product == .ferry, let line = ride.lineName, let net = busNetwork {
+                    names = net.stops(on: line.replacingOccurrences(of: " ", with: ""), from: ride.origin, to: ride.destination)
+                }
+                return names
+            }
+        }
+    }
+
+    static func mode(_ product: Product?, trips: [TakenTrip], passedStations: [[[String]]], map: NetworkMap?, busLines: [String], busNetwork: BusNetwork? = nil,
                      catalogue: BusCatalogue? = nil) -> Mode {
         let mapLines = (map?.lines ?? []).filter { line in product.map { $0 == line.product } ?? true }
         let catalogueLines = Set(mapLines.map(\.name))
@@ -156,22 +193,16 @@ public struct TravelProgress: Sendable {
                     lastRidden: last[name])
             }
 
-        // Which stations each network line calls at, to tell stops recorded for another line (a ride edited to a different line).
-        let knownStations = Set((map?.stations ?? []).map { StationName.key($0.name) })
-        var stationsOfLine: [String: Set<String>] = [:]
-        for line in map?.lines ?? [] {
-            stationsOfLine[LearnedRoutes.lineKey(line.name)] = Set((map?.stations ?? []).filter { $0.lines.contains(line.name) }.map { StationName.key($0.name) })
-        }
         // Stations: once per trip.
         var stopped: [String: Int] = [:]
         var passed: [String: Int] = [:]
         var seenNames: [String: String] = [:]
         // The lines the user rode through each station: where they got on or off, or went through.
         var usedLines: [String: [String: Product?]] = [:]
-        for trip in trips {
+        for (tripIndex, trip) in trips.enumerated() {
             var stops = Set<String>()
             var through = Set<String>()
-            for ride in trip.rides where product == nil || ride.product == product {
+            for (rideIndex, ride) in trip.rides.enumerated() where product == nil || ride.product == product {
                 let lineName = ride.lineName?.replacingOccurrences(of: " ", with: "")
                 for name in [ride.origin, ride.destination] {
                     let key = StationName.key(name)
@@ -179,19 +210,7 @@ public struct TravelProgress: Sendable {
                     stops.insert(key)
                     if let lineName { usedLines[key, default: [:]][lineName] = .some(ride.product) }
                 }
-                var passedNames = ride.passed ?? []
-                // Stops that none of this line's stations match belong to the line the ride was before it was edited.
-                if let onLine = stationsOfLine[LearnedRoutes.lineKey(ride.lineName)], !onLine.isEmpty {
-                    let known = Set(passedNames.map(StationName.key)).intersection(knownStations)
-                    if !known.isEmpty, known.isDisjoint(with: onLine) { passedNames = [] }
-                }
-                if passedNames.isEmpty, ride.isTransit, ride.product != .bus, ride.product != .ferry, map != nil {
-                    passedNames = RideSegments.stationsAlong(ride, map: map)
-                }
-                if passedNames.isEmpty, ride.product == .bus || ride.product == .ferry, let line = ride.lineName, let net = busNetwork {
-                    passedNames = net.stops(on: line.replacingOccurrences(of: " ", with: ""), from: ride.origin, to: ride.destination)
-                }
-                for name in passedNames {
+                for name in passedStations[tripIndex][rideIndex] {
                     let key = StationName.key(name)
                     if seenNames[key] == nil { seenNames[key] = name }
                     through.insert(key)

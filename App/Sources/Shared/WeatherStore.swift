@@ -36,8 +36,10 @@ final class WeatherStore {
         LocationPrecision(rawValue: UserDefaults.standard.string(forKey: precisionKey) ?? "") ?? .default
     }
 
-    private var cache: [String: Forecast] = [:]
-    private var alertCache: [String: (fetched: Date, alerts: [WinterAlert])] = [:]
+    @ObservationIgnored private var cache: [String: Forecast] = [:]
+    /// Forecasts being loaded, so that several cards asking at once share one request.
+    @ObservationIgnored private var loading: [String: Task<Forecast?, Never>] = [:]
+    @ObservationIgnored private var alertCache: [String: (fetched: Date, alerts: [WinterAlert])] = [:]
     private let client = WeatherClient()
 
     /// The forecast for a place, or nil when hints are off or the service can't be reached.
@@ -47,6 +49,16 @@ final class WeatherStore {
         let point = precision.apply(to: coordinate)
         let key = "\(precision.rawValue):\(String(format: "%.4f,%.4f", point.latitude, point.longitude))"
         if let cached = cache[key], Date.now.timeIntervalSince(cached.fetchedAt) < 600 { return cached }
+        if let running = loading[key] { return await running.value ?? cache[key] }
+        let load = Task { await self.load(near: coordinate, point: point, precision: precision) }
+        loading[key] = load
+        let fresh = await load.value
+        loading[key] = nil
+        if let fresh { cache[key] = fresh }
+        return fresh ?? cache[key]
+    }
+
+    private func load(near coordinate: Coordinate, point: Coordinate, precision: LocationPrecision) async -> Forecast? {
         async let apple = WeatherKitSource.rain(near: point)
         var fresh = try? await client.forecast(near: coordinate, precision: precision)
         // Apple Weather's minute-by-minute rain replaces Open-Meteo's, which keeps the ground data
@@ -55,8 +67,6 @@ final class WeatherStore {
             let steps = Forecast.steps(fromMinutely: rain.minutes)
             fresh = (fresh ?? Forecast(steps: [])).replacingRain(steps: steps, temperature: rain.temperature)
         }
-        guard let fresh else { return cache[key] }
-        cache[key] = fresh
         return fresh
     }
 

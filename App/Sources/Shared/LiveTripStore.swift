@@ -26,6 +26,10 @@ final class LiveTripStore {
         var arrival: Date
         var hints: [Int: String]
         var exits: [Int: String]
+        /// The walks Flink added to or from an address, put back after each look-up.
+        var walks: AddedWalks?
+        /// What the user was last told, which delays are measured from.
+        var told: TripAlerts.Told?
     }
 
     private(set) var journey: Journey?
@@ -55,6 +59,10 @@ final class LiveTripStore {
 
     func start(_ journey: Journey, advice: [Int: LegBoardingAdvice], speed: WalkingSpeed) async {
         guard Self.canFollow(journey), let token = journey.refreshToken else { return }
+        // Only one trip is followed at a time: the server must stop telling about the one before.
+        if let previous = saved?.journeyId, previous != journey.id {
+            Task { await PushStore.shared.unwatch(journeyId: previous, kind: .trip) }
+        }
         stopActivities()
         var hints: [Int: String] = [:]
         var exits: [Int: String] = [:]
@@ -65,22 +73,26 @@ final class LiveTripStore {
             }
         }
         saved = Saved(token: token, journeyId: journey.id, destination: journey.legs.last?.destination.name ?? "",
-                      arrival: journey.arrival ?? .now, hints: hints, exits: exits)
+                      arrival: journey.arrival ?? .now, hints: hints, exits: exits, walks: journey.addedWalks, told: .init(journey))
         persist()
         self.journey = journey
         updated = .now
         if Self.alertsOn, await CommuteStore.requestPermission() {
             await scheduleAlerts(for: journey, speed: speed)
         }
+        // Stopped or replaced while iOS asked about notifications.
+        guard isLive(journey) else { return }
         // The server must know the trip before it is told about the activity, or it refuses the activity's token.
         await PushStore.shared.watch(journey, kind: .trip, title: "Your trip to \(journey.legs.last?.destination.name ?? "your destination")")
+        guard isLive(journey) else { return }
         startActivity(journey, speed: speed)
         scheduleBackgroundRefresh()
         await LiveActivityPush.resync()
     }
 
     func stop() {
-        if let journey { Task { await PushStore.shared.unwatch(journey, kind: .trip) } }
+        // By the saved id: after a restart the journey itself may not have been loaded yet.
+        if let id = saved?.journeyId { Task { await PushStore.shared.unwatch(journeyId: id, kind: .trip) } }
         saved = nil
         journey = nil
         persist()
@@ -107,10 +119,16 @@ final class LiveTripStore {
             return
         }
         do {
-            let fresh = try await client.refreshJourney(token: saved.token, remarks: true)
+            let fresh = try await client.refreshJourney(token: saved.token, keeping: saved.walks, remarks: true)
             // With push on, the server tells about delays, even while the app sleeps.
-            if let old = journey, Self.alertsOn, !PushStore.shared.isActive, let change = TripAlerts.change(from: old, to: fresh) {
-                await deliver(change, after: nil)
+            // Stopped or replaced by another trip while the answer was on its way.
+            guard self.saved?.journeyId == saved.journeyId else { return }
+            let told = saved.told ?? journey.map(TripAlerts.Told.init)
+            if told == nil { self.saved?.told = .init(fresh) }
+            if let told, let change = TripAlerts.change(from: told, to: fresh) {
+                self.saved?.told = .init(fresh)
+                if Self.alertsOn, !PushStore.shared.isActive { await deliver(change, after: nil) }
+                guard self.saved?.journeyId == saved.journeyId else { return }
             }
             journey = fresh
             updated = .now
@@ -119,10 +137,13 @@ final class LiveTripStore {
             self.saved?.arrival = fresh.arrival ?? saved.arrival
             persist()
             if Self.alertsOn { await scheduleAlerts(for: fresh, speed: speed) }
+            guard self.saved?.journeyId == saved.journeyId else { return }
             await updateActivity(fresh, speed: speed)
             await LiveActivityPush.resync()
             scheduleBackgroundRefresh()
+        } catch is CancellationError {
         } catch {
+            guard self.saved?.journeyId == saved.journeyId else { return }
             self.error = error.localizedDescription
             // A finished trip may no longer be known to the timetable; it must still go.
             if saved.arrival < .now.addingTimeInterval(-LiveActivitySweep.tripGrace) { stop() }
@@ -158,7 +179,11 @@ final class LiveTripStore {
     private func scheduleAlerts(for journey: Journey, speed: WalkingSpeed) async {
         await removeAlerts()
         let alerts = TripAlerts.plan(for: journey, speed: speed, hints: saved?.hints ?? [:], exits: saved?.exits ?? [:])
-        for alert in alerts { await deliver(alert, after: alert.fireDate) }
+        for alert in alerts {
+            // The trip was stopped meanwhile, and its notifications taken away.
+            guard isLive(journey) else { return }
+            await deliver(alert, after: alert.fireDate)
+        }
     }
 
     private func deliver(_ alert: TripAlert, after date: Date?) async {

@@ -106,6 +106,23 @@ public final class TimetableServers: @unchecked Sendable {
         }
     }
 
+    /// The phone itself has no connection, so no server can be reached.
+    static func isPhoneOffline(_ error: Error) -> Bool {
+        guard let error = error as? URLError else { return false }
+        return [.notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff].contains(error.code)
+    }
+
+    /// Whether the error is the server's doing: it is down, overloaded or silent. Not an id it doesn't
+    /// know, a search without a result, or a phone without a connection.
+    static func isServerFault(_ error: Error) -> Bool {
+        if let error = error as? URLError {
+            return [.timedOut, .cannotConnectToHost, .cannotFindHost, .badServerResponse, .secureConnectionFailed].contains(error.code)
+        }
+        guard case let BVGError.http(status, message) = error else { return false }
+        if let message, BVGError.explain(message) != nil { return false }
+        return status >= 500 || status == 429
+    }
+
     /// Whether the other server should be asked after this error.
     static func shouldFailOver(after error: Error, path: String) -> Bool {
         if error is CancellationError { return false }

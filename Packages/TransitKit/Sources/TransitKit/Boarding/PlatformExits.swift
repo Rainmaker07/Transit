@@ -178,11 +178,18 @@ public struct PlatformExitInfo: Codable, Hashable, Identifiable, Sendable {
     }
 
     public func serves(line: String) -> Bool {
-        lines.contains { Self.normalizeLine($0) == Self.normalizeLine(line) }
+        serves(normalizedLine: Self.normalizeLine(line))
+    }
+
+    /// As above for a line name that is already normalised, for asking many platforms about one line.
+    func serves(normalizedLine wanted: String) -> Bool {
+        lines.contains { $0 == wanted || Self.normalizeLine($0) == wanted }
     }
 
     static func normalizeLine(_ name: String) -> String {
-        name.replacingOccurrences(of: " ", with: "").uppercased()
+        // Most names are in this form already ("U8", "RE1"), which is much quicker to see than to make.
+        if name.utf8.allSatisfy({ ($0 >= 65 && $0 <= 90) || ($0 >= 48 && $0 <= 57) }) { return name }
+        return name.replacingOccurrences(of: " ", with: "").uppercased()
     }
 }
 
@@ -225,8 +232,9 @@ public struct ExitDatabase: Sendable {
     /// Platforms at `station` served by `line`, best match first: entries recorded by the user,
     /// then platforms signed with `platformNumber`, then the nearest.
     public func platforms(at station: Place, line: String, platformNumber: String? = nil) -> [PlatformExitInfo] {
-        platforms
-            .filter { $0.serves(line: line) && matches(station: station, info: $0) }
+        let wanted = PlatformExitInfo.normalizeLine(line)
+        return platforms
+            .filter { $0.serves(normalizedLine: wanted) && matches(station: station, info: $0) }
             .sorted { a, b in
                 if a.userContributed != b.userContributed { return a.userContributed }
                 let na = a.hasPlatformNumber(platformNumber), nb = b.hasPlatformNumber(platformNumber)
@@ -263,7 +271,11 @@ enum NameMatch {
         return !na.isEmpty && na == nb
     }
 
-    static func normalize(_ name: String) -> String {
+    private static let names = TextCache()
+
+    static func normalize(_ name: String) -> String { names.value(for: name, make: makeNormalized) }
+
+    private static func makeNormalized(_ name: String) -> String {
         var s = name.lowercased()
         if let paren = s.range(of: "(") { s = String(s[..<paren.lowerBound]) }
         // Bus stop points: "Rathaus Steglitz [Schloßstr.]".

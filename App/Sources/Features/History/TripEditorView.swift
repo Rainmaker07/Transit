@@ -127,7 +127,7 @@ struct TripEditorView: View {
     private var legIndices: [Int] { Array((trip?.legs.indices) ?? 0..<0) }
 
     @ViewBuilder private func legEditor(_ index: Int) -> some View {
-        let leg = trip?.legs[index]
+        let leg = trip?.legs[safe: index]
         VStack(alignment: .leading, spacing: 6) {
             if leg?.walking == true {
                 Label("Walk", systemImage: "figure.walk").font(.subheadline.weight(.semibold))
@@ -195,7 +195,10 @@ struct TripEditorView: View {
     private func delayMinutes(_ index: Int, _ keyPath: WritableKeyPath<TakenLeg, Int?>) -> Binding<Int> {
         Binding(
             get: { (trip?.legs[safe: index]?[keyPath: keyPath] ?? 0) / 60 },
-            set: { trip?.legs[index][keyPath: keyPath] = $0 * 60 }
+            set: {
+                guard trip?.legs.indices.contains(index) == true else { return }
+                trip?.legs[index][keyPath: keyPath] = $0 * 60
+            }
         )
     }
 
@@ -296,13 +299,12 @@ struct TripEditorView: View {
             set: { newDay in
                 guard var edited = trip else { return }
                 let calendar = Calendar.current
-                // Move every time of the trip to the chosen day, keeping the clock times.
+                // Move every time of the trip by the same number of days, keeping the clock times: a
+                // trip across midnight still ends the day after it began.
+                let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: edited.departure),
+                                                   to: calendar.startOfDay(for: newDay)).day ?? 0
                 func moved(_ date: Date?) -> Date? {
-                    guard let date else { return nil }
-                    let clock = calendar.dateComponents([.hour, .minute, .second], from: date)
-                    var day = calendar.dateComponents([.year, .month, .day], from: newDay)
-                    day.hour = clock.hour; day.minute = clock.minute; day.second = clock.second
-                    return calendar.date(from: day)
+                    date.flatMap { calendar.date(byAdding: .day, value: days, to: $0) }
                 }
                 edited.departure = moved(edited.departure) ?? edited.departure
                 edited.arrival = moved(edited.arrival)
@@ -322,7 +324,7 @@ struct TripEditorView: View {
     }
 
     private func text(_ index: Int, _ keyPath: WritableKeyPath<TakenLeg, String?>) -> Binding<String> {
-        Binding(get: { trip?.legs[index][keyPath: keyPath] ?? "" },
+        Binding(get: { trip?.legs[safe: index]?[keyPath: keyPath] ?? "" },
                 set: {
                     guard trip?.legs.indices.contains(index) == true else { return }
                     trip?.legs[index][keyPath: keyPath] = $0
@@ -331,7 +333,7 @@ struct TripEditorView: View {
     }
 
     private func product(_ index: Int) -> Binding<Product> {
-        Binding(get: { trip?.legs[index].product ?? .subway },
+        Binding(get: { trip?.legs[safe: index]?.product ?? .subway },
                 set: {
                     guard trip?.legs.indices.contains(index) == true else { return }
                     trip?.legs[index].product = $0
@@ -350,7 +352,7 @@ struct TripEditorView: View {
     /// Changing a stop drops what was known about the old one (its id, distance and exit).
     private func place(_ index: Int, origin: Bool) -> Binding<String> {
         Binding(
-            get: { origin ? trip?.legs[index].origin ?? "" : trip?.legs[index].destination ?? "" },
+            get: { (origin ? trip?.legs[safe: index]?.origin : trip?.legs[safe: index]?.destination) ?? "" },
             set: { value in
                 guard trip?.legs.indices.contains(index) == true else { return }
                 if origin { trip?.legs[index].origin = value; trip?.legs[index].originId = nil }
@@ -365,7 +367,7 @@ struct TripEditorView: View {
     }
 
     private func time(_ index: Int, _ keyPath: WritableKeyPath<TakenLeg, Date?>) -> Binding<Date> {
-        Binding(get: { trip?.legs[index][keyPath: keyPath] ?? trip?.departure ?? .now },
+        Binding(get: { trip?.legs[safe: index]?[keyPath: keyPath] ?? trip?.departure ?? .now },
                 set: { if trip?.legs.indices.contains(index) == true { trip?.legs[index][keyPath: keyPath] = $0 } })
     }
 }

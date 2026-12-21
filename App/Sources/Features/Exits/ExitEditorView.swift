@@ -104,8 +104,8 @@ struct ExitEditorView: View {
                                 .buttonStyle(.borderless)
                                 .accessibilityIdentifier("exitOnMap")
                         }
-                        TextField("Leads to (streets, comma separated)", text: listBinding($exit.leadsTo))
-                        TextField("Transfers (lines, comma separated)", text: listBinding($exit.transfers))
+                        CommaListField(title: "Leads to (streets, comma separated)", values: $exit.leadsTo)
+                        CommaListField(title: "Transfers (lines, comma separated)", values: $exit.transfers)
                             .textInputAutocapitalization(.characters)
                     }
                 }
@@ -154,13 +154,6 @@ struct ExitEditorView: View {
             }
         }
         .onAppear(perform: load)
-    }
-
-    private func listBinding(_ binding: Binding<[String]>) -> Binding<String> {
-        Binding(
-            get: { binding.wrappedValue.joined(separator: ", ") },
-            set: { binding.wrappedValue = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
-        )
     }
 
     private func load() {
@@ -256,5 +249,23 @@ struct ExitLocationPicker: View {
                     .padding(.bottom, 8)
             }
         }
+    }
+}
+
+/// A list typed as text. It keeps the text as typed: put together again from the list at every key,
+/// a comma or space at the end would vanish as soon as it is typed.
+private struct CommaListField: View {
+    let title: String
+    @Binding var values: [String]
+    @State private var typed: String?
+
+    var body: some View {
+        TextField(title, text: Binding(
+            get: { typed ?? values.joined(separator: ", ") },
+            set: { text in
+                typed = text
+                values = text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            }
+        ))
     }
 }

@@ -23,9 +23,27 @@ enum BackupService {
         return try AppBackup(preferences: prefs, files: files)
     }
 
-    /// Writes the backup's preferences and files over the current ones. The stores read them at
-    /// launch, so the app has to be opened again afterwards.
-    static func restore(_ backup: AppBackup) throws {
+    /// Not .json, so it doesn't end up in a backup itself.
+    private static var pendingURL: URL { supportDirectory.appendingPathComponent("pending_restore.dat") }
+
+    /// Keeps the backup to be restored at the next launch. Written over the current data right away,
+    /// the running app would soon save its own data over it again.
+    static func restoreAtNextLaunch(_ backup: AppBackup) throws {
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        try backup.encoded().write(to: pendingURL, options: .atomic)
+    }
+
+    /// Restores the backup chosen before the last launch, if any. Call before anything reads its data.
+    static func applyPending() -> Bool {
+        guard let data = try? Data(contentsOf: pendingURL) else { return false }
+        // Once only: a backup must not come back at a later launch.
+        try? FileManager.default.removeItem(at: pendingURL)
+        guard let backup = try? AppBackup.decode(data) else { return false }
+        return (try? restore(backup)) != nil
+    }
+
+    /// Writes the backup's preferences and files over the current ones.
+    private static func restore(_ backup: AppBackup) throws {
         let defaults = UserDefaults.standard
         for (key, value) in try backup.preferenceValues() { defaults.set(value, forKey: key) }
         try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
@@ -111,7 +129,7 @@ struct BackupView: View {
             Button("Restore", role: .destructive) {
                 guard let pending else { return }
                 do {
-                    try BackupService.restore(pending)
+                    try BackupService.restoreAtNextLaunch(pending)
                     restored = true
                 } catch {
                     message = "Could not restore: \(error.localizedDescription)"
@@ -123,10 +141,10 @@ struct BackupView: View {
                 Text("From \(pending.createdAt.formatted(date: .abbreviated, time: .shortened)). It replaces your trips, calendar and settings on this phone.")
             }
         }
-        .alert("Backup restored", isPresented: $restored) {
+        .alert("One more step", isPresented: $restored) {
             Button("OK") {}
         } message: {
-            Text("Close Flink in the app switcher and open it again to see the restored data.")
+            Text("Close Flink in the app switcher and open it again. Your backup is restored when it opens.")
         }
         .alert("Backup", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") {}

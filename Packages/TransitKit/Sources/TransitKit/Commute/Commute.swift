@@ -410,12 +410,11 @@ public struct CommuteAlert: Hashable, Sendable {
                 body: "Your \(Self.time(journey.plannedDeparture)) connection arrives at \(Self.time(journey.arrival))."
             ))
         }
-        let warnings = rides.flatMap { $0.remarks ?? [] }.filter { $0.type == "warning" }
-        if let warning = warnings.first {
+        if let warning = journey.disruptions.first {
             alerts.append(CommuteAlert(
                 kind: .disruption,
-                title: "\(plan.name): \(warning.summary ?? "Disruption on your route")",
-                body: warning.text ?? "Check your connection in Flink."
+                title: "\(plan.name): \(warning.headline)",
+                body: warning.details ?? "Check your connection in Flink."
             ))
         }
         if let tight = ChangeCheck.tightChanges(in: journey, speed: speed, buffer: plan.preferences.transferBuffer).first {

@@ -94,9 +94,13 @@ export function activityState(journey, base = null, at = null) {
     leaveAt = rides[0].departure - walk;
   }
   const last = legs[legs.length - 1];
+  let arrival = seconds(last.arrival || last.plannedArrival) ?? rides[rides.length - 1].arrival;
+  if (oldRides.length === rides.length && base.arrival != null) {
+    // The app may have added a walk to the address, which the timetable doesn't know.
+    arrival = base.arrival + (rides[rides.length - 1].arrival - oldRides[oldRides.length - 1].arrival);
+  }
   return {
-    rides, leaveAt,
-    arrival: seconds(last.arrival || last.plannedArrival) ?? rides[rides.length - 1].arrival,
+    rides, leaveAt, arrival,
     delayMinutes: Math.trunc((last.arrivalDelay ?? 0) / 60),
     updated: at ?? Date.now() / 1000,
   };

@@ -131,6 +131,11 @@ class ActivityTests(unittest.TestCase):
         self.assertEqual(state["rides"][0]["hint"], "Board at the front")
         self.assertAlmostEqual(state["leaveAt"], base["leaveAt"] + 300)
 
+    def test_base_state_keeps_a_walk_only_the_app_knows(self):
+        base = ps.activity_state(full_journey())
+        base["arrival"] += 600
+        self.assertAlmostEqual(ps.activity_state(full_journey(), base)["arrival"], base["arrival"])
+
     def test_signature_ignores_the_update_stamp(self):
         a = ps.activity_state(full_journey(), at=1.0)
         b = ps.activity_state(full_journey(), at=99.0)

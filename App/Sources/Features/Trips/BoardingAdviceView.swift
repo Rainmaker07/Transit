@@ -7,7 +7,7 @@ struct BoardingAdviceView: View {
     let arrivalStation: String
     /// Remarks of the rides to and from the station, checked for broken lifts and escalators.
     var remarks: [Remark] = []
-    /// Live lifts and escalators near the platform from Deutsche Bahn, when the user added keys.
+    /// Live lifts and escalators near the platform, when the user added keys.
     var facilities: [Facility]?
     /// How long from the doors to the exit, at the user's pace.
     var walk: ExitWalk?
@@ -55,7 +55,7 @@ struct BoardingAdviceView: View {
                     .accessibilityIdentifier("accessOutage")
                 } else if let facilities, let working = LiftStatus.match(recommended.exit, in: facilities), !working.isOutOfOrder,
                           working.state == .active {
-                    Label("\(recommended.exit.kind.displayName) working, live from Deutsche Bahn", systemImage: "checkmark.circle")
+                    Label("\(recommended.exit.kind.displayName) working, live from \(Self.name(of: working.source))", systemImage: "checkmark.circle")
                         .font(.caption)
                         .foregroundStyle(.green)
                         .accessibilityIdentifier("liftWorking")
@@ -90,10 +90,14 @@ struct BoardingAdviceView: View {
         .accessibilityIdentifier("boardingAdvice")
     }
 
-    /// A broken lift or escalator at the exit: live from Deutsche Bahn first, then the timetable's notices.
+    private static func name(of source: Facility.Source) -> String {
+        source == .deutscheBahn ? "Deutsche Bahn" : "accessibility.cloud"
+    }
+
+    /// A broken lift or escalator at the exit: live first, then the timetable's notices.
     private func outageHeadline(for exit: PlatformExit) -> String? {
         if let facilities, let broken = LiftStatus.outage(for: exit, in: facilities) {
-            return "\(broken.headline) – live from Deutsche Bahn"
+            return "\(broken.headline) – live from \(Self.name(of: broken.source))"
         }
         if let remark = AccessOutage.outage(for: exit, at: arrivalStation, in: remarks) {
             return remark.headline ?? "\(exit.kind.displayName) reported out of order"

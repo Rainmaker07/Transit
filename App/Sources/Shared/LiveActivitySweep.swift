@@ -22,10 +22,6 @@ enum LiveActivitySweep {
                 over = state.arrival.addingTimeInterval(tripGrace)
             }
             if now > over { await activity.end(nil, dismissalPolicy: .immediate) }
-            // Anything older than iOS would show anyway: a stale one that nothing has updated for hours.
-            else if activity.activityState == .stale, now > over.addingTimeInterval(60 * 60) {
-                await activity.end(nil, dismissalPolicy: .immediate)
-            }
         }
     }
 }

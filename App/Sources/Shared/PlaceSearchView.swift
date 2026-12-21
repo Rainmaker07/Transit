@@ -28,7 +28,12 @@ struct PlaceSearchView: View {
 
     private var text: String { query.trimmingCharacters(in: .whitespaces) }
 
+    /// Places the user has used, and how often; worked out when the sheet opens, not at every letter.
+    @State private var known: [Place] = []
+    @State private var usage: [String: Int] = [:]
+
     var body: some View {
+        let results = ranked
         NavigationStack {
             List {
                 if text.isEmpty {
@@ -62,7 +67,6 @@ struct PlaceSearchView: View {
                         }
                     }
                 } else {
-                    let results = ranked
                     if results.isEmpty {
                         if let error {
                             VStack(alignment: .leading, spacing: 10) {
@@ -88,7 +92,7 @@ struct PlaceSearchView: View {
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: stopsOnly ? "Station or stop" : "Stop, address or place")
             .overlay(alignment: .top) {
-                if isSearching && ranked.isEmpty { ProgressView().padding() }
+                if isSearching && results.isEmpty { ProgressView().padding() }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -101,7 +105,11 @@ struct PlaceSearchView: View {
             .onChange(of: location.coordinate) { _, coordinate in
                 if waitingForLocation, let coordinate { choose(.currentLocation(coordinate)) }
             }
-            .onAppear { location.request() }
+            .onAppear {
+                location.request()
+                known = usedPlaces()
+                usage = usageCounts()
+            }
         }
     }
 
@@ -147,7 +155,7 @@ struct PlaceSearchView: View {
     }
 
     /// Places the user has used, each once.
-    private var known: [Place] {
+    private func usedPlaces() -> [Place] {
         var seen = Set<String>()
         let all = [saved.home, saved.work].compactMap { $0 } + recents.places + history.entries.reversed().flatMap { [$0.from, $0.to] }
         return all.filter { place in
@@ -156,7 +164,7 @@ struct PlaceSearchView: View {
     }
 
     /// How often each place was used: saved as Home or Work, picked, searched, or travelled through.
-    private var usage: [String: Int] {
+    private func usageCounts() -> [String: Int] {
         var counts: [String: Int] = [:]
         for place in [saved.home, saved.work].compactMap({ $0 }) { counts[PlaceRanking.usageKey(place), default: 0] += 3 }
         for place in recents.places { counts[PlaceRanking.usageKey(place), default: 0] += 1 }
@@ -197,6 +205,7 @@ struct PlaceSearchView: View {
             remote = []
             remoteQuery = text
             error = nil
+            isSearching = false
             return
         }
         // Debounce: a newer keystroke cancels this task during the sleep.
@@ -204,7 +213,8 @@ struct PlaceSearchView: View {
         guard !Task.isCancelled else { return }
         error = nil
         isSearching = true
-        defer { isSearching = false }
+        // An older search ending late must not hide that the newer one is still running.
+        defer { if self.text == text { isSearching = false } }
         do {
             // A lighter search: fewer results, and the lines at each stop come from the app's own data.
             let found = try await client.searchLocations(text, results: 10, stopsOnly: stopsOnly, withLines: false)

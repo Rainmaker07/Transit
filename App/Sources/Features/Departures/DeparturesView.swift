@@ -84,8 +84,10 @@ struct DeparturesView: View {
             nearby = try await client.nearbyStops(near: coordinate, results: 12, maxDistance: 800, withLines: true)
             DepartureCache.store(nearby: nearby, near: coordinate)
             nearbyError = nearby.isEmpty ? "No stops within 800 m." : nil
+        } catch is CancellationError {
         } catch {
-            nearbyError = error.localizedDescription
+            // The stops already shown are still nearby.
+            if nearby.isEmpty { nearbyError = error.localizedDescription }
         }
     }
 }

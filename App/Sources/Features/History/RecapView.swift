@@ -16,7 +16,7 @@ struct RecapView: View {
     }
 
     var body: some View {
-        let recap = Recap(trips: store.trips, period: period, containing: date)
+        let recap = store.recap(period: period, containing: date)
         let cards = recap.isEmpty ? [] : Self.cards(for: recap, period: period)
         VStack(spacing: 10) {
             Picker("Period", selection: $period) {
@@ -65,7 +65,7 @@ struct RecapView: View {
                 }
             }
         }
-        .task(id: "\(period.rawValue)-\(back)-\(store.trips.count)") {
+        .task(id: "\(period.rawValue)-\(back)-\(store.revision)") {
             guard !recap.isEmpty else { poster = nil; return }
             let renderer = ImageRenderer(content: RecapPosterView(recap: recap, title: Self.title(recap, period: period))
                 .frame(width: 360, height: 520).environment(\.colorScheme, .dark))
@@ -164,7 +164,8 @@ struct RecapView: View {
 }
 
 struct RecapBar: Identifiable {
-    let id = UUID()
+    /// The same at every redraw, so that swiping doesn't build all the cards again.
+    var id: String { "\(label)|\(line?.name ?? "")" }
     var label: String
     /// 0...1
     var value: Double
@@ -175,7 +176,7 @@ struct RecapBar: Identifiable {
 }
 
 struct RecapCard: Identifiable {
-    let id = UUID()
+    var id: String { headline }
     var icon: String
     var headline: String
     var big: String

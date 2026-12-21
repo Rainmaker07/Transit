@@ -1,6 +1,7 @@
 @preconcurrency import ActivityKit
 import Foundation
 import TransitKit
+import UIKit
 
 /// "Leave in 12 min" on the lock screen for the next commute trip or shift, from an hour before
 /// leaving until its first ride has left. Started when Flink is open (iOS only lets apps start
@@ -20,7 +21,12 @@ enum LeaveNowActivity {
         let showing = state.leaveAt.timeIntervalSince(now) <= lead && firstDeparture > now
         guard showing else { await endAll(); return }
         let content = ActivityContent(state: state, staleDate: state.nextChange(after: now)?.addingTimeInterval(1) ?? firstDeparture.addingTimeInterval(60))
-        if let current = ours.first(where: { $0.attributes.destination == plan.name }) {
+        let watchId = PushProtocol.Watch.id(for: journey, kind: .commute)
+        // The server updates a countdown by its connection, so another connection needs a new one. iOS
+        // only starts one while Flink is open; in the background the old one is updated instead.
+        let current = ours.first { $0.attributes.destination == plan.name && $0.attributes.watchId == watchId }
+            ?? (UIApplication.shared.applicationState == .active ? nil : ours.first { $0.attributes.destination == plan.name })
+        if let current {
             await current.update(content)
             for other in ours where other.id != current.id { await other.end(nil, dismissalPolicy: .immediate) }
             return
@@ -30,7 +36,7 @@ enum LeaveNowActivity {
               ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         await endAll()
         let attributes = TripActivityAttributes(destination: plan.name, leaveNow: true,
-                                                watchId: PushProtocol.Watch.id(for: journey, kind: .commute))
+                                                watchId: watchId)
         if let activity = try? Activity.request(attributes: attributes, content: content,
                                                 pushType: PushStore.shared.isActive ? .token : nil) {
             LiveActivityPush.observe(activity)

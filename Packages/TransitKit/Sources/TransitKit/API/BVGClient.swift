@@ -200,21 +200,11 @@ public final class BVGClient: Sendable {
     /// address, timed at `speed`.
     static func addingWalks(to journey: Journey, from start: (Place, Place, Int)?, to end: (Place, Place, Int)?,
                             speed: WalkingSpeed) -> Journey {
-        var journey = journey
-        if let start, let departs = journey.departure {
-            var walk = Leg(origin: start.0, destination: start.1,
-                           departure: departs.addingTimeInterval(-speed.duration(forMeters: Double(start.2))),
-                           arrival: departs, walking: true)
-            walk.distance = start.2
-            journey.legs.insert(walk, at: 0)
+        func walk(address: Place, stop: Place, metres: Int) -> AddedWalks.Walk {
+            .init(address: address, stop: stop, metres: metres, seconds: speed.duration(forMeters: Double(metres)))
         }
-        if let end, let arrives = journey.arrival {
-            var walk = Leg(origin: end.0, destination: end.1, departure: arrives,
-                           arrival: arrives.addingTimeInterval(speed.duration(forMeters: Double(end.2))), walking: true)
-            walk.distance = end.2
-            journey.legs.append(walk)
-        }
-        return journey
+        return journey.adding(AddedWalks(start: start.map { walk(address: $0.0, stop: $0.1, metres: $0.2) },
+                                         end: end.map { walk(address: $0.1, stop: $0.0, metres: $0.2) }))
     }
 
     private func searchJourneys(
@@ -260,8 +250,9 @@ public final class BVGClient: Sendable {
         return try await get("/journeys", query)
     }
 
-    /// The same journey with current delays, platforms and cancellations.
-    public func refreshJourney(token: String, remarks: Bool = false, tickets: Bool = false) async throws -> Journey {
+    /// The same journey with current delays, platforms and cancellations. `walks` are the ones Flink
+    /// added to it, which the timetable doesn't know and which are put back.
+    public func refreshJourney(token: String, keeping walks: AddedWalks? = nil, remarks: Bool = false, tickets: Bool = false) async throws -> Journey {
         let response: JourneyResponse = try await get("/journeys/\(Self.pathComponent(token))", [
             .init(name: "stopovers", value: "true"),
             .init(name: "polylines", value: "true"),
@@ -271,7 +262,7 @@ public final class BVGClient: Sendable {
         var journey = response.journey
         // Keep the token the journey was found with, so it stays the same journey for the history.
         journey.refreshToken = token
-        return journey
+        return journey.adding(walks)
     }
 
     // MARK: Trips & map
@@ -312,7 +303,8 @@ public final class BVGClient: Sendable {
         // Only the standard address is switched between the two services; a client made for a
         // test or another address asks exactly that.
         guard baseURL == Self.defaultBaseURL else {
-            return try await get(path, query, from: baseURL, attempts: 3)
+            do { return try await get(path, query, from: baseURL, attempts: 3) }
+            catch { return try saved(path, query, after: error) }
         }
         let servers = TimetableServers.shared.order()
         if let stale = TimetableServers.shared.serverToProbe() {
@@ -331,11 +323,32 @@ public final class BVGClient: Sendable {
                 return result
             } catch {
                 lastError = error
-                guard !last, TimetableServers.shouldFailOver(after: error, path: path) else { throw error }
-                TimetableServers.shared.recordFailure(server)
+                if TimetableServers.isServerFault(error) { TimetableServers.shared.recordFailure(server) }
+                if last || TimetableServers.isPhoneOffline(error) || !TimetableServers.shouldFailOver(after: error, path: path) { break }
             }
         }
-        throw lastError
+        // Only once no server could be reached: a slow one alone is no reason to show old times.
+        return try saved(path, query, after: lastError)
+    }
+
+    /// The saved answer to the same request when the failure means there is no connection, else the failure.
+    private func saved<T: Decodable>(_ path: String, _ query: [URLQueryItem], after error: Error) throws -> T {
+        // Not an answer from hours ago: its departure times are long past.
+        guard OfflineCache.isCacheable(path: path), OfflineCache.isOffline(error),
+              let key = Self.url(baseURL, path, query)?.absoluteString,
+              let saved = OfflineCache.shared.load(key: key), Date().timeIntervalSince(saved.saved) < OfflineCache.maxAge,
+              let decoded = try? JSONDecoder.transit.decode(T.self, from: saved.data) else { throw error }
+        OfflineCache.shared.notify(saved.saved)
+        return decoded
+    }
+
+    private static func url(_ base: URL, _ path: String, _ query: [URLQueryItem]) -> URL? {
+        guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
+        components.percentEncodedPath = components.percentEncodedPath + path
+        components.queryItems = query.isEmpty ? nil : query
+        // URLComponents leaves "+" unencoded, which servers read as a space.
+        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return components.url
     }
 
     /// A small request to a server that hasn't been used for a while, to learn whether it has recovered.
@@ -360,16 +373,7 @@ public final class BVGClient: Sendable {
     }
 
     private func get<T: Decodable>(_ path: String, _ query: [URLQueryItem], from base: URL, attempts: Int, timeout: TimeInterval = 20) async throws -> T {
-        func makeURL(_ base: URL) -> URL? {
-            guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
-            components.percentEncodedPath = components.percentEncodedPath + path
-            components.queryItems = query.isEmpty ? nil : query
-            // URLComponents leaves "+" unencoded, which servers read as a space.
-            components.percentEncodedQuery = components.percentEncodedQuery?
-                .replacingOccurrences(of: "+", with: "%2B")
-            return components.url
-        }
-        guard let url = makeURL(base), let keyURL = makeURL(baseURL) else { throw BVGError.badURL }
+        guard let url = Self.url(base, path, query), let keyURL = Self.url(baseURL, path, query) else { throw BVGError.badURL }
 
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -378,22 +382,8 @@ public final class BVGClient: Sendable {
         let cacheable = OfflineCache.isCacheable(path: path)
         // Saved answers are kept per request, not per server.
         let key = keyURL.absoluteString
-        let data: Data
-        let response: URLResponse
         let started = Date()
-        do {
-            (data, response) = try await Self.fetch(request, using: session, attempts: attempts)
-        } catch {
-            // No connection: show what was saved for the same request, if anything.
-            // Not an answer from hours ago: its departure times are long past.
-            if cacheable, OfflineCache.isOffline(error), let saved = OfflineCache.shared.load(key: key),
-               Date().timeIntervalSince(saved.saved) < OfflineCache.maxAge,
-               let decoded = try? JSONDecoder.transit.decode(T.self, from: saved.data) {
-                OfflineCache.shared.notify(saved.saved)
-                return decoded
-            }
-            throw error
-        }
+        let (data, response) = try await Self.fetch(request, using: session, attempts: attempts)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.message
             throw BVGError.http(status: http.statusCode, message: message)
@@ -427,6 +417,9 @@ public final class BVGClient: Sendable {
                     continue
                 }
                 return (data, response)
+            } catch let error as URLError where error.code == .cancelled {
+                // A screen that went away: callers tell this apart from a failure.
+                throw CancellationError()
             } catch let error as URLError where attempt < attempts
                 && [.timedOut, .networkConnectionLost, .cannotConnectToHost, .dnsLookupFailed].contains(error.code) {
                 try await Task.sleep(for: .milliseconds(600 * attempt))
@@ -476,6 +469,44 @@ enum TransitDate {
     }()
 
     static func parse(_ string: String) -> Date? {
-        plain.date(from: string) ?? fractional.date(from: string)
+        fast(string) ?? plain.date(from: string) ?? fractional.date(from: string)
+    }
+
+    /// Reads "2026-12-21T08:05:00+01:00" (or with "Z") digit by digit: an answer holds thousands of
+    /// dates, and the formatters take most of the time of reading it. Nil for any other form.
+    static func fast(_ string: String) -> Date? {
+        var string = string
+        return string.withUTF8 { b -> Date? in
+            guard b.count == 25 || b.count == 20 else { return nil }
+            func number(_ at: Int, _ length: Int) -> Int? {
+                var value = 0
+                for i in at..<(at + length) {
+                    guard b[i] >= 48, b[i] <= 57 else { return nil }
+                    value = value * 10 + Int(b[i] - 48)
+                }
+                return value
+            }
+            guard b[4] == 45, b[7] == 45, b[10] == 84, b[13] == 58, b[16] == 58,
+                  let year = number(0, 4), let month = number(5, 2), let day = number(8, 2),
+                  let hour = number(11, 2), let minute = number(14, 2), let second = number(17, 2),
+                  year >= 1970, (1...12).contains(month), hour < 24, minute < 60, second < 60 else { return nil }
+            let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+            let lengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+            guard day >= 1, day <= lengths[month - 1] else { return nil }
+            var offset = 0
+            if b.count == 25 {
+                guard b[19] == 43 || b[19] == 45, b[22] == 58, let h = number(20, 2), let m = number(23, 2), h < 24, m < 60 else { return nil }
+                offset = (h * 3600 + m * 60) * (b[19] == 43 ? 1 : -1)
+            } else if b[19] != 90 {
+                return nil
+            }
+            // Days since 1970, with the year counted from March so the leap day comes last.
+            let y = month <= 2 ? year - 1 : year
+            let era = y / 400, yearOfEra = y - era * 400
+            let dayOfYear = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1
+            let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+            let days = era * 146_097 + dayOfEra - 719_468
+            return Date(timeIntervalSince1970: Double(days * 86_400 + hour * 3600 + minute * 60 + second - offset))
+        }
     }
 }

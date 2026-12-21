@@ -247,10 +247,12 @@ struct CommuteEditorView: View {
     // MARK: Actions
 
     /// Changes that affect which connection is found.
-    private var previewKey: String {
-        guard let data = try? JSONEncoder().encode([plan.from, plan.to]) else { return "" }
-        let prefs = (try? JSONEncoder().encode(plan.preferences)) ?? Data()
-        return "\(data.hashValue)|\(prefs.hashValue)|\(plan.effectiveTiming)|\(plan.calendarLabelID ?? "")|\(plan.calendarEdge?.rawValue ?? "")|\(plan.bufferMinutes ?? 0)"
+    private var previewKey: CommutePlan {
+        var key = plan
+        key.name = ""
+        key.alerts = false
+        key.reminderMinutes = 0
+        return key
     }
 
     private func loadPreview() async {

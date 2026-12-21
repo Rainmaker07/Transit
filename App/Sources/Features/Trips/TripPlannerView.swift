@@ -64,6 +64,26 @@ struct TripPlannerView: View {
     @State private var showingWhy = false
     @State private var error: String?
     @State private var path: [Journey] = []
+    /// The search or page under way. A new search replaces it, so that a slow old answer can't
+    /// overwrite the newer one.
+    @State private var running: Task<Void, Never>?
+    /// What the connections shown (or being loaded) were searched with.
+    @State private var searched: Searched?
+    @State private var hints = BoardingHints()
+
+    private struct Searched: Equatable {
+        var from: Place
+        var to: Place
+        var preferences: ConnectionPreferences
+        var vbbOnly: Bool
+    }
+
+    /// Where to board per connection, kept between redraws.
+    private final class BoardingHints {
+        var known: [String: String?] = [:]
+        /// The exit data they were made from.
+        var revision = -1
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -102,8 +122,8 @@ struct TripPlannerView: View {
             }
             .onChange(of: from) { _, _ in clearResults() }
             .onChange(of: to) { _, _ in clearResults() }
-            .onChange(of: vbbOnly) { _, _ in if !journeys.isEmpty { Task { await search() } } }
-            .onChange(of: preferencesData) { _, _ in if !journeys.isEmpty { Task { await search() } } }
+            .onChange(of: vbbOnly) { _, _ in optionsChanged() }
+            .onChange(of: preferencesData) { _, _ in optionsChanged() }
             .sheet(isPresented: $showingOptions) { RouteOptionsView(preferences: preferences) }
             .onChange(of: router.pendingTrip) { _, _ in takePendingTrip() }
             .onChange(of: scenePhase) { _, phase in if phase == .active { expireFilters() } }
@@ -160,7 +180,9 @@ struct TripPlannerView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
             }
-            .frame(height: 46)
+            // Grows with a long name instead of cutting it off.
+            .padding(.vertical, 6)
+            .frame(minHeight: 46)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -170,7 +192,11 @@ struct TripPlannerView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(TimeMode.allCases) { mode in
-                    Button { timeMode = mode } label: {
+                    Button {
+                        // From "Now" the time picker starts at the present, not at when the screen was first opened.
+                        if timeMode == .now, date < .now { date = .now }
+                        timeMode = mode
+                    } label: {
                         Text(mode.rawValue)
                             .padding(.horizontal, 14).frame(height: 36)
                             .contentShape(Capsule())
@@ -202,7 +228,7 @@ struct TripPlannerView: View {
 
     private var searchButton: some View {
         Button {
-            Task { await search() }
+            search()
         } label: {
             HStack {
                 Spacer()
@@ -252,7 +278,7 @@ struct TripPlannerView: View {
                     .padding(.horizontal, 6)
                 }
                 if earlierRef != nil {
-                    Button("Earlier") { Task { await page(earlier: true) } }
+                    Button("Earlier") { page(earlier: true) }
                         .frame(maxWidth: .infinity)
                 }
                 let lastTrain = LastTrain.find(in: journeys)
@@ -284,7 +310,7 @@ struct TripPlannerView: View {
                     .accessibilityIdentifier("journeyRow")
                 }
                 if laterRef != nil {
-                    Button("Later") { Task { await page(earlier: false) } }
+                    Button("Later") { page(earlier: false) }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
@@ -299,9 +325,17 @@ struct TripPlannerView: View {
     }
 
     private func boardingHint(for journey: Journey) -> String? {
-        let advice = BoardingAdvisor.advice(for: journey, database: exitStore.database)
-        guard let first = advice.keys.sorted().first, let option = advice[first]?.recommended else { return nil }
-        return "Board \(option.section.displayName.lowercased())"
+        let database = exitStore.database
+        if hints.revision != exitStore.revision {
+            hints.revision = exitStore.revision
+            hints.known = [:]
+        }
+        if let known = hints.known[journey.id] { return known }
+        let advice = BoardingAdvisor.advice(for: journey, database: database)
+        let option = advice.keys.min().flatMap { advice[$0]?.recommended }
+        let hint = option.map { "Board \($0.section.displayName.lowercased())" }
+        hints.known[journey.id] = .some(hint)
+        return hint
     }
 
     // MARK: Actions
@@ -325,11 +359,16 @@ struct TripPlannerView: View {
         Task {
             // Let the onChange(of: from/to) reset run first.
             await Task.yield()
-            await search()
+            search()
         }
     }
 
     private func clearResults() {
+        // The search for these two places has already begun.
+        if let searched, searched.from == from, searched.to == to { return }
+        running?.cancel()
+        isLoading = false
+        searched = nil
         journeys = []
         earlierRef = nil
         laterRef = nil
@@ -410,11 +449,13 @@ struct TripPlannerView: View {
     /// Looks up the weather where the trip starts and where its walks happen, and measures each
     /// connection's walking in rain, and on ice and snow.
     private func updateRain() async {
-        rainMinutes = [:]
-        iceMinutes = [:]
         let prefs = preferences.wrappedValue
         // The weather now arrives after the list: a newer search must not get this one's badges.
         let shown = journeys
+        // What is known about connections still shown stays, so the list doesn't jump about.
+        let ids = Set(shown.map(\.id))
+        rainMinutes = rainMinutes.filter { ids.contains($0.key) }
+        iceMinutes = iceMinutes.filter { ids.contains($0.key) }
         let isCurrent = { journeys.map(\.id) == shown.map(\.id) }
         guard prefs.avoidsRain || prefs.avoidsIce, let place = from?.coordinate,
               let forecast = await weather.forecast(near: place) else { return }
@@ -447,29 +488,60 @@ struct TripPlannerView: View {
         }
         guard isCurrent() else { return }
         if prefs.avoidsRain {
-            rainMinutes = Dictionary(uniqueKeysWithValues: shown.map { journey in
+            rainMinutes = Dictionary(shown.map { journey in
                 (journey.id, JourneyRanking.rainMinutes(journey, forecast: forecast) { leg in
                     leg.origin.coordinate.flatMap { local[cell($0)] }
                 })
-            })
+            }, uniquingKeysWith: { first, _ in first })
         }
         if prefs.avoidsIce, WeatherStore.winterEnabled {
             let startAlerts = await weather.alerts(near: place)
             guard isCurrent() else { return }
-            iceMinutes = Dictionary(uniqueKeysWithValues: shown.map { journey in
+            iceMinutes = Dictionary(shown.map { journey in
                 (journey.id, JourneyRanking.riskyWalkMinutes(
                     journey,
                     forecast: { leg in leg.origin.coordinate.flatMap { local[cell($0)] } ?? forecast },
                     alerts: { leg in leg.origin.coordinate.flatMap { localAlerts[cell($0)] } ?? startAlerts }))
-            })
+            }, uniquingKeysWith: { first, _ in first })
         }
     }
 
-    private func search() async {
+    /// The options changed: search again, a moment later so that several changes make one search.
+    private func optionsChanged() {
+        guard let searched, searched.vbbOnly != vbbOnly || searched.preferences != preferences.wrappedValue else { return }
+        search(after: 0.4, isNew: false)
+    }
+
+    /// Starts a search and drops the one under way.
+    /// - Parameter isNew: false when the same trip is searched with other options, which isn't another use of the places.
+    private func search(after delay: Double = 0, isNew: Bool = true) {
         guard let from, let to else { return }
         expireFilters()
+        if let searched, searched.from != from || searched.to != to {
+            journeys = []
+            earlierRef = nil
+            laterRef = nil
+            savedAt = nil
+        }
+        error = nil
+        searched = Searched(from: from, to: to, preferences: preferences.wrappedValue, vbbOnly: vbbOnly)
         isLoading = true
-        history.record(from: from, to: to)
+        if isNew { history.record(from: from, to: to) }
+        running?.cancel()
+        running = Task {
+            if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+            guard !Task.isCancelled else { return }
+            await load(from: from, to: to)
+        }
+    }
+
+    /// Each connection once: the list and the weather badges tell them apart by their id.
+    private static func unique(_ journeys: [Journey]) -> [Journey] {
+        var seen = Set<String>()
+        return journeys.filter { seen.insert($0.id).inserted }
+    }
+
+    private func load(from: Place, to: Place) async {
         // The same search a moment ago: show that answer straight away while the timetable service replies.
         let cacheKey = JourneyCache.key(from: from, to: to, excluded: excluded, preferences: preferences.wrappedValue)
         if timeMode == .now, journeys.isEmpty, let saved = JourneyCache.saved(for: cacheKey) {
@@ -487,7 +559,9 @@ struct TripPlannerView: View {
                                                      remarks: true, tickets: true, maxWalkToStop: walking.maxWalkToStop,
                                                      polylines: false)
             let kept = try await keepingRequiredLines(response, from: from, to: to)
-            journeys = kept.journeys
+            guard !Task.isCancelled else { return }
+            hints.known = [:]
+            journeys = Self.unique(kept.journeys)
             earlierRef = kept.earlierRef
             laterRef = kept.laterRef
             savedAt = nil
@@ -500,9 +574,11 @@ struct TripPlannerView: View {
             isLoading = false
             await updateRain()
         } catch {
+            // A newer search has taken over, and shows its own progress and result.
+            guard !Task.isCancelled else { return }
             self.error = error.localizedDescription
+            isLoading = false
         }
-        isLoading = false
     }
 
     /// With required lines, only the connections that ride them are kept, and later departures are
@@ -515,9 +591,16 @@ struct TripPlannerView: View {
         var later = response.laterRef
         var rounds = 0
         while found.count < 3, let ref = later, rounds < 6 {
-            let more = try await client.journeys(from: from, to: to, page: .later(ref), excluding: excluded,
+            let more: JourneysResponse
+            do {
+                more = try await client.journeys(from: from, to: to, page: .later(ref), excluding: excluded,
                                                  walkingSpeed: walking.speed, preferences: prefs, remarks: true, tickets: true,
                                                  maxWalkToStop: walking.maxWalkToStop, polylines: false)
+            } catch {
+                // Better the ones found so far than none; "Later" goes on from here.
+                if found.isEmpty || Task.isCancelled { throw error }
+                break
+            }
             let known = Set(found.map(\.id))
             found += more.journeys.filter { prefs.usesRequiredLines($0) && !known.contains($0.id) }
             later = more.laterRef
@@ -526,10 +609,15 @@ struct TripPlannerView: View {
         return (found, response.earlierRef, later)
     }
 
-    private func page(earlier: Bool) async {
-        guard let from, let to, let ref = earlier ? earlierRef : laterRef else { return }
+    private func page(earlier: Bool) {
+        guard !isLoading, let from, let to, let ref = earlier ? earlierRef : laterRef else { return }
         isLoading = true
-        defer { isLoading = false }
+        error = nil
+        running?.cancel()
+        running = Task { await loadPage(earlier: earlier, ref: ref, from: from, to: to) }
+    }
+
+    private func loadPage(earlier: Bool, ref: String, from: Place, to: Place) async {
         do {
             let response = try await client.journeys(
                 from: from, to: to,
@@ -542,8 +630,9 @@ struct TripPlannerView: View {
                 maxWalkToStop: walking.maxWalkToStop,
                 polylines: false
             )
+            guard !Task.isCancelled else { return }
             let known = Set(journeys.map(\.id))
-            let fresh = response.journeys.filter { !known.contains($0.id) && preferences.wrappedValue.usesRequiredLines($0) }
+            let fresh = Self.unique(response.journeys).filter { !known.contains($0.id) && preferences.wrappedValue.usesRequiredLines($0) }
             if earlier {
                 journeys.insert(contentsOf: fresh, at: 0)
                 earlierRef = response.earlierRef
@@ -554,7 +643,9 @@ struct TripPlannerView: View {
             isLoading = false
             await updateRain()
         } catch {
+            guard !Task.isCancelled else { return }
             self.error = error.localizedDescription
+            isLoading = false
         }
     }
 }

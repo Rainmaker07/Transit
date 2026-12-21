@@ -74,25 +74,81 @@ public enum RideSegments {
         else { return nil }
         var best: (score: Double, points: [Coordinate])?
         for piece in line.paths where piece.count > 1 {
-            // Some drawings run out along one track and back along the other, so a station has a
-            // vertex on each way. Take the pair of vertices with the shortest stretch between them,
-            // not just the nearest ones, or the ride is drawn out to the end of the line and back.
-            let starts = candidates(near: from, in: piece), ends = candidates(near: to, in: piece)
+            // Some drawings run out along one track and back along the other, so a station is passed
+            // twice. Take the two passes with the shortest stretch between them, not just the nearest
+            // ones, or the ride is drawn out to the end of the line and back. Being off the station
+            // counts three times, so a stretch isn't cut short to save a few metres.
+            let starts = passes(of: from, along: piece), ends = passes(of: to, along: piece)
             guard !starts.isEmpty, !ends.isEmpty else { continue }
-            var walked = [0.0]
-            for index in 1..<piece.count { walked.append(walked[index - 1] + piece[index - 1].distance(to: piece[index])) }
-            var pair: (length: Double, i: Int, j: Int, off: Double)?
-            for a in starts { for b in ends {
-                let length = abs(walked[a.index] - walked[b.index])
-                if pair == nil || length + a.distance + b.distance < pair!.length + pair!.off { pair = (length, a.index, b.index, a.distance + b.distance) }
-            } }
-            guard let pair else { continue }
-            let points = Array(piece[min(pair.i, pair.j)...max(pair.i, pair.j)])
-            let score = pair.off
-            if best == nil || pair.length + score < best!.score { best = (pair.length + score, pair.i <= pair.j ? points : Array(points.reversed())) }
+            let total = length(piece)
+            // A ring line, or a drawing that comes back to where it began, can be ridden across its seam.
+            let closed = total > 2000 && piece[0].distance(to: piece[piece.count - 1]) < 300
+            for a in starts {
+                for b in ends {
+                    let direct = abs(a.along - b.along)
+                    let across = closed && total - direct < direct
+                    let score = (across ? total - direct : direct) + 3 * (a.distance + b.distance)
+                    if best == nil || score < best!.score { best = (score, cut(piece, from: a, to: b, across: across)) }
+                }
+            }
         }
         if let best, best.points.count > 1 { return best.points }
         return nil
+    }
+
+    /// Where a line drawing passes a point.
+    struct Pass {
+        /// Metres from the start of the drawing.
+        var along: Double
+        /// Metres from the point.
+        var distance: Double
+        /// The pass lies between this vertex and the next.
+        var segment: Int
+        var point: Coordinate
+    }
+
+    /// Each time the drawing comes closest to the point, within the tolerance.
+    static func passes(of point: Coordinate, along path: [Coordinate]) -> [Pass] {
+        let east = 111_320 * cos(point.latitude * .pi / 180), north = 110_540.0
+        var all: [Pass] = []
+        all.reserveCapacity(path.count)
+        var walked = 0.0
+        for index in 1..<path.count {
+            let ax = (path[index - 1].longitude - point.longitude) * east, ay = (path[index - 1].latitude - point.latitude) * north
+            let dx = (path[index].longitude - point.longitude) * east - ax, dy = (path[index].latitude - point.latitude) * north - ay
+            let squared = dx * dx + dy * dy
+            let t = squared == 0 ? 0 : max(0, min(1, -(ax * dx + ay * dy) / squared))
+            let x = ax + t * dx, y = ay + t * dy
+            all.append(Pass(along: walked + t * squared.squareRoot(), distance: (x * x + y * y).squareRoot(), segment: index - 1,
+                            point: Coordinate(latitude: point.latitude + y / north, longitude: point.longitude + x / east)))
+            walked += squared.squareRoot()
+        }
+        return all.indices.filter { i in
+            all[i].distance <= tolerance && (i == 0 || all[i - 1].distance > all[i].distance)
+                && (i + 1 == all.count || all[i + 1].distance >= all[i].distance)
+        }.map { all[$0] }
+    }
+
+    /// The drawing between two passes, in that order; `across` goes over its end and start.
+    private static func cut(_ path: [Coordinate], from a: Pass, to b: Pass, across: Bool) -> [Coordinate] {
+        let forward = a.along <= b.along
+        let first = forward ? a : b, last = forward ? b : a
+        var points: [Coordinate] = []
+        if across {
+            points.append(last.point)
+            points.append(contentsOf: path[(last.segment + 1)...])
+            points.append(contentsOf: path[...first.segment])
+            points.append(first.point)
+        } else {
+            points.append(first.point)
+            if first.segment < last.segment { points.append(contentsOf: path[(first.segment + 1)...last.segment]) }
+            points.append(last.point)
+        }
+        // `points` runs forwards along the drawing: from a to b, except when that is the other way round.
+        if forward == across { points.reverse() }
+        var result: [Coordinate] = []
+        for point in points where result.last != point { result.append(point) }
+        return result
     }
 
     /// The stations of the ride's network line between its two stops, in riding order. For rides with no
@@ -116,22 +172,7 @@ public enum RideSegments {
 
     /// How far along `path` (in metres from its start) the point lies, when it is within `limit` metres of it.
     private static func progress(of point: Coordinate, along path: [Coordinate], within limit: Double) -> Double? {
-        func xy(_ c: Coordinate) -> (Double, Double) {
-            ((c.longitude - point.longitude) * 111_320 * cos(point.latitude * .pi / 180), (c.latitude - point.latitude) * 110_540)
-        }
-        var best: (distance: Double, along: Double)?
-        var walked = 0.0
-        for index in 1..<path.count {
-            let (ax, ay) = xy(path[index - 1]), (bx, by) = xy(path[index])
-            let dx = bx - ax, dy = by - ay
-            let length = (dx * dx + dy * dy).squareRoot()
-            let t = length == 0 ? 0 : max(0, min(1, -(ax * dx + ay * dy) / (length * length)))
-            let distance = ((ax + t * dx) * (ax + t * dx) + (ay + t * dy) * (ay + t * dy)).squareRoot()
-            if best == nil || distance < best!.distance { best = (distance, walked + t * length) }
-            walked += length
-        }
-        guard let best, best.distance <= limit else { return nil }
-        return best.along
+        passes(of: point, along: path).min { $0.distance < $1.distance }.flatMap { $0.distance <= limit ? $0.along : nil }
     }
 
     /// Whether the ends of a route lie near the stops the ride names. Stops the network data doesn't
@@ -151,13 +192,5 @@ public enum RideSegments {
     private static func station(_ name: String, on line: NetworkMap.Line, in map: NetworkMap) -> Coordinate? {
         let key = StationName.key(name)
         return map.stations.first { $0.lines.contains(line.name) && StationName.key($0.name) == key }?.coordinate
-    }
-
-    /// The vertices of a piece within the tolerance of a point.
-    private static func candidates(near point: Coordinate, in piece: [Coordinate]) -> [(index: Int, distance: Double)] {
-        piece.enumerated().compactMap { index, vertex in
-            let d = vertex.distance(to: point)
-            return d <= tolerance ? (index, d) : nil
-        }
     }
 }

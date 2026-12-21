@@ -149,6 +149,8 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
     /// Drops the " (Berlin)" the API appends to every Berlin stop name.
     static func displayName(_ raw: String) -> String {
         var name = raw
+        // Called for every stop of every answer; most names need no change.
+        if !raw.utf8.contains(UInt8(ascii: "(")), !raw.contains("  "), raw.first != " ", raw.last != " " { return raw }
         for suffix in [" (Berlin)", " (Bln)", "(Bln)", "(Berlin)"] {
             name = name.replacingOccurrences(of: suffix, with: "")
         }

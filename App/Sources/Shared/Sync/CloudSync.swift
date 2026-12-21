@@ -92,7 +92,8 @@ final class CloudSync {
         pending = Task {
             if seconds > 0 { try? await Task.sleep(for: .seconds(seconds)) }
             guard !Task.isCancelled else { return }
-            await syncNow()
+            // On its own: the next request cancels this wait, which must not cut a running sync short.
+            Task { await syncNow() }
         }
     }
 

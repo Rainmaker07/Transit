@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 import TransitKit
 
@@ -5,8 +6,14 @@ import TransitKit
 enum RouteOptions {
     static let key = "routePreferences"
 
+    /// The options read last: the connection list asks for them many times per redraw.
+    private static let last = OSAllocatedUnfairLock<(data: Data, preferences: ConnectionPreferences)?>(initialState: nil)
+
     static func load(_ data: Data) -> ConnectionPreferences {
-        (try? JSONDecoder().decode(ConnectionPreferences.self, from: data)) ?? ConnectionPreferences()
+        if let hit = last.withLock({ $0 }), hit.data == data { return hit.preferences }
+        let preferences = (try? JSONDecoder().decode(ConnectionPreferences.self, from: data)) ?? ConnectionPreferences()
+        last.withLock { $0 = (data, preferences) }
+        return preferences
     }
 
     static func save(_ preferences: ConnectionPreferences) -> Data {
@@ -143,7 +150,11 @@ struct RouteOptionsView: View {
 
                 if RouteOptions.activeCount(preferences) > 0 {
                     Section {
-                        Button("Reset options", role: .destructive) { preferences = ConnectionPreferences() }
+                        Button("Reset options", role: .destructive) {
+                            preferences = ConnectionPreferences()
+                            // Else leaving the screen would set the typed lines again.
+                            requiredText = ""
+                        }
                     }
                 }
             }
