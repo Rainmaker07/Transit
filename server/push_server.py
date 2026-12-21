@@ -11,7 +11,7 @@ Environment
   FLINK_PUSH_SECRET     optional; then the app must send it (Settings › Push notifications)
   FLINK_PUSH_PORT       default 8787
   FLINK_PUSH_STATE      default ./flink-push-state.json
-  FLINK_TIMETABLE       default https://v6.bvg.transport.rest
+  FLINK_TIMETABLE       only this timetable server; default BVG's, then VBB's
 
 The HTTP part and the timetable checks use only the standard library. Sending to Apple needs
 HTTP/2: pip install -r requirements.txt (httpx[http2], PyJWT[crypto]).
@@ -29,7 +29,9 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-TIMETABLE = os.environ.get("FLINK_TIMETABLE", "https://v6.bvg.transport.rest")
+# A journey can only be looked up at the server it came from, and Flink uses both of these.
+TIMETABLES = ([os.environ["FLINK_TIMETABLE"]] if os.environ.get("FLINK_TIMETABLE")
+              else ["https://v6.bvg.transport.rest", "https://v6.vbb.transport.rest"])
 STATE_FILE = Path(os.environ.get("FLINK_PUSH_STATE", "flink-push-state.json"))
 SECRET = os.environ.get("FLINK_PUSH_SECRET", "")
 PORT = int(os.environ.get("FLINK_PUSH_PORT", "8787"))
@@ -227,11 +229,17 @@ def activity_signature(state: dict, at: float | None = None) -> list:
 # ---------------------------------------------------------------- timetable and Apple
 
 def fetch_journey(refresh_token: str) -> dict:
-    url = f"{TIMETABLE}/journeys/{urllib.parse.quote(refresh_token, safe='')}?stopovers=false&remarks=false"
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        data = json.loads(response.read())
-    return data.get("journey", data)
+    failure: Exception = OSError("no timetable server")
+    for server in TIMETABLES:
+        url = f"{server}/journeys/{urllib.parse.quote(refresh_token, safe='')}?stopovers=false&remarks=false"
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                data = json.loads(response.read())
+            return data.get("journey", data)
+        except (OSError, ValueError) as error:  # not known here or no answer: ask the next one
+            failure = error
+    raise failure
 
 
 def next_stale(state: dict, at: float | None = None) -> int:
@@ -304,6 +312,17 @@ class APNs:
 
 # ---------------------------------------------------------------- following journeys
 
+def next_seen(seen: dict, current: dict, told: bool) -> dict:
+    """What the next check compares with: what the user was last told, not what was last looked up.
+
+    Otherwise a delay that grows a minute at a time would never reach the threshold.
+    """
+    if told:
+        return current
+    return {"departure": seen.get("departure") or current["departure"],
+            "arrival": seen.get("arrival") or current["arrival"], "cancelled": seen.get("cancelled") or []}
+
+
 def update_activity(state: State, apns: APNs, watch_id: str, watch: dict, device: dict, journey: dict):
     """Pushes the Live Activity of a watch when what it shows has changed; ends it after arrival."""
     if not apns.configured:
@@ -363,19 +382,26 @@ def check_all(state: State, apns: APNs):
         except Exception as error:  # noqa: BLE001 - try again next round
             print(f"{watch_id}: timetable error {error}", flush=True)
             continue
-        note = change(watch["seen"], current, int(watch.get("threshold", 3)), watch.get("destination", ""))
         with state.lock:
-            if watch_id in state.watches:
-                state.watches[watch_id]["seen"] = current
-                if current.get("arrival"):
-                    state.watches[watch_id]["arrival"] = current["arrival"]
-                state.save()
+            if watch_id not in state.watches:  # removed while the timetable was asked
+                continue
+            seen = state.watches[watch_id].get("seen") or {}
+        note = change(seen, current, int(watch.get("threshold", 3)), watch.get("destination", ""))
         device = state.devices.get(watch["token"])
+        told = False
         if note and device and apns.configured:
             status = apns.send(device, *note, thread=watch.get("kind", "trip"))
             if status == 410:  # the app was deleted or push turned off
                 state.remove_device(watch["token"])
                 continue
+            told = status == 200
+        with state.lock:
+            if watch_id not in state.watches:
+                continue
+            state.watches[watch_id]["seen"] = next_seen(seen, current, told)
+            if current.get("arrival"):
+                state.watches[watch_id]["arrival"] = current["arrival"]
+            state.save()
         if device:
             try:
                 update_activity(state, apns, watch_id, state.watches.get(watch_id, watch), device, journey)

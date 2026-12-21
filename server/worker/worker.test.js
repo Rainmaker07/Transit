@@ -10,6 +10,7 @@ class MemoryStore {
   async removeDevice(t) { delete this.devices[t]; for (const [k, w] of Object.entries(this.watches)) if (w.token === t) delete this.watches[k]; }
   async watch(id) { return this.watches[id] ? structuredClone(this.watches[id]) : null; }
   async saveWatch(id, w) { this.watches[id] = structuredClone(w); }
+  async updateWatch(id, w) { if (this.watches[id]) this.watches[id] = structuredClone(w); }
   async removeWatch(id) { delete this.watches[id]; }
   async allWatches() { return Object.entries(this.watches).map(([k, w]) => [k, structuredClone(w)]); }
 }
@@ -176,4 +177,59 @@ test("a finished trip stays five minutes and is then ended for good", async () =
   };
   assert.deepEqual(await run("2026-01-01T10:24:00Z"), []);
   assert.deepEqual(await run("2026-01-01T10:26:00Z"), [["activity", "end"]]);
+});
+
+const followed = { token: "t", refreshToken: "r", destination: "Home", threshold: 3,
+  departure: "2026-01-01T10:00:00Z", arrival: "2026-01-01T10:20:00Z",
+  seen: { departure: "2026-01-01T10:00:00Z", arrival: "2026-01-01T10:20:00Z", cancelled: [] } };
+
+test("a delay that grows a minute at a time is told once it reaches the threshold", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  await store.putDevice({ token: "t", bundleId: "b" });
+  await store.saveWatch("w", followed);
+  for (const late of [1, 2, 3, 4]) {
+    const fetchFn = async () => new Response(JSON.stringify({ journey: journey(`2026-01-01T10:0${late}:00Z`, `2026-01-01T10:2${late}:00Z`) }));
+    await checkAll({}, store, apns, fetchFn, new Date("2026-01-01T09:30:00Z"));
+  }
+  assert.equal(apns.sent.filter((s) => s[0] !== "activity").length, 1);
+  assert.match(apns.sent[0][0], /^3 min later/);
+});
+
+test("a journey the first timetable server doesn't know is asked of the other", async () => {
+  const store = new MemoryStore(), apns = fakeApns(), asked = [];
+  await store.putDevice({ token: "t", bundleId: "b" });
+  await store.saveWatch("w", followed);
+  const fetchFn = async (url) => {
+    asked.push(new URL(url).host);
+    return url.includes("vbb") ? new Response(JSON.stringify({ journey: journey("2026-01-01T10:05:00Z", "2026-01-01T10:25:00Z") }))
+      : new Response("{}", { status: 404 });
+  };
+  await checkAll({}, store, apns, fetchFn, new Date("2026-01-01T09:30:00Z"));
+  assert.equal(apns.sent.filter((s) => s[0] !== "activity").length, 1);
+  await checkAll({}, store, apns, fetchFn, new Date("2026-01-01T09:31:00Z"));
+  assert.deepEqual(asked, ["v6.bvg.transport.rest", "v6.vbb.transport.rest", "v6.vbb.transport.rest"]);
+});
+
+test("a watch removed during the lookup stays removed and tells nothing", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  await store.putDevice({ token: "t", bundleId: "b" });
+  await store.saveWatch("w", followed);
+  const fetchFn = async () => {
+    await store.removeWatch("w");
+    return new Response(JSON.stringify({ journey: journey("2026-01-01T10:09:00Z", "2026-01-01T10:29:00Z") }));
+  };
+  await checkAll({}, store, apns, fetchFn, new Date("2026-01-01T09:30:00Z"));
+  assert.deepEqual(apns.sent, []);
+  assert.deepEqual(store.watches, {});
+});
+
+test("an alert Apple didn't take is tried again", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  let tries = 0;
+  apns.send = async () => (++tries === 1 ? 503 : 200);
+  await store.putDevice({ token: "t", bundleId: "b" });
+  await store.saveWatch("w", followed);
+  const fetchFn = async () => new Response(JSON.stringify({ journey: journey("2026-01-01T10:05:00Z", "2026-01-01T10:25:00Z") }));
+  for (let i = 0; i < 3; i++) await checkAll({}, store, apns, fetchFn, new Date("2026-01-01T09:30:00Z"));
+  assert.equal(tries, 2);
 });

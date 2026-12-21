@@ -47,6 +47,14 @@ export function change(seen, current, thresholdMin, destination) {
   return null;
 }
 
+// What the next check compares with: what the user was last told, not what was last looked up.
+// Otherwise a delay that grows a minute at a time would never reach the threshold.
+export const nextSeen = (seen, current, told) => told ? current : {
+  departure: seen?.departure ?? current.departure,
+  arrival: seen?.arrival ?? current.arrival,
+  cancelled: seen?.cancelled ?? [],
+};
+
 // ------------------------------------------------------------ Live Activities
 
 const seconds = (value) => { const d = parseTime(value); return d ? d.getTime() / 1000 : null; };
@@ -200,6 +208,11 @@ export class D1Store {
     await this.db.prepare("INSERT OR REPLACE INTO watches (id, token, json) VALUES (?, ?, ?)")
       .bind(id, watch.token, JSON.stringify(watch)).run();
   }
+  // For a watch that was read a moment ago: writes it only when it still exists, so one the app
+  // removed meanwhile doesn't come back.
+  async updateWatch(id, watch) {
+    await this.db.prepare("UPDATE watches SET json = ? WHERE id = ?").bind(JSON.stringify(watch), id).run();
+  }
   async removeWatch(id) { await this.db.prepare("DELETE FROM watches WHERE id = ?").bind(id).run(); }
   async allWatches() {
     const rows = await this.db.prepare("SELECT id, json FROM watches").all();
@@ -214,13 +227,24 @@ export class D1Store {
 
 // ------------------------------------------------------------ following journeys
 
-async function fetchJourney(env, refreshToken, fetchFn) {
-  const base = env.TIMETABLE || "https://v6.bvg.transport.rest";
-  const response = await fetchFn(`${base}/journeys/${encodeURIComponent(refreshToken)}?stopovers=false&remarks=false`,
-    { headers: { "User-Agent": USER_AGENT } });
-  if (!response.ok) throw new Error(`timetable ${response.status}`);
-  const data = await response.json();
-  return data.journey ?? data;
+// A journey can only be looked up at the server it came from, and Flink uses both of these.
+const TIMETABLES = ["https://v6.bvg.transport.rest", "https://v6.vbb.transport.rest"];
+
+// The journey and the server that knew it, asking the one that knew it last time first.
+export async function fetchJourney(env, refreshToken, fetchFn, last = null) {
+  const servers = env.TIMETABLE ? [env.TIMETABLE] : [...TIMETABLES];
+  if (servers.includes(last)) servers.sort((a, b) => (b === last) - (a === last));
+  let failure;
+  for (const server of servers) {
+    try {
+      const response = await fetchFn(`${server}/journeys/${encodeURIComponent(refreshToken)}?stopovers=false&remarks=false`,
+        { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error(`timetable ${response.status}`);
+      const data = await response.json();
+      return { journey: data.journey ?? data, server };
+    } catch (error) { failure = error; }
+  }
+  throw failure;
 }
 
 async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
@@ -237,7 +261,7 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
       const status = await apns.liveActivity(device, activity.token, arrived ? "end" : "update", next, null, 0);
       if (status === 200 && !arrived) { activity.sent = signature; activity.state = next; }
       else if (status === 400 || status === 410 || arrived) delete watch.activity;
-      await store.saveWatch(id, watch);
+      await store.updateWatch(id, watch);
     }
     return;
   }
@@ -247,7 +271,7 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
   const status = await apns.liveActivity(device, device.startToken, "start", next,
     { destination: watch.title || watch.destination || "", leaveNow: true, watchId: id });
   watch.activityStarted = status === 200;
-  await store.saveWatch(id, watch);
+  await store.updateWatch(id, watch);
 }
 
 // How long a followed trip stays on the lock screen after arriving, in seconds.
@@ -270,7 +294,7 @@ async function endFinishedActivity(store, apns, id, watch, nowSec) {
   const status = await apns.liveActivity(device, activity.token, "end", state, null, 0);
   if (status === 200 || status === 400 || status === 410) {
     delete watch.activity;
-    await store.saveWatch(id, watch);
+    await store.updateWatch(id, watch);
   }
 }
 
@@ -287,30 +311,42 @@ export async function checkAll(env, store, apns, fetchFn = fetch, now = new Date
     if (arrival && arrival < new Date(now - 15 * 60000)) { await store.removeWatch(id); continue; }
     const departure = parseTime(watch.departure);
     if (departure && departure > new Date(now.getTime() + 2 * 3600000)) continue;
-    if (checked >= limit) break;
+    // Only the looking up is limited; the rest of the list is still cleaned up.
+    if (checked >= limit) continue;
     checked++;
-    let journey, current;
+    let found, current;
     try {
-      journey = await fetchJourney(env, watch.refreshToken, fetchFn);
-      current = summarize(journey);
+      found = await fetchJourney(env, watch.refreshToken, fetchFn, watch.server);
+      current = summarize(found.journey);
     } catch (error) {
       console.log(`${id}: ${error.message}`);
       continue;
     }
-    const note = change(watch.seen, current, Number(watch.threshold ?? 3), watch.destination ?? "");
-    watch.seen = current;
-    if (current.arrival) watch.arrival = current.arrival;
-    await store.saveWatch(id, watch);
-    const device = await store.device(watch.token);
-    if (note && device && apns.configured) {
-      const status = await apns.send(device, ...note, watch.kind ?? "trip");
-      if (status === 410) { await store.removeDevice(watch.token); continue; }
-    }
-    if (device) {
-      try { await updateActivity(store, apns, id, watch, device, journey, now.getTime() / 1000); }
-      catch (error) { console.log(`${id}: live activity error ${error.message}`); }
-    }
+    try { await tell(store, apns, id, watch, found, current, now.getTime() / 1000); }
+    catch (error) { console.log(`${id}: ${error.message}`); }
   }
+}
+
+async function tell(store, apns, id, listed, found, current, nowSec) {
+  // The lookup took a while: the app may have removed the watch or registered its activity since.
+  const watch = await store.watch(id);
+  if (!watch || watch.refreshToken !== listed.refreshToken) return;
+  const device = await store.device(watch.token);
+  const note = change(watch.seen ?? {}, current, Number(watch.threshold ?? 3), watch.destination ?? "");
+  let told = false;
+  if (note && device && apns.configured) {
+    const status = await apns.send(device, ...note, watch.kind ?? "trip");
+    if (status === 410) { await store.removeDevice(watch.token); return; }
+    told = status === 200;
+  }
+  const before = JSON.stringify(watch);
+  watch.seen = nextSeen(watch.seen, current, told);
+  if (current.arrival) watch.arrival = current.arrival;
+  watch.server = found.server;
+  if (JSON.stringify(watch) !== before) await store.updateWatch(id, watch);
+  if (!device) return;
+  try { await updateActivity(store, apns, id, watch, device, found.journey, nowSec); }
+  catch (error) { console.log(`${id}: live activity error ${error.message}`); }
 }
 
 // ------------------------------------------------------------ HTTP
@@ -365,7 +401,7 @@ export async function handle(request, env, store, apns) {
     const watch = { ...body };
     // Keep what was last seen, so a repeated watch doesn't notify again.
     watch.seen = old.seen ?? { departure: body.departure, arrival: body.arrival, cancelled: [] };
-    for (const key of ["activity", "activityStarted"]) if (key in old) watch[key] = old[key];
+    for (const key of ["activity", "activityStarted", "server"]) if (key in old) watch[key] = old[key];
     await store.saveWatch(parts[2], watch);
     return json(200, { ok: true });
   }
