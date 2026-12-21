@@ -480,3 +480,24 @@ final class EditedLineProgressTests: XCTestCase {
         XCTAssertEqual(entry("Ring", in: result)?.passed, 0)
     }
 }
+
+final class OutAndBackLineTests: XCTestCase {
+    /// A drawing that runs north along one track and back south along the other (as S2 does) must not
+    /// make a short ride look like a trip to the end of the line and back.
+    func testRideOnOutAndBackDrawingStaysBetweenItsStops() {
+        func p(_ lat: Double, _ lon: Double) -> Coordinate { Coordinate(latitude: lat, longitude: lon) }
+        let out = (0...10).map { p(52.40 + Double($0) * 0.01, 13.400) }
+        let back = (0...10).reversed().map { p(52.40 + Double($0) * 0.01, 13.4004) }
+        let map = NetworkMap(lines: [.init(name: "S2", product: .suburban, paths: [out + back])], stations: [
+            .init(name: "Alpha", coordinate: p(52.43, 13.4002), lines: ["S2"]),
+            .init(name: "Beta", coordinate: p(52.45, 13.4002), lines: ["S2"]),
+        ])
+        let ride = TakenLeg(lineName: "S2", product: .suburban, origin: "Alpha", destination: "Beta", departure: nil, arrival: nil)
+        let stretch = RideSegments.networkStretch(of: ride, map: map)
+        XCTAssertNotNil(stretch)
+        let lats = stretch?.map(\.latitude) ?? []
+        XCTAssertGreaterThanOrEqual(lats.min() ?? 0, 52.43 - 0.0001)
+        XCTAssertLessThanOrEqual(lats.max() ?? 99, 52.45 + 0.0001)
+        XCTAssertLessThanOrEqual(stretch?.count ?? 99, 4)
+    }
+}

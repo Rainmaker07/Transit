@@ -74,11 +74,22 @@ public enum RideSegments {
         else { return nil }
         var best: (score: Double, points: [Coordinate])?
         for piece in line.paths where piece.count > 1 {
-            let (i, di) = nearest(to: from, in: piece)
-            let (j, dj) = nearest(to: to, in: piece)
-            guard di <= tolerance, dj <= tolerance else { continue }
-            let points = Array(piece[min(i, j)...max(i, j)])
-            if best == nil || di + dj < best!.score { best = (di + dj, i <= j ? points : Array(points.reversed())) }
+            // Some drawings run out along one track and back along the other, so a station has a
+            // vertex on each way. Take the pair of vertices with the shortest stretch between them,
+            // not just the nearest ones, or the ride is drawn out to the end of the line and back.
+            let starts = candidates(near: from, in: piece), ends = candidates(near: to, in: piece)
+            guard !starts.isEmpty, !ends.isEmpty else { continue }
+            var walked = [0.0]
+            for index in 1..<piece.count { walked.append(walked[index - 1] + piece[index - 1].distance(to: piece[index])) }
+            var pair: (length: Double, i: Int, j: Int, off: Double)?
+            for a in starts { for b in ends {
+                let length = abs(walked[a.index] - walked[b.index])
+                if pair == nil || length + a.distance + b.distance < pair!.length + pair!.off { pair = (length, a.index, b.index, a.distance + b.distance) }
+            } }
+            guard let pair else { continue }
+            let points = Array(piece[min(pair.i, pair.j)...max(pair.i, pair.j)])
+            let score = pair.off
+            if best == nil || pair.length + score < best!.score { best = (pair.length + score, pair.i <= pair.j ? points : Array(points.reversed())) }
         }
         if let best, best.points.count > 1 { return best.points }
         return nil
@@ -142,12 +153,11 @@ public enum RideSegments {
         return map.stations.first { $0.lines.contains(line.name) && StationName.key($0.name) == key }?.coordinate
     }
 
-    private static func nearest(to point: Coordinate, in piece: [Coordinate]) -> (Int, Double) {
-        var best = (0, Double.infinity)
-        for (index, vertex) in piece.enumerated() {
+    /// The vertices of a piece within the tolerance of a point.
+    private static func candidates(near point: Coordinate, in piece: [Coordinate]) -> [(index: Int, distance: Double)] {
+        piece.enumerated().compactMap { index, vertex in
             let d = vertex.distance(to: point)
-            if d < best.1 { best = (index, d) }
+            return d <= tolerance ? (index, d) : nil
         }
-        return best
     }
 }
