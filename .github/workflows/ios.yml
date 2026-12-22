@@ -173,6 +173,30 @@ jobs:
             -resultBundlePath TestResults.xcresult \
             2>&1 | tee uitest.log | xcbeautify --renderer github-actions
 
+      - name: Build the watch app for a real watch
+        # The simulator is 64-bit, but the older watches count with 32 bits: only this build notices numbers that don't fit.
+        run: |
+          set -o pipefail
+          xcodebuild build -project Transit.xcodeproj -scheme FlinkWatch -destination 'generic/platform=watchOS' \
+            -derivedDataPath build-watch CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee watch-build.log | xcbeautify --renderer github-actions
+
+      - name: Watch screenshots
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          mkdir -p screenshots
+          xcrun simctl shutdown "$UDID" || true
+          WATCH=$(python3 scripts/pick-simulator.py watch)
+          xcrun simctl boot "$WATCH" || true
+          xcrun simctl bootstatus "$WATCH" -b
+          xcrun simctl install "$WATCH" build/Build/Products/Debug-watchsimulator/FlinkWatch.app
+          for screen in home trip stop connections; do
+            xcrun simctl launch --terminate-running-process "$WATCH" de.rainmaker07.transit.watchkitapp -sample "$screen"
+            sleep 6
+            xcrun simctl io "$WATCH" screenshot "screenshots/watch-$screen.png"
+          done
+
       - name: Promote the green build to main
         # Runs only when every step above passed: unit tests, build and UI tests.
         if: success() && github.event_name != 'pull_request' && github.ref_name != 'main'
@@ -198,7 +222,7 @@ jobs:
             echo "## Screenshots"
             ls screenshots 2>/dev/null | sed 's/^/- /' || echo "none"
             echo "## Test failures"
-            grep -hE "error:|failed|XCTAssert" uitest.log build.log package-tests.log 2>/dev/null | head -60 || true
+            grep -hE "error:|failed|XCTAssert" uitest.log build.log watch-build.log package-tests.log 2>/dev/null | head -60 || true
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit screenshots to the screenshots branch
@@ -236,7 +260,7 @@ jobs:
         if: always() && steps.build.outcome == 'success'
         run: |
           rm -rf package && mkdir -p package/Transit
-          rsync -a --exclude build --exclude screenshots --exclude package --exclude .git \
+          rsync -a --exclude build --exclude build-watch --exclude screenshots --exclude package --exclude .git \
             --exclude '*.log' --exclude '*.xcresult' --exclude .build ./ package/Transit/
           (cd package && zip -qr Transit-Xcode.zip Transit)
           ls -la package

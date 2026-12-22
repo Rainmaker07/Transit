@@ -120,6 +120,16 @@ final class CommuteStore {
             .min { $0.due < $1.due }
     }
 
+    /// The next times each plan runs, soonest first, for the watch.
+    func upcoming(perPlan count: Int = 7, limit: Int = 14) -> [WatchState.Upcoming] {
+        let all = plans.flatMap { plan in
+            plan.occurrences(after: .now, count: count, events: plannedEvents).map {
+                WatchState.Upcoming(plan: plan, due: $0, timing: plan.timing(for: $0, events: plannedEvents))
+            }
+        }
+        return Array(all.sorted { $0.due < $1.due }.prefix(limit))
+    }
+
     // MARK: Checking
 
     /// Checks again when the last check is more than five minutes old.
@@ -229,6 +239,12 @@ final class CommuteStore {
     private static var vbbOnly: Bool { UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true }
 
     // MARK: Notifications
+
+    /// Whether the user already allowed notifications, without asking.
+    static func mayNotify() async -> Bool {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        return status == .authorized || status == .provisional
+    }
 
     /// Asks for permission to notify. False if the user said no.
     static func requestPermission() async -> Bool {

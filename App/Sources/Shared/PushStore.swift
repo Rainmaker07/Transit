@@ -239,6 +239,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUser
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         Task { @MainActor in PushStore.shared.register() }
+        // Here rather than with the first view: the watch can wake the app in the background.
+        Task { @MainActor in WatchLink.shared.start() }
         return true
     }
 

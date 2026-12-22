@@ -48,6 +48,16 @@ final class LiveTripStore {
     var isActive: Bool { saved != nil }
     var destination: String? { saved?.destination }
 
+    /// The trip as the watch gets to know it.
+    func watchTrip(phoneAlerts: Bool) -> WatchState.Trip? {
+        guard let saved, saved.arrival > .now.addingTimeInterval(-LiveActivitySweep.tripGrace) else { return nil }
+        return WatchState.Trip(token: saved.token, journeyId: saved.journeyId, destination: saved.destination,
+                               arrival: saved.arrival, hints: saved.hints, exits: saved.exits, walks: saved.walks,
+                               phoneAlerts: phoneAlerts)
+    }
+
+    func isLive(_ journeyId: String) -> Bool { saved?.journeyId == journeyId }
+
     func isLive(_ journey: Journey) -> Bool { saved?.journeyId == journey.id }
 
     /// Whether a journey can still be followed: it hasn't arrived yet.
@@ -57,7 +67,9 @@ final class LiveTripStore {
 
     // MARK: Start and stop
 
-    func start(_ journey: Journey, advice: [Int: LegBoardingAdvice], speed: WalkingSpeed) async {
+    /// - Parameter mayAsk: whether iOS may ask to allow notifications; not when started from the watch,
+    ///   while the phone is in a pocket.
+    func start(_ journey: Journey, advice: [Int: LegBoardingAdvice], speed: WalkingSpeed, mayAsk: Bool = true) async {
         guard Self.canFollow(journey), let token = journey.refreshToken else { return }
         // Only one trip is followed at a time: the server must stop telling about the one before.
         if let previous = saved?.journeyId, previous != journey.id {
@@ -77,8 +89,11 @@ final class LiveTripStore {
         persist()
         self.journey = journey
         updated = .now
-        if Self.alertsOn, await CommuteStore.requestPermission() {
-            await scheduleAlerts(for: journey, speed: speed)
+        if Self.alertsOn {
+            let allowed = mayAsk ? await CommuteStore.requestPermission() : await CommuteStore.mayNotify()
+            if allowed { await scheduleAlerts(for: journey, speed: speed) }
+            // Perhaps allowed only now: then the watch leaves the notifications to the phone.
+            WatchLink.shared.update()
         }
         // Stopped or replaced while iOS asked about notifications.
         guard isLive(journey) else { return }
@@ -106,6 +121,7 @@ final class LiveTripStore {
         } else {
             UserDefaults.standard.removeObject(forKey: Self.savedKey)
         }
+        WatchLink.shared.update()
     }
 
     // MARK: Refresh

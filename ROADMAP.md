@@ -58,6 +58,11 @@ The app learns your routes already; this lets you tell it.
 - [x] **iCloud sync** of trips, calendar, labels, shift templates (CloudKit) and settings, places, commute (key-value store). Needs on-device testing via TestFlight.
 - [x] Scheduled times by default with live times on a toggle; occupancy from the timetable's notices too; faster decoding and cached calculations.
 
+## Done in 0.9: Apple Watch
+
+- [x] **Watch app** for watchOS 10 and later: departures, next connections, and the trip you follow step by step with wrist taps.
+- [x] **Watch face widgets** for the next trip and a stop's departures, and a watch layout for the trip's Live Activity.
+
 ## Code
 
 - [ ] **Swift 6 language mode** with strict concurrency checking, so data races are caught by the compiler. The app and TransitKit build in Swift 5.9 mode today; moving means marking the stores' isolation and the shared caches, one module at a time.

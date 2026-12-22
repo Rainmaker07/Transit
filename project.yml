@@ -3,6 +3,8 @@ options:
   bundleIdPrefix: de.rainmaker07
   deploymentTarget:
     iOS: "17.0"
+    # watchOS 10 is the last version for the first Apple Watch SE.
+    watchOS: "10.0"
   createIntermediateGroups: true
 packages:
   TransitKit:
@@ -19,13 +21,15 @@ targets:
       - package: TransitKit
       - target: FlinkWidgets
         embed: true
+      - target: FlinkWatch
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.rainmaker07.transit
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "0.8.0"
+        MARKETING_VERSION: "0.9.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1"
@@ -55,11 +59,71 @@ targets:
         PRODUCT_NAME: FlinkWidgets
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ""
-        MARKETING_VERSION: "0.8.0"
+        MARKETING_VERSION: "0.9.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_FILE: Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: App/FlinkWidgets.entitlements
+  FlinkWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch/App
+      - Watch/Shared
+      - Watch/Resources
+      - Glance/AppGroup.swift
+      - App/Sources/Shared/Styling.swift
+      - App/Sources/Shared/LocationProvider.swift
+      - path: App/Resources/platform_exits.json
+        buildPhase: resources
+    dependencies:
+      - package: TransitKit
+      - target: FlinkWatchWidgets
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.rainmaker07.transit.watchkitapp
+        PRODUCT_NAME: FlinkWatch
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "0.9.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "4"
+        INFOPLIST_FILE: Watch/App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: App/FlinkWidgets.entitlements
+  FlinkWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - Watch/Widgets
+      - Watch/Shared
+      - Glance/AppGroup.swift
+      - App/Sources/Shared/Styling.swift
+    dependencies:
+      - package: TransitKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.rainmaker07.transit.watchkitapp.widgets
+        PRODUCT_NAME: FlinkWatchWidgets
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        MARKETING_VERSION: "0.9.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "4"
+        INFOPLIST_FILE: Watch/Widgets/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
@@ -80,6 +144,10 @@ targets:
         TEST_TARGET_NAME: Transit
         SWIFT_VERSION: "6.0"
 schemes:
+  FlinkWatch:
+    build:
+      targets:
+        FlinkWatch: all
   Transit:
     build:
       targets:

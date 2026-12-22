@@ -199,7 +199,7 @@ struct ConnectionWidget: Widget {
 struct TripLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TripActivityAttributes.self) { context in
-            TripLockScreenView(destination: context.attributes.destination, state: context.state, isStale: context.isStale)
+            TripActivityView(destination: context.attributes.destination, state: context.state, isStale: context.isStale)
                 .activityBackgroundTint(Color.black.opacity(0.25))
         } dynamicIsland: { context in
             let ride = context.state.currentRide(at: .now)
@@ -235,6 +235,81 @@ struct TripLiveActivity: Widget {
             } minimal: {
                 Image(systemName: "tram.fill")
             }
+        }
+        .withWatchLayout()
+    }
+}
+
+private extension WidgetConfiguration {
+    /// A layout of its own in the Smart Stack of an Apple Watch with watchOS 11 or later.
+    func withWatchLayout() -> some WidgetConfiguration {
+        if #available(iOS 18.0, *) {
+            return self.supplementalActivityFamilies([.small])
+        }
+        return self
+    }
+}
+
+/// The lock screen view, or the small one on the watch.
+private struct TripActivityView: View {
+    let destination: String
+    let state: TripActivityAttributes.ContentState
+    let isStale: Bool
+
+    var body: some View {
+        if #available(iOS 18.0, *) {
+            TripActivityFamilyView(destination: destination, state: state, isStale: isStale)
+        } else {
+            TripLockScreenView(destination: destination, state: state, isStale: isStale)
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct TripActivityFamilyView: View {
+    let destination: String
+    let state: TripActivityAttributes.ContentState
+    let isStale: Bool
+    @Environment(\.activityFamily) private var family
+
+    var body: some View {
+        if family == .small {
+            TripWatchActivityView(state: state)
+        } else {
+            TripLockScreenView(destination: destination, state: state, isStale: isStale)
+        }
+    }
+}
+
+/// The trip in the watch's Smart Stack: the line, where to board or get off, and the countdown to it.
+private struct TripWatchActivityView: View {
+    let state: TripActivityAttributes.ContentState
+    var now: Date = .now
+
+    var body: some View {
+        if let ride = state.currentRide(at: now) {
+            let boards = ride.departure > now
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    LineBadge(line: ride.lineValue, compact: true)
+                    Text(boards ? "Board in" : "Get off in").font(.caption.weight(.semibold))
+                    Spacer(minLength: 2)
+                    Text(timerInterval: now...max(now, boards ? ride.departure : ride.arrival), countsDown: true)
+                        .font(.headline.weight(.heavy))
+                        .monospacedDigit()
+                        .multilineTextAlignment(.trailing)
+                        .minimumScaleFactor(0.6)
+                }
+                if ride.cancelled {
+                    Text("Cancelled – open Flink").font(.caption.bold()).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(boards ? ride.from : ride.to).font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                    if let detail = boards ? ride.platform.map({ "Platform \($0)" }) : ride.exit.map({ "Exit: \($0)" }) {
+                        Text(detail).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .padding(8)
         }
     }
 }

@@ -79,7 +79,11 @@ final class ExitStore {
         return directory.appendingPathComponent("user_platform_exits.json")
     }()
 
+    /// The store the app uses, for trips started from the watch.
+    static weak var shared: ExitStore?
+
     init() {
+        defer { Self.shared = self }
         // The bundled file is large: read it off the main thread so the app opens without waiting.
         Task { [weak self] in
             let result: Result<ExitDatabase, Error>? = await Task.detached(priority: .userInitiated) {

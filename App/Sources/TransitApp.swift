@@ -46,6 +46,7 @@ struct TransitApp: App {
                 .task { LiveActivityPush.start() }
                 .task { CrashReports.shared.start() }
                 .task { CloudSync.shared.attach(trips: takenTrips, planner: planner) }
+                .task { WatchLink.shared.update() }
                 .onReceive(NotificationCenter.default.publisher(for: .preferencesSynced)) { _ in
                     walking.reload()
                     saved.reload()
@@ -64,6 +65,8 @@ struct TransitApp: App {
                     }.value
                 }
                 .onChange(of: scenePhase) { _, phase in
+                    // Your places and commute as they are now, when the app opens and when you put the phone away.
+                    if phase != .inactive { WatchLink.shared.update() }
                     if phase == .active {
                         CloudSync.shared.appBecameActive()
                         Task {
