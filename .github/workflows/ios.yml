@@ -191,6 +191,7 @@ jobs:
           xcrun simctl boot "$WATCH" || true
           xcrun simctl bootstatus "$WATCH" -b
           xcrun simctl install "$WATCH" build/Build/Products/Debug-watchsimulator/FlinkWatch.app
+          xcrun simctl privacy "$WATCH" grant location de.rainmaker07.transit.watchkitapp || true
           for screen in home trip stop connections; do
             xcrun simctl launch --terminate-running-process "$WATCH" de.rainmaker07.transit.watchkitapp -sample "$screen"
             sleep 6

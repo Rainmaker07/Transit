@@ -18,6 +18,10 @@ struct FlinkWatchApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
+            #if DEBUG
+            // The system's question about the location would cover the screenshots.
+            if WatchSample.requested != nil { return }
+            #endif
             location.request()
             Task { await store.refreshIfStale() }
         }

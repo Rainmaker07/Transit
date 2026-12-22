@@ -70,7 +70,6 @@ The app learns your routes already; this lets you tell it.
 
 ## Everywhere
 
-- [ ] **Apple Watch:** next departure and "get off now".
 - [ ] **Siri Shortcuts** and share a trip's ETA.
 
 ## Not planned
