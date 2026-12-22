@@ -36,6 +36,8 @@ GitHub workflow **Push worker**:
 5. Actions › **Push worker** › Run workflow. The run summary shows the worker's address.
 6. In Flink enter that address and the secret (step 3 below).
 
+Later changes to the server deploy themselves once the iOS workflow has put them on `main`.
+
 Tests: `cd server/worker && node --test`.
 
 ## 2. Run the server on your own machine

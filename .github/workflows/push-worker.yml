@@ -1,7 +1,8 @@
 name: Push worker
 
-# The Flink push server as a free Cloudflare Worker (server/worker). Tests run on every change to it;
-# deploying is by hand: GitHub > Actions > Push worker > Run workflow.
+# The Flink push server as a free Cloudflare Worker (server/worker). Tests run on every change to it.
+# The iOS workflow starts a deployment when such a change reaches main; to deploy by hand:
+# GitHub > Actions > Push worker > Run workflow.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   CLOUDFLARE_API_TOKEN   a token with Workers Scripts: Edit and D1: Edit

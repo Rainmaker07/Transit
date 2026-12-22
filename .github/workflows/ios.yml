@@ -20,6 +20,8 @@ jobs:
     runs-on: macos-15
     permissions:
       contents: write
+      # To start the Push worker deployment after promoting.
+      actions: write
     timeout-minutes: 60
     defaults:
       run:
@@ -177,8 +179,14 @@ jobs:
         run: |
           git fetch origin main
           if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            changed=$(git diff --name-only FETCH_HEAD HEAD -- server/worker .github/workflows/push-worker.yml)
             git push origin HEAD:main
             echo "Promoted $(git rev-parse --short HEAD) to main." >> "$GITHUB_STEP_SUMMARY"
+            # A push by the workflow itself starts no other workflow, so the server is deployed by asking for it.
+            if [ -n "$changed" ]; then
+              GH_TOKEN="${{ github.token }}" gh workflow run push-worker.yml --ref main
+              echo "Started the push server deployment." >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             echo "::warning::main has commits this build doesn't contain, so it was not fast-forwarded. Merge main into ${GITHUB_REF_NAME} and the next green build will be promoted."
           fi
