@@ -67,23 +67,22 @@ private struct DepartureRow: View {
     let now: Date
 
     var body: some View {
-        HStack(spacing: 6) {
-            LineBadge(line: departure.line, compact: true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(departure.direction ?? "").font(.caption).strikethrough(departure.cancelled).wraps()
+        // The direction has a line to itself: next to the time, long names would break into pieces.
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                LineBadge(line: departure.line, compact: true)
                 if let platform = departure.platform {
-                    Text("Pl. \(platform)").font(.caption2).foregroundStyle(departure.platformChanged ? .orange : .secondary)
+                    Text("Pl. \(platform)").font(.caption2).foregroundStyle(departure.platformChanged ? .orange : .secondary).wraps()
                 }
-            }
-            Spacer(minLength: 2)
-            VStack(alignment: .trailing, spacing: 0) {
+                Spacer(minLength: 2)
                 if departure.cancelled {
-                    Text("Cancelled").font(.caption2.bold()).foregroundStyle(.red)
+                    Text("Cancelled").font(.caption2.bold()).foregroundStyle(.red).fixedSize()
                 } else {
-                    Text(Format.relative(departure.bestTime, now: now)).font(.subheadline.weight(.bold)).monospacedDigit().fixedSize()
                     DelayText(seconds: departure.delay)
+                    Text(Format.relative(departure.bestTime, now: now)).font(.subheadline.weight(.bold)).monospacedDigit().fixedSize()
                 }
             }
+            Text(departure.direction ?? "").font(.caption).strikethrough(departure.cancelled).wraps()
         }
         .watchCard()
     }

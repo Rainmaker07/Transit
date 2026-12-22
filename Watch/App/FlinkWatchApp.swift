@@ -15,6 +15,7 @@ struct FlinkWatchApp: App {
             WatchRoot()
                 .environment(store)
                 .environment(location)
+                .tint(.blue)
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
