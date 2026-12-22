@@ -7,31 +7,43 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		001DE890376AF10E4245A804 /* WatchStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 518A76E8CEB0A69286CC6E9C /* WatchStyle.swift */; };
 		00B2394DB6DFBC0265544EC1 /* LeaveNowActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5A7DB3B0FF3B79A2E60B6F /* LeaveNowActivity.swift */; };
+		0459CD85A8F13D4C9BBADBFF /* WatchSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B327E4A5C93A468DD045146 /* WatchSample.swift */; };
 		072B77C795CB9F6A844BA212 /* TrainPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12CCDC7DF40C6E90BDC64B0 /* TrainPickerView.swift */; };
+		07A423B66307061AC8183857 /* WatchData.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE59A4D6DB60BA45A6F5233E /* WatchData.swift */; };
 		07FB27832A86ECF14922F2BE /* escalators.json in Resources */ = {isa = PBXBuildFile; fileRef = A54064C6AB40FF4AD6C64301 /* escalators.json */; };
 		0A59DEC8B8AF88051B66524F /* WeatherKitSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80B7474112A1B80F6E656BF /* WeatherKitSource.swift */; };
 		0A69598F2FDD5A20C8BAA940 /* bus_lines.json in Resources */ = {isa = PBXBuildFile; fileRef = F7D6E19EE1302E490FC4D1F9 /* bus_lines.json */; };
 		0D45997822FF319644058AC6 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2E6FA9D052BE13AF62299DD9 /* TransitKit */; };
 		0E03D33BB84F2FBF12B6DDD5 /* LiftStatusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75274DCCD71F954522CE4421 /* LiftStatusStore.swift */; };
+		0F85BA2269B0632DDD92D64E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8089CC1FB907569E2B380626 /* Assets.xcassets */; };
 		1238F7E2F44F3D4B6BA32DEC /* FlinkWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		133D691602FE2F0B334DABE5 /* DisruptionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C88413E8EA73723F2E0CDC95 /* DisruptionViews.swift */; };
 		13FD9371EAE1B97260E20D06 /* CreditsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40BAB324F1C234CAE9DEA98F /* CreditsView.swift */; };
 		14FD213EAC82801B8F835C4C /* WalkCalibrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C3BC2A70BD0DC4CD657F2D4 /* WalkCalibrationView.swift */; };
 		16ADA823FEA1A80BD43647A4 /* RequestTimingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDFA68189BA7FEFB61D57FD4 /* RequestTimingsView.swift */; };
+		1797493F5141647B8FAC98E9 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD12A77DD3EBB6AEDE8A475 /* WatchLink.swift */; };
 		17FDFD9E974F27B209E8FE31 /* LiveTripViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138A12C87A97364F42618E58 /* LiveTripViews.swift */; };
+		18B4AF41A685E3B20E41710B /* WatchData.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE59A4D6DB60BA45A6F5233E /* WatchData.swift */; };
+		198A9A11DD73843400342C96 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = 44293C023C785685F171F180 /* TransitKit */; };
+		1C9DC411124BACB53B773FFE /* platform_exits.json in Resources */ = {isa = PBXBuildFile; fileRef = DC078519256119560F89F074 /* platform_exits.json */; };
+		1D62458F326DE1868DA82CCC /* Styling.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA788407340325E330F1841 /* Styling.swift */; };
 		215DCD5CDFA3FB2B5344327E /* PushSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 766BBE705EFE6237B9BA6AFC /* PushSettingsView.swift */; };
 		224EB3D4A32EF20F52CC62E5 /* PreferenceSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C91127DF5B35672D151695E /* PreferenceSync.swift */; };
 		244EB01C7D26E20F02846A64 /* UsualTripCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79F9C11358B800FD256AFC5D /* UsualTripCard.swift */; };
 		267E26CB3BFB31C783FFD039 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = BA9DA96AE6D6260611EC18A7 /* TransitKit */; };
 		27A843445D05090F6408B38C /* TakenTripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */; };
+		2FF802E03641429C3EEA5BAE /* JourneyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23CAD55EE23E765D4770F8B /* JourneyView.swift */; };
 		30088B1C7F2BE721C040A22E /* RecapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFB63858B5633E0B920DB85 /* RecapView.swift */; };
 		3141E183AB4DBA8187288153 /* LiveActivityPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */; };
+		3510E41C85E8F51BAECB4C44 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5398F50A0E4A86AD2E24AA14 /* AppGroup.swift */; };
 		36C22AACDC34BD35D4CB25A5 /* RecentPlaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10108DF990768A43BDA798A7 /* RecentPlaces.swift */; };
 		38AE71598BECF03FBC22C813 /* DeparturesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377E3377D21701EAAF11C90F /* DeparturesView.swift */; };
 		397B6AE92EF869CC22001ECA /* LiveActivitySweep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12147D9B411474A03E9FE69D /* LiveActivitySweep.swift */; };
 		3A4BD1F1DC915D4F65F8A12D /* PlannedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17DCFBF35B7127FDB4BFE16A /* PlannedCard.swift */; };
 		3BE28D3073176DFE6E0C76E8 /* TripEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC141463986288C7D0B61CF /* TripEditorView.swift */; };
+		3C433F72BB0BBA7BDDD4749A /* FlinkWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 188F67197B647487F63518CD /* FlinkWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3C8ACF24C719FC0DAAF476CD /* ExitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28F58A39E8E2AA1C82DE4B04 /* ExitsView.swift */; };
 		3E1ED68E60C0BBDC5AD856DA /* CrashReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB8F51D7AF27E34E123CBA1 /* CrashReportsView.swift */; };
 		3E654CCB6AA853EA5555D377 /* CommuteCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E42CC12FEAEA0958BBDDAD17 /* CommuteCard.swift */; };
@@ -41,17 +53,20 @@
 		530331D0BBA03601976E42DA /* CalendarWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75D3F33EF21AB4C9C0592395 /* CalendarWeekView.swift */; };
 		53F685F94017CCD5AE3E9D91 /* DelayHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B38ED237AB1FE28DA5971A6B /* DelayHistoryView.swift */; };
 		54909B07F16A4DDC03D573CC /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A78FEBA186F2AA647CA0D1A /* ScreenshotTests.swift */; };
+		5504D5FEC2A35A9E41AE411F /* WatchStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 518A76E8CEB0A69286CC6E9C /* WatchStyle.swift */; };
 		551359771959C647404D9757 /* DepartureCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = D64CB4DB7871CFF0383BCA91 /* DepartureCache.swift */; };
 		587CC6181C263CDA868745A8 /* LastTrainCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F5FBD4CA912ED624E9C969 /* LastTrainCard.swift */; };
 		595FCBAFBB552A4CBC93068F /* TimeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BF3B692C0E541FE3270C2F4 /* TimeStyle.swift */; };
 		5F8D37A40A410567582185FE /* OfflineNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F72F8D3806DEE787AB28AF7A /* OfflineNotice.swift */; };
 		61F8D8521FD7B45A5B037840 /* WinterCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8ACE6754F5F10E23892FCC9 /* WinterCard.swift */; };
 		653BA1AAD5D0C15A95E34B21 /* PlaceSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DEA0D92822A26A5CCD6B69E /* PlaceSearchView.swift */; };
+		672F2F3E60D4228F3192C981 /* FlinkWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEFFFCB69C0616032ED9BC9F /* FlinkWatchApp.swift */; };
 		6A7A45D4DEB11B46AB7A9387 /* GlancePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0518EA2A6305F4ADBA4AD0FE /* GlancePreviewView.swift */; };
 		6B504067E5612D2211983F64 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3327E41B3CCF0A072555933 /* Glass.swift */; };
 		6B5DE1FAD8032D1D4EAD3C6F /* CrashReports.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD666864E2C8C8489161291 /* CrashReports.swift */; };
 		6C2C0D2190B5E63C07E509D4 /* TransitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0535A0A8667C5FBA34D6FFAE /* TransitApp.swift */; };
 		6CF849B5C2AAE8FCAE7AB4BF /* DisruptionLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0D12EA829E92F34162105B /* DisruptionLogView.swift */; };
+		6E6CB04F0CB9A24A3EF02F77 /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2E1DE1994915A1567AF20A /* LocationProvider.swift */; };
 		71AA34568794986E78C2660E /* GlanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB5712DA7D17C2390DE2138F /* GlanceViews.swift */; };
 		72AD711CE83EC427B608C8CD /* JourneyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A197D9EC6F27C42B69F733D /* JourneyDetailView.swift */; };
 		73A5A311619BF43E3F6D5BDA /* NavigationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44BE88BDA3990DB0DD8DFDA4 /* NavigationApp.swift */; };
@@ -72,12 +87,17 @@
 		9032784585FB657BCB3C1A19 /* CommuteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31A507AD99D2019616A8E8D /* CommuteStore.swift */; };
 		925024712BA07D5948D73E94 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BD1FB6739CB809A895CF6BE /* HistoryView.swift */; };
 		94DBCE65E271E719D83F034E /* ProgressViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A31785152EC57E51B3E350 /* ProgressViews.swift */; };
+		95775F2B44CE94957FDFC7A7 /* ConnectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEC75032BA6BAF4576828FA4 /* ConnectionsView.swift */; };
+		9C71A827AA83099AC0908B00 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5398F50A0E4A86AD2E24AA14 /* AppGroup.swift */; };
 		9CD078156C294A36FA87DC59 /* RainCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FC610650FE98EF234A3830 /* RainCard.swift */; };
+		A0D0ACD37E407D6F86C3F9DC /* FlinkWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 68B3BDCAF9DA2FC499A1A73E /* FlinkWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A413277BE501A0B5A569A836 /* FlinkWatchWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4834BF9F124355FE9DAC588C /* FlinkWatchWidgets.swift */; };
 		A47D6B6779AA431247FB74DA /* RouteOptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61B85AD9F08506689675123 /* RouteOptionsView.swift */; };
 		A5F45612E79A2E0022FDED4A /* BrokenLiftsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DC2C95E87B4870B13C3A72 /* BrokenLiftsView.swift */; };
 		A726431FCD55228B0983E874 /* NetworkMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890B975323B1F7B093E3AA51 /* NetworkMapView.swift */; };
 		A79B0BF3D599875A4853AAF0 /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05C3E81CAAB3BB836827FD5 /* Appearance.swift */; };
 		AABDD9207AC3F75921F75D33 /* BackupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07187FA7553B9AA2B625C286 /* BackupView.swift */; };
+		ABA0BE8EA4642A769D5C0B99 /* WatchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794F70D8474DC50E71ECA149 /* WatchStore.swift */; };
 		ABB80527FC625DA40C5CAF8C /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5398F50A0E4A86AD2E24AA14 /* AppGroup.swift */; };
 		AC565959FE45A8E9F590A3FA /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5398F50A0E4A86AD2E24AA14 /* AppGroup.swift */; };
 		AE93793A880F74A4E740F9E2 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5704CA005EFC3331E5FF1912 /* CloudSync.swift */; };
@@ -91,9 +111,11 @@
 		C327C5689B189093791A0D65 /* DBKeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */; };
 		C4FA5E6F584A110E795C5464 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0032E34527F8EEE413EDDB70 /* SettingsView.swift */; };
 		C5718322D5BBC7643F451AEE /* ExitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */; };
+		C68C83CDAD7375DFEE53C7BD /* Styling.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA788407340325E330F1841 /* Styling.swift */; };
 		C8310F57C33711B41471FA30 /* LineAlerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95708FC29EA4387EB2F84C2C /* LineAlerts.swift */; };
 		CA5C91975C1F56277B8F298D /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2E1DE1994915A1567AF20A /* LocationProvider.swift */; };
 		CA6ACD0991C501DB8E7E4E52 /* OfflineNetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABE96D75744A10D712EBC3D /* OfflineNetworkView.swift */; };
+		CAAF790C23EA42D21A2ACEDA /* StopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926FA39707EE71ED28038C8B /* StopView.swift */; };
 		D2724B33042AF96D78F4EB0D /* WeatherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AE2BD5D23A618502B79EFD1 /* WeatherStore.swift */; };
 		D3374750440A6B7CEBFC8DD1 /* CloudSyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94DC73EB373B2AECD3BE58CF /* CloudSyncView.swift */; };
 		D5A753A00356E51AB4DAF607 /* OSMFixView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B280CAF8FE2E5833C703F1C /* OSMFixView.swift */; };
@@ -105,7 +127,10 @@
 		E57EED4DF7113B7A89E8958F /* TripActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68D0A9705AA93B9ACB330F4B /* TripActivity.swift */; };
 		E7F3ECB5511697E0CA37CD60 /* bus_network.json in Resources */ = {isa = PBXBuildFile; fileRef = CA2872FC2AC1FF92F9BCB71D /* bus_network.json */; };
 		E89520DE6CBFBF77D136D41F /* SyncCoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93250F713F46B22B0003B800 /* SyncCoding.swift */; };
+		EB5C09C2883D285243F20501 /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03FC04884BDEE7F045BC100 /* PhoneLink.swift */; };
+		F62F439506BCE1FC68762252 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = 786C3F3ACD58123B1D105C66 /* TransitKit */; };
 		F81E306E74C1F3DDE85085B0 /* CloudKitClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6849D5C31F27AD7D4D05B09 /* CloudKitClient.swift */; };
+		FAD038513D628BB973EFDBEC /* WatchHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 602512EAAF530EA450E6F611 /* WatchHomeView.swift */; };
 		FE0A95B92073A444A70BC1E0 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0988966D5EE9CEF0327C0A06 /* CalendarView.swift */; };
 		FE3A03354E50F292A89AA5A9 /* PushStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C7866B60162593688F0E62 /* PushStore.swift */; };
 /* End PBXBuildFile section */
@@ -118,6 +143,20 @@
 			remoteGlobalIDString = A7D878C694F2C646D73F2F7D;
 			remoteInfo = Transit;
 		};
+		37EE1B6608046850BA3DD69B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 48F5111711B013737C96E902 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F93772692ADE3CA4A88C6E02;
+			remoteInfo = FlinkWatchWidgets;
+		};
+		777F8F502FCF99ED01E763E3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 48F5111711B013737C96E902 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAA62DE7528F08B9B481DDF6;
+			remoteInfo = FlinkWatch;
+		};
 		DF005D8CC8ACCF87ABADFC55 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 48F5111711B013737C96E902 /* Project object */;
@@ -128,6 +167,28 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		443B0621CB06F71F9A16B2BF /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				A0D0ACD37E407D6F86C3F9DC /* FlinkWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		489F6324B8F7E8C757C35CC7 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				3C433F72BB0BBA7BDDD4749A /* FlinkWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E852C35932BA7E7C971BA9C0 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -145,17 +206,20 @@
 		0032E34527F8EEE413EDDB70 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		00A1F4A60EE60E90B794DD31 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		00F5FBD4CA912ED624E9C969 /* LastTrainCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastTrainCard.swift; sourceTree = "<group>"; };
+		011C20B7118AF349C529670F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		0518EA2A6305F4ADBA4AD0FE /* GlancePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlancePreviewView.swift; sourceTree = "<group>"; };
 		0535A0A8667C5FBA34D6FFAE /* TransitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitApp.swift; sourceTree = "<group>"; };
 		07187FA7553B9AA2B625C286 /* BackupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupView.swift; sourceTree = "<group>"; };
 		082CBBE9DE5D6E4B636FB6C8 /* WalkingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkingStore.swift; sourceTree = "<group>"; };
 		0988966D5EE9CEF0327C0A06 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
+		0B327E4A5C93A468DD045146 /* WatchSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSample.swift; sourceTree = "<group>"; };
 		0B56AEDED2E8142EC7882287 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10108DF990768A43BDA798A7 /* RecentPlaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentPlaces.swift; sourceTree = "<group>"; };
 		11A31785152EC57E51B3E350 /* ProgressViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressViews.swift; sourceTree = "<group>"; };
 		12147D9B411474A03E9FE69D /* LiveActivitySweep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivitySweep.swift; sourceTree = "<group>"; };
 		138A12C87A97364F42618E58 /* LiveTripViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTripViews.swift; sourceTree = "<group>"; };
 		17DCFBF35B7127FDB4BFE16A /* PlannedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedCard.swift; sourceTree = "<group>"; };
+		188F67197B647487F63518CD /* FlinkWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FlinkWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0D12EA829E92F34162105B /* DisruptionLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionLogView.swift; sourceTree = "<group>"; };
 		20FC610650FE98EF234A3830 /* RainCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainCard.swift; sourceTree = "<group>"; };
 		24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityPush.swift; sourceTree = "<group>"; };
@@ -167,27 +231,34 @@
 		4157FB8903FBFDC0384C978E /* network.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = network.json; sourceTree = "<group>"; };
 		44BE88BDA3990DB0DD8DFDA4 /* NavigationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationApp.swift; sourceTree = "<group>"; };
 		45DC2C95E87B4870B13C3A72 /* BrokenLiftsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrokenLiftsView.swift; sourceTree = "<group>"; };
+		4834BF9F124355FE9DAC588C /* FlinkWatchWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlinkWatchWidgets.swift; sourceTree = "<group>"; };
 		490F4366C527C2AECAF39855 /* TransitKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TransitKit; path = Packages/TransitKit; sourceTree = SOURCE_ROOT; };
 		4AC141463986288C7D0B61CF /* TripEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEditorView.swift; sourceTree = "<group>"; };
 		4D3B9B30C9A9EC8A59C98AB0 /* TripPlannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlannerView.swift; sourceTree = "<group>"; };
 		50C7866B60162593688F0E62 /* PushStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushStore.swift; sourceTree = "<group>"; };
+		518A76E8CEB0A69286CC6E9C /* WatchStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStyle.swift; sourceTree = "<group>"; };
 		5398F50A0E4A86AD2E24AA14 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
 		5704CA005EFC3331E5FF1912 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		5A197D9EC6F27C42B69F733D /* JourneyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyDetailView.swift; sourceTree = "<group>"; };
 		5A78FEBA186F2AA647CA0D1A /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		5B40B99A369AD8283F9F5F16 /* TripHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripHistory.swift; sourceTree = "<group>"; };
 		5F5A7DB3B0FF3B79A2E60B6F /* LeaveNowActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaveNowActivity.swift; sourceTree = "<group>"; };
+		602512EAAF530EA450E6F611 /* WatchHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHomeView.swift; sourceTree = "<group>"; };
+		68B3BDCAF9DA2FC499A1A73E /* FlinkWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FlinkWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		68D0A9705AA93B9ACB330F4B /* TripActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripActivity.swift; sourceTree = "<group>"; };
 		6B280CAF8FE2E5833C703F1C /* OSMFixView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSMFixView.swift; sourceTree = "<group>"; };
+		6D52A2DFF0CD599BEE9B9895 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6E0E01AA1F236E89497DE4FC /* BoardingAdviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardingAdviceView.swift; sourceTree = "<group>"; };
 		7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitStore.swift; sourceTree = "<group>"; };
 		75274DCCD71F954522CE4421 /* LiftStatusStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiftStatusStore.swift; sourceTree = "<group>"; };
 		75D3F33EF21AB4C9C0592395 /* CalendarWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWeekView.swift; sourceTree = "<group>"; };
 		766BBE705EFE6237B9BA6AFC /* PushSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushSettingsView.swift; sourceTree = "<group>"; };
 		7741689A5ABFEFFB599D7929 /* stop_positions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = stop_positions.json; sourceTree = "<group>"; };
+		794F70D8474DC50E71ECA149 /* WatchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStore.swift; sourceTree = "<group>"; };
 		79F9C11358B800FD256AFC5D /* UsualTripCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsualTripCard.swift; sourceTree = "<group>"; };
 		7B685C0BCE57E09654578059 /* AddressLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressLookup.swift; sourceTree = "<group>"; };
 		7BF9A469CD5AADCF22A971C0 /* EventEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventEditorView.swift; sourceTree = "<group>"; };
+		8089CC1FB907569E2B380626 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		82400F50180C989BA68BCA19 /* StopPointViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopPointViews.swift; sourceTree = "<group>"; };
 		8570D6A79198E27C31193A42 /* CommuteEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteEditorView.swift; sourceTree = "<group>"; };
 		890B975323B1F7B093E3AA51 /* NetworkMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMapView.swift; sourceTree = "<group>"; };
@@ -195,10 +266,12 @@
 		8AE2BD5D23A618502B79EFD1 /* WeatherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherStore.swift; sourceTree = "<group>"; };
 		8BD1FB6739CB809A895CF6BE /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		8BF3B692C0E541FE3270C2F4 /* TimeStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeStyle.swift; sourceTree = "<group>"; };
+		926FA39707EE71ED28038C8B /* StopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopView.swift; sourceTree = "<group>"; };
 		93250F713F46B22B0003B800 /* SyncCoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoding.swift; sourceTree = "<group>"; };
 		94DC73EB373B2AECD3BE58CF /* CloudSyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncView.swift; sourceTree = "<group>"; };
 		95708FC29EA4387EB2F84C2C /* LineAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineAlerts.swift; sourceTree = "<group>"; };
 		983DF9AB264AE545626AC799 /* JourneyShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyShare.swift; sourceTree = "<group>"; };
+		9BD12A77DD3EBB6AEDE8A475 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
 		9DEA0D92822A26A5CCD6B69E /* PlaceSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchView.swift; sourceTree = "<group>"; };
 		9EFB63858B5633E0B920DB85 /* RecapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapView.swift; sourceTree = "<group>"; };
 		A00E7821768087921BDA850A /* BoardStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardStyles.swift; sourceTree = "<group>"; };
@@ -207,6 +280,7 @@
 		A43F84740D51D14E73188CF3 /* RankingExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingExplanationView.swift; sourceTree = "<group>"; };
 		A54064C6AB40FF4AD6C64301 /* escalators.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = escalators.json; sourceTree = "<group>"; };
 		AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripDetailView.swift; sourceTree = "<group>"; };
+		AEFFFCB69C0616032ED9BC9F /* FlinkWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlinkWatchApp.swift; sourceTree = "<group>"; };
 		B12CCDC7DF40C6E90BDC64B0 /* TrainPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainPickerView.swift; sourceTree = "<group>"; };
 		B31A507AD99D2019616A8E8D /* CommuteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteStore.swift; sourceTree = "<group>"; };
 		B38ED237AB1FE28DA5971A6B /* DelayHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DelayHistoryView.swift; sourceTree = "<group>"; };
@@ -217,6 +291,7 @@
 		BC0CEA89A98457F7F497E760 /* LiveTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTripStore.swift; sourceTree = "<group>"; };
 		BF2E1DE1994915A1567AF20A /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationProvider.swift; sourceTree = "<group>"; };
 		C05C3E81CAAB3BB836827FD5 /* Appearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Appearance.swift; sourceTree = "<group>"; };
+		C23CAD55EE23E765D4770F8B /* JourneyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyView.swift; sourceTree = "<group>"; };
 		C3F62460564D47B45A418D46 /* WalkRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkRoute.swift; sourceTree = "<group>"; };
 		C88413E8EA73723F2E0CDC95 /* DisruptionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionViews.swift; sourceTree = "<group>"; };
 		CA2872FC2AC1FF92F9BCB71D /* bus_network.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = bus_network.json; sourceTree = "<group>"; };
@@ -224,17 +299,20 @@
 		CEB8F51D7AF27E34E123CBA1 /* CrashReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReportsView.swift; sourceTree = "<group>"; };
 		CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DBKeysView.swift; sourceTree = "<group>"; };
 		CFC8F98E8DCEFA5011227EB2 /* TakenTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripStore.swift; sourceTree = "<group>"; };
+		D03FC04884BDEE7F045BC100 /* PhoneLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
 		D64CB4DB7871CFF0383BCA91 /* DepartureCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepartureCache.swift; sourceTree = "<group>"; };
 		D80B7474112A1B80F6E656BF /* WeatherKitSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherKitSource.swift; sourceTree = "<group>"; };
 		D8ACE6754F5F10E23892FCC9 /* WinterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinterCard.swift; sourceTree = "<group>"; };
 		DC078519256119560F89F074 /* platform_exits.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = platform_exits.json; sourceTree = "<group>"; };
 		DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = FlinkWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DE59A4D6DB60BA45A6F5233E /* WatchData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchData.swift; sourceTree = "<group>"; };
 		E07FD8177850497A7F61FAE8 /* InstallInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallInfo.swift; sourceTree = "<group>"; };
 		E1ABC0B4576D7EE74FD8F243 /* PlannerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannerStore.swift; sourceTree = "<group>"; };
 		E42CC12FEAEA0958BBDDAD17 /* CommuteCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteCard.swift; sourceTree = "<group>"; };
 		E61B85AD9F08506689675123 /* RouteOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteOptionsView.swift; sourceTree = "<group>"; };
 		E6849D5C31F27AD7D4D05B09 /* CloudKitClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitClient.swift; sourceTree = "<group>"; };
 		EB5712DA7D17C2390DE2138F /* GlanceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlanceViews.swift; sourceTree = "<group>"; };
+		EEC75032BA6BAF4576828FA4 /* ConnectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionsView.swift; sourceTree = "<group>"; };
 		EEF6C1CA95A02FFA6BFB190D /* JourneyCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyCache.swift; sourceTree = "<group>"; };
 		F1DFD8622EA93AB001CE7019 /* Transit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Transit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F72F8D3806DEE787AB28AF7A /* OfflineNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineNotice.swift; sourceTree = "<group>"; };
@@ -252,11 +330,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3A5EE8FCA0E43EEC19A7ED71 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				198A9A11DD73843400342C96 /* TransitKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8D05B04BB2FD16E85FC85075 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				267E26CB3BFB31C783FFD039 /* TransitKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DA5DDA2E6774B70BBCAE7D55 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F62F439506BCE1FC68762252 /* TransitKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -309,6 +403,22 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		1F0807C99D3FFB093D02762D /* App */ = {
+			isa = PBXGroup;
+			children = (
+				EEC75032BA6BAF4576828FA4 /* ConnectionsView.swift */,
+				AEFFFCB69C0616032ED9BC9F /* FlinkWatchApp.swift */,
+				011C20B7118AF349C529670F /* Info.plist */,
+				C23CAD55EE23E765D4770F8B /* JourneyView.swift */,
+				D03FC04884BDEE7F045BC100 /* PhoneLink.swift */,
+				926FA39707EE71ED28038C8B /* StopView.swift */,
+				602512EAAF530EA450E6F611 /* WatchHomeView.swift */,
+				0B327E4A5C93A468DD045146 /* WatchSample.swift */,
+				794F70D8474DC50E71ECA149 /* WatchStore.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
 		1F7E6B52594B15F379C2E79E /* Settings */ = {
 			isa = PBXGroup;
 			children = (
@@ -327,6 +437,17 @@
 			path = Settings;
 			sourceTree = "<group>";
 		};
+		31463EBD72CB0EDD5C547B58 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				1F0807C99D3FFB093D02762D /* App */,
+				5112E5382C122A78797CE842 /* Resources */,
+				BE4EB2239F1AE6CDFC114B24 /* Shared */,
+				9C26D6E6572042B9B0D8B08C /* Widgets */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
 		39A0CF2DF72809D8C020D9EB = {
 			isa = PBXGroup;
 			children = (
@@ -334,6 +455,7 @@
 				492C4D2ECECA5F593783E8FE /* Glance */,
 				AA9A6750FB429F07597CEA52 /* Packages */,
 				67670BBB2069D3E9AF8C1B62 /* UITests */,
+				31463EBD72CB0EDD5C547B58 /* Watch */,
 				DA6B4DB9E9A1797958239D5A /* Widgets */,
 				6583B4B57ECCCC0B0A02B6F2 /* Products */,
 			);
@@ -359,9 +481,19 @@
 			path = Glance;
 			sourceTree = "<group>";
 		};
+		5112E5382C122A78797CE842 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8089CC1FB907569E2B380626 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		6583B4B57ECCCC0B0A02B6F2 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				68B3BDCAF9DA2FC499A1A73E /* FlinkWatch.app */,
+				188F67197B647487F63518CD /* FlinkWatchWidgets.appex */,
 				DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */,
 				F1DFD8622EA93AB001CE7019 /* Transit.app */,
 				A1DB9370F1097CD45FA9C713 /* TransitUITests.xctest */,
@@ -406,6 +538,15 @@
 			path = Commute;
 			sourceTree = "<group>";
 		};
+		9C26D6E6572042B9B0D8B08C /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				4834BF9F124355FE9DAC588C /* FlinkWatchWidgets.swift */,
+				6D52A2DFF0CD599BEE9B9895 /* Info.plist */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
 		AA9A6750FB429F07597CEA52 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
@@ -427,6 +568,15 @@
 				4AC141463986288C7D0B61CF /* TripEditorView.swift */,
 			);
 			path = History;
+			sourceTree = "<group>";
+		};
+		BE4EB2239F1AE6CDFC114B24 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				DE59A4D6DB60BA45A6F5233E /* WatchData.swift */,
+				518A76E8CEB0A69286CC6E9C /* WatchStyle.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		D07ECDCA114E88C294BE180F /* Features */ = {
@@ -498,6 +648,7 @@
 				5B40B99A369AD8283F9F5F16 /* TripHistory.swift */,
 				082CBBE9DE5D6E4B636FB6C8 /* WalkingStore.swift */,
 				C3F62460564D47B45A418D46 /* WalkRoute.swift */,
+				9BD12A77DD3EBB6AEDE8A475 /* WatchLink.swift */,
 				D80B7474112A1B80F6E656BF /* WeatherKitSource.swift */,
 				8AE2BD5D23A618502B79EFD1 /* WeatherStore.swift */,
 				7F7773D219A2D8BB3BA3B029 /* Sync */,
@@ -565,11 +716,13 @@
 				89D56E16E07EF6F0813637EF /* Resources */,
 				8D05B04BB2FD16E85FC85075 /* Frameworks */,
 				E852C35932BA7E7C971BA9C0 /* Embed Foundation Extensions */,
+				443B0621CB06F71F9A16B2BF /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				EFBA7D262E605B23D89B5303 /* PBXTargetDependency */,
+				711F96AC13EA19FF8BC48D8E /* PBXTargetDependency */,
 			);
 			name = Transit;
 			packageProductDependencies = (
@@ -598,6 +751,47 @@
 			productReference = DE401315A0633F85CCA0FAD1 /* FlinkWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		EAA62DE7528F08B9B481DDF6 /* FlinkWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B931D7A706FBB1AEEDB2622E /* Build configuration list for PBXNativeTarget "FlinkWatch" */;
+			buildPhases = (
+				DB60D92DB415A7573A9F6476 /* Sources */,
+				C09C465CA28F025A93CC881A /* Resources */,
+				DA5DDA2E6774B70BBCAE7D55 /* Frameworks */,
+				489F6324B8F7E8C757C35CC7 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7048E6D23067A3918006463C /* PBXTargetDependency */,
+			);
+			name = FlinkWatch;
+			packageProductDependencies = (
+				786C3F3ACD58123B1D105C66 /* TransitKit */,
+			);
+			productName = FlinkWatch;
+			productReference = 68B3BDCAF9DA2FC499A1A73E /* FlinkWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F93772692ADE3CA4A88C6E02 /* FlinkWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1C70DE77E8DEA553D3D4CA14 /* Build configuration list for PBXNativeTarget "FlinkWatchWidgets" */;
+			buildPhases = (
+				993BA4E1C84F0A85531047B6 /* Sources */,
+				3A5EE8FCA0E43EEC19A7ED71 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FlinkWatchWidgets;
+			packageProductDependencies = (
+				44293C023C785685F171F180 /* TransitKit */,
+			);
+			productName = FlinkWatchWidgets;
+			productReference = 188F67197B647487F63518CD /* FlinkWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -615,6 +809,14 @@
 						ProvisioningStyle = Automatic;
 					};
 					C8A61D1FEEF50C4F740ADC64 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					EAA62DE7528F08B9B481DDF6 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					F93772692ADE3CA4A88C6E02 = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
@@ -639,6 +841,8 @@
 			targets = (
 				A7D878C694F2C646D73F2F7D /* Transit */,
 				C8A61D1FEEF50C4F740ADC64 /* FlinkWidgets */,
+				EAA62DE7528F08B9B481DDF6 /* FlinkWatch */,
+				F93772692ADE3CA4A88C6E02 /* FlinkWatchWidgets */,
 				450E37648FEFBCB81C067AF5 /* TransitUITests */,
 			);
 		};
@@ -656,6 +860,15 @@
 				AEEC1A553A0C5D3433A904D5 /* network.json in Resources */,
 				8CDE101151B6D1EAE561D1C0 /* platform_exits.json in Resources */,
 				D64E86ADDE80F2221CBE9C58 /* stop_positions.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C09C465CA28F025A93CC881A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F85BA2269B0632DDD92D64E /* Assets.xcassets in Resources */,
+				1C9DC411124BACB53B773FFE /* platform_exits.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -748,9 +961,22 @@
 				14FD213EAC82801B8F835C4C /* WalkCalibrationView.swift in Sources */,
 				8192388A1528814C42CCB2A4 /* WalkRoute.swift in Sources */,
 				B93DDA7658A61A4F08053765 /* WalkingStore.swift in Sources */,
+				1797493F5141647B8FAC98E9 /* WatchLink.swift in Sources */,
 				0A59DEC8B8AF88051B66524F /* WeatherKitSource.swift in Sources */,
 				D2724B33042AF96D78F4EB0D /* WeatherStore.swift in Sources */,
 				61F8D8521FD7B45A5B037840 /* WinterCard.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		993BA4E1C84F0A85531047B6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3510E41C85E8F51BAECB4C44 /* AppGroup.swift in Sources */,
+				A413277BE501A0B5A569A836 /* FlinkWatchWidgets.swift in Sources */,
+				1D62458F326DE1868DA82CCC /* Styling.swift in Sources */,
+				07A423B66307061AC8183857 /* WatchData.swift in Sources */,
+				001DE890376AF10E4245A804 /* WatchStyle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -766,6 +992,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DB60D92DB415A7573A9F6476 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C71A827AA83099AC0908B00 /* AppGroup.swift in Sources */,
+				95775F2B44CE94957FDFC7A7 /* ConnectionsView.swift in Sources */,
+				672F2F3E60D4228F3192C981 /* FlinkWatchApp.swift in Sources */,
+				2FF802E03641429C3EEA5BAE /* JourneyView.swift in Sources */,
+				6E6CB04F0CB9A24A3EF02F77 /* LocationProvider.swift in Sources */,
+				EB5C09C2883D285243F20501 /* PhoneLink.swift in Sources */,
+				CAAF790C23EA42D21A2ACEDA /* StopView.swift in Sources */,
+				C68C83CDAD7375DFEE53C7BD /* Styling.swift in Sources */,
+				18B4AF41A685E3B20E41710B /* WatchData.swift in Sources */,
+				FAD038513D628BB973EFDBEC /* WatchHomeView.swift in Sources */,
+				0459CD85A8F13D4C9BBADBFF /* WatchSample.swift in Sources */,
+				ABA0BE8EA4642A769D5C0B99 /* WatchStore.swift in Sources */,
+				5504D5FEC2A35A9E41AE411F /* WatchStyle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E71BE7284E16A1C9810C353E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -777,6 +1023,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		7048E6D23067A3918006463C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F93772692ADE3CA4A88C6E02 /* FlinkWatchWidgets */;
+			targetProxy = 37EE1B6608046850BA3DD69B /* PBXContainerItemProxy */;
+		};
+		711F96AC13EA19FF8BC48D8E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAA62DE7528F08B9B481DDF6 /* FlinkWatch */;
+			targetProxy = 777F8F502FCF99ED01E763E3 /* PBXContainerItemProxy */;
+		};
 		D2867F88E4C753D5BD80B495 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = A7D878C694F2C646D73F2F7D /* Transit */;
@@ -790,6 +1046,25 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		0B6A19DC81444B27ADFF1EAB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Watch/Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.9.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit.watchkitapp.widgets;
+				PRODUCT_NAME = FlinkWatchWidgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
 		0F679D713C2DF369DB0BE30A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -857,12 +1132,31 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
+		};
+		38C3F6326672BE4DB2008C67 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Watch/App/Info.plist;
+				MARKETING_VERSION = 0.9.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit.watchkitapp;
+				PRODUCT_NAME = FlinkWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
 		};
 		56A7A68D9EB8A4A8967338F1 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -873,7 +1167,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Widgets/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 0.8.0;
+				MARKETING_VERSION = 0.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit.widgets;
 				PRODUCT_NAME = FlinkWidgets;
 				SDKROOT = iphoneos;
@@ -882,6 +1176,46 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		5AA38915DE571700BA1D4D04 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/FlinkWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Watch/Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.9.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit.watchkitapp.widgets;
+				PRODUCT_NAME = FlinkWatchWidgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		7C57EE71CAEF41F2FBBA1283 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/FlinkWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Watch/App/Info.plist;
+				MARKETING_VERSION = 0.9.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit.watchkitapp;
+				PRODUCT_NAME = FlinkWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
 		};
 		ACC98BFE1E3B83E50299C2B4 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -902,7 +1236,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.8.0;
+				MARKETING_VERSION = 0.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
@@ -938,7 +1272,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Widgets/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 0.8.0;
+				MARKETING_VERSION = 0.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit.widgets;
 				PRODUCT_NAME = FlinkWidgets;
 				SDKROOT = iphoneos;
@@ -966,7 +1300,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.8.0;
+				MARKETING_VERSION = 0.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.rainmaker07.transit;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
@@ -1030,16 +1364,25 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		1C70DE77E8DEA553D3D4CA14 /* Build configuration list for PBXNativeTarget "FlinkWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0B6A19DC81444B27ADFF1EAB /* Debug */,
+				5AA38915DE571700BA1D4D04 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		28F1357A031091A0BF90A445 /* Build configuration list for PBXNativeTarget "Transit" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1076,6 +1419,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		B931D7A706FBB1AEEDB2622E /* Build configuration list for PBXNativeTarget "FlinkWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				38C3F6326672BE4DB2008C67 /* Debug */,
+				7C57EE71CAEF41F2FBBA1283 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -1087,6 +1439,14 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		2E6FA9D052BE13AF62299DD9 /* TransitKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TransitKit;
+		};
+		44293C023C785685F171F180 /* TransitKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TransitKit;
+		};
+		786C3F3ACD58123B1D105C66 /* TransitKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TransitKit;
 		};
