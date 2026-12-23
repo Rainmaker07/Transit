@@ -47,4 +47,26 @@ final class AddressFallbackTests: XCTestCase {
         XCTAssertEqual(BVGError.sameStartAndDestination.errorDescription,
                        "Start and destination are the same place. Pick a different start or destination.")
     }
+
+    func testExplainsUnknownStop() {
+        let error = BVGError.http(status: 400, message: "LOCATION: location/stop not found")
+        XCTAssertTrue(error.isUnknownStop)
+        XCTAssertEqual(error.errorDescription, "The timetable doesn't know one of these stops. Pick it again from the search.")
+        XCTAssertFalse(BVGError.http(status: 500, message: "H890: journeys search unsuccessful").isUnknownStop)
+    }
+
+    func testFindsAStopAgainUnderItsNewId() {
+        let here = Coordinate(latitude: 52.4236, longitude: 13.3747)
+        let old = Place(kind: .stop, id: "old", name: "S Marienfelde (Berlin)", coordinate: here)
+        let new = Place(kind: .stop, id: "new", name: "S Marienfelde", coordinate: here)
+        let other = Place(kind: .stop, id: "other", name: "Marienfelder Allee", coordinate: here)
+        XCTAssertEqual(BVGClient.sameStop(as: old, in: [other, new])?.id, "new")
+        XCTAssertNil(BVGClient.sameStop(as: old, in: [other]))
+        // The same id is still known: nothing to replace.
+        XCTAssertNil(BVGClient.sameStop(as: new, in: [new]))
+        // A stop of the same name far away is another one.
+        var far = new
+        far.coordinate = Coordinate(latitude: 52.52, longitude: 13.41)
+        XCTAssertNil(BVGClient.sameStop(as: old, in: [far]))
+    }
 }

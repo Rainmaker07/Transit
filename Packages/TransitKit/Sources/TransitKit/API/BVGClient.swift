@@ -16,6 +16,13 @@ public enum BVGError: LocalizedError, Sendable {
         return false
     }
 
+    /// The service doesn't know a stop id it was given. A stop kept from an earlier search can carry an id
+    /// the server asked now doesn't have, though the stop itself is still there.
+    public var isUnknownStop: Bool {
+        guard case let .http(_, message) = self, let message else { return false }
+        return message.contains("location/stop not found") || message.contains("H9260")
+    }
+
     /// Plain words for the timetable service's error codes, e.g. "H890: journeys search unsuccessful".
     static func explain(_ message: String) -> String? {
         let codes: [(String, String)] = [
@@ -27,6 +34,7 @@ public enum BVGError: LocalizedError, Sendable {
             ("H9260", "The start or destination isn't known to the timetable. Pick it again from the search."),
             ("H895", "Start and destination are too close together for a connection."),
             ("H899", "There's no timetable data for this date."),
+            ("location/stop not found", "The timetable doesn't know one of these stops. Pick it again from the search."),
         ]
         return codes.first { message.contains($0.0) }?.1
     }
@@ -150,6 +158,60 @@ public final class BVGClient: Sendable {
     ) async throws -> JourneysResponse {
         // The service answers this with a confusing "no stations found close to the address" (H9220).
         if Self.isSamePlace(origin, destination) { throw BVGError.sameStartAndDestination }
+        func search(_ origin: Place, _ destination: Place, _ preferences: ConnectionPreferences?) async throws -> JourneysResponse {
+            try await journeysAddingWalks(from: origin, to: destination, time: time, page: page, results: results,
+                                          excluding: excludedProducts, walkingSpeed: walkingSpeed, preferences: preferences,
+                                          remarks: remarks, tickets: tickets, maxWalkToStop: maxWalkToStop, polylines: polylines)
+        }
+        do {
+            return try await search(origin, destination, preferences)
+        } catch let error as BVGError where error.isUnknownStop {
+            // Look the stops up again by name and ask once more. The answer doesn't say which one it meant.
+            let start = await currentStop(for: origin)
+            let end = await currentStop(for: destination)
+            var changed = preferences
+            var via: Place?
+            if let kept = preferences?.via { via = await currentStop(for: kept) }
+            if let via { changed?.via = via }
+            guard start != nil || end != nil || via != nil else { throw error }
+            return try await search(start ?? origin, end ?? destination, changed)
+        }
+    }
+
+    /// The stop as the timetable knows it now, when that is under another id; else nil.
+    private func currentStop(for place: Place) async -> Place? {
+        guard place.isStop else { return nil }
+        let found = (try? await searchLocations(place.name, results: 8, stopsOnly: true)) ?? []
+        return Self.sameStop(as: place, in: found)
+    }
+
+    /// Among `found`, the stop meant by `place`, if it has another id: the one with its name, near where it was.
+    static func sameStop(as place: Place, in found: [Place]) -> Place? {
+        let key = StationName.key(place.name)
+        let named = found.filter { stop in
+            guard stop.isStop, StationName.key(stop.name) == key else { return false }
+            guard let a = place.coordinate, let b = stop.coordinate else { return true }
+            return metres(a, b) < 1000
+        }
+        // Still known under its own id: the fault is elsewhere.
+        if named.contains(where: { $0.id == place.id }) { return nil }
+        return named.first
+    }
+
+    private func journeysAddingWalks(
+        from origin: Place,
+        to destination: Place,
+        time: TimeReference?,
+        page: Page?,
+        results: Int,
+        excluding excludedProducts: Set<Product>,
+        walkingSpeed: WalkingSpeed?,
+        preferences: ConnectionPreferences?,
+        remarks: Bool,
+        tickets: Bool,
+        maxWalkToStop: Int,
+        polylines: Bool
+    ) async throws -> JourneysResponse {
         do {
             return try await searchJourneys(from: origin, to: destination, time: time, page: page, results: results,
                                             excluding: excludedProducts, walkingSpeed: walkingSpeed,
