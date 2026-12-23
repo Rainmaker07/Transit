@@ -163,11 +163,14 @@ struct TrainDiagram: View {
                     }
                     .frame(height: 22)
 
-                    ForEach(options) { option in
+                    // Exits at (nearly) the same spot stand side by side.
+                    let places = MarkerLayout.spread(options.map { $0.positionAlongTrain * Double(width) },
+                                                     gap: 18, within: 8...max(8, Double(width) - 8))
+                    ForEach(Array(zip(options, places)), id: \.0.id) { option, x in
                         Image(systemName: Self.icon(for: option.exit.kind))
                             .font(.caption2)
                             .foregroundStyle(option.id == highlighted?.id ? Color.blue : Color.secondary)
-                            .position(x: min(max(CGFloat(option.positionAlongTrain) * width, 7), width - 7), y: 36)
+                            .position(x: CGFloat(x), y: 36)
                     }
                 }
             }
