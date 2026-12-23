@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T06:00:10Z",
+ "generatedAt": "2026-12-23T06:54:58Z",
  "importerVersion": "81d48de7d84b",
  "sources": [
   "OpenStreetMap"
@@ -885,17 +885,17 @@
    "towardsStopName": "Bernau, S-Bahnhof",
    "ends": [
     {
-     "latitude": 52.668252,
-     "longitude": 13.563986
+     "latitude": 52.668255,
+     "longitude": 13.563984
     },
     {
-     "latitude": 52.668756,
-     "longitude": 13.566083
+     "latitude": 52.668761,
+     "longitude": 13.566079
     }
    ],
    "center": {
-    "latitude": 52.668406,
-    "longitude": 13.564628
+    "latitude": 52.668418,
+    "longitude": 13.564658
    },
    "platformRefs": [
     "1"
@@ -905,15 +905,28 @@
    "source": "OpenStreetMap",
    "exits": [
     {
+     "id": "osm-n4025807192",
+     "name": "Lift, west part",
+     "position": 0.245,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.668421,
+      "longitude": 13.564469
+     },
+     "source": "OpenStreetMap"
+    },
+    {
      "id": "osm-w399913383",
-     "name": "Stairs, north part",
-     "position": 0.299,
+     "name": "Stairs, west part",
+     "position": 0.272,
      "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
-      "latitude": 52.668442,
-      "longitude": 13.564588
+      "latitude": 52.668437,
+      "longitude": 13.564526
      },
      "source": "OpenStreetMap"
     }
@@ -1707,81 +1720,7 @@
    }
   },
   {
-   "id": "osm-w1433620554",
-   "stationId": "osm-r6181597",
-   "stationName": "Fangschleuse",
-   "lines": [
-    "RE1"
-   ],
-   "towardsStopName": "Erkner",
-   "ends": [
-    {
-     "latitude": 52.408005,
-     "longitude": 13.795603
-    },
-    {
-     "latitude": 52.408128,
-     "longitude": 13.792292
-    }
-   ],
-   "center": {
-    "latitude": 52.408071,
-    "longitude": 13.793833
-   },
-   "platformRefs": [
-    "3",
-    "4"
-   ],
-   "lengthMeters": 225,
-   "verified": false,
-   "source": "OpenStreetMap",
-   "exits": [
-    {
-     "id": "osm-w1552953305",
-     "name": "Stairs, middle",
-     "position": 0.405,
-     "kind": "stairs",
-     "leadsTo": [],
-     "transfers": [],
-     "coordinate": {
-      "latitude": 52.408058,
-      "longitude": 13.794261
-     },
-     "source": "OpenStreetMap"
-    },
-    {
-     "id": "osm-n13983931711",
-     "name": "Lift, middle",
-     "position": 0.434,
-     "kind": "elevator",
-     "leadsTo": [],
-     "transfers": [],
-     "coordinate": {
-      "latitude": 52.408091,
-      "longitude": 13.794169
-     },
-     "source": "OpenStreetMap"
-    },
-    {
-     "id": "osm-w1575081337",
-     "name": "Stairs, middle",
-     "position": 0.587,
-     "kind": "stairs",
-     "leadsTo": [],
-     "transfers": [],
-     "coordinate": {
-      "latitude": 52.408087,
-      "longitude": 13.793661
-     },
-     "source": "OpenStreetMap"
-    }
-   ],
-   "doorSide": {
-    "towards": "right"
-   }
-  },
-  {
-   "id": "osm-w1433620555",
+   "id": "osm-r23124321",
    "stationId": "osm-r6181597",
    "stationName": "Fangschleuse",
    "lines": [
@@ -1852,6 +1791,80 @@
    ],
    "doorSide": {
     "away": "right"
+   }
+  },
+  {
+   "id": "osm-r23124322",
+   "stationId": "osm-r6181597",
+   "stationName": "Fangschleuse",
+   "lines": [
+    "RE1"
+   ],
+   "towardsStopName": "Erkner",
+   "ends": [
+    {
+     "latitude": 52.408005,
+     "longitude": 13.795603
+    },
+    {
+     "latitude": 52.408128,
+     "longitude": 13.792292
+    }
+   ],
+   "center": {
+    "latitude": 52.408071,
+    "longitude": 13.793833
+   },
+   "platformRefs": [
+    "3",
+    "4"
+   ],
+   "lengthMeters": 225,
+   "verified": false,
+   "source": "OpenStreetMap",
+   "exits": [
+    {
+     "id": "osm-w1552953305",
+     "name": "Stairs, middle",
+     "position": 0.405,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.408058,
+      "longitude": 13.794261
+     },
+     "source": "OpenStreetMap"
+    },
+    {
+     "id": "osm-n13983931711",
+     "name": "Lift, middle",
+     "position": 0.434,
+     "kind": "elevator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.408091,
+      "longitude": 13.794169
+     },
+     "source": "OpenStreetMap"
+    },
+    {
+     "id": "osm-w1575081337",
+     "name": "Stairs, middle",
+     "position": 0.587,
+     "kind": "stairs",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.408081,
+      "longitude": 13.79366
+     },
+     "source": "OpenStreetMap"
+    }
+   ],
+   "doorSide": {
+    "towards": "right"
    }
   },
   {
