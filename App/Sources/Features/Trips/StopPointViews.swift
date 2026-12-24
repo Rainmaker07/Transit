@@ -92,6 +92,8 @@ struct StopChangeCard: View {
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Color.blue, in: RoundedRectangle(cornerRadius: 5))
                     }
+                    // The sign says it already.
+                    .annotationTitles(.hidden)
                     if let route {
                         MapPolyline(route.polyline).stroke(.blue, lineWidth: 4)
                     } else {
