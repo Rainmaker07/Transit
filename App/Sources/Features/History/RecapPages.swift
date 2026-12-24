@@ -567,7 +567,7 @@ private struct RecapHours: View {
             for hour in [0, 6, 12, 18, 22] where hour >= from && hour <= to && (hour != 22 || to == 22) {
                 let x = left + column * (CGFloat(hour - from) + 0.5)
                 context.draw(Text(verbatim: "\(hour):00").font(.system(size: 13, weight: .semibold)).foregroundStyle(ink),
-                             at: CGPoint(x: min(max(x, left + 14), size.width - 17), y: size.height - 8))
+                             at: CGPoint(x: min(max(x, left + 14), size.width - 21), y: size.height - 8))
             }
         }
         .accessibilityElement(children: .ignore)
