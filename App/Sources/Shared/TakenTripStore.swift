@@ -177,7 +177,8 @@ final class TakenTripStore {
     /// trip, so the answer holds for about 100 metres and five minutes.
     func suggestion(here: Coordinate?, now: Date = .now) -> SuggestedTrip? {
         let trips = trips  // read through observation, so views update
-        let key = [Int(now.timeIntervalSince1970 / 300)] + (here.map { [Int($0.latitude * 1000), Int($0.longitude * 1000)] } ?? [])
+        var key: [Int] = [Int(now.timeIntervalSince1970 / 300)]
+        if let here { key += [Int(here.latitude * 1000), Int(here.longitude * 1000)] }
         if let suggested, suggested.key == key, suggested.revision == revision { return suggested.trip }
         let trip = NextTripSuggester.best(from: trips, here: here, now: now)
         suggested = (key, revision, trip)
