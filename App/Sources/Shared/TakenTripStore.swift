@@ -63,8 +63,71 @@ final class TakenTripStore {
 
     var stats: TripStats { remembered("stats") { TripStats(trips: $0) } }
 
-    /// Lines and stations covered, worked out once per change of the trips rather than on every redraw.
-    var progress: TravelProgress { remembered("progress") { TravelProgress.current(trips: $0) } }
+    /// Lines and stations covered, and the ridden stretches for the network map. They take long enough to be
+    /// felt, so `prepareHistory` works them out off the main thread; until then, the ones from before the last
+    /// change, or nil.
+    struct Network: Sendable {
+        var progress: TravelProgress
+        var segments: [RideSegment]
+    }
+    private(set) var network: Network?
+    @ObservationIgnored private var networkRevision: Int?
+    @ObservationIgnored private var preparing: Task<Void, Never>?
+
+    /// What the history screen shows, worked out from the trips.
+    private struct Prepared: Sendable {
+        var network: Network
+        var stats: TripStats
+        var carbon: CarbonSavings.Total
+        var reliability: [LineReliability]
+        var delays: [DelayRecord]
+        var disruptions: [DisruptionRecord]
+        var usual: [UsualTrip]
+
+        init(trips: [TakenTrip]) {
+            network = Network(progress: TravelProgress.current(trips: trips),
+                              segments: RideSegments.segments(for: trips, map: OfflineNetwork.shared?.map))
+            stats = TripStats(trips: trips)
+            carbon = CarbonSavings.total(trips)
+            reliability = LineReliability.of(trips)
+            delays = DelayHistory.records(trips)
+            disruptions = DisruptionLog.records(trips)
+            usual = UsualTrips.find(in: trips)
+        }
+    }
+
+    /// Works out everything the history screen shows in the background, unless that is done for the trips as they are.
+    func prepareHistory() async {
+        while networkRevision != revision {
+            if let preparing {
+                await preparing.value
+                continue
+            }
+            let task = Task { await workOutHistory() }
+            preparing = task
+            await task.value
+        }
+    }
+
+    private func workOutHistory() async {
+        let current = trips, at = revision
+        let made = await Task.detached(priority: .userInitiated) { Prepared(trips: current) }.value
+        if at == revision {
+            memo["stats"] = (at, made.stats)
+            memo["carbon"] = (at, made.carbon)
+            memo["reliability"] = (at, made.reliability)
+            memo["delays"] = (at, made.delays)
+            memo["disruptions"] = (at, made.disruptions)
+            memo["usual"] = (at, made.usual)
+        }
+        network = made.network
+        networkRevision = at
+        preparing = nil
+    }
+
+    var carbon: CarbonSavings.Total { remembered("carbon") { CarbonSavings.total($0) } }
+
+    var reliability: [LineReliability] { remembered("reliability") { LineReliability.of($0) } }
 
     /// Every ride with a known delay, newest first.
     var delayRecords: [DelayRecord] { remembered("delays") { DelayHistory.records($0) } }
@@ -74,9 +137,6 @@ final class TakenTripStore {
 
     /// Earlier trips prepared for ranking connections.
     var routeIndex: LearnedRoutes.Index { remembered("routes") { LearnedRoutes.Index(trips: $0) } }
-
-    /// The ridden stretches for the network map.
-    var rideSegments: [RideSegment] { remembered("segments") { RideSegments.segments(for: $0, map: OfflineNetwork.shared?.map) } }
 
     func recap(period: Recap.Period, containing date: Date) -> Recap {
         remembered("recap-\(period.rawValue)-\(Calendar.current.startOfDay(for: date).timeIntervalSince1970)") {

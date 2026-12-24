@@ -63,6 +63,8 @@ struct HistoryView: View {
                 }
             }
         }
+        // The sheet opens straight away; what takes longer to work out follows.
+        .task(id: store.trips.isEmpty ? -1 : store.revision) { await store.prepareHistory() }
     }
 
     private func content(stats: TripStats) -> some View {
@@ -73,7 +75,7 @@ struct HistoryView: View {
                     StatTile(value: "\(stats.rides)", label: stats.rides == 1 ? "ride" : "rides", icon: "tram.fill", tint: .blue)
                     StatTile(value: hours(stats.timeOnBoard), label: "on board", icon: "clock.fill", tint: .orange)
                     StatTile(value: "\(stats.tripsThisMonth)", label: "this month", icon: "calendar", tint: .purple)
-                    let carbon = store.remembered("carbon") { CarbonSavings.total($0) }
+                    let carbon = store.carbon
                     StatTile(value: kilometres(carbon.kilometres), label: "by public transport", icon: "point.topleft.down.to.point.bottomright.curvepath.fill", tint: .teal)
                     StatTile(value: kilograms(carbon.savedKg), label: "CO₂ saved against driving", icon: "leaf.fill", tint: .green)
                         .accessibilityIdentifier("co2Saved")
@@ -93,8 +95,14 @@ struct HistoryView: View {
             }
 
             Section {
-                ProgressSection(progress: store.progress) { target in
-                    path.append(target)
+                Group {
+                    if let network = store.network {
+                        ProgressSection(progress: network.progress) { target in
+                            path.append(target)
+                        }
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+                    }
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
@@ -171,7 +179,7 @@ struct HistoryView: View {
                 .accessibilityIdentifier("usualTrips")
             }
 
-            let reliability = store.remembered("reliability") { LineReliability.of($0) }
+            let reliability = store.reliability
             if !reliability.isEmpty || !store.delayRecords.isEmpty {
                 Section {
                     NavigationLink(value: DelayTarget(line: nil)) {
@@ -278,12 +286,13 @@ struct HistoryView: View {
 
     private static func months(of trips: [TakenTrip]) -> [Month] {
         var result: [Month] = []
+        // The trips are sorted by date, so those of a month follow each other.
         for trip in trips {
-            let title = trip.departure.formatted(.dateTime.month(.wide).year())
-            if let index = result.firstIndex(where: { $0.title == title }) {
-                result[index].trips.append(trip)
+            if let last = result.last?.trips.last,
+               Calendar.current.isDate(last.departure, equalTo: trip.departure, toGranularity: .month) {
+                result[result.count - 1].trips.append(trip)
             } else {
-                result.append(Month(title: title, trips: [trip]))
+                result.append(Month(title: trip.departure.formatted(.dateTime.month(.wide).year()), trips: [trip]))
             }
         }
         return result

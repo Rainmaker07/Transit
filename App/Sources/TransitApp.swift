@@ -63,6 +63,8 @@ struct TransitApp: App {
                         _ = LocalStopLines.bundled
                         _ = EscalatorIndex.bundled
                     }.value
+                    // So the history opens at once.
+                    await takenTrips.prepareHistory()
                 }
                 .onChange(of: scenePhase) { _, phase in
                     // Your places and commute as they are now, when the app opens and when you put the phone away.

@@ -118,9 +118,7 @@ struct ProgressListView: View {
     @State private var filter: Filter = .all
     @State private var query = ""
 
-    private var progress: TravelProgress { store.progress }
-
-    private var mode: TravelProgress.Mode {
+    private func mode(in progress: TravelProgress) -> TravelProgress.Mode {
         if let product = target.product, let found = progress.modes.first(where: { $0.product == product }) { return found }
         return progress.all
     }
@@ -135,7 +133,14 @@ struct ProgressListView: View {
     }
 
     var body: some View {
-        let mode = self.mode
+        if let network = store.network {
+            list(mode(in: network.progress))
+        } else {
+            ProgressView().navigationTitle(title)
+        }
+    }
+
+    private func list(_ mode: TravelProgress.Mode) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 filterBar
@@ -318,9 +323,7 @@ struct NetworkHeatView: View {
     var preview = false
 
     var body: some View {
-        let progress = store.progress
-        let segments = store.rideSegments
-        if let map = OfflineNetwork.shared?.map {
+        if let map = OfflineNetwork.shared?.map, let network = store.network {
             Map(initialPosition: .region(MKCoordinateRegion(center: CLLocationCoordinate2D.berlin,
                                                             span: MKCoordinateSpan(latitudeDelta: 0.45, longitudeDelta: 0.6)))) {
                 ForEach(map.lines) { line in
@@ -330,13 +333,13 @@ struct NetworkHeatView: View {
                     }
                 }
                 // Only the stretch ridden, from where you got on to where you got off.
-                ForEach(segments) { segment in
+                ForEach(network.segments) { segment in
                     MapPolyline(coordinates: segment.coordinates.map(\.cl))
                         .stroke(LineColors.background(for: Line(name: segment.line, product: segment.product)),
                                 lineWidth: CGFloat(4 + min(segment.count - 1, 5)))
                 }
                 if !preview {
-                    ForEach(progress.all.stations.filter { $0.stopped > 0 && $0.coordinate != nil }) { station in
+                    ForEach(network.progress.all.stations.filter { $0.stopped > 0 && $0.coordinate != nil }) { station in
                         Annotation(station.name, coordinate: station.coordinate!.cl, anchor: .center) {
                             Circle().fill(.yellow).frame(width: 9, height: 9).overlay(Circle().stroke(.black.opacity(0.6), lineWidth: 1))
                         }
@@ -345,6 +348,8 @@ struct NetworkHeatView: View {
             }
             .mapControls { if !preview { MapCompass() } }
             .allowsHitTesting(!preview)
+        } else if store.network == nil {
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ContentUnavailableView("Network not loaded", systemImage: "map")
         }
