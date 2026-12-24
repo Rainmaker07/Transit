@@ -217,7 +217,8 @@ struct ProgressListView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .glassPanel(cornerRadius: 26)
+        // Not glass: a panel thousands of rows tall is too large to be blurred while scrolling.
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func lineRow(_ line: TravelProgress.LineEntry) -> some View {
@@ -320,7 +321,6 @@ struct ProgressListView: View {
 /// you stopped at marked. Lines you haven't ridden are grey.
 struct NetworkHeatView: View {
     @Environment(TakenTripStore.self) private var store
-    var preview = false
 
     var body: some View {
         if let map = OfflineNetwork.shared?.map, let network = store.network {
@@ -338,20 +338,33 @@ struct NetworkHeatView: View {
                         .stroke(LineColors.background(for: Line(name: segment.line, product: segment.product)),
                                 lineWidth: CGFloat(4 + min(segment.count - 1, 5)))
                 }
-                if !preview {
-                    ForEach(network.progress.all.stations.filter { $0.stopped > 0 && $0.coordinate != nil }) { station in
-                        Annotation(station.name, coordinate: station.coordinate!.cl, anchor: .center) {
-                            Circle().fill(.yellow).frame(width: 9, height: 9).overlay(Circle().stroke(.black.opacity(0.6), lineWidth: 1))
-                        }
+                ForEach(network.progress.all.stations.filter { $0.stopped > 0 && $0.coordinate != nil }) { station in
+                    Annotation(station.name, coordinate: station.coordinate!.cl, anchor: .center) {
+                        Circle().fill(.yellow).frame(width: 9, height: 9).overlay(Circle().stroke(.black.opacity(0.6), lineWidth: 1))
                     }
                 }
             }
-            .mapControls { if !preview { MapCompass() } }
-            .allowsHitTesting(!preview)
+            .mapControls { MapCompass() }
         } else if store.network == nil {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ContentUnavailableView("Network not loaded", systemImage: "map")
+        }
+    }
+}
+
+/// The ridden stretches in the list: drawn, not a live map, which would slow down opening the history.
+struct NetworkPreview: View {
+    @Environment(TakenTripStore.self) private var store
+
+    var body: some View {
+        ZStack {
+            RecapPage.night
+            if let network = store.network {
+                RideMap(segments: network.segments, isStill: true, insets: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
+            } else {
+                ProgressView().tint(.white)
+            }
         }
     }
 }

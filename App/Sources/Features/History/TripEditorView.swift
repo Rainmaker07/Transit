@@ -269,7 +269,8 @@ struct TripEditorView: View {
             picked[leg.origin] = from
             picked[leg.destination] = to
         }
-        guard trip?.legs.indices.contains(index) == true else { return }
+        // Deleted or changed again while the timetable was asked: then this answer is for the ride as it was.
+        guard trip?.legs[safe: index] == existing else { return }
         trip?.legs[index] = leg
 
         let next = index + 1

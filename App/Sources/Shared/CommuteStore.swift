@@ -36,6 +36,8 @@ final class CommuteStore {
 
     /// Entry point for the background refresh task.
     static func backgroundCheck() async {
+        // First of all, so there is a next time even when iOS cuts this one short.
+        shared.scheduleBackgroundCheck()
         await shared.checkAll(client: BVGClient(), speed: WalkingStore.savedSpeed)
         if let trips = TakenTripStore.shared?.trips {
             await LineAlerts.shared.check(client: BVGClient(), trips: trips)
@@ -43,8 +45,25 @@ final class CommuteStore {
     }
     private static let plansKey = "commutePlans"
     private static let sentKey = "commuteAlertsSent"
+    private static let watchedKey = "commuteWatched"
+
+    /// The connection the push server follows for a plan.
+    private struct Watched: Codable {
+        var journeyId: String
+        var due: Date
+    }
+    /// By plan. Kept over restarts, or a plan deleted later would go on sending alerts.
+    @ObservationIgnored private var watched: [UUID: Watched] = [:] {
+        didSet {
+            if let data = try? JSONEncoder().encode(watched) { UserDefaults.standard.set(data, forKey: Self.watchedKey) }
+        }
+    }
 
     init() {
+        if let data = UserDefaults.standard.data(forKey: Self.watchedKey),
+           let decoded = try? JSONDecoder().decode([UUID: Watched].self, from: data) {
+            watched = decoded
+        }
         if let data = UserDefaults.standard.data(forKey: Self.plansKey),
            let decoded = try? JSONDecoder().decode([CommutePlan].self, from: data) {
             plans = CommutePlan.followingCalendar(decoded)
@@ -64,6 +83,7 @@ final class CommuteStore {
 
     func save(_ plan: CommutePlan) {
         if let index = plans.firstIndex(where: { $0.id == plan.id }) {
+            if plans[index] != plan { forget(plans[index]) }
             plans[index] = plan
         } else {
             plans.append(plan)
@@ -75,8 +95,39 @@ final class CommuteStore {
     func delete(_ plan: CommutePlan) {
         plans.removeAll { $0.id == plan.id }
         statuses[plan.id] = nil
+        forget(plan)
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.reminderId(plan)])
         persist()
+    }
+
+    /// Ends what the plan as it was has going: the server's alerts about its connection and the countdown.
+    private func forget(_ plan: CommutePlan) {
+        Task {
+            await unwatch(plan.id)
+            await LeaveNowActivity.end(planNamed: plan.name)
+        }
+    }
+
+    private func unwatch(_ id: UUID) async {
+        // While the server can't be reached it stays noted, for the next check.
+        guard let old = watched[id], PushStore.shared.isActive else { return }
+        watched[id] = nil
+        await PushStore.shared.unwatch(journeyId: old.journeyId, kind: .commute)
+    }
+
+    /// Stops the server from following connections no plan takes any more. One under way stays: its plan
+    /// is already due another day, but the user is on it.
+    private func unwatchLeftovers() async {
+        for (id, old) in watched {
+            if old.due < .now.addingTimeInterval(-86_400) {
+                watched[id] = nil
+            } else if let plan = plans.first(where: { $0.id == id }), plan.alerts {
+                let due = plan.occurrences(after: .now, count: 1, events: plannedEvents).first
+                if old.due > .now, due != old.due { await unwatch(id) }
+            } else {
+                await unwatch(id)
+            }
+        }
     }
 
     private func persist() {
@@ -151,6 +202,7 @@ final class CommuteStore {
         isChecking = true
         defer { isChecking = false }
         lastCheck = .now
+        await unwatchLeftovers()
         // All plans are looked up at once; what comes back is handled one after the other.
         var checks: [(plan: CommutePlan, due: Date, lookUp: Task<Status, Never>)] = []
         for plan in plans {
@@ -188,12 +240,12 @@ final class CommuteStore {
     }
 
     private func handle(_ status: Status, of plan: CommutePlan, due: Date, speed: WalkingSpeed) async {
-        let before = statuses[plan.id]?.journey
         statuses[plan.id] = status
         if plan.alerts, let journey = status.journey {
             // The server must know the connection before it is told about the countdown, and forget the one before.
-            if let before, before.id != journey.id { await PushStore.shared.unwatch(before, kind: .commute) }
+            if let before = watched[plan.id], before.journeyId != journey.id { await unwatch(plan.id) }
             await PushStore.shared.watch(journey, kind: .commute, title: plan.name)
+            if PushStore.shared.isActive { watched[plan.id] = Watched(journeyId: journey.id, due: due) }
         }
         if next?.plan.id == plan.id {
             await LeaveNowActivity.refresh(plan: plan, journey: status.journey, speed: speed)

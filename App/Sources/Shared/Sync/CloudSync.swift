@@ -143,9 +143,17 @@ final class CloudSync {
     }
 
     private func pass(client: CloudKitClient, trips: TakenTripStore, planner: PlannerStore) async throws {
-        var engine = Self.loadEngine()
-        var local = trips.syncItems() + planner.syncItems()
-        engine.detect(local: local)
+        func snapshot() -> SyncSnapshot {
+            SyncSnapshot(trips: trips.trips, events: planner.events, labels: planner.customLabels,
+                         templates: planner.templatesChanged ? planner.templates : [])
+        }
+        let before = snapshot()
+        var (engine, local) = await Task.detached(priority: .utility) {
+            var engine = Self.loadEngine()
+            let items = before.items()
+            engine.detect(local: items)
+            return (engine, items)
+        }.value
 
         let askedToDelete = engine.pending().deletions.count
         if askedToDelete > Self.deletionLimit, askedToDelete * 2 > engine.syncedCount + askedToDelete {
@@ -156,16 +164,33 @@ final class CloudSync {
 
         // What iCloud has.
         let changes = try await client.changes(since: Self.loadToken())
-        let usable = changes.remote.upserts.filter { trips.canApply($0) || planner.canApply($0) }
-        let remote = SyncRemote(upserts: usable, deletions: changes.remote.deletions, isSnapshot: changes.remote.isSnapshot)
-        let outcome = engine.merge(remote)
+        let received = changes.remote
+        // Again as it is now: what the user changed while iCloud answered must not be overwritten.
+        let now = snapshot()
+        let known = engine
+        let step = await Task.detached(priority: .utility) {
+            var engine = known
+            let items = now.items()
+            engine.detect(local: items)
+            let usable = received.upserts.filter(SyncSnapshot.canRead)
+            let outcome = engine.merge(SyncRemote(upserts: usable, deletions: received.deletions, isSnapshot: received.isSnapshot))
+            return (engine: engine, items: items, outcome: outcome)
+        }.value
+        engine = step.engine
+        local = step.items
+        let outcome = step.outcome
         if !outcome.apply.isEmpty || !outcome.remove.isEmpty {
             isApplying = true
             trips.applySync(outcome)
             planner.applySync(outcome)
             isApplying = false
-            local = trips.syncItems() + planner.syncItems()
-            engine.rebase(keys: outcome.apply.map(\.key), local: local)
+            let applied = snapshot(), merged = engine
+            (engine, local) = await Task.detached(priority: .utility) {
+                var engine = merged
+                let items = applied.items()
+                engine.rebase(keys: outcome.apply.map(\.key), local: items)
+                return (engine, items)
+            }.value
         }
 
         // What this device has that iCloud doesn't.
@@ -220,14 +245,14 @@ final class CloudSync {
 
     // MARK: Files
 
-    private static var directory: URL {
+    nonisolated private static var directory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     }
     // Not .json: backups carry the .json files, and this belongs to this device only.
-    private static var engineURL: URL { directory.appendingPathComponent("sync_engine.dat") }
+    nonisolated private static var engineURL: URL { directory.appendingPathComponent("sync_engine.dat") }
     private static var tokenURL: URL { directory.appendingPathComponent("sync_token.dat") }
 
-    private static func loadEngine() -> SyncEngine {
+    nonisolated private static func loadEngine() -> SyncEngine {
         (try? Data(contentsOf: engineURL)).flatMap { try? JSONDecoder().decode(SyncEngine.self, from: $0) } ?? SyncEngine()
     }
 

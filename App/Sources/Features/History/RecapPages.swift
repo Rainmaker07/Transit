@@ -412,6 +412,8 @@ struct RideMap: View {
     let segments: [RideSegment]
     /// How much of each stretch is drawn, 0 to 1.
     var drawn: CGFloat = 1
+    /// Never animated: everything is drawn at once instead of as a view for each stretch.
+    var isStill = false
     var insets = EdgeInsets()
 
     var body: some View {
@@ -426,16 +428,28 @@ struct RideMap: View {
                     }
                 }
                 let most = CGFloat(max(1, segments.map(\.count).max() ?? 1))
-                ForEach(segments) { segment in
-                    let path = self.path(segment, network).applying(transform)
-                    let color = Self.bright(LineColors.background(for: Line(name: segment.line, product: segment.product)))
-                    let width = 3.5 + 4.5 * CGFloat(segment.count) / most
-                    path.trim(from: 0, to: drawn)
-                        .stroke(color.opacity(0.28), style: StrokeStyle(lineWidth: width * 2.8, lineCap: .round, lineJoin: .round))
-                    path.trim(from: 0, to: drawn)
-                        .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+                if isStill {
+                    Canvas { context, _ in
+                        for segment in segments {
+                            let path = self.path(segment, network).applying(transform)
+                            context.stroke(path, with: .color(Self.color(of: segment)),
+                                           style: StrokeStyle(lineWidth: 1.5 + 3 * CGFloat(segment.count) / most, lineCap: .round, lineJoin: .round))
+                        }
+                    }
+                } else {
+                    ForEach(segments) { segment in
+                        let path = self.path(segment, network).applying(transform)
+                        let color = Self.color(of: segment)
+                        let width = 3.5 + 4.5 * CGFloat(segment.count) / most
+                        path.trim(from: 0, to: drawn)
+                            .stroke(color.opacity(0.28), style: StrokeStyle(lineWidth: width * 2.8, lineCap: .round, lineJoin: .round))
+                        path.trim(from: 0, to: drawn)
+                            .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+                    }
                 }
                 Canvas { context, _ in
+                    // In the small picture the ends would hide the lines.
+                    guard !isStill else { return }
                     for segment in segments {
                         for end in [segment.coordinates.first, segment.coordinates.last].compactMap({ $0 }) {
                             let p = network.projection.point(end)
@@ -452,6 +466,10 @@ struct RideMap: View {
         .clipped()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Map of your rides")
+    }
+
+    private static func color(of segment: RideSegment) -> Color {
+        bright(LineColors.background(for: Line(name: segment.line, product: segment.product)))
     }
 
     private func path(_ segment: RideSegment, _ network: OfflineNetwork) -> Path {

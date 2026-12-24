@@ -80,9 +80,15 @@ struct WatchHomeView: View {
         guard let here = location.coordinate else { return }
         // Not again for a few steps.
         if let nearbyAt, !nearby.isEmpty, abs(nearbyAt.latitude - here.latitude) < 0.0009, abs(nearbyAt.longitude - here.longitude) < 0.0015 { return }
-        guard let found = try? await BVGClient().nearbyStops(near: here, results: 4, maxDistance: 1000) else { return }
-        nearby = found
-        nearbyAt = here
+        // The watch often has no connection for a moment after the wrist is raised.
+        for wait in [2, 5, 15, 0] {
+            if let found = try? await BVGClient().nearbyStops(near: here, results: 4, maxDistance: 1000) {
+                nearby = found
+                nearbyAt = here
+                return
+            }
+            guard wait > 0, (try? await Task.sleep(for: .seconds(wait))) != nil else { return }
+        }
     }
 }
 

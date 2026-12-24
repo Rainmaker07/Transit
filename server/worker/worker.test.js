@@ -40,6 +40,13 @@ test("a new cancellation wins over a delay", () => {
   assert.match(note[0], /^Cancelled: S2 from A/);
 });
 
+test("a new departure time is not told once the ride has left", () => {
+  const seen = { departure: "2026-01-01T10:00:00Z", arrival: "2026-01-01T10:20:00Z", cancelled: [] };
+  const late = { ...seen, departure: "2026-01-01T10:05:00Z" };
+  assert.ok(change(seen, late, 3, "Home", new Date("2026-01-01T10:01:00Z")));
+  assert.equal(change(seen, late, 3, "Home", new Date("2026-01-01T10:06:00Z")), null);
+});
+
 test("activity state keeps hints and shifts the leave time", () => {
   const first = activityState(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z"));
   const base = { ...first, leaveAt: first.leaveAt - 300, rides: [{ ...first.rides[0], hint: "front" }] };

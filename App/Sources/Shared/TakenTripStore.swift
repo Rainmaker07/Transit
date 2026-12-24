@@ -52,7 +52,7 @@ final class TakenTripStore {
     /// before the position was kept, by "Near" the stop next to it.
     func resolveCurrentLocations() async {
         var changed = false
-        for id in trips.map(\.id) {
+        for id in trips.filter({ !$0.currentLocationEnds.isEmpty }).map(\.id) {
             guard let recorded = self.trip(id: id) else { continue }
             for end in recorded.currentLocationEnds {
                 var name: String?
@@ -171,6 +171,19 @@ final class TakenTripStore {
         return value
     }
 
+    @ObservationIgnored private var suggested: (key: [Int], revision: Int, trip: SuggestedTrip?)?
+
+    /// The trip usually taken from here at this hour. Today asks on every redraw, and it takes a look at every
+    /// trip, so the answer holds for about 100 metres and five minutes.
+    func suggestion(here: Coordinate?, now: Date = .now) -> SuggestedTrip? {
+        let trips = trips  // read through observation, so views update
+        let key = [Int(now.timeIntervalSince1970 / 300)] + (here.map { [Int($0.latitude * 1000), Int($0.longitude * 1000)] } ?? [])
+        if let suggested, suggested.key == key, suggested.revision == revision { return suggested.trip }
+        let trip = NextTripSuggester.best(from: trips, here: here, now: now)
+        suggested = (key, revision, trip)
+        return trip
+    }
+
     func isTaken(_ journey: Journey) -> Bool {
         trips.contains { $0.journeyId == journey.id && $0.edited != true }
     }
@@ -216,7 +229,11 @@ final class TakenTripStore {
     /// Takes the latest delays of a taken trip, e.g. from following it live.
     func update(journeyId: String, from journey: Journey) {
         guard let index = trips.firstIndex(where: { $0.journeyId == journeyId && $0.edited != true }) else { return }
-        trips[index].update(from: journey)
+        // Asked for every minute of a trip, and most of the time nothing is new.
+        var changed = trips[index]
+        changed.update(from: journey)
+        guard changed != trips[index] else { return }
+        trips[index] = changed
         persist()
     }
 
@@ -234,8 +251,7 @@ final class TakenTripStore {
         for id in due {
             guard let recorded = self.trip(id: id) else { continue }
             if recorded.isPastSettleWindow() {
-                mutate(id) { $0.delaysSettled = true }
-                changed = true
+                if mutate(id, { $0.delaysSettled = true }) { changed = true }
                 continue
             }
             var fresh: [Int: Leg] = [:]
@@ -256,19 +272,24 @@ final class TakenTripStore {
                     }
                 }
             }
-            mutate(id) { target in
+            let isNew = mutate(id) { target in
                 for (index, leg) in fresh where target.legs.indices.contains(index) { target.legs[index].update(from: leg) }
                 for (index, found) in cancelled where target.legs.indices.contains(index) { target.legs[index].cancelledBefore = found }
                 if !failed { target.delaysSettled = true }
             }
-            changed = true
+            if isNew { changed = true }
         }
         if changed { persist() }
     }
 
-    private func mutate(_ id: UUID, _ change: (inout TakenTrip) -> Void) {
-        guard let index = trips.firstIndex(where: { $0.id == id && $0.edited != true }) else { return }
-        change(&trips[index])
+    /// Returns whether the change made a difference.
+    private func mutate(_ id: UUID, _ change: (inout TakenTrip) -> Void) -> Bool {
+        guard let index = trips.firstIndex(where: { $0.id == id && $0.edited != true }) else { return false }
+        var trip = trips[index]
+        change(&trip)
+        guard trip != trips[index] else { return false }
+        trips[index] = trip
+        return true
     }
 
     /// Usual connections, for Today.
@@ -296,17 +317,6 @@ final class TakenTripStore {
     private func report(_ message: String) { saveError = message }
 
     // MARK: iCloud
-
-    /// Every trip as an item for iCloud sync.
-    func syncItems() -> [SyncItem] {
-        trips.compactMap { trip in
-            SyncCoding.encode(trip).map { SyncItem(kind: SyncCoding.tripKind, id: trip.id.uuidString, payload: $0) }
-        }
-    }
-
-    func canApply(_ item: SyncItem) -> Bool {
-        item.kind == SyncCoding.tripKind && SyncCoding.decode(TakenTrip.self, from: item.payload) != nil
-    }
 
     /// Takes the trips iCloud added, changed or removed.
     func applySync(_ outcome: SyncOutcome) {

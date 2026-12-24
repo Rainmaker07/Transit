@@ -23,7 +23,9 @@ final class TripHistory {
         var id: String { "\(from.id)->\(to.id)" }
     }
 
-    private(set) var entries: [Entry] = []
+    private(set) var entries: [Entry] = [] { didSet { frequentMemo = nil } }
+    /// Worked out once per change: Today asks for it several times on every redraw.
+    @ObservationIgnored private var frequentMemo: [FrequentTrip]?
     private let key = "tripHistory"
     private let limit = 300
 
@@ -48,7 +50,11 @@ final class TripHistory {
 
     /// Trips taken at least twice, most frequent first.
     var frequent: [FrequentTrip] {
-        Self.frequentTrips(from: entries)
+        let entries = entries  // read through observation, so views update
+        if let frequentMemo { return frequentMemo }
+        let trips = Self.frequentTrips(from: entries)
+        frequentMemo = trips
+        return trips
     }
 
     /// The frequent trip whose usual time is next, within the coming three hours.

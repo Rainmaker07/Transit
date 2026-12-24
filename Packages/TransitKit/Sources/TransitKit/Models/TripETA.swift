@@ -6,6 +6,8 @@ public enum TripETA {
         guard let last = journey.legs.last, let first = journey.legs.first else { return "" }
         let destination = last.destination.name
         let clock = DateFormatter()
+        // Without it the phone's 12-hour setting changes the format.
+        clock.locale = Locale(identifier: "en_US_POSIX")
         clock.dateFormat = "H:mm"
         clock.timeZone = timeZone
         func time(_ date: Date?) -> String { date.map { clock.string(from: $0) } ?? "?" }

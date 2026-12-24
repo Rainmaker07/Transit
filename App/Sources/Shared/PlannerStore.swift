@@ -85,33 +85,8 @@ final class PlannerStore {
 
     // MARK: iCloud
 
-    private var templatesChanged: Bool { UserDefaults.standard.data(forKey: Self.templatesKey) != nil }
-
-    /// Events, the user's own labels and, once changed, the shift templates, as items for iCloud sync.
-    func syncItems() -> [SyncItem] {
-        var items: [SyncItem] = []
-        for event in events {
-            if let data = SyncCoding.encode(event) { items.append(SyncItem(kind: SyncCoding.eventKind, id: event.id.uuidString, payload: data)) }
-        }
-        for label in customLabels {
-            if let data = SyncCoding.encode(label) { items.append(SyncItem(kind: SyncCoding.labelKind, id: label.id, payload: data)) }
-        }
-        if templatesChanged {
-            for template in templates {
-                if let data = SyncCoding.encode(template) { items.append(SyncItem(kind: SyncCoding.templateKind, id: template.id.uuidString, payload: data)) }
-            }
-        }
-        return items
-    }
-
-    func canApply(_ item: SyncItem) -> Bool {
-        switch item.kind {
-        case SyncCoding.eventKind: return SyncCoding.decode(PlannedEvent.self, from: item.payload) != nil
-        case SyncCoding.labelKind: return SyncCoding.decode(EventLabel.self, from: item.payload) != nil
-        case SyncCoding.templateKind: return SyncCoding.decode(ShiftTemplate.self, from: item.payload) != nil
-        default: return false
-        }
-    }
+    /// Whether the shift templates are the user's own by now, and so belong in iCloud.
+    var templatesChanged: Bool { UserDefaults.standard.data(forKey: Self.templatesKey) != nil }
 
     /// Takes the events, labels and shift templates iCloud added, changed or removed.
     func applySync(_ outcome: SyncOutcome) {

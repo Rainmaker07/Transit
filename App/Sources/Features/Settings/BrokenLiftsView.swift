@@ -25,15 +25,15 @@ struct BrokenLiftsView: View {
         .filter { query.isEmpty || ($0.stationName ?? $0.description ?? "").localizedCaseInsensitiveContains(query) }
     }
 
-    private var broken: [Facility] {
-        matching.filter(\.isOutOfOrder).sorted { ($0.stationName ?? "~") < ($1.stationName ?? "~") }
-    }
-
-    private var working: [Facility] {
-        matching.filter { !$0.isOutOfOrder }.sorted { ($0.stationName ?? "~") < ($1.stationName ?? "~") }
+    private func byStation(_ items: [Facility]) -> [Facility] {
+        items.sorted { ($0.stationName ?? "~") < ($1.stationName ?? "~") }
     }
 
     var body: some View {
+        // Once per redraw: Berlin has thousands of them.
+        let matching = matching
+        let broken = byStation(matching.filter(\.isOutOfOrder))
+        let working = showWorking ? byStation(matching.filter { !$0.isOutOfOrder }) : []
         List {
             if !lifts.hasCloudToken {
                 Section {
@@ -47,7 +47,7 @@ struct BrokenLiftsView: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("brokenKind")
-                    summary
+                    summary(of: matching, out: broken.count)
                 }
                 if !broken.isEmpty {
                     Section("Out of order") {
@@ -60,7 +60,7 @@ struct BrokenLiftsView: View {
                             .foregroundStyle(.green)
                     }
                 }
-                if showWorking, !working.isEmpty {
+                if !working.isEmpty {
                     Section("Working") {
                         ForEach(Array(working.enumerated()), id: \.offset) { _, item in row(item) }
                     }
@@ -88,7 +88,7 @@ struct BrokenLiftsView: View {
         .accessibilityIdentifier("brokenLiftsScreen")
     }
 
-    @ViewBuilder private var summary: some View {
+    @ViewBuilder private func summary(of matching: [Facility], out: Int) -> some View {
         if lifts.networkLoading && lifts.network.isEmpty {
             HStack { ProgressView(); Text("Loading all of Berlin") }
         } else if let error = lifts.networkError, lifts.network.isEmpty {
@@ -99,7 +99,6 @@ struct BrokenLiftsView: View {
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             let network = lifts.network
-            let out = matching.filter(\.isOutOfOrder).count
             let unknown = matching.filter { $0.state == .unknown }.count
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(out) of \(matching.count) out of order").font(.headline)

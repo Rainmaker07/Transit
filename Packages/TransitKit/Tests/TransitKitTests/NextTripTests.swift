@@ -51,6 +51,15 @@ final class NextTripTests: XCTestCase {
         XCTAssertEqual(evening?.destination.name, "Gym")
     }
 
+    func testTheLatestNameOfADestinationWins() {
+        var trips = history
+        trips.append(trip(from: home, to: "New Work", id: "w", at: date(day: 11, hour: 8)))
+        for order in [trips, trips.reversed()] {
+            let best = NextTripSuggester.best(from: order, here: home, now: date(day: 14, hour: 8), calendar: calendar)
+            XCTAssertEqual(best?.destination.name, "New Work")
+        }
+    }
+
     func testPlaceDecidesAtTheSameHour() {
         let there = NextTripSuggester.best(from: history, here: far, now: date(day: 14, hour: 8, minute: 5), calendar: calendar)
         XCTAssertEqual(there?.destination.name, "Cafe")

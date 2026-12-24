@@ -47,6 +47,9 @@ final class LiveTripStore {
 
     var isActive: Bool { saved != nil }
     var destination: String? { saved?.destination }
+    /// Where to board and which exit to take, by ride, as chosen when the trip was started.
+    var hints: [Int: String] { saved?.hints ?? [:] }
+    var exits: [Int: String] { saved?.exits ?? [:] }
 
     /// The trip as the watch gets to know it.
     func watchTrip(phoneAlerts: Bool) -> WatchState.Trip? {
@@ -100,6 +103,9 @@ final class LiveTripStore {
         // The server must know the trip before it is told about the activity, or it refuses the activity's token.
         await PushStore.shared.watch(journey, kind: .trip, title: "Your trip to \(journey.legs.last?.destination.name ?? "your destination")")
         guard isLive(journey) else { return }
+        // The trip replaces a leave-now countdown.
+        await LeaveNowActivity.endAll()
+        guard isLive(journey) else { return }
         startActivity(journey, speed: speed)
         scheduleBackgroundRefresh()
         await LiveActivityPush.resync()
@@ -134,6 +140,9 @@ final class LiveTripStore {
             stop()
             return
         }
+        // Also after a failed look-up or when iOS cuts the time short: without a next one the trip and its
+        // Live Activity would stay on until the app is opened.
+        defer { scheduleBackgroundRefresh() }
         do {
             let fresh = try await client.refreshJourney(token: saved.token, keeping: saved.walks, remarks: true)
             // With push on, the server tells about delays, even while the app sleeps.
@@ -156,7 +165,6 @@ final class LiveTripStore {
             guard self.saved?.journeyId == saved.journeyId else { return }
             await updateActivity(fresh, speed: speed)
             await LiveActivityPush.resync()
-            scheduleBackgroundRefresh()
         } catch is CancellationError {
         } catch {
             guard self.saved?.journeyId == saved.journeyId else { return }

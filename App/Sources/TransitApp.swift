@@ -68,15 +68,18 @@ struct TransitApp: App {
                 }
                 .onChange(of: scenePhase) { _, phase in
                     // Your places and commute as they are now, when the app opens and when you put the phone away.
-                    if phase != .inactive { WatchLink.shared.update() }
+                    if phase != .inactive {
+                        WatchLink.shared.update()
+                        AppGroup.publish(vbbOnly: UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true,
+                                         plans: commute.plans)
+                    }
                     if phase == .active {
                         CloudSync.shared.appBecameActive()
                         Task {
                             await LiveActivitySweep.run()
                             await LiveActivityPush.resync()
                         }
-                        AppGroup.publish(vbbOnly: UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true,
-                                         plans: commute.plans)
+                        Task { await push.retryIfNeeded() }
                         Task { await takenTrips.settleDelays(client: BVGClient()) }
                         Task { await commute.checkIfStale(client: BVGClient(), speed: walking.speed) }
                         Task { await liveTrip.refreshIfStale(client: BVGClient(), speed: walking.speed) }

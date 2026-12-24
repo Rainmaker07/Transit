@@ -44,7 +44,7 @@ struct DBKeysView: View {
                     Task { await saveAndTest() }
                 } label: {
                     HStack {
-                        Text(lifts.isConfigured ? "Replace and test" : "Save and test")
+                        Text(lifts.hasDBKeys ? "Replace and test" : "Save and test")
                         if testing { Spacer(); ProgressView() }
                     }
                 }

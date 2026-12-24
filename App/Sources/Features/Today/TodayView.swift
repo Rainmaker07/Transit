@@ -66,6 +66,8 @@ struct TodayView: View {
                 refreshTick += 1
             }
             .onAppear { location.request() }
+            // Home already: no reminder of the last train there.
+            .task(id: isHome) { if isHome { LastTrainCard.cancelReminder() } }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     location.request()
@@ -129,7 +131,7 @@ struct TodayView: View {
     private var nextTarget: (from: Place, to: Place, title: String)? {
         // First what you took before from here, at about this hour, on a like day.
         if let from = currentPlace ?? saved.home,
-           let suggestion = NextTripSuggester.best(from: takenTrips.trips, here: location.coordinate) {
+           let suggestion = takenTrips.suggestion(here: location.coordinate) {
             return (from, suggestion.destination, "To \(suggestion.destination.name)")
         }
         if let trip = history.upcoming() {
@@ -161,6 +163,8 @@ struct TodayView: View {
         guard let here = location.coordinate, let coordinate = place.coordinate else { return false }
         return here.distance(to: coordinate) < 250
     }
+
+    private var isHome: Bool { saved.home.map(isHere) ?? false }
 
     private var setupCard: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -423,7 +427,7 @@ struct FavouriteStopCard: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassPanel(cornerRadius: 24)
-        .onTapGesture { router.tab = .boards }
+        .onTapGesture { router.openBoard(stop, kind: nil) }
         .task(id: stop.id) {
             // Not the departures of the stop shown before.
             departures = []

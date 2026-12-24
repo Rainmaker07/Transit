@@ -291,35 +291,6 @@ struct CommuteEditorView: View {
     }
 }
 
-/// Mon … Sun as round toggles.
-struct WeekdayPicker: View {
-    @Binding var weekdays: Set<Int>
-
-    var body: some View {
-        let calendar = Calendar.current
-        // Monday first, as in Germany.
-        let order = [2, 3, 4, 5, 6, 7, 1]
-        HStack(spacing: 6) {
-            ForEach(order, id: \.self) { day in
-                let on = weekdays.contains(day)
-                Button {
-                    if on { weekdays.remove(day) } else { weekdays.insert(day) }
-                } label: {
-                    Text(calendar.veryShortWeekdaySymbols[day - 1])
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 36)
-                        .foregroundStyle(on ? Color.white : Color.primary)
-                        .background(on ? Color.accentColor : Color.secondary.opacity(0.15), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(calendar.weekdaySymbols[day - 1])
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .padding(.vertical, 2)
-    }
-}
-
 /// The connection a plan takes: leave time, lines, arrival, and anything wrong with it.
 struct CommuteJourneySummary: View {
     let journey: Journey

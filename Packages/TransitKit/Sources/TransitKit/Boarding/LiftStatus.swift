@@ -150,14 +150,8 @@ public enum LiftStatus {
         guard let point = exit.coordinate else { return nil }
         return facilities
             .filter { $0.kind == exit.kind && $0.coordinate != nil }
-            .map { ($0, distance(point, $0.coordinate!)) }
+            .map { ($0, point.distance(to: $0.coordinate!)) }
             .filter { $0.1 <= radius }
             .min { $0.1 < $1.1 }?.0
-    }
-
-    static func distance(_ a: Coordinate, _ b: Coordinate) -> Double {
-        let dy = (b.latitude - a.latitude) * 110_540
-        let dx = (b.longitude - a.longitude) * 111_320 * cos(a.latitude * .pi / 180)
-        return (dx * dx + dy * dy).squareRoot()
     }
 }

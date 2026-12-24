@@ -115,6 +115,12 @@ final class PushStore {
         }
     }
 
+    /// Tries again when the server couldn't be reached before, e.g. when Flink was opened without a connection.
+    func retryIfNeeded() async {
+        guard enabled, case .failed = status, deviceToken != nil else { return }
+        await sendDevice()
+    }
+
     /// Asks the server for a test notification.
     func sendTest() async -> String {
         guard let token = deviceToken else { return "No device token yet." }
@@ -133,10 +139,6 @@ final class PushStore {
         guard isActive, let token = deviceToken,
               let watch = PushProtocol.Watch(journey: journey, token: token, kind: kind, title: title) else { return }
         try? await request("PUT", "v1/watches/\(watch.id)", body: watch)
-    }
-
-    func unwatch(_ journey: Journey, kind: PushProtocol.Watch.Kind) async {
-        await unwatch(journeyId: journey.id, kind: kind)
     }
 
     func unwatch(journeyId: String, kind: PushProtocol.Watch.Kind) async {
@@ -186,6 +188,8 @@ final class PushStore {
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        // Read once: every look is a trip to the Keychain.
+        let secret = secret
         if !secret.isEmpty { request.setValue("Bearer \(secret)", forHTTPHeaderField: "Authorization") }
         if let body { request.httpBody = try PushProtocol.encoder().encode(body) }
         let (data, response) = try await URLSession.shared.data(for: request)

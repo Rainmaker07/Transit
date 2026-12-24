@@ -20,6 +20,7 @@ public final class TimetableServers: @unchecked Sendable {
         public var average: TimeInterval?
         public var samples = 0
         public var lastSample: Date?
+        /// Set by a failure and cleared by the next answer.
         public var failedAt: Date?
     }
 
@@ -28,7 +29,7 @@ public final class TimetableServers: @unchecked Sendable {
     public static let defaultsKey = "timetableServer"
     public static let shared = TimetableServers()
 
-    /// A server that failed is left for this long before automatic mode asks it again first.
+    /// A server that failed is asked quietly in the background again after this long.
     static let penalty: TimeInterval = 5 * 60
     /// The slower server is tried again after this long, in case it has recovered.
     static let recheck: TimeInterval = 10 * 60
@@ -74,6 +75,15 @@ public final class TimetableServers: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         let a = stats[Self.bvg] ?? Stat(), b = stats[Self.vbb] ?? Stat()
         let slow: URL
+        // One that failed goes last until it answers again, so it has to be asked here to get back in front.
+        if (a.failedAt == nil) != (b.failedAt == nil) {
+            let failed = a.failedAt != nil ? Self.bvg : Self.vbb
+            var stat = stats[failed] ?? Stat()
+            guard let at = stat.failedAt, now.timeIntervalSince(at) >= Self.penalty else { return nil }
+            stat.failedAt = now
+            stats[failed] = stat
+            return failed
+        }
         switch (a.average, b.average) {
         case (nil, nil): return nil
         case (nil, _): slow = Self.bvg
@@ -95,9 +105,13 @@ public final class TimetableServers: @unchecked Sendable {
         case .vbb: return [Self.vbb]
         case .automatic:
             let a = stat(for: Self.bvg), b = stat(for: Self.vbb)
-            let failedA = a.failedAt.map { now.timeIntervalSince($0) < Self.penalty } ?? false
-            let failedB = b.failedAt.map { now.timeIntervalSince($0) < Self.penalty } ?? false
-            if failedA != failedB { return failedA ? [Self.vbb, Self.bvg] : [Self.bvg, Self.vbb] }
+            // A server that failed stays second until it has answered again (serverToProbe asks it on the side),
+            // or a search would wait for it in vain every few minutes while it is down.
+            switch (a.failedAt, b.failedAt) {
+            case (.some, nil): return [Self.vbb, Self.bvg]
+            case (nil, .some): return [Self.bvg, Self.vbb]
+            default: break
+            }
             // A server never asked yet is tried quietly in the background (serverToProbe), not by a search
             // the user is waiting for.
             if a.average == nil || b.average == nil { return b.average == nil ? [Self.bvg, Self.vbb] : [Self.vbb, Self.bvg] }
@@ -130,7 +144,8 @@ public final class TimetableServers: @unchecked Sendable {
         if case let BVGError.http(status, _) = error {
             // A connection refresh or trip id belongs to one server: the other may know it, or says so quickly.
             if path.hasPrefix("/journeys/") || path.hasPrefix("/trips") { return true }
-            return status >= 500 || status == 429
+            // The two servers don't know all of the same stop ids either.
+            return status >= 500 || status == 429 || (error as? BVGError)?.isUnknownStop == true
         }
         return false
     }

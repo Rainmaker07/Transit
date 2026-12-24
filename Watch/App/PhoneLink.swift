@@ -17,6 +17,8 @@ final class PhoneLink: NSObject {
     func ask(_ request: WatchRequest) async -> WatchReply? {
         guard let data = try? JSONEncoder().encode(request) else { return nil }
         let session = WCSession.default
+        // Just launched: the connection to the phone is being set up.
+        for _ in 0..<15 where session.activationState != .activated { try? await Task.sleep(for: .milliseconds(200)) }
         guard session.activationState == .activated else { return nil }
         if session.isReachable, let answer = await Self.send(data) {
             return try? JSONDecoder().decode(WatchReply.self, from: answer)

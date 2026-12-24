@@ -52,7 +52,17 @@ struct LastTrainCard: View {
             .accessibilityIdentifier("lastTrainCard")
         }
         }
-        .task(id: "\(from.id)@\(from.coordinate?.latitude ?? 0)#\(refreshTick)") { await load() }
+        .task(id: "\(from.id)@\(spot)#\(refreshTick)") { await load() }
+    }
+
+    /// Where the search starts, to about 200 metres: walking on doesn't ask the timetable at every step.
+    private var spot: String {
+        guard let point = from.coordinate else { return "" }
+        return "\(Int((point.latitude * 500).rounded())),\(Int((point.longitude * 300).rounded()))"
+    }
+
+    static func cancelReminder() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["lastTrain"])
     }
 
     private func nightText(_ night: Journey) -> String {
@@ -76,7 +86,7 @@ struct LastTrainCard: View {
     /// A notification 15 minutes before the last train, when notifications are already allowed.
     private func scheduleReminder() async {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: ["lastTrain"])
+        Self.cancelReminder()
         guard reminderOn, let alert = found?.reminder(minutes: 15, destination: "Home"),
               alert.fireDate > .now,
               await center.notificationSettings().authorizationStatus == .authorized else { return }
@@ -84,7 +94,7 @@ struct LastTrainCard: View {
         content.title = alert.title
         content.body = alert.body
         content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: alert.fireDate.timeIntervalSinceNow, repeats: false)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, alert.fireDate.timeIntervalSinceNow), repeats: false)
         try? await center.add(UNNotificationRequest(identifier: alert.id, content: content, trigger: trigger))
     }
 }

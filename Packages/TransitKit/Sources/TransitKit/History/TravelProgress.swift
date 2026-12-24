@@ -139,6 +139,15 @@ public struct TravelProgress: Sendable {
             knownStations.insert(key)
             for line in station.lines { stationsOfLine[LearnedRoutes.lineKey(line), default: []].insert(key) }
         }
+        // The same few rides are taken over and over: each is traced on the map once.
+        var traced: [[String]: [String]] = [:]
+        func stationsAlong(_ ride: TakenLeg) -> [String] {
+            let key = [ride.lineName ?? "", ride.origin, ride.destination]
+            if let known = traced[key] { return known }
+            let names = RideSegments.stationsAlong(ride, map: map)
+            traced[key] = names
+            return names
+        }
         return trips.map { trip in
             trip.rides.map { ride in
                 var names = ride.passed ?? []
@@ -148,7 +157,7 @@ public struct TravelProgress: Sendable {
                     if !known.isEmpty, known.isDisjoint(with: onLine) { names = [] }
                 }
                 if names.isEmpty, ride.isTransit, ride.product != .bus, ride.product != .ferry, map != nil {
-                    names = RideSegments.stationsAlong(ride, map: map)
+                    names = stationsAlong(ride)
                 }
                 if names.isEmpty, ride.product == .bus || ride.product == .ferry, let line = ride.lineName, let net = busNetwork {
                     names = net.stops(on: line.replacingOccurrences(of: " ", with: ""), from: ride.origin, to: ride.destination)

@@ -115,7 +115,7 @@ struct HistoryView: View {
 
             Section {
                 Button { path.append(NetworkHeatTarget()) } label: {
-                    NetworkHeatView(preview: true)
+                    NetworkPreview()
                         .frame(height: 190)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .overlay(alignment: .bottomTrailing) {

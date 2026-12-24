@@ -46,7 +46,7 @@ struct LiveTripCard: View {
                         TimelineView(.periodic(from: .now, by: 15)) { context in
                             TripLockScreenView(
                                 destination: liveTrip.destination ?? "",
-                                state: .init(journey: journey, speed: walking.speed, hints: [:], exits: [:]),
+                                state: .init(journey: journey, speed: walking.speed, hints: liveTrip.hints, exits: liveTrip.exits),
                                 now: context.date
                             )
                         }
@@ -79,7 +79,13 @@ struct LiveTripCard: View {
             }
             .glassPanel(cornerRadius: 28, tint: Color.green.opacity(0.1))
             .accessibilityIdentifier("liveTripCard")
-            .task { await liveTrip.refreshIfStale(client: client, speed: walking.speed) }
+            .task {
+                // Delays grow while you look at it.
+                while !Task.isCancelled {
+                    await liveTrip.refreshIfStale(client: client, speed: walking.speed)
+                    try? await Task.sleep(for: .seconds(60))
+                }
+            }
         }
     }
 }

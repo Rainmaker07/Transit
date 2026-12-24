@@ -26,6 +26,11 @@ final class WatchStore {
     // MARK: From the iPhone
 
     func receive(_ new: WatchState) {
+        // The phone repeats itself at every launch; iOS only lets the widgets load again so many times a day.
+        let before = (state: state, followed: followed)
+        defer {
+            if before.state != state || before.followed != followed { WidgetCenter.shared.reloadAllTimelines() }
+        }
         if new != state {
             state = new
             WatchData.state = new
@@ -48,7 +53,6 @@ final class WatchStore {
         } else if followed?.byPhone == true {
             clear()
         }
-        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: Following
@@ -109,7 +113,11 @@ final class WatchStore {
     /// Loads the current times. Ends the trip a few minutes after it has arrived.
     func refresh() async {
         guard let current = followed else { return }
-        if current.trip.isOver() { return clear() }
+        if current.trip.isOver() {
+            clear()
+            WidgetCenter.shared.reloadAllTimelines()
+            return
+        }
         do {
             var fresh = try await client.refreshJourney(token: current.trip.token, keeping: current.trip.walks)
             // Stopped or replaced meanwhile.
@@ -164,10 +172,15 @@ final class WatchStore {
 
     // MARK: Where to board
 
-    /// The exit data with your own entries and preferred exits; read once, off the main thread.
+    /// The exit data Flink comes with; read once, off the main thread.
     @ObservationIgnored private var bundled: Task<ExitDatabase, Never>?
+    /// The same with your own entries and preferred exits, put together once per change of them.
+    @ObservationIgnored private var merged: (entries: [PlatformExitInfo], preferences: [String: String], database: Task<ExitDatabase, Never>)?
 
-    func advice(for journey: Journey) async -> [Int: LegBoardingAdvice] {
+    private func exits() -> Task<ExitDatabase, Never> {
+        let entries = state.exitEntries
+        let preferences = state.exitPreferences
+        if let merged, merged.entries == entries, merged.preferences == preferences { return merged.database }
         let load = bundled ?? Task.detached(priority: .userInitiated) {
             guard let url = Bundle.main.url(forResource: "platform_exits", withExtension: "json"),
                   let data = try? Data(contentsOf: url), let database = try? ExitDatabase.load(from: data)
@@ -175,15 +188,20 @@ final class WatchStore {
             return database
         }
         bundled = load
-        let base = await load.value
-        let entries = state.exitEntries
-        let preferences = state.exitPreferences
-        return await Task.detached(priority: .userInitiated) {
+        let database = Task.detached(priority: .userInitiated) {
+            let base = await load.value
             let corrected = Set(entries.map(\.id))
             var database = ExitDatabase(platforms: entries + base.platforms.filter { !corrected.contains($0.id) })
             database.preferences = preferences
-            return BoardingAdvisor.advice(for: journey, database: database)
-        }.value
+            return database
+        }
+        merged = (entries, preferences, database)
+        return database
+    }
+
+    func advice(for journey: Journey) async -> [Int: LegBoardingAdvice] {
+        let database = await exits().value
+        return await Task.detached(priority: .userInitiated) { BoardingAdvisor.advice(for: journey, database: database) }.value
     }
 
     #if DEBUG

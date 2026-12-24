@@ -80,12 +80,7 @@ public enum DWDAlerts {
     }
 
     static func date(_ string: String?) -> Date? {
-        guard let string else { return nil }
-        let plain = ISO8601DateFormatter()
-        if let d = plain.date(from: string) { return d }
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return fractional.date(from: string)
+        string.flatMap(TransitDate.parse)
     }
 }
 

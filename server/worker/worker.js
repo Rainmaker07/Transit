@@ -27,7 +27,7 @@ function clock(date) {
   return new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TIMEZONE }).format(date);
 }
 
-export function change(seen, current, thresholdMin, destination) {
+export function change(seen, current, thresholdMin, destination, now = null) {
   const fresh = current.cancelled.filter((c) => !(seen.cancelled ?? []).includes(c));
   if (fresh.length) {
     return [`Cancelled: ${fresh.join(", ")}`,
@@ -35,6 +35,8 @@ export function change(seen, current, thresholdMin, destination) {
   }
   for (const [key, word] of [["departure", "leaves"], ["arrival", "arrives"]]) {
     const before = parseTime(seen[key]), after = parseTime(current[key]);
+    // Once it has left, a new departure time is of no use to anyone; the arrival still is.
+    if (key === "departure" && now && after && after < now) continue;
     if (before && after) {
       const minutes = Math.round((after - before) / 60000);
       if (Math.abs(minutes) >= thresholdMin) {
@@ -336,7 +338,8 @@ async function tell(store, apns, id, listed, found, current, nowSec) {
   const watch = await store.watch(id);
   if (!watch || watch.refreshToken !== listed.refreshToken) return;
   const device = await store.device(watch.token);
-  const note = change(watch.seen ?? {}, current, Number(watch.threshold ?? 3), watch.destination ?? "");
+  const note = change(watch.seen ?? {}, current, Number(watch.threshold ?? 3), watch.destination ?? "",
+    new Date(nowSec * 1000));
   let told = false;
   if (note && device && apns.configured) {
     const status = await apns.send(device, ...note, watch.kind ?? "trip");
@@ -401,11 +404,13 @@ export async function handle(request, env, store, apns) {
   if (request.method === "PUT" && parts.length === 3 && parts[0] === "v1" && parts[1] === "watches") {
     if (!body.token || !(await store.device(body.token))) return json(404);
     if (!body.refreshToken) return json(400);
-    const old = (await store.watch(parts[2])) ?? {};
+    const known = (await store.watch(parts[2])) ?? {};
+    // Another journey under the same id starts afresh: its times aren't a change of the old one's.
+    const old = known.refreshToken === body.refreshToken ? known : { activity: known.activity };
     const watch = { ...body };
     // Keep what was last seen, so a repeated watch doesn't notify again.
     watch.seen = old.seen ?? { departure: body.departure, arrival: body.arrival, cancelled: [] };
-    for (const key of ["activity", "activityStarted", "server"]) if (key in old) watch[key] = old[key];
+    for (const key of ["activity", "activityStarted", "server"]) if (old[key] !== undefined) watch[key] = old[key];
     await store.saveWatch(parts[2], watch);
     return json(200, { ok: true });
   }

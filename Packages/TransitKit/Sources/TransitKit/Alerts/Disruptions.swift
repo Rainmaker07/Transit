@@ -19,8 +19,16 @@ extension Remark {
 
     /// Strips tags and the common entities the timetable puts in remarks.
     static func plain(_ string: String?) -> String? {
-        guard var string else { return nil }
-        string = string.replacingOccurrences(of: "<br ?/?>", with: "\n", options: [.regularExpression, .caseInsensitive])
+        guard let string else { return nil }
+        // Most remarks are plain words, and boards ask for the same few on every redraw.
+        guard string.contains(where: { $0 == "<" || $0 == "&" }) else { return string.trimmingCharacters(in: .whitespacesAndNewlines) }
+        return plainTexts.value(for: string, make: strip)
+    }
+
+    private static let plainTexts = TextCache(limit: 2_000)
+
+    private static func strip(_ html: String) -> String {
+        var string = html.replacingOccurrences(of: "<br ?/?>", with: "\n", options: [.regularExpression, .caseInsensitive])
         string = string.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
         for (entity, character) in [("&nbsp;", " "), ("&amp;", "&"), ("&quot;", "\""), ("&#39;", "'"), ("&lt;", "<"), ("&gt;", ">")] {
             string = string.replacingOccurrences(of: entity, with: character)

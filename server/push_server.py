@@ -86,6 +86,9 @@ class State:
     def put_watch(self, watch_id: str, watch: dict):
         with self.lock:
             old = self.watches.get(watch_id, {})
+            if old.get("refreshToken") != watch.get("refreshToken"):
+                # Another journey under the same id starts afresh: its times aren't a change of the old one's.
+                old = {"activity": old["activity"]} if "activity" in old else {}
             # Keep what was last seen, so a repeated watch doesn't notify again.
             watch["seen"] = old.get("seen") or {"departure": watch.get("departure"), "arrival": watch.get("arrival"),
                                                   "cancelled": []}
@@ -131,7 +134,8 @@ def summarize(journey: dict) -> dict:
     }
 
 
-def change(seen: dict, current: dict, threshold_min: int, destination: str) -> tuple[str, str] | None:
+def change(seen: dict, current: dict, threshold_min: int, destination: str,
+           at_time: dt.datetime | None = None) -> tuple[str, str] | None:
     """A notification (title, body) when a ride was cancelled or the times moved by the threshold."""
     new_cancelled = [c for c in current["cancelled"] if c not in seen.get("cancelled", [])]
     if new_cancelled:
@@ -139,6 +143,9 @@ def change(seen: dict, current: dict, threshold_min: int, destination: str) -> t
                 f"Your connection to {destination} no longer works. Open Flink for another one.")
     for key, word in (("departure", "leaves"), ("arrival", "arrives")):
         before, after = parse_time(seen.get(key)), parse_time(current.get(key))
+        # Once it has left, a new departure time is of no use to anyone; the arrival still is.
+        if key == "departure" and at_time and after and after < at_time:
+            continue
         if before and after:
             minutes = round((after - before).total_seconds() / 60)
             if abs(minutes) >= threshold_min:
@@ -336,7 +343,7 @@ def update_activity(state: State, apns: APNs, watch_id: str, watch: dict, device
         new_state = activity_state(journey, activity.get("state"))
         if not new_state:
             return
-        # A trip ends two minutes after arriving; a "leave now" countdown a minute after its first ride left.
+        # A trip ends five minutes after arriving; a "leave now" countdown a minute after its first ride left.
         commute = bool(watch.get("kind") == "commute")
         arrived = (new_state["rides"][0]["departure"] + 60 if commute else new_state["arrival"] + 300) < time.time()
         signature = activity_signature(new_state)
@@ -390,7 +397,7 @@ def check_all(state: State, apns: APNs):
             if watch_id not in state.watches:  # removed while the timetable was asked
                 continue
             seen = state.watches[watch_id].get("seen") or {}
-        note = change(seen, current, int(watch.get("threshold", 3)), watch.get("destination", ""))
+        note = change(seen, current, int(watch.get("threshold", 3)), watch.get("destination", ""), current_time)
         device = state.devices.get(watch["token"])
         told = False
         if note and device and apns.configured:

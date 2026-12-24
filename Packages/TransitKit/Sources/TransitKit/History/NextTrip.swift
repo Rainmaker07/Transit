@@ -24,19 +24,22 @@ public enum NextTripSuggester {
 
     public static func best(from trips: [TakenTrip], here: Coordinate?, now: Date = .now,
                             calendar: Calendar = .current) -> SuggestedTrip? {
-        struct Group { var place: Place; var point: Coordinate?; var score = 0.0; var matches = 0 }
+        struct Group { var place: Place; var point: Coordinate?; var last: Date; var score = 0.0; var matches = 0 }
         var groups: [String: Group] = [:]
         for trip in trips {
             guard let end = destination(of: trip) else { continue }
             let weight = weight(of: trip, here: here, now: now, calendar: calendar)
             guard weight > 0.02 else { continue }
             let key = end.place.id.isEmpty ? StationName.key(end.place.name) : end.place.id
-            var group = groups[key] ?? Group(place: end.place, point: end.point)
+            var group = groups[key] ?? Group(place: end.place, point: end.point, last: trip.departure)
             group.score += weight
             if weight >= 0.25 { group.matches += 1 }
-            // The latest name and place win.
-            group.place = end.place
-            group.point = end.point ?? group.point
+            // The latest name and place win, whatever order the trips come in.
+            if trip.departure >= group.last {
+                group.place = end.place
+                group.point = end.point ?? group.point
+                group.last = trip.departure
+            }
             groups[key] = group
         }
         let candidates = groups.values.filter { group in

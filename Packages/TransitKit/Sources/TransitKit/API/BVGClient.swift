@@ -191,7 +191,7 @@ public final class BVGClient: Sendable {
         let named = found.filter { stop in
             guard stop.isStop, StationName.key(stop.name) == key else { return false }
             guard let a = place.coordinate, let b = stop.coordinate else { return true }
-            return metres(a, b) < 1000
+            return a.distance(to: b) < 1000
         }
         // Still known under its own id: the fault is elsewhere.
         if named.contains(where: { $0.id == place.id }) { return nil }
@@ -241,7 +241,7 @@ public final class BVGClient: Sendable {
         guard let stop = try await nearbyStops(near: coordinate, results: 1, maxDistance: metres).first else {
             throw BVGError.noStopNear(place.name, metres: metres)
         }
-        let distance = stop.distance ?? stop.coordinate.map { Int(Self.metres(coordinate, $0)) } ?? 0
+        let distance = stop.distance ?? stop.coordinate.map { Int(coordinate.distance(to: $0)) } ?? 0
         return (stop, distance)
     }
 
@@ -249,13 +249,7 @@ public final class BVGClient: Sendable {
     static func isSamePlace(_ a: Place, _ b: Place) -> Bool {
         if a.id == b.id, !a.id.isEmpty { return true }
         guard let ca = a.coordinate, let cb = b.coordinate else { return false }
-        return metres(ca, cb) < 100
-    }
-
-    static func metres(_ a: Coordinate, _ b: Coordinate) -> Double {
-        let dy = (b.latitude - a.latitude) * 110_540
-        let dx = (b.longitude - a.longitude) * 111_320 * cos(a.latitude * .pi / 180)
-        return (dx * dx + dy * dy).squareRoot()
+        return ca.distance(to: cb) < 100
     }
 
     /// The journey with a walk from the address to its first stop and from its last stop to the
@@ -384,7 +378,9 @@ public final class BVGClient: Sendable {
                 TimetableServers.shared.record(server, seconds: Date().timeIntervalSince(started))
                 return result
             } catch {
-                lastError = error
+                // "I don't know this stop" from the first server is what the caller can act on; a second one that is
+                // down as well must not hide it.
+                if (lastError as? BVGError)?.isUnknownStop != true { lastError = error }
                 if TimetableServers.isServerFault(error) { TimetableServers.shared.recordFailure(server) }
                 if last || TimetableServers.isPhoneOffline(error) || !TimetableServers.shouldFailOver(after: error, path: path) { break }
             }

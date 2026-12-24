@@ -43,6 +43,14 @@ enum LeaveNowActivity {
         }
     }
 
+    /// Takes away the countdown of a plan that was deleted or changed.
+    static func end(planNamed name: String) async {
+        for activity in Activity<TripActivityAttributes>.activities
+        where activity.attributes.leaveNow && activity.attributes.destination == name {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+    }
+
     static func endAll() async {
         for activity in Activity<TripActivityAttributes>.activities where activity.attributes.leaveNow {
             await activity.end(nil, dismissalPolicy: .immediate)

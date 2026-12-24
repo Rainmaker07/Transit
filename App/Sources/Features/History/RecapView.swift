@@ -6,12 +6,10 @@ import TransitKit
 struct RecapView: View {
     @Environment(TakenTripStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var period: Recap.Period = .month
     /// How many periods back from the current one; nil for the latest that has trips.
     @State private var chosen: Int?
     @State private var page = 0
-    @State private var drag: CGFloat = 0
     @State private var content: TakenTripStore.RecapContent?
     @State private var poster: Image?
 
@@ -19,7 +17,8 @@ struct RecapView: View {
 
     var body: some View {
         // Reading the trips redraws this when they change; the revision itself isn't observed.
-        let options = Recap.periods(with: store.trips, period: period)
+        let today = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+        let options = store.remembered("periods-\(period.rawValue)-\(today)") { Recap.periods(with: $0, period: period) }
         let back = chosen ?? options.first ?? 0
         let pages = content.map { RecapPage.pages(for: $0) } ?? []
         let current = pages.indices.contains(page) ? pages[page] : .map
@@ -27,7 +26,7 @@ struct RecapView: View {
             ZStack(alignment: .top) {
                 current.background.ignoresSafeArea()
                 if let content, !content.recap.isEmpty {
-                    pager(pages, content: content, insets: safe.safeAreaInsets, isCurrent: back == 0)
+                    RecapPager(page: $page, pages: pages, content: content, insets: safe.safeAreaInsets, isCurrent: back == 0, poster: poster)
                         .ignoresSafeArea()
                 } else if content != nil {
                     Text("No trips were ticked off here yet.")
@@ -51,63 +50,13 @@ struct RecapView: View {
             let made = await store.recap(period: period, containing: Self.date(period, back: back))
             guard !Task.isCancelled else { return }
             content = made
+            poster = nil
             // The stretches are drawn from their start again on the map page.
             page = min(page, max(0, RecapPage.pages(for: made).count - 1))
-            poster = made.recap.isEmpty ? nil : Self.picture(of: made)
-        }
-    }
-
-    // MARK: Pages
-
-    private func pager(_ pages: [RecapPage], content: TakenTripStore.RecapContent, insets: EdgeInsets, isCurrent: Bool) -> some View {
-        GeometryReader { full in
-            let size = full.size
-            // The pages are drawn for a screen of this size and scaled to the real one, so that nothing
-            // has to be cut off on a small phone.
-            let scale = min(size.width / 393, size.height / 790)
-            ZStack(alignment: .topLeading) {
-                ForEach(Array(pages.enumerated()), id: \.element) { index, item in
-                    // Only the page on show and its neighbours.
-                    if abs(index - page) <= 1 {
-                        RecapPageView(page: item, content: content, active: index == page, isCurrent: isCurrent,
-                                      top: (insets.top + 84) / scale, bottom: max(insets.bottom, 16) / scale, poster: poster)
-                            .frame(width: size.width / scale, height: size.height / scale)
-                            .scaleEffect(scale, anchor: .topLeading)
-                            .frame(width: size.width, height: size.height, alignment: .topLeading)
-                            .background(item.background)
-                            .clipped()
-                            .offset(x: CGFloat(index - page) * size.width + drag)
-                            .accessibilityHidden(index != page)
-                    }
-                }
-            }
-            .frame(width: size.width, height: size.height, alignment: .topLeading)
-            .contentShape(Rectangle())
-            .gesture(SpatialTapGesture().onEnded { tap in
-                move(by: tap.location.x < size.width * 0.35 ? -1 : 1, of: pages.count)
-            })
-            .simultaneousGesture(DragGesture(minimumDistance: 12)
-                .onChanged { value in
-                    guard abs(value.translation.width) > abs(value.translation.height) || drag != 0 else { return }
-                    let outward = (page == 0 && value.translation.width > 0) || (page == pages.count - 1 && value.translation.width < 0)
-                    drag = outward ? value.translation.width / 4 : value.translation.width
-                }
-                .onEnded { value in
-                    let far = abs(value.translation.width) > abs(value.translation.height)
-                        && abs(value.predictedEndTranslation.width) > size.width * 0.35
-                    move(by: !far ? 0 : value.translation.width < 0 ? 1 : -1, of: pages.count)
-                })
-            .accessibilityScrollAction { edge in
-                move(by: edge == .trailing || edge == .bottom ? 1 : -1, of: pages.count)
-            }
-        }
-    }
-
-    private func move(by step: Int, of count: Int) {
-        let next = min(max(page + step, 0), max(count - 1, 0))
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.32)) {
-            page = next
-            drag = 0
+            // Making the picture holds up the screen for a moment, so not while the map is being drawn.
+            try? await Task.sleep(for: .seconds(1.8))
+            guard !Task.isCancelled, !made.recap.isEmpty else { return }
+            poster = Self.picture(of: made)
         }
     }
 
@@ -182,6 +131,72 @@ struct RecapView: View {
             .environment(\.colorScheme, .dark))
         renderer.scale = 3
         return renderer.uiImage.map { Image(uiImage: $0) }
+    }
+}
+
+/// The pages next to each other, moved by swipes and taps. A view of its own, so that a finger moving over
+/// it redraws the pages' places and nothing else.
+private struct RecapPager: View {
+    @Binding var page: Int
+    let pages: [RecapPage]
+    let content: TakenTripStore.RecapContent
+    let insets: EdgeInsets
+    let isCurrent: Bool
+    let poster: Image?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drag: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { full in
+            let size = full.size
+            // The pages are drawn for a screen of this size and scaled to the real one, so that nothing
+            // has to be cut off on a small phone.
+            let scale = min(size.width / 393, size.height / 790)
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(pages.enumerated()), id: \.element) { index, item in
+                    // Only the page on show and its neighbours.
+                    if abs(index - page) <= 1 {
+                        RecapPageView(page: item, content: content, active: index == page, isCurrent: isCurrent,
+                                      top: (insets.top + 84) / scale, bottom: max(insets.bottom, 16) / scale, poster: poster)
+                            .frame(width: size.width / scale, height: size.height / scale)
+                            .scaleEffect(scale, anchor: .topLeading)
+                            .frame(width: size.width, height: size.height, alignment: .topLeading)
+                            .background(item.background)
+                            .clipped()
+                            .offset(x: CGFloat(index - page) * size.width + drag)
+                            .accessibilityHidden(index != page)
+                    }
+                }
+            }
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .gesture(SpatialTapGesture().onEnded { tap in
+                move(by: tap.location.x < size.width * 0.35 ? -1 : 1, of: pages.count)
+            })
+            .simultaneousGesture(DragGesture(minimumDistance: 12)
+                .onChanged { value in
+                    guard abs(value.translation.width) > abs(value.translation.height) || drag != 0 else { return }
+                    let outward = (page == 0 && value.translation.width > 0) || (page == pages.count - 1 && value.translation.width < 0)
+                    drag = outward ? value.translation.width / 4 : value.translation.width
+                }
+                .onEnded { value in
+                    let far = abs(value.translation.width) > abs(value.translation.height)
+                        && abs(value.predictedEndTranslation.width) > size.width * 0.35
+                    move(by: !far ? 0 : value.translation.width < 0 ? 1 : -1, of: pages.count)
+                })
+            .accessibilityScrollAction { edge in
+                move(by: edge == .trailing || edge == .bottom ? 1 : -1, of: pages.count)
+            }
+        }
+    }
+
+    private func move(by step: Int, of count: Int) {
+        let next = min(max(page + step, 0), max(count - 1, 0))
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.32)) {
+            page = next
+            drag = 0
+        }
     }
 }
 

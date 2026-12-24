@@ -36,8 +36,15 @@ final class TimetableServersTests: XCTestCase {
         servers.record(vbb, seconds: 3, at: now)
         servers.recordFailure(bvg, at: now)
         XCTAssertEqual(servers.order(for: .automatic, now: now.addingTimeInterval(60)), [vbb, bvg])
-        // Later it is tried first again, and a success clears the failure.
-        XCTAssertEqual(servers.order(for: .automatic, now: now.addingTimeInterval(400)), [bvg, vbb])
+        XCTAssertNil(servers.serverToProbe(now: now.addingTimeInterval(60)))
+        // It stays last until it has answered; after a while it is asked in the background, one probe at a time.
+        let later = now.addingTimeInterval(400)
+        XCTAssertEqual(servers.order(for: .automatic, now: later), [vbb, bvg])
+        XCTAssertEqual(servers.serverToProbe(now: later), bvg)
+        XCTAssertNil(servers.serverToProbe(now: later))
+        // An answer clears the failure.
+        servers.record(bvg, seconds: 1, at: later)
+        XCTAssertEqual(servers.order(for: .automatic, now: later), [bvg, vbb])
     }
 
     func testTheSlowerServerIsRecheckedInTheBackgroundAfterAWhile() {
@@ -56,6 +63,7 @@ final class TimetableServersTests: XCTestCase {
         XCTAssertTrue(TimetableServers.shouldFailOver(after: BVGError.http(status: 503, message: nil), path: "/locations"))
         XCTAssertFalse(TimetableServers.shouldFailOver(after: BVGError.http(status: 400, message: "H9220"), path: "/journeys"))
         XCTAssertTrue(TimetableServers.shouldFailOver(after: BVGError.http(status: 404, message: nil), path: "/journeys/abc"))
+        XCTAssertTrue(TimetableServers.shouldFailOver(after: BVGError.http(status: 400, message: "LOCATION: location/stop not found"), path: "/journeys"))
         XCTAssertFalse(TimetableServers.shouldFailOver(after: URLError(.cancelled), path: "/journeys"))
     }
 }

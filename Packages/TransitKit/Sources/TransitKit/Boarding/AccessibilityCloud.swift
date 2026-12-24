@@ -119,18 +119,35 @@ public struct AccessibilityCloudClient: Sendable {
     /// Facilities from both sources, without the same lift twice: a Deutsche Bahn entry wins over an
     /// accessibility.cloud entry of the same kind within `radius` metres.
     public static func merge(_ primary: [Facility], _ extra: [Facility], radius: Double = 20) -> [Facility] {
-        var result = primary
-        for item in extra {
-            let duplicate = primary.contains { other in
-                other.kind == item.kind
-                    && ((other.coordinate != nil && item.coordinate != nil
-                         && LiftStatus.distance(other.coordinate!, item.coordinate!) <= radius)
-                        || ((other.coordinate == nil || item.coordinate == nil)
-                            && other.equipmentNumber != nil && other.equipmentNumber == item.equipmentNumber))
-            }
-            if !duplicate { result.append(item) }
+        // Sorted into squares a radius wide, so each entry is compared with its neighbours rather than with all.
+        struct Square: Hashable { var x: Int, y: Int }
+        func square(_ point: Coordinate) -> Square {
+            // 60 km a degree of longitude at least, up to 57° north: a square is never narrower than the radius.
+            Square(x: Int((point.longitude * 60_000 / radius).rounded(.down)),
+                   y: Int((point.latitude * 110_540 / radius).rounded(.down)))
         }
-        return result
+        var placed: [Square: [Facility]] = [:]
+        var numbered: [Int: [Facility]] = [:]
+        for other in primary {
+            if let point = other.coordinate { placed[square(point), default: []].append(other) }
+            if let number = other.equipmentNumber { numbered[number, default: []].append(other) }
+        }
+        func isKnown(_ item: Facility) -> Bool {
+            if let number = item.equipmentNumber, numbered[number, default: []].contains(where: {
+                $0.kind == item.kind && ($0.coordinate == nil || item.coordinate == nil)
+            }) { return true }
+            guard let point = item.coordinate else { return false }
+            let middle = square(point)
+            for x in middle.x - 1...middle.x + 1 {
+                for y in middle.y - 1...middle.y + 1 {
+                    if placed[Square(x: x, y: y), default: []].contains(where: { other in
+                        other.kind == item.kind && other.coordinate.map { $0.distance(to: point) <= radius } ?? false
+                    }) { return true }
+                }
+            }
+            return false
+        }
+        return primary + extra.filter { !isKnown($0) }
     }
 
     private struct Collection: Decodable {
