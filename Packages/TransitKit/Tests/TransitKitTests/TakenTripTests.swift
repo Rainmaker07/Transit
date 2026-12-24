@@ -424,6 +424,37 @@ final class CurrentLocationNameTests: XCTestCase {
         XCTAssertEqual(week.topStation?.key, "A")
         XCTAssertEqual(week.weekdayCounts.reduce(0, +), 2)
         XCTAssertEqual(week.weekdayCounts[calendar.component(.weekday, from: now) - 1], 0)
+
+        XCTAssertEqual(march.buckets.count, 31)
+        XCTAssertEqual(march.buckets.map(\.trips).reduce(0, +), 3)
+        XCTAssertEqual(march.buckets[9].trips, 1)
+        XCTAssertEqual(week.buckets.count, 7)
+        XCTAssertEqual(march.peak?.hour, 8)
+        XCTAssertEqual(march.hours.flatMap { $0 }.reduce(0, +), 3)
+        XCTAssertEqual(march.topStationLines.map(\.name), ["U2"])
+        XCTAssertTrue(march.worstDelays.isEmpty)
+        let year = Recap(trips: all, period: .year, containing: now, calendar: calendar)
+        XCTAssertEqual(year.buckets.map(\.trips), [0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+
+        let may = calendar.date(from: DateComponents(year: 2026, month: 5, day: 31))!
+        XCTAssertEqual(Recap.periods(with: all, period: .month, now: may, calendar: calendar), [2])
+        XCTAssertEqual(Recap.periods(with: all, period: .year, now: may, calendar: calendar), [0])
+        XCTAssertEqual(Recap.trips(all, in: .week, containing: now, calendar: calendar).count, 2)
+    }
+
+    func testRecapListsTheLongestDelays() {
+        func ride(_ line: String, late: Int?) -> TakenLeg {
+            var leg = TakenLeg(lineName: line, product: .suburban, origin: "A", destination: "S Bernau (Berlin)", departure: nil, arrival: nil)
+            leg.arrivalDelay = late
+            return leg
+        }
+        let p = Place(kind: .stop, id: "1", name: "A")
+        var trip = TakenTrip(journey: Journey(legs: [Leg(origin: p, destination: p)]))
+        trip.legs = [ride("S1", late: 120), ride("S2", late: 840), ride("S3", late: nil), ride("S5", late: 30), ride("S7", late: 300), ride("S9", late: 360)]
+        let recap = Recap(trips: [trip], period: .month, containing: trip.departure)
+        XCTAssertEqual(recap.worstDelays.map(\.line.name), ["S2", "S9", "S7"])
+        XCTAssertEqual(recap.worstDelays.first?.minutes, 14)
+        XCTAssertEqual(recap.worstDelays.first?.towards, StationName.display("S Bernau (Berlin)"))
     }
 }
 

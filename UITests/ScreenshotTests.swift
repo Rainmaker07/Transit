@@ -338,6 +338,51 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// Every page of the recap, on made-up trips, moving by taps and swipes.
+    func test8Recap() {
+        app.terminate()
+        app.launchArguments = ["-sampleTrips"]
+        app.launch()
+        app.tabBars.buttons["Today"].tap()
+        let history = app.buttons["historyButton"]
+        XCTAssertTrue(history.waitForExistence(timeout: 10))
+        history.tap()
+        let open = app.buttons["recapButton"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        snapshot("80-history-sample")
+        open.tap()
+
+        let progress = app.descendants(matching: .any)["recapProgress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 10))
+        let right = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.6))
+        let left = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.6))
+        func at(_ page: Int) -> Bool {
+            let shown = NSPredicate(format: "value == %@", "\(page) of 8")
+            return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: shown, object: progress)], timeout: 5) == .completed
+        }
+        for page in 1...8 {
+            XCTAssertTrue(at(page), "page \(page) not shown, but \(String(describing: progress.value))")
+            sleep(2)
+            snapshot("81-recap-\(page)")
+            if page < 8 { right.tap() }
+        }
+        left.tap()
+        XCTAssertTrue(at(7), "a tap on the left did not go back")
+        app.swipeRight()
+        XCTAssertTrue(at(6), "a swipe did not go back")
+
+        app.buttons["recapPeriod"].tap()
+        let year = app.buttons["Year"]
+        XCTAssertTrue(year.waitForExistence(timeout: 5))
+        year.tap()
+        XCTAssertTrue(at(1))
+        right.tap()
+        sleep(2)
+        snapshot("82-recap-year")
+        app.buttons["closeRecap"].tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+    }
+
     // MARK: Helpers
 
     private func choosePlace(field: String, query: String) {

@@ -52,10 +52,41 @@ public struct Recap: Sendable {
     /// Trips in the period before, to compare with.
     public var previousTrips: Int
 
+    /// A stretch of the period and the trips in it: a day, or a month of a year.
+    public struct Bucket: Hashable, Sendable {
+        public var start: Date
+        public var trips: Int
+    }
+    /// Every day of the week or month, or every month of the year, in order.
+    public var buckets: [Bucket]
+
+    /// Trips by weekday (index 0 = Sunday) and the hour they set off.
+    public var hours: [[Int]]
+
+    public struct Peak: Hashable, Sendable {
+        /// 1 = Sunday
+        public var weekday: Int
+        public var hour: Int
+        public var trips: Int
+    }
+    /// The hour of the week with the most trips.
+    public var peak: Peak?
+
+    /// The lines ridden to or from the top station, most used first.
+    public var topStationLines: [TripStats.LineKey]
+
+    public struct Delay: Hashable, Sendable {
+        public var line: TripStats.LineKey
+        public var towards: String
+        public var minutes: Int
+    }
+    /// The three latest arrivals, latest first.
+    public var worstDelays: [Delay]
+
     public var isEmpty: Bool { trips == 0 }
 
     /// `DateInterval.contains` counts the end too, which already belongs to the next period.
-    private static func covers(_ interval: DateInterval, _ date: Date) -> Bool { date >= interval.start && date < interval.end }
+    static func covers(_ interval: DateInterval, _ date: Date) -> Bool { date >= interval.start && date < interval.end }
 
     public init(trips all: [TakenTrip], period: Period, containing date: Date = .now, calendar: Calendar = .current) {
         self.period = period
@@ -88,6 +119,42 @@ public struct Recap: Sendable {
         var late = 0.0
         for ride in rides { if let d = ride.arrivalDelay, d > 0 { late += Double(d) / 60 } }
         lateMinutes = Int(late.rounded())
+        worstDelays = Array(rides.compactMap { ride -> Delay? in
+            guard let name = ride.lineName, let seconds = ride.arrivalDelay, seconds >= 60 else { return nil }
+            let direction = ride.direction.flatMap { $0.isEmpty ? nil : $0 } ?? ride.destination
+            return Delay(line: .init(name: name, product: ride.product), towards: StationName.display(direction),
+                         minutes: Int((Double(seconds) / 60).rounded()))
+        }.sorted { $0.minutes > $1.minutes }.prefix(3))
+        if let station = stats.stations.first {
+            let key = StationName.key(station.key)
+            topStationLines = TripStats.ranked(rides.compactMap { ride -> TripStats.LineKey? in
+                guard let name = ride.lineName, [ride.origin, ride.destination].contains(where: { StationName.key($0) == key }) else { return nil }
+                return .init(name: name, product: ride.product)
+            }).map(\.key)
+        } else {
+            topStationLines = []
+        }
+        var perHour = [[Int]](repeating: [Int](repeating: 0, count: 24), count: 7)
+        for trip in mine {
+            perHour[calendar.component(.weekday, from: trip.departure) - 1][calendar.component(.hour, from: trip.departure)] += 1
+        }
+        hours = perHour
+        var top: Peak?
+        for (day, row) in perHour.enumerated() {
+            for (hour, count) in row.enumerated() where count > (top?.trips ?? 0) { top = Peak(weekday: day + 1, hour: hour, trips: count) }
+        }
+        peak = top
+        let unit: Calendar.Component = period == .year ? .month : .day
+        let perBucket = Dictionary(grouping: mine) { calendar.dateInterval(of: unit, for: $0.departure)?.start ?? $0.departure }
+        var list: [Bucket] = []
+        var start = interval.start
+        while start < interval.end {
+            list.append(Bucket(start: start, trips: perBucket[start]?.count ?? 0))
+            guard let next = calendar.date(byAdding: unit, value: 1, to: start), next > start else { break }
+            // A day can begin at 1:00 where the clocks change at midnight.
+            start = calendar.dateInterval(of: unit, for: next)?.start ?? next
+        }
+        buckets = list
         cancelledRides = rides.filter { $0.cancelled == true }.count
         // First visits: stations in this period that no earlier trip touched.
         let before = Set(all.filter { $0.departure < interval.start }
@@ -110,9 +177,26 @@ public struct Recap: Sendable {
         }
     }
 
-    /// The periods that have any trip, newest first, for stepping back.
-    public static func hasTrips(_ all: [TakenTrip], before date: Date) -> Bool {
-        all.contains { $0.departure < date }
+    /// The trips of the period that contains `date`.
+    public static func trips(_ all: [TakenTrip], in period: Period, containing date: Date, calendar: Calendar = .current) -> [TakenTrip] {
+        guard let interval = calendar.dateInterval(of: period.component, for: date) else { return [] }
+        return all.filter { covers(interval, $0.departure) }
+    }
+
+    /// How many periods back from now had trips, newest first (0 is the current one), at most `limit` of them.
+    public static func periods(with all: [TakenTrip], period: Period, now: Date = .now, limit: Int = 12,
+                               calendar: Calendar = .current) -> [Int] {
+        guard let current = calendar.dateInterval(of: period.component, for: now)?.start else { return [] }
+        let back = Set(all.compactMap { trip -> Int? in
+            guard let start = calendar.dateInterval(of: period.component, for: trip.departure)?.start else { return nil }
+            let days = calendar.dateComponents([period.component], from: start, to: current)
+            switch period {
+            case .week: return days.weekOfYear
+            case .month: return days.month
+            case .year: return days.year
+            }
+        })
+        return Array(back.filter { $0 >= 0 }.sorted().prefix(limit))
     }
 }
 

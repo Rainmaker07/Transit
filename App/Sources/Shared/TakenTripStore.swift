@@ -22,6 +22,12 @@ final class TakenTripStore {
 
     init() {
         defer { Self.shared = self }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-sampleTrips") {
+            trips = SampleTrips.make()
+            return
+        }
+        #endif
         if let data = try? Data(contentsOf: fileURL) {
             var decoded = try? JSONDecoder().decode([TakenTrip].self, from: data)
             if decoded == nil {
@@ -138,10 +144,22 @@ final class TakenTripStore {
     /// Earlier trips prepared for ranking connections.
     var routeIndex: LearnedRoutes.Index { remembered("routes") { LearnedRoutes.Index(trips: $0) } }
 
-    func recap(period: Recap.Period, containing date: Date) -> Recap {
-        remembered("recap-\(period.rawValue)-\(Calendar.current.startOfDay(for: date).timeIntervalSince1970)") {
-            Recap(trips: $0, period: period, containing: date)
-        }
+    /// The numbers of a recap and the stretches ridden in it.
+    struct RecapContent: Sendable {
+        var recap: Recap
+        var segments: [RideSegment]
+    }
+
+    func recap(period: Recap.Period, containing date: Date) async -> RecapContent {
+        let key = "recap-\(period.rawValue)-\(Calendar.current.startOfDay(for: date).timeIntervalSince1970)"
+        let current = trips, at = revision
+        if let hit = memo[key], hit.revision == at, let value = hit.value as? RecapContent { return value }
+        let made = await Task.detached(priority: .userInitiated) {
+            RecapContent(recap: Recap(trips: current, period: period, containing: date),
+                         segments: RideSegments.segments(for: Recap.trips(current, in: period, containing: date), map: OfflineNetwork.shared?.map))
+        }.value
+        if at == revision { memo[key] = (at, made) }
+        return made
     }
 
     /// Works something out from the trips once per change of them.

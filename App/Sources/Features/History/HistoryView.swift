@@ -4,12 +4,12 @@ import TransitKit
 
 /// The connections the user checked off, with statistics: how often, which modes, which lines.
 struct NetworkHeatTarget: Hashable {}
-struct RecapTarget: Hashable {}
 
 struct HistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(TakenTripStore.self) private var store
     @State private var path = NavigationPath()
+    @State private var showingRecap = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -36,7 +36,6 @@ struct HistoryView: View {
             .navigationDestination(for: DelayTarget.self) { target in
                 DelayHistoryView(line: target.line)
             }
-            .navigationDestination(for: RecapTarget.self) { _ in RecapView() }
             .navigationDestination(for: NetworkHeatTarget.self) { _ in
                 NetworkHeatView().navigationTitle("Your network").navigationBarTitleDisplayMode(.inline)
             }
@@ -63,6 +62,7 @@ struct HistoryView: View {
                 }
             }
         }
+        .fullScreenCover(isPresented: $showingRecap) { RecapView() }
         // The sheet opens straight away; what takes longer to work out follows.
         .task(id: store.trips.isEmpty ? -1 : store.revision) { await store.prepareHistory() }
     }
@@ -86,7 +86,7 @@ struct HistoryView: View {
             .accessibilityIdentifier("historyStats")
 
             Section {
-                Button { path.append(RecapTarget()) } label: {
+                Button { showingRecap = true } label: {
                     Label("Your week, month and year", systemImage: "sparkles.rectangle.stack.fill")
                 }
                 .accessibilityIdentifier("recapButton")
