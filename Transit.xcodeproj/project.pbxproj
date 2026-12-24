@@ -74,6 +74,7 @@
 		7520A67B9CAA910F47A3F8FC /* TripHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B40B99A369AD8283F9F5F16 /* TripHistory.swift */; };
 		77FB333D6F17EFCC697379F2 /* JourneyShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983DF9AB264AE545626AC799 /* JourneyShare.swift */; };
 		7B137755E0520875AFBD6EE8 /* TripPlannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D3B9B30C9A9EC8A59C98AB0 /* TripPlannerView.swift */; };
+		7CF804D6142B42790967ABD5 /* SampleTrips.swift in Sources */ = {isa = PBXBuildFile; fileRef = D552677183561C78CF911399 /* SampleTrips.swift */; };
 		7E1415E6E2A18A43D9C04E5A /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8E9551C3869B8EB8A8BA48 /* TodayView.swift */; };
 		8192388A1528814C42CCB2A4 /* WalkRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3F62460564D47B45A418D46 /* WalkRoute.swift */; };
 		82020DDA55FFC213FB44897A /* JourneyCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEF6C1CA95A02FFA6BFB190D /* JourneyCache.swift */; };
@@ -130,6 +131,7 @@
 		EB5C09C2883D285243F20501 /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03FC04884BDEE7F045BC100 /* PhoneLink.swift */; };
 		F62F439506BCE1FC68762252 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = 786C3F3ACD58123B1D105C66 /* TransitKit */; };
 		F81E306E74C1F3DDE85085B0 /* CloudKitClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6849D5C31F27AD7D4D05B09 /* CloudKitClient.swift */; };
+		F9EA7FFFFA03DD280F812C6C /* RecapPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FEF08FF422DE36691D57AEC /* RecapPages.swift */; };
 		FAD038513D628BB973EFDBEC /* WatchHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 602512EAAF530EA450E6F611 /* WatchHomeView.swift */; };
 		FE0A95B92073A444A70BC1E0 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0988966D5EE9CEF0327C0A06 /* CalendarView.swift */; };
 		FE3A03354E50F292A89AA5A9 /* PushStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C7866B60162593688F0E62 /* PushStore.swift */; };
@@ -266,6 +268,7 @@
 		8AE2BD5D23A618502B79EFD1 /* WeatherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherStore.swift; sourceTree = "<group>"; };
 		8BD1FB6739CB809A895CF6BE /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		8BF3B692C0E541FE3270C2F4 /* TimeStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeStyle.swift; sourceTree = "<group>"; };
+		8FEF08FF422DE36691D57AEC /* RecapPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapPages.swift; sourceTree = "<group>"; };
 		926FA39707EE71ED28038C8B /* StopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopView.swift; sourceTree = "<group>"; };
 		93250F713F46B22B0003B800 /* SyncCoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoding.swift; sourceTree = "<group>"; };
 		94DC73EB373B2AECD3BE58CF /* CloudSyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncView.swift; sourceTree = "<group>"; };
@@ -300,6 +303,7 @@
 		CF7E1031B53EDD38B9982A45 /* DBKeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DBKeysView.swift; sourceTree = "<group>"; };
 		CFC8F98E8DCEFA5011227EB2 /* TakenTripStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripStore.swift; sourceTree = "<group>"; };
 		D03FC04884BDEE7F045BC100 /* PhoneLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
+		D552677183561C78CF911399 /* SampleTrips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleTrips.swift; sourceTree = "<group>"; };
 		D64CB4DB7871CFF0383BCA91 /* DepartureCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepartureCache.swift; sourceTree = "<group>"; };
 		D80B7474112A1B80F6E656BF /* WeatherKitSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherKitSource.swift; sourceTree = "<group>"; };
 		D8ACE6754F5F10E23892FCC9 /* WinterCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinterCard.swift; sourceTree = "<group>"; };
@@ -562,7 +566,9 @@
 				1A0D12EA829E92F34162105B /* DisruptionLogView.swift */,
 				8BD1FB6739CB809A895CF6BE /* HistoryView.swift */,
 				11A31785152EC57E51B3E350 /* ProgressViews.swift */,
+				8FEF08FF422DE36691D57AEC /* RecapPages.swift */,
 				9EFB63858B5633E0B920DB85 /* RecapView.swift */,
+				D552677183561C78CF911399 /* SampleTrips.swift */,
 				AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */,
 				B12CCDC7DF40C6E90BDC64B0 /* TrainPickerView.swift */,
 				4AC141463986288C7D0B61CF /* TripEditorView.swift */,
@@ -939,10 +945,12 @@
 				FE3A03354E50F292A89AA5A9 /* PushStore.swift in Sources */,
 				9CD078156C294A36FA87DC59 /* RainCard.swift in Sources */,
 				DCB65CB3308D5A87065589CC /* RankingExplanationView.swift in Sources */,
+				F9EA7FFFFA03DD280F812C6C /* RecapPages.swift in Sources */,
 				30088B1C7F2BE721C040A22E /* RecapView.swift in Sources */,
 				36C22AACDC34BD35D4CB25A5 /* RecentPlaces.swift in Sources */,
 				16ADA823FEA1A80BD43647A4 /* RequestTimingsView.swift in Sources */,
 				A47D6B6779AA431247FB74DA /* RouteOptionsView.swift in Sources */,
+				7CF804D6142B42790967ABD5 /* SampleTrips.swift in Sources */,
 				C4FA5E6F584A110E795C5464 /* SettingsView.swift in Sources */,
 				74C8C8121BC20CE44DE8DC89 /* StopPointViews.swift in Sources */,
 				D5C8DB207D3E3036A95F1081 /* Styling.swift in Sources */,
