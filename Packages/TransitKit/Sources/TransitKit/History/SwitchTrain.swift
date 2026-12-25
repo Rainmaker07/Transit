@@ -1,6 +1,30 @@
 import Foundation
 
 extension TakenLeg {
+    /// Another stop to get on or off at: drops everything that was recorded for the old one, so that none
+    /// of it is counted for a ride that wasn't taken. The train itself stays the same.
+    public mutating func forgetOldStop(isStart: Bool) {
+        rideDistance = nil
+        route = nil
+        passed = nil
+        if isStart {
+            originPoint = nil
+            plannedDeparture = nil
+            departureDelay = nil
+            cancelledBefore = nil
+        } else {
+            destinationPoint = nil
+            plannedArrival = nil
+            arrivalDelay = nil
+            endedEarly = nil
+            platformId = nil
+            exitId = nil
+            exitName = nil
+            section = nil
+            preferenceKey = nil
+        }
+    }
+
     /// Moves a ride to another run of the same line: the train that was really taken. Needs the run's
     /// stops to find where it reaches the leg's destination; returns false when it never does.
     /// Times, delays, platform and direction come from the run; the old route and passed stops

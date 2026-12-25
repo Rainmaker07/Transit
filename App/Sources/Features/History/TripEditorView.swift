@@ -12,7 +12,9 @@ struct TripEditorView: View {
     @State private var trip: TakenTrip?
     /// Places looked up while recalculating, by name.
     @State private var picked: [String: Place] = [:]
-    @State private var recalculating = false
+    /// How many changes are being worked out.
+    @State private var working = 0
+    private var recalculating: Bool { working > 0 }
     /// Which stop is being searched for: the leg and whether it is the start.
     @State private var searching: StopSearch?
     /// The ride whose train is being chosen.
@@ -80,7 +82,8 @@ struct TripEditorView: View {
                         }
                         dismiss()
                     }
-                    .disabled(trip?.legs.isEmpty ?? true)
+                    // Saved earlier, the trip would keep the times and the next start of the old stop.
+                    .disabled((trip?.legs.isEmpty ?? true) || recalculating)
                     .accessibilityIdentifier("saveTrip")
                 }
             }
@@ -108,15 +111,8 @@ struct TripEditorView: View {
                 } else {
                     trip?.legs[search.index].destination = place.name
                     trip?.legs[search.index].destinationId = StopID.normalize(place.id)
-                    trip?.legs[search.index].platformId = nil
-                    trip?.legs[search.index].exitId = nil
-                    trip?.legs[search.index].exitName = nil
-                    trip?.legs[search.index].section = nil
                 }
-                trip?.legs[search.index].rideDistance = nil
-                // The route and the stops passed belonged to the old stop.
-                trip?.legs[search.index].route = nil
-                trip?.legs[search.index].passed = nil
+                trip?.legs[search.index].forgetOldStop(isStart: search.origin)
                 let index = search.index
                 Task { await recalculate(index, oldDestination: oldDestination, oldArrival: oldArrival, recompute: true) }
             }
@@ -240,8 +236,8 @@ struct TripEditorView: View {
     private func recalculate(_ index: Int, oldDestination: String, oldArrival: Date?, recompute: Bool) async {
         guard let existing = trip?.legs[safe: index] else { return }
         var leg = existing
-        recalculating = true
-        defer { recalculating = false }
+        working += 1
+        defer { working -= 1 }
         if recompute, let start = leg.departure,
            let from = await resolve(name: leg.origin, id: leg.originId),
            let to = await resolve(name: leg.destination, id: leg.destinationId) {
@@ -280,6 +276,7 @@ struct TripEditorView: View {
         if follower.origin == oldDestination, leg.destination != oldDestination {
             follower.origin = leg.destination
             follower.originId = leg.destinationId
+            follower.forgetOldStop(isStart: true)
             stopsChanged = true
         }
         if let departs = follower.departure, abs(departs.timeIntervalSince(oldArrival)) < 120 {
@@ -355,14 +352,11 @@ struct TripEditorView: View {
         Binding(
             get: { (origin ? trip?.legs[safe: index]?.origin : trip?.legs[safe: index]?.destination) ?? "" },
             set: { value in
-                guard trip?.legs.indices.contains(index) == true else { return }
+                // A text field also hands back the same text, when it is only tapped.
+                guard let leg = trip?.legs[safe: index], (origin ? leg.origin : leg.destination) != value else { return }
                 if origin { trip?.legs[index].origin = value; trip?.legs[index].originId = nil }
                 else { trip?.legs[index].destination = value; trip?.legs[index].destinationId = nil }
-                trip?.legs[index].rideDistance = nil
-                trip?.legs[index].route = nil
-                trip?.legs[index].passed = nil
-                if !origin { trip?.legs[index].platformId = nil; trip?.legs[index].exitId = nil
-                    trip?.legs[index].exitName = nil; trip?.legs[index].section = nil }
+                trip?.legs[index].forgetOldStop(isStart: origin)
             }
         )
     }

@@ -75,6 +75,9 @@ public struct TakenTrip: Codable, Hashable, Identifiable, Sendable {
         if !journeyId.hasPrefix(Self.editedPrefix) { journeyId = Self.editedPrefix + journeyId }
     }
 
+    /// Whether this is the connection with this id, changed by hand since.
+    public func isEdited(from id: String) -> Bool { edited == true && journeyId == Self.editedPrefix + id }
+
     /// How long after a trip ended its delays can still be read again from the timetable service.
     public static let settleWindow: TimeInterval = 8 * 3600
 

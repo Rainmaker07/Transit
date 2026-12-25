@@ -310,6 +310,15 @@ public struct BusNetwork: Decodable, Sendable {
 
     public func lines(of product: String) -> [String] { lines.filter { $0.value.product == product }.map(\.key) }
 
+    /// Where a vehicle runs between two stops of a line, from stop to stop.
+    public func stretch(on line: String, from origin: String, to destination: String) -> [Coordinate] {
+        guard let stops = lines[line]?.stopList else { return [] }
+        let keys = stops.map { StationName.key($0.name) }
+        guard let a = keys.firstIndex(of: StationName.key(origin)), let b = keys.lastIndex(of: StationName.key(destination)), a != b else { return [] }
+        let points = stops[min(a, b)...max(a, b)].map(\.coordinate)
+        return a < b ? points : points.reversed()
+    }
+
     /// The stops a vehicle passes between two stops of a line, in either direction, ends included.
     public func stops(on line: String, from origin: String, to destination: String) -> [String] {
         guard let names = lines[line]?.stopNames else { return [] }

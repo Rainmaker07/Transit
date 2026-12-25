@@ -92,7 +92,7 @@ final class TakenTripStore {
 
         init(trips: [TakenTrip]) {
             network = Network(progress: TravelProgress.current(trips: trips),
-                              segments: RideSegments.segments(for: trips, map: OfflineNetwork.shared?.map))
+                              segments: RideSegments.segments(for: trips, map: OfflineNetwork.shared?.map, buses: BusNetwork.bundled))
             stats = TripStats(trips: trips)
             carbon = CarbonSavings.total(trips)
             reliability = LineReliability.of(trips)
@@ -156,7 +156,7 @@ final class TakenTripStore {
         if let hit = memo[key], hit.revision == at, let value = hit.value as? RecapContent { return value }
         let made = await Task.detached(priority: .userInitiated) {
             RecapContent(recap: Recap(trips: current, period: period, containing: date),
-                         segments: RideSegments.segments(for: Recap.trips(current, in: period, containing: date), map: OfflineNetwork.shared?.map))
+                         segments: RideSegments.segments(for: Recap.trips(current, in: period, containing: date), map: OfflineNetwork.shared?.map, buses: BusNetwork.bundled))
         }.value
         if at == revision { memo[key] = (at, made) }
         return made
@@ -187,6 +187,11 @@ final class TakenTripStore {
 
     func isTaken(_ journey: Journey) -> Bool {
         trips.contains { $0.journeyId == journey.id && $0.edited != true }
+    }
+
+    /// Whether this connection is in the history already, also when it was changed by hand since.
+    func isRecorded(_ journey: Journey) -> Bool {
+        isTaken(journey) || trips.contains { $0.isEdited(from: journey.id) }
     }
 
     /// Checks the journey off as taken, or removes it again.

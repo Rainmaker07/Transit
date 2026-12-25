@@ -570,3 +570,64 @@ final class OutAndBackLineTests: XCTestCase {
         }
     }
 }
+
+/// A trip whose last stop was changed by hand must not count what the old connection had.
+final class ChangedStopTests: XCTestCase {
+    private func c(_ lat: Double, _ lon: Double = 13.4) -> Coordinate { Coordinate(latitude: lat, longitude: lon) }
+
+    private var buses: BusNetwork {
+        get throws {
+            let stops = (0...4).map { "[\"\(["A", "B", "C", "D", "E"][$0])\", \(52.40 + Double($0) * 0.01), 13.4]" }.joined(separator: ", ")
+            let json = "{\"lines\": {\"283\": {\"product\": \"bus\", \"termini\": [\"A\", \"E\"], \"stops\": [\(stops)]}}}"
+            return try XCTUnwrap(BusNetwork.load(from: Data(json.utf8)))
+        }
+    }
+
+    private func trip(to destination: String, route: [Coordinate]?) -> TakenTrip {
+        var leg = TakenLeg(lineName: "283", product: .bus, origin: "A", destination: destination, departure: .now, arrival: .now)
+        leg.route = route
+        var trip = TakenTrip(journey: Journey(legs: []), recordedAt: .now)
+        trip.legs = [leg]
+        return trip
+    }
+
+    func testTheOldRouteIsCutAtTheNewStop() throws {
+        // Recorded to E, a few metres beside the stops, then changed to C.
+        let recorded = (0...8).map { c(52.40 + Double($0) * 0.005, 13.4002) }
+        let points = try XCTUnwrap(RideSegments.segments(for: [trip(to: "C", route: recorded)], map: nil, buses: buses).first?.coordinates)
+        XCTAssertEqual(points.first?.latitude ?? 0, 52.40, accuracy: 0.0005)
+        XCTAssertEqual(points.last?.latitude ?? 0, 52.42, accuracy: 0.0005)
+        // As recorded where nothing was changed.
+        XCTAssertEqual(try RideSegments.segments(for: [trip(to: "E", route: recorded)], map: nil, buses: buses).first?.coordinates, recorded)
+    }
+
+    func testWithoutARouteTheBusIsDrawnFromStopToStop() throws {
+        let points = try RideSegments.segments(for: [trip(to: "C", route: nil)], map: nil, buses: buses).first?.coordinates
+        XCTAssertEqual(points?.count, 3)
+        XCTAssertEqual(try buses.stretch(on: "283", from: "C", to: "A").first?.latitude ?? 0, 52.42, accuracy: 0.0001)
+    }
+
+    func testTheDelayAtTheOldStopIsNotCounted() {
+        var changed = trip(to: "E", route: nil)
+        changed.legs[0].arrivalDelay = 900
+        changed.legs[0].departureDelay = 120
+        changed.legs[0].rideDistance = 4_400
+        XCTAssertEqual(Recap(trips: [changed], period: .month).lateMinutes, 15)
+        changed.legs[0].destination = "C"
+        changed.legs[0].forgetOldStop(isStart: false)
+        let recap = Recap(trips: [changed], period: .month)
+        XCTAssertEqual(recap.lateMinutes, 0)
+        XCTAssertTrue(recap.worstDelays.isEmpty)
+        XCTAssertNil(changed.legs[0].rideDistance)
+        XCTAssertEqual(changed.legs[0].departureDelay, 120, "the train left as late as before")
+    }
+
+    func testAChangedTripIsKnownAsTheConnectionItCameFrom() {
+        var changed = trip(to: "E", route: nil)
+        let id = changed.journeyId
+        XCTAssertFalse(changed.isEdited(from: id))
+        changed.refreshSummary()
+        XCTAssertTrue(changed.isEdited(from: id))
+        XCTAssertNotEqual(changed.journeyId, id)
+    }
+}

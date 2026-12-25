@@ -19,7 +19,7 @@ public enum RideSegments {
     /// rides (buses, ferries) use the route recorded with them; a ride on a line that was drawn
     /// before, between points that lie on that drawing, reuses it, and only a different route gets a
     /// line of its own.
-    public static func segments(for trips: [TakenTrip], map: NetworkMap?) -> [RideSegment] {
+    public static func segments(for trips: [TakenTrip], map: NetworkMap?, buses: BusNetwork? = nil) -> [RideSegment] {
         var order: [String] = []
         var grouped: [String: RideSegment] = [:]
         var recorded: [String: Bool] = [:]
@@ -27,7 +27,7 @@ public enum RideSegments {
             guard let name = ride.lineName else { continue }
             let key = "\(LearnedRoutes.lineKey(name))|\(StationName.key(ride.origin))|\(StationName.key(ride.destination))"
             if grouped[key] != nil { grouped[key]?.count += 1; continue }
-            guard let (points, fromNetwork) = coordinates(of: ride, map: map) else { continue }
+            guard let (points, fromNetwork) = coordinates(of: ride, map: map, buses: buses) else { continue }
             grouped[key] = RideSegment(line: name, product: ride.product, coordinates: points, count: 1, id: key)
             recorded[key] = !fromNetwork
             order.append(key)
@@ -54,8 +54,17 @@ public enum RideSegments {
     }
 
     /// The points of a ride and whether they come from the network data.
-    static func coordinates(of ride: TakenLeg, map: NetworkMap?) -> ([Coordinate], Bool)? {
+    static func coordinates(of ride: TakenLeg, map: NetworkMap?, buses: BusNetwork? = nil) -> ([Coordinate], Bool)? {
         if let points = networkStretch(of: ride, map: map) { return (points, true) }
+        // A bus or ferry whose stops are known: the recorded route may still run to a stop the ride was
+        // changed from. Then only the part between the two stops counts, or else the way from stop to stop.
+        let stops = buses?.stretch(on: (ride.lineName ?? "").replacingOccurrences(of: " ", with: ""),
+                                   from: ride.origin, to: ride.destination) ?? []
+        if let from = stops.first, let to = stops.last {
+            guard let route = ride.route, route.count > 1, let first = route.first, let last = route.last else { return (stops, false) }
+            let fits = from.distance(to: first) <= RouteClip.tolerance && to.distance(to: last) <= RouteClip.tolerance
+            return (fits ? route : RouteClip.clip([from, to], to: route) ?? stops, false)
+        }
         // A route recorded with the ride, if it still starts and ends at the stops. After the trip was
         // edited (another stop to get off at) the old route runs somewhere else and is ignored.
         if let route = ride.route, route.count > 1, endsAtStops(route, of: ride, map: map) { return (route, false) }

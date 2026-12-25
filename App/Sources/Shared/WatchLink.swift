@@ -102,7 +102,8 @@ final class WatchLink: NSObject {
             guard !LiveTripStore.shared.isLive(journey) else { return update() }
             let advice = BoardingAdvisor.advice(for: journey, database: await exits())
             // Ticked, as on the iPhone, so it counts in your trips.
-            if let taken = TakenTripStore.shared, !taken.isTaken(journey) { taken.toggle(journey, advice: advice) }
+            // Not once more when it was changed there: that would add the connection that wasn't taken.
+            if let taken = TakenTripStore.shared, !taken.isRecorded(journey) { taken.toggle(journey, advice: advice) }
             await LiveTripStore.shared.start(journey, advice: advice, speed: WalkingStore.savedSpeed, mayAsk: false)
         }
     }
