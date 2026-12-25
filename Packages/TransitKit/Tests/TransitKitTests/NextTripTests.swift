@@ -71,6 +71,26 @@ final class NextTripTests: XCTestCase {
         XCTAssertNil(NextTripSuggester.best(from: [], here: home, now: .now, calendar: calendar))
     }
 
+    func testATripTakenOnceOrTwiceIsNotSuggested() {
+        let now = date(day: 14, hour: 16, minute: 10)
+        var trips = [trip(from: home, to: "Friend", id: "f", at: date(day: 11, hour: 16)),
+                     // The same day again, or recorded twice: still one day.
+                     trip(from: home, to: "Friend", id: "f", at: date(day: 11, hour: 16, minute: 5)),
+                     trip(from: home, to: "Friend", id: "f", at: date(day: 11, hour: 16, minute: 10))]
+        XCTAssertNil(NextTripSuggester.best(from: trips, here: home, now: now, calendar: calendar))
+        trips.append(trip(from: home, to: "Friend", id: "f", at: date(day: 10, hour: 16)))
+        XCTAssertNil(NextTripSuggester.best(from: trips, here: home, now: now, calendar: calendar))
+        trips.append(trip(from: home, to: "Friend", id: "f", at: date(day: 9, hour: 16)))
+        XCTAssertEqual(NextTripSuggester.best(from: trips, here: home, now: now, calendar: calendar)?.matches, 3)
+    }
+
+    func testAnotherHabitIsFoundBehindATripTakenOften() {
+        // Many trips on one day must not hide a real habit.
+        let once = (0..<8).map { trip(from: home, to: "Friend", id: "f", at: date(day: 11, hour: 8, minute: $0)) }
+        let best = NextTripSuggester.best(from: history + once, here: home, now: date(day: 14, hour: 8), calendar: calendar)
+        XCTAssertEqual(best?.destination.name, "Work")
+    }
+
     func testLikeDaysCountMore() {
         // A Saturday morning (weekend) fits weekday mornings less than a Monday does.
         let monday = NextTripSuggester.best(from: history, here: home, now: date(day: 14, hour: 8), calendar: calendar)

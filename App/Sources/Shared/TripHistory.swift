@@ -2,7 +2,8 @@ import Foundation
 import Observation
 import TransitKit
 
-/// Trips the user opened, used to suggest the ones they take often.
+/// Trips the user searched for, to list the ones they look up often. A search isn't a trip taken, so
+/// the big tile on Today never goes by these.
 @MainActor
 @Observable
 final class TripHistory {
@@ -18,8 +19,6 @@ final class TripHistory {
         var count: Int
         /// e.g. "Weekdays around 18:10"
         var pattern: String
-        /// Minutes after midnight at which this trip usually starts.
-        var usualMinute: Int
         var id: String { "\(from.id)->\(to.id)" }
     }
 
@@ -48,7 +47,7 @@ final class TripHistory {
         }
     }
 
-    /// Trips taken at least twice, most frequent first.
+    /// Trips searched for on at least three different days lately, most frequent first.
     var frequent: [FrequentTrip] {
         let entries = entries  // read through observation, so views update
         if let frequentMemo { return frequentMemo }
@@ -57,23 +56,11 @@ final class TripHistory {
         return trips
     }
 
-    /// The frequent trip whose usual time is next, within the coming three hours.
-    func upcoming(now: Date = .now) -> FrequentTrip? {
-        let minuteNow = Self.minuteOfDay(now)
-        return frequent
-            .map { trip -> (FrequentTrip, Int) in
-                var delta = trip.usualMinute - minuteNow
-                if delta < -30 { delta += 24 * 60 }
-                return (trip, delta)
-            }
-            .filter { $0.1 <= 180 }
-            .min { $0.1 < $1.1 }?.0
-    }
-
-    static func frequentTrips(from entries: [Entry], calendar: Calendar = .current) -> [FrequentTrip] {
-        let groups = Dictionary(grouping: entries) { "\($0.from.id)->\($0.to.id)" }
+    static func frequentTrips(from entries: [Entry], now: Date = .now, calendar: Calendar = .current) -> [FrequentTrip] {
+        let lately = entries.filter { $0.date > now.addingTimeInterval(-90 * 86_400) }
+        let groups = Dictionary(grouping: lately) { "\($0.from.id)->\($0.to.id)" }
         return groups.values.compactMap { group -> FrequentTrip? in
-            guard group.count >= 2, let latest = group.max(by: { $0.date < $1.date }) else { return nil }
+            guard Set(group.map { calendar.startOfDay(for: $0.date) }).count >= 3, let latest = group.max(by: { $0.date < $1.date }) else { return nil }
             let minutes = group.map { minuteOfDay($0.date, calendar: calendar) }.sorted()
             let median = minutes[minutes.count / 2]
             let weekdays = Set(group.map { calendar.component(.weekday, from: $0.date) })
@@ -81,8 +68,7 @@ final class TripHistory {
                 from: latest.from,
                 to: latest.to,
                 count: group.count,
-                pattern: "\(dayPattern(weekdays, calendar: calendar)) around \(String(format: "%02d:%02d", median / 60, median % 60))",
-                usualMinute: median
+                pattern: "\(dayPattern(weekdays, calendar: calendar)) around \(String(format: "%02d:%02d", median / 60, median % 60))"
             )
         }
         .sorted { $0.count > $1.count }

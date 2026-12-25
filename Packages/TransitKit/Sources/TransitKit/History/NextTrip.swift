@@ -5,7 +5,7 @@ public struct SuggestedTrip: Equatable, Sendable {
     public var destination: Place
     /// How well past trips fit now: about 1 is one trip from here at this hour on this day.
     public var score: Double
-    /// Past trips that fit at least a little.
+    /// Different days with a past trip that fits.
     public var matches: Int
 }
 
@@ -15,6 +15,8 @@ public struct SuggestedTrip: Equatable, Sendable {
 public enum NextTripSuggester {
     /// Below this the history says too little and the caller falls back to Home and Work.
     public static let minimumScore = 0.9
+    /// Taken on this many different days before it is suggested: once, or twice by chance, is no habit.
+    public static let minimumDays = 3
     /// How far from the old start still counts as "from here" (the weight falls off smoothly).
     static let hereScale = 700.0
     /// Minutes either side of now at which a past trip still counts.
@@ -24,7 +26,7 @@ public enum NextTripSuggester {
 
     public static func best(from trips: [TakenTrip], here: Coordinate?, now: Date = .now,
                             calendar: Calendar = .current) -> SuggestedTrip? {
-        struct Group { var place: Place; var point: Coordinate?; var last: Date; var score = 0.0; var matches = 0 }
+        struct Group { var place: Place; var point: Coordinate?; var last: Date; var score = 0.0; var days: Set<Date> = [] }
         var groups: [String: Group] = [:]
         for trip in trips {
             guard let end = destination(of: trip) else { continue }
@@ -33,7 +35,7 @@ public enum NextTripSuggester {
             let key = end.place.id.isEmpty ? StationName.key(end.place.name) : end.place.id
             var group = groups[key] ?? Group(place: end.place, point: end.point, last: trip.departure)
             group.score += weight
-            if weight >= 0.25 { group.matches += 1 }
+            if weight >= 0.25 { group.days.insert(calendar.startOfDay(for: trip.departure)) }
             // The latest name and place win, whatever order the trips come in.
             if trip.departure >= group.last {
                 group.place = end.place
@@ -47,9 +49,9 @@ public enum NextTripSuggester {
             guard let here, let point = group.point else { return true }
             return here.distance(to: point) > 250
         }
-        guard let top = candidates.max(by: { $0.score < $1.score }), top.score >= minimumScore, top.matches >= 2
-        else { return nil }
-        return SuggestedTrip(destination: top.place, score: top.score, matches: top.matches)
+        guard let top = candidates.filter({ $0.score >= minimumScore && $0.days.count >= minimumDays })
+            .max(by: { $0.score < $1.score }) else { return nil }
+        return SuggestedTrip(destination: top.place, score: top.score, matches: top.days.count)
     }
 
     /// How much one past trip counts: 0 to 1 for how near its start is to here, how close its

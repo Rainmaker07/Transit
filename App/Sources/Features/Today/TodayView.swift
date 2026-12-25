@@ -126,19 +126,13 @@ struct TodayView: View {
         location.coordinate.map(Place.currentLocation)
     }
 
-    /// A trip you took often from here at this time of day, else a frequent searched trip due soon,
-    /// else the commute that fits the time of day.
+    /// A trip you took from here at this time of day on several days, else the commute that fits the
+    /// time of day. A trip only searched for is never put here.
     private var nextTarget: (from: Place, to: Place, title: String)? {
         // First what you took before from here, at about this hour, on a like day.
         if let from = currentPlace ?? saved.home,
            let suggestion = takenTrips.suggestion(here: location.coordinate) {
             return (from, suggestion.destination, "To \(suggestion.destination.name)")
-        }
-        if let trip = history.upcoming() {
-            // Start from where you are now; the start you used before is only a fallback without a position.
-            if !isHere(trip.to) {
-                return (currentPlace ?? trip.from, trip.to, "To \(trip.to.name)")
-            }
         }
         let morning = Calendar.current.component(.hour, from: .now) < 12
         let candidates = (morning ? [saved.work, saved.home] : [saved.home, saved.work]).compactMap { $0 }
@@ -169,7 +163,7 @@ struct TodayView: View {
     private var setupCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Your next trip shows up here").font(.headline)
-            Text("Set Home and Work, or plan a few trips. Trips you take often appear on their own.")
+            Text("Set Home and Work. A trip you tick as taken on three days, from the same place at about the same time, appears on its own.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -227,7 +221,7 @@ struct TodayView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Frequent trips").font(.headline.weight(.heavy))
                     Spacer()
-                    Text("learned from your trips").font(.caption).foregroundStyle(.secondary)
+                    Text("learned from your searches").font(.caption).foregroundStyle(.secondary)
                 }
                 .padding(.bottom, 6)
                 ForEach(Array(trips.enumerated()), id: \.element.id) { index, trip in
