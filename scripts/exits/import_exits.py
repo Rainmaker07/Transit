@@ -392,6 +392,59 @@ def access_points(element: dict) -> tuple[str, list[tuple[float, float]], set[fl
 KIND_RANK = {"escalator": 2, "stairs": 1, "ramp": 0}
 
 
+def escalator_run(element: dict, ends: list, on_platform: list[int], levels: set[float],
+                  platform_levels: set[float]) -> tuple[str | None, str | None]:
+    """Whether an escalator takes you off the platform ("leaving") or only brings people to it
+    ("arriving"), and whether one leaves the platform upwards or downwards there. None when
+    OpenStreetMap doesn't say, or contradicts itself.
+
+    conveying=forward runs along the way as it is drawn, backward against it, so it matters which end
+    of the way lies on the platform (`on_platform`, indices into `ends`)."""
+    tags = element.get("tags", {})
+    conveying = tags.get("conveying")
+    slope = str(tags.get("incline") or "")
+    climbs = True if slope == "up" or re.match(r"\+?\d", slope) else False if slope == "down" or slope.startswith("-") else None
+    exit_up = None
+    if levels and platform_levels:
+        above, below = max(levels) > max(platform_levels), min(levels) < min(platform_levels)
+        if above != below:
+            exit_up = above
+    starts_here = None
+    if len(on_platform) == 1 and len(ends) == 2:
+        starts_here = on_platform[0] == 0
+    if climbs is not None and exit_up is not None:
+        by_level = climbs == exit_up  # drawn upwards from a platform one leaves upwards
+        if starts_here is not None and starts_here != by_level:
+            starts_here = None
+        else:
+            starts_here = by_level
+    if exit_up is None and climbs is not None and starts_here is not None:
+        exit_up = climbs == starts_here
+    way = None if exit_up is None else "up" if exit_up else "down"
+    if conveying not in ("forward", "backward") or starts_here is None:
+        return None, way
+    return ("leaving" if (conveying == "forward") == starts_here else "arriving"), way
+
+
+def settle_escalators(item: dict) -> None:
+    """The kind of a merged exit, by what is of use to someone leaving the platform: next to stairs, an
+    escalator that only brings people down to it doesn't make it an escalator."""
+    runs = item.pop("runs", [])
+    kinds = item.pop("kinds")
+    ways = {way for _, way in runs if way}
+    if len(ways) == 1 and "escalator" in kinds:
+        item["leavesBy"] = ways.pop()
+    known = [run for run, _ in runs]
+    if "leaving" in known:
+        item["escalator"] = "leaving"
+    elif known and all(run == "arriving" for run in known):
+        item["escalator"] = "arriving"
+        if "stairs" in kinds:
+            item["kind"] = "stairs"
+        elif "ramp" in kinds:
+            item["kind"] = "ramp"
+
+
 def diagnose_unplaced(routes, node_by_id, node_platform, near, candidates, is_rail_platform) -> None:
     """Prints why U-Bahn stops did not land on a platform outline, so gaps in the data can be fixed."""
     seen: dict[str, list[str]] = {}
@@ -594,7 +647,8 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
         for platform in near(*ends[0]):
             if platform.id not in platforms or not levels_compatible(levels, platform.levels):
                 continue
-            touching = [p for p in ends if platform.touches(p)]
+            on_platform = [i for i, p in enumerate(ends) if platform.touches(p)]
+            touching = [ends[i] for i in on_platform]
             if not touching:
                 continue
             # A flight that reaches another level leaves the platform, even when, seen from above,
@@ -612,6 +666,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                 "position": platform.fraction(foot),
                 "osm": f"{element['type'][0]}{element['id']}",
                 "source": "OpenStreetMap",
+                **({"runs": [escalator_run(element, ends, on_platform, levels, platform.levels)]} if kind == "escalator" else {}),
             })
 
     # Deutsche Bahn lifts and escalators that OpenStreetMap is missing.
@@ -639,6 +694,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                 "position": platform.fraction(point),
                 "osm": f"db{facility.get('equipmentnumber', '')}",
                 "source": "Deutsche Bahn",
+                **({"runs": [(None, None)]} if kind == "escalator" else {}),
             })
 
     # Platforms still without any exit: stairs that end a little short of the outline, or that carry
@@ -666,6 +722,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                 "position": platform.fraction(foot),
                 "osm": f"{element['type'][0]}{element['id']}",
                 "source": "OpenStreetMap (nearby)",
+                **({"runs": [escalator_run(element, ends, [closest], levels, platform.levels)]} if kind == "escalator" else {}),
             })
 
     # Merge stairs and escalators side by side into one exit; lifts stay separate.
@@ -679,8 +736,12 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                     previous["kind"] = item["kind"]
                 previous["ids"].append(item["osm"])
                 previous["sources"].add(item["source"])
+                previous["kinds"].add(item["kind"])
+                previous["runs"] = previous.get("runs", []) + item.get("runs", [])
                 continue
-            merged.append({**item, "ids": [item["osm"]], "sources": {item["source"]}})
+            merged.append({**item, "ids": [item["osm"]], "sources": {item["source"]}, "kinds": {item["kind"]}})
+        for item in merged:
+            settle_escalators(item)
         platform.exits = merged
 
     diagnose_no_exits(platforms, ways, nodes)
@@ -710,7 +771,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
             if not label or station_key(label) == station_key(platform.station_name or ""):
                 continue  # an entrance named after the station says nothing about where it leads
             point = (entrance["lat"], entrance["lon"])
-            nearest = min(platform.exits, key=lambda e: distance_m(e["coordinate"], point))
+            nearest = min(ways_off(platform), key=lambda e: distance_m(e["coordinate"], point))
             if distance_m(nearest["coordinate"], point) <= ENTRANCE_RADIUS_M:
                 nearest.setdefault("leadsTo", [])
                 if label not in nearest["leadsTo"]:
@@ -728,7 +789,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                 extra = sorted(other.lines - platform.lines, key=line_sort_key)
                 if other is platform or not extra:
                     continue
-                nearest = min(platform.exits, key=lambda e: other.outline_distance(e["coordinate"]))
+                nearest = min(ways_off(platform), key=lambda e: other.outline_distance(e["coordinate"]))
                 if other.outline_distance(nearest["coordinate"]) <= TRANSFER_RADIUS_M:
                     transfers = nearest.setdefault("transfers", [])
                     transfers.extend(line for line in extra if line not in transfers)
@@ -755,6 +816,7 @@ def build(osm: dict, fasta: list[dict] | None = None, manual: list[dict] | None 
                 "transfers": sorted(item.get("transfers", []), key=line_sort_key),
                 "coordinate": coordinate(item["coordinate"]),
                 "source": ", ".join(sorted(item["sources"], reverse=True)),
+                **{key: item[key] for key in ("escalator", "leavesBy") if key in item},
             })
         exits.sort(key=lambda e: e["position"])
         sources = sorted({s for e in platform.exits for s in e["sources"]}, reverse=True)
@@ -832,8 +894,22 @@ def door_sides_of(routes: list[dict], node_by_id: dict, node_platform: dict, pla
     return result
 
 
+def is_way_off(item: dict) -> bool:
+    """Not an escalator that only brings people to the platform."""
+    return item["kind"] != "escalator" or item.get("escalator") != "arriving"
+
+
+def ways_off(platform: Platform) -> list[dict]:
+    return [e for e in platform.exits if is_way_off(e)] or platform.exits
+
+
 def exit_name(platform: Platform, item: dict, position: float) -> str:
     kind = {"stairs": "Stairs", "escalator": "Escalator", "elevator": "Lift", "ramp": "Ramp"}[item["kind"]]
+    if item["kind"] == "escalator" and item.get("escalator") and item.get("leavesBy"):
+        if is_way_off(item):
+            kind = f"Escalator {item['leavesBy']}"
+        else:
+            kind = f"Escalator {'down' if item['leavesBy'] == 'up' else 'up'} only"
     if item.get("leadsTo"):
         return f"{kind} to {item['leadsTo'][0]}"
     if 0.38 <= position <= 0.62:

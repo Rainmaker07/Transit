@@ -65,6 +65,24 @@ public struct LegBoardingAdvice: Hashable, Sendable {
     /// The side the doors open at the arrival platform, when the data says.
     public var doorSide: DoorSide? { platform.doorSide(travellingTowards: travelsTowardsReference) }
 
+    /// Said when the escalator at the advised exit runs against you, with the nearest one that doesn't.
+    public var escalatorNote: String? {
+        guard let recommended, recommended.exit.escalator == .arriving else { return nil }
+        let runs = recommended.exit.escalatorDirection.map { "only runs \($0.rawValue)" } ?? "only runs to the platform"
+        var text = "\(recommended.exit.kind == .escalator ? "This escalator" : "The escalator here") \(runs)."
+        let others = options.filter { $0.exit.kind == .escalator && $0.exit.escalator == .leaving && $0.id != recommended.id }
+        guard let nearest = others.min(by: {
+            abs($0.positionAlongTrain - recommended.positionAlongTrain) < abs($1.positionAlongTrain - recommended.positionAlongTrain)
+        }) else { return text }
+        let along = (nearest.positionAlongTrain - recommended.positionAlongTrain) * PlatformWalk.length(of: platform, product: nil)
+        let metres = Int((abs(along) / 5).rounded()) * 5
+        if (5...80).contains(metres) {
+            let kind = nearest.exit.escalatorDirection.map { "The nearest escalator \($0.rawValue)" } ?? "The nearest escalator off the platform"
+            text += " \(kind) is about \(metres) m further \(along > 0 ? "forward" : "back")."
+        }
+        return text
+    }
+
     public func option(for exitId: String) -> BoardingOption? {
         options.first { $0.exit.id == exitId }
     }
@@ -96,11 +114,15 @@ public enum BoardingAdvisor {
 
             let options = Self.options(for: platform, towardsReference: towards)
 
+            // Never up an escalator that runs down, unless there is nothing else.
+            let ways = options.filter(\.exit.isWayOff)
+            let usable = ways.isEmpty ? options : ways
+
             var recommended: BoardingOption?
             var reason: LegBoardingAdvice.Reason?
             if let connection = connectingLeg(after: index, in: legs), let nextLine = connection.line?.name {
                 let normalized = PlatformExitInfo.normalizeLine(nextLine)
-                if let match = options.first(where: { option in
+                if let match = usable.first(where: { option in
                     option.exit.transfers.contains { PlatformExitInfo.normalizeLine($0) == normalized }
                 }) {
                     recommended = match
@@ -108,14 +130,14 @@ public enum BoardingAdvisor {
                     at: connection.origin, line: nextLine, platformNumber: connection.departurePlatform
                 ).first(where: { $0.id != platform.id })?.center {
                     // No exit is labelled with the line: take the one nearest to its platform.
-                    recommended = options
+                    recommended = usable
                         .filter { $0.exit.coordinate != nil }
                         .min { $0.exit.coordinate!.distance(to: target) < $1.exit.coordinate!.distance(to: target) }
                 } else if connection.line?.product == .bus || connection.line?.product == .tram,
                           let stop = connection.origin.coordinate {
                     // Buses and trams have no platform data: take the exit nearest to their stop, when
                     // the stop is close. A far stop is handled by the direction of the walk below.
-                    if let nearest = options
+                    if let nearest = usable
                         .filter({ $0.exit.coordinate != nil })
                         .min(by: { $0.exit.coordinate!.distance(to: stop) < $1.exit.coordinate!.distance(to: stop) }),
                        nearest.exit.coordinate!.distance(to: stop) <= 300 {
@@ -125,15 +147,15 @@ public enum BoardingAdvisor {
                 if recommended != nil { reason = .transfer(line: nextLine) }
             }
             if recommended == nil, let target = onwardTarget(after: index, in: legs) {
-                if let nearest = options
+                if let nearest = usable
                     .filter({ $0.exit.coordinate != nil })
                     .min(by: { $0.exit.coordinate!.distance(to: target.coordinate) < $1.exit.coordinate!.distance(to: target.coordinate) }) {
                     recommended = nearest
                     reason = .towards(place: target.name)
                 }
             }
-            if recommended == nil, options.count == 1 {
-                recommended = options[0]
+            if recommended == nil, usable.count == 1 {
+                recommended = usable[0]
                 reason = .onlyExit
             }
 

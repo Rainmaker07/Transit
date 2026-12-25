@@ -22,7 +22,7 @@ struct BoardingAdviceView: View {
                     Text(recommended.exit.name)
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
-                    Image(systemName: TrainDiagram.icon(for: recommended.exit.kind))
+                    Image(systemName: TrainDiagram.icon(for: recommended.exit))
                         .foregroundStyle(.blue)
                 }
                 .font(.subheadline.weight(.bold))
@@ -32,6 +32,13 @@ struct BoardingAdviceView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if let note = advice.escalatorNote {
+                    Label(note, systemImage: "info.circle")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("escalatorNote")
+                }
                 if let walk {
                     Label(walkText(walk), systemImage: "figure.walk")
                         .font(.caption.weight(.semibold))
@@ -167,9 +174,11 @@ struct TrainDiagram: View {
                     let places = MarkerLayout.spread(options.map { $0.positionAlongTrain * Double(width) },
                                                      gap: 18, within: 8...max(8, Double(width) - 8))
                     ForEach(Array(zip(options, places)), id: \.0.id) { option, x in
-                        Image(systemName: Self.icon(for: option.exit.kind))
+                        Image(systemName: Self.icon(for: option.exit))
                             .font(.caption2)
                             .foregroundStyle(option.id == highlighted?.id ? Color.blue : Color.secondary)
+                            // No way off the platform: it only runs towards it.
+                            .opacity(option.exit.isWayOff ? 1 : 0.4)
                             .position(x: CGFloat(x), y: 36)
                     }
                 }
@@ -195,10 +204,15 @@ struct TrainDiagram: View {
         return car == center || car == neighbour
     }
 
-    static func icon(for kind: ExitKind) -> String {
-        switch kind {
+    static func icon(for exit: PlatformExit) -> String {
+        switch exit.kind {
         case .stairs: return "figure.stairs"
-        case .escalator: return "arrow.up.forward.square"
+        case .escalator:
+            switch exit.escalatorDirection {
+            case .up: return "arrow.up.square"
+            case .down: return "arrow.down.square"
+            case nil: return "arrow.up.forward.square"
+            }
         case .elevator: return "arrow.up.arrow.down.square"
         case .ramp: return "figure.roll"
         }

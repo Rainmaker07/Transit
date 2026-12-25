@@ -33,7 +33,7 @@ public enum AccessOutage {
     /// Another exit, not of the broken kind, nearest the recommended one.
     public static func alternative(to option: BoardingOption, in options: [BoardingOption]) -> BoardingOption? {
         options
-            .filter { $0.exit.kind != option.exit.kind && $0.id != option.id }
+            .filter { $0.exit.kind != option.exit.kind && $0.id != option.id && $0.exit.isWayOff }
             .min { abs($0.positionAlongTrain - option.positionAlongTrain) < abs($1.positionAlongTrain - option.positionAlongTrain) }
     }
 

@@ -68,6 +68,53 @@ final class BoardingAdvisorTests: XCTestCase {
         XCTAssertNil(BoardingAdvisor.advice(forLegAt: 2, of: legs, database: database), "no data for Südstern")
     }
 
+    // MARK: Escalators
+
+    /// A U7 arriving at a platform with these exits, to change to the U8.
+    private func escalators(_ exits: [PlatformExit]) throws -> LegBoardingAdvice {
+        var platform = database.platforms[0]
+        platform.exits = exits
+        let u8 = Leg(origin: hermannplatz, destination: suedstern, line: Line(name: "U8", product: .subway))
+        return try XCTUnwrap(BoardingAdvisor.advice(forLegAt: 0, of: [u7Leg(from: suedstern), u8],
+                                                    database: ExitDatabase(platforms: [platform])))
+    }
+
+    func testAnEscalatorRunningTowardsThePlatformIsNotAdvised() throws {
+        let advice = try escalators([
+            PlatformExit(id: "down", name: "Escalator down only", position: 0.6, kind: .escalator, transfers: ["U8"],
+                         escalator: .arriving, leavesBy: .up),
+            PlatformExit(id: "up", name: "Escalator up", position: 0.5, kind: .escalator, transfers: ["U8"],
+                         escalator: .leaving, leavesBy: .up),
+        ])
+        XCTAssertEqual(advice.recommended?.id, "up")
+        XCTAssertNil(advice.escalatorNote)
+        XCTAssertEqual(advice.option(for: "down")?.exit.escalatorDirection, .down)
+    }
+
+    func testStairsNextToADownEscalatorSayWhereTheNextOneUpIs() throws {
+        let advice = try escalators([
+            PlatformExit(id: "stairs", name: "Stairs, middle", position: 0.6, kind: .stairs, transfers: ["U8"],
+                         escalator: .arriving, leavesBy: .up),
+            PlatformExit(id: "up", name: "Escalator up, middle", position: 0.5, kind: .escalator,
+                         escalator: .leaving, leavesBy: .up),
+        ])
+        XCTAssertEqual(advice.recommended?.id, "stairs")
+        // A platform without measured ends counts as 140 m.
+        XCTAssertEqual(advice.escalatorNote, "The escalator here only runs down. The nearest escalator up is about 15 m further back.")
+    }
+
+    func testExitDirectionsAreReadAndUnknownOnesIgnored() throws {
+        let json = """
+        [{"name": "A", "position": 0.5, "kind": "escalator", "escalator": "arriving", "leavesBy": "down"},
+         {"name": "B", "position": 0.5, "kind": "escalator", "escalator": "sideways"}]
+        """
+        let exits = try JSONDecoder().decode([PlatformExit].self, from: Data(json.utf8))
+        XCTAssertFalse(exits[0].isWayOff)
+        XCTAssertEqual(exits[0].escalatorDirection, .up)
+        XCTAssertTrue(exits[1].isWayOff)
+        XCTAssertNil(exits[1].escalator)
+    }
+
     func testNoAdviceWithoutDirection() {
         var leg = u7Leg(from: suedstern)
         leg.stopovers = nil

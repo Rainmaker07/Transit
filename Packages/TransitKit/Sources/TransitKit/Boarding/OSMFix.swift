@@ -59,6 +59,9 @@ public enum OSMFix {
             if now.kind != exit.kind {
                 notes.append("\"\(now.name)\" is \(phrase(now.kind)), not \(phrase(exit.kind)).")
             }
+            if now.kind == .escalator, let run = now.escalator, run != exit.escalator {
+                notes.append("The escalator \"\(now.name)\" \(run == .leaving ? "runs away from the platform" : "only runs towards the platform").")
+            }
             if abs(now.position - exit.position) >= 0.1 {
                 notes.append("\"\(now.name)\" leaves the platform about \(percent(now.position))% of the way towards \(towards), not \(percent(exit.position))%.")
             }

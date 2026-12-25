@@ -83,6 +83,13 @@ struct ExitEditorView: View {
                         Picker("Type", selection: $exit.kind) {
                             ForEach(ExitKind.allCases, id: \.self) { Text($0.displayName).tag($0) }
                         }
+                        if exit.kind == .escalator {
+                            Picker("Runs", selection: $exit.escalator) {
+                                Text("Not known").tag(EscalatorRun?.none)
+                                Text("Off the platform").tag(EscalatorRun?.some(.leaving))
+                                Text("Only to the platform").tag(EscalatorRun?.some(.arriving))
+                            }
+                        }
                         HStack {
                             Text("Position")
                             Slider(value: $exit.position, in: 0...1)

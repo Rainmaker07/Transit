@@ -20,6 +20,19 @@ public enum DoorSide: String, Codable, Hashable, Sendable {
     public var instruction: String { "Doors open on the \(rawValue)" }
 }
 
+/// Which way an escalator runs, for someone who has just got off the train.
+public enum EscalatorRun: String, Codable, Hashable, Sendable {
+    /// It takes you off the platform.
+    case leaving
+    /// It only brings people to the platform.
+    case arriving
+}
+
+public enum VerticalDirection: String, Codable, Hashable, Sendable {
+    case up, down
+    public var opposite: VerticalDirection { self == .up ? .down : .up }
+}
+
 /// One way off a platform: stairs, escalator or elevator to the street or to another line.
 public struct PlatformExit: Codable, Hashable, Identifiable, Sendable {
     public var id: String
@@ -36,6 +49,22 @@ public struct PlatformExit: Codable, Hashable, Identifiable, Sendable {
     public var coordinate: Coordinate?
     /// Where the data came from, e.g. "OpenStreetMap".
     public var source: String?
+    /// Which way the escalator runs, also when it stands next to stairs. Nil when that isn't known.
+    public var escalator: EscalatorRun?
+    /// Whether one leaves the platform upwards or downwards here, when known.
+    public var leavesBy: VerticalDirection?
+
+    /// False for an escalator that only brings people to the platform.
+    public var isWayOff: Bool { kind != .escalator || escalator != .arriving }
+
+    /// The way the escalator itself moves, when known.
+    public var escalatorDirection: VerticalDirection? {
+        switch escalator {
+        case .leaving: return leavesBy
+        case .arriving: return leavesBy?.opposite
+        case nil: return nil
+        }
+    }
 
     public init(
         id: String = UUID().uuidString,
@@ -45,10 +74,14 @@ public struct PlatformExit: Codable, Hashable, Identifiable, Sendable {
         leadsTo: [String] = [],
         transfers: [String] = [],
         coordinate: Coordinate? = nil,
-        source: String? = nil
+        source: String? = nil,
+        escalator: EscalatorRun? = nil,
+        leavesBy: VerticalDirection? = nil
     ) {
         self.id = id
         self.name = name
+        self.escalator = escalator
+        self.leavesBy = leavesBy
         self.position = min(max(position, 0), 1)
         self.kind = kind
         self.leadsTo = leadsTo
@@ -57,7 +90,7 @@ public struct PlatformExit: Codable, Hashable, Identifiable, Sendable {
         self.source = source
     }
 
-    private enum CodingKeys: String, CodingKey { case id, name, position, kind, leadsTo, transfers, coordinate, source }
+    private enum CodingKeys: String, CodingKey { case id, name, position, kind, leadsTo, transfers, coordinate, source, escalator, leavesBy }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -69,6 +102,9 @@ public struct PlatformExit: Codable, Hashable, Identifiable, Sendable {
         transfers = try c.decodeIfPresent([String].self, forKey: .transfers) ?? []
         coordinate = try c.decodeIfPresent(Coordinate.self, forKey: .coordinate)
         source = try c.decodeIfPresent(String.self, forKey: .source)
+        // A word a later version may add must not cost the whole exit.
+        escalator = try? c.decodeIfPresent(EscalatorRun.self, forKey: .escalator)
+        leavesBy = try? c.decodeIfPresent(VerticalDirection.self, forKey: .leavesBy)
     }
 }
 

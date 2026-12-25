@@ -81,6 +81,49 @@ class ImportTests(unittest.TestCase):
         self.assertAlmostEqual(exits[2]["position"], 115 / 120, delta=0.01)
         self.assertEqual(len(exits[1]["id"].split("-")), 3, "escalator and stairs side by side are merged")
 
+    def middle_exit(self, conveying, incline="up", stairs=True, points=None):
+        """The exit of Alpha with an escalator 60 m along, drawn from the platform up."""
+        data = fixture()
+        escalator = next(e for e in data["elements"] if e.get("id") == 11)
+        escalator["tags"].update({"conveying": conveying, "incline": incline})
+        if points:
+            escalator["geometry"] = [at(*p) for p in points]
+        if not stairs:
+            data["elements"] = [e for e in data["elements"] if e.get("id") != 12]
+        exits = {p["id"]: p for p in ie.build(data)}["osm-w1"]["exits"]
+        return next(e for e in exits if "w11" in e["id"])
+
+    def test_an_escalator_up_from_the_platform(self):
+        exit = self.middle_exit("forward")
+        self.assertEqual((exit["kind"], exit["escalator"], exit["leavesBy"]), ("escalator", "leaving", "up"))
+        self.assertEqual(exit["name"], "Escalator up, middle")
+
+    def test_an_escalator_down_to_the_platform_leaves_the_stairs(self):
+        exit = self.middle_exit("backward")
+        self.assertEqual((exit["kind"], exit["escalator"], exit["leavesBy"]), ("stairs", "arriving", "up"))
+        self.assertEqual(exit["name"], "Stairs, middle")
+
+    def test_an_escalator_down_without_stairs_is_no_way_to_another_line(self):
+        exit = self.middle_exit("backward", stairs=False)
+        self.assertEqual((exit["kind"], exit["name"], exit["transfers"]), ("escalator", "Escalator down only, middle", []))
+
+    def test_direction_follows_how_the_way_is_drawn(self):
+        # Drawn from the top down to the platform: forward now runs down.
+        down = [(60, 25), (60, 2)]
+        self.assertEqual(self.middle_exit("forward", "down", points=down)["escalator"], "arriving")
+        self.assertEqual(self.middle_exit("backward", "down", points=down)["escalator"], "leaving")
+        # Both ends within the outline, as at Friedrichstraße: slope and levels decide.
+        inside = [(60, 0), (64, 0)]
+        self.assertEqual(self.middle_exit("backward", "up", points=inside)["escalator"], "arriving")
+        self.assertEqual(self.middle_exit("forward", "up", points=inside)["escalator"], "leaving")
+
+    def test_unknown_or_contradictory_direction_says_nothing(self):
+        for exit in [self.middle_exit("yes"), self.middle_exit("reversible"),
+                     self.middle_exit("forward", "down")]:  # drawn up from the platform, tagged as going down
+            self.assertEqual(exit["kind"], "escalator")
+            self.assertNotIn("escalator", exit)
+            self.assertEqual(exit["name"], "Escalator, middle")
+
     def test_labels_and_transfers(self):
         south, middle, north = self.alpha["exits"]
         self.assertEqual(south["leadsTo"], ["Hauptstraße"])

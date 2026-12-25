@@ -158,6 +158,10 @@ struct PlatformDetailView: View {
                         Text(exit.name).bold()
                         Text("\(exit.kind.displayName) · \(Int(exit.position * 100))% towards \(platform.towardsLabel)")
                             .font(.caption).foregroundStyle(.secondary)
+                        if exit.escalator == .arriving {
+                            Text("The escalator only runs \(exit.escalatorDirection.map { "\($0.rawValue), " } ?? "")to the platform.").font(.caption)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if !exit.leadsTo.isEmpty {
                             Text("To \(exit.leadsTo.joined(separator: ", "))").font(.caption)
                         }
