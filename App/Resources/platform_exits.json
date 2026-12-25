@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-23T06:54:58Z",
- "importerVersion": "81d48de7d84b",
+ "generatedAt": "2026-12-25T11:17:19Z",
+ "importerVersion": "c2b7a369d368",
  "sources": [
   "OpenStreetMap"
  ],
@@ -277,7 +277,7 @@
    "exits": [
     {
      "id": "osm-w272757287-w272757280",
-     "name": "Escalator, north part",
+     "name": "Escalator down, north part",
      "position": 0.304,
      "kind": "escalator",
      "leadsTo": [],
@@ -286,7 +286,9 @@
       "latitude": 52.521823,
       "longitude": 13.410543
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w272757307",
@@ -303,7 +305,7 @@
     },
     {
      "id": "osm-w272757266-w272757297",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.614,
      "kind": "escalator",
      "leadsTo": [],
@@ -312,7 +314,9 @@
       "latitude": 52.521388,
       "longitude": 13.411184
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w272757286",
@@ -2207,7 +2211,7 @@
    "exits": [
     {
      "id": "osm-w254339569-w254339584",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.397,
      "kind": "escalator",
      "leadsTo": [],
@@ -2222,7 +2226,9 @@
       "latitude": 52.520046,
       "longitude": 13.387352
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w237522576",
@@ -2252,7 +2258,7 @@
     },
     {
      "id": "osm-w428486923-w254339573",
-     "name": "Escalator, west part",
+     "name": "Escalator down, west part",
      "position": 0.698,
      "kind": "escalator",
      "leadsTo": [],
@@ -2266,7 +2272,9 @@
       "latitude": 52.520258,
       "longitude": 13.386241
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -2309,7 +2317,7 @@
    "exits": [
     {
      "id": "osm-w254339574-w254339586",
-     "name": "Escalator, east end",
+     "name": "Escalator down, east end",
      "position": 0.149,
      "kind": "escalator",
      "leadsTo": [],
@@ -2324,7 +2332,9 @@
       "latitude": 52.520186,
       "longitude": 13.387471
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w428486924",
@@ -2354,7 +2364,7 @@
     },
     {
      "id": "osm-w254339579-w254339583",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.464,
      "kind": "escalator",
      "leadsTo": [],
@@ -2368,7 +2378,9 @@
       "latitude": 52.520391,
       "longitude": 13.386353
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ]
   },
@@ -2417,9 +2429,9 @@
     },
     {
      "id": "osm-w227357873-w438501425",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.386,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "S1",
@@ -2436,11 +2448,13 @@
       "latitude": 52.548613,
       "longitude": 13.389702
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w228849031-w228849036-w228849035",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.427,
      "kind": "escalator",
      "leadsTo": [],
@@ -2456,7 +2470,9 @@
       "latitude": 52.548601,
       "longitude": 13.389457
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n2376668596",
@@ -2530,7 +2546,7 @@
     },
     {
      "id": "osm-w227357878-w438501446",
-     "name": "Escalator, west part",
+     "name": "Escalator up, west part",
      "position": 0.712,
      "kind": "escalator",
      "leadsTo": [],
@@ -2547,11 +2563,13 @@
       "latitude": 52.548403,
       "longitude": 13.38973
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w229028126-w228849038-w228849039",
-     "name": "Escalator, west part",
+     "name": "Escalator down, west part",
      "position": 0.777,
      "kind": "escalator",
      "leadsTo": [],
@@ -2560,7 +2578,9 @@
       "latitude": 52.548369,
       "longitude": 13.389489
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n2376668595",
@@ -2631,7 +2651,7 @@
     },
     {
      "id": "osm-w228849030-w228849029-w228849034",
-     "name": "Escalator, west end",
+     "name": "Escalator down, west end",
      "position": 0.135,
      "kind": "escalator",
      "leadsTo": [],
@@ -2647,11 +2667,13 @@
       "latitude": 52.548817,
       "longitude": 13.389428
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w227357869-w438501275",
-     "name": "Escalator, west part",
+     "name": "Escalator up, west part",
      "position": 0.192,
      "kind": "escalator",
      "leadsTo": [],
@@ -2667,7 +2689,9 @@
       "latitude": 52.548828,
       "longitude": 13.389674
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w438501254",
@@ -2923,7 +2947,7 @@
    "exits": [
     {
      "id": "osm-w269400536-w269400548-w269400486",
-     "name": "Escalator, east part",
+     "name": "Escalator down, east part",
      "position": 0.289,
      "kind": "escalator",
      "leadsTo": [],
@@ -2944,7 +2968,9 @@
       "latitude": 52.52505,
       "longitude": 13.369926
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n730673012",
@@ -2987,7 +3013,7 @@
     },
     {
      "id": "osm-w59529943-w269400479-w269400456",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.436,
      "kind": "escalator",
      "leadsTo": [],
@@ -3002,7 +3028,9 @@
       "latitude": 52.524957,
       "longitude": 13.369002
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ]
   },
@@ -3042,7 +3070,7 @@
    "exits": [
     {
      "id": "osm-w405323760-w405323801",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.24,
      "kind": "escalator",
      "leadsTo": [],
@@ -3053,11 +3081,13 @@
       "latitude": 52.526111,
       "longitude": 13.368192
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w269338635-w269338564-w269338582",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.417,
      "kind": "escalator",
      "leadsTo": [],
@@ -3066,7 +3096,9 @@
       "latitude": 52.525476,
       "longitude": 13.368602
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n4406891356-n4406891354",
@@ -3124,7 +3156,7 @@
     },
     {
      "id": "osm-w406994431-w406994430-w406994432",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.742,
      "kind": "escalator",
      "leadsTo": [],
@@ -3133,11 +3165,13 @@
       "latitude": 52.52432,
       "longitude": 13.369412
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w407270375-w407270395",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.904,
      "kind": "escalator",
      "leadsTo": [],
@@ -3146,7 +3180,9 @@
       "latitude": 52.523757,
       "longitude": 13.369869
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w198386916",
@@ -3207,7 +3243,7 @@
    "exits": [
     {
      "id": "osm-w405323798-w405323782",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.24,
      "kind": "escalator",
      "leadsTo": [],
@@ -3218,11 +3254,13 @@
       "latitude": 52.526328,
       "longitude": 13.369032
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w269338642-w269338632-w269338599",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.417,
      "kind": "escalator",
      "leadsTo": [],
@@ -3233,7 +3271,9 @@
       "latitude": 52.52571,
       "longitude": 13.369502
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n2821132951",
@@ -3259,7 +3299,7 @@
     },
     {
      "id": "osm-w407320720-w407320718-w407320719",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.742,
      "kind": "escalator",
      "leadsTo": [],
@@ -3276,13 +3316,15 @@
       "latitude": 52.524547,
       "longitude": 13.370281
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w407270388-w407270383",
-     "name": "Escalator, south end",
+     "name": "Stairs, south end",
      "position": 0.904,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "RE3",
@@ -3293,7 +3335,9 @@
       "latitude": 52.52396,
       "longitude": 13.370655
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -3339,7 +3383,7 @@
    "exits": [
     {
      "id": "osm-w59733868-w269400463-w269400496",
-     "name": "Escalator, east part",
+     "name": "Escalator down, east part",
      "position": 0.266,
      "kind": "escalator",
      "leadsTo": [],
@@ -3351,7 +3395,9 @@
       "latitude": 52.524863,
       "longitude": 13.370059
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n730673026",
@@ -3387,7 +3433,7 @@
     },
     {
      "id": "osm-w269400470-w269400481-w269400520",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.417,
      "kind": "escalator",
      "leadsTo": [],
@@ -3398,7 +3444,9 @@
       "latitude": 52.524771,
       "longitude": 13.369119
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ]
   },
@@ -3436,7 +3484,7 @@
    "exits": [
     {
      "id": "osm-w405323791-w269338621",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.24,
      "kind": "escalator",
      "leadsTo": [],
@@ -3447,11 +3495,13 @@
       "latitude": 52.526184,
       "longitude": 13.368473
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w269338644-w269338603-w269338602",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.431,
      "kind": "escalator",
      "leadsTo": [],
@@ -3460,7 +3510,9 @@
       "latitude": 52.525505,
       "longitude": 13.368945
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n742238019",
@@ -3522,7 +3574,7 @@
     },
     {
      "id": "osm-w268633046-w268633031-w268633039",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.698,
      "kind": "escalator",
      "leadsTo": [],
@@ -3533,11 +3585,13 @@
       "latitude": 52.52456,
       "longitude": 13.369632
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w407270426-w407270368",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.904,
      "kind": "escalator",
      "leadsTo": [],
@@ -3552,7 +3606,9 @@
       "latitude": 52.523832,
       "longitude": 13.370157
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w198386916",
@@ -3613,7 +3669,7 @@
    "exits": [
     {
      "id": "osm-w405323788-w269338587",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.24,
      "kind": "escalator",
      "leadsTo": [],
@@ -3624,13 +3680,15 @@
       "latitude": 52.526256,
       "longitude": 13.368753
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w269338650-w269338633-w269338556",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.457,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "RE4",
@@ -3643,7 +3701,9 @@
       "latitude": 52.525479,
       "longitude": 13.36926
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n742238063",
@@ -3705,7 +3765,7 @@
     },
     {
      "id": "osm-w268633034-w268633041-w268633029",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.704,
      "kind": "escalator",
      "leadsTo": [],
@@ -3716,11 +3776,13 @@
       "latitude": 52.524613,
       "longitude": 13.369929
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w407270401-w407270436",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.904,
      "kind": "escalator",
      "leadsTo": [],
@@ -3735,7 +3797,9 @@
       "latitude": 52.523904,
       "longitude": 13.370438
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -4130,16 +4194,18 @@
     },
     {
      "id": "osm-w376520567-w376520573",
-     "name": "Escalator, east part",
+     "name": "Stairs, east part",
      "position": 0.682,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.530354,
       "longitude": 13.300356
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3774560282",
@@ -5123,9 +5189,9 @@
     },
     {
      "id": "osm-w279531499-w279531448",
-     "name": "Escalator to Stralauer Platz",
+     "name": "Stairs to Stralauer Platz",
      "position": 0.512,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Stralauer Platz"
      ],
@@ -5134,7 +5200,9 @@
       "latitude": 52.510908,
       "longitude": 13.434055
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381456402",
@@ -5153,9 +5221,9 @@
     },
     {
      "id": "osm-w381418987-w381418989",
-     "name": "Escalator to Stralauer Platz",
+     "name": "Stairs to Stralauer Platz",
      "position": 0.695,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Stralauer Platz"
      ],
@@ -5164,7 +5232,9 @@
       "latitude": 52.510496,
       "longitude": 13.435058
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381418981",
@@ -5349,16 +5419,18 @@
     },
     {
      "id": "osm-w381456397-w381456398",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.483,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.510647,
       "longitude": 13.433938
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381527094",
@@ -5377,9 +5449,9 @@
     },
     {
      "id": "osm-w381418975-w381418979",
-     "name": "Escalator to Stralauer Platz",
+     "name": "Stairs to Stralauer Platz",
      "position": 0.646,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Stralauer Platz"
      ],
@@ -5392,7 +5464,9 @@
       "latitude": 52.510278,
       "longitude": 13.434817
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381418974",
@@ -5554,7 +5628,8 @@
       "latitude": 52.50324,
       "longitude": 13.469825
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3896076235",
@@ -5603,7 +5678,8 @@
       "latitude": 52.502988,
       "longitude": 13.469694
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3896076231",
@@ -5851,7 +5927,8 @@
       "latitude": 52.503694,
       "longitude": 13.46928
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n2557980629",
@@ -6011,7 +6088,8 @@
       "latitude": 52.502924,
       "longitude": 13.46893
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w432785726",
@@ -6303,7 +6381,8 @@
       "latitude": 52.391619,
       "longitude": 13.067049
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n769071650",
@@ -6383,7 +6462,8 @@
       "latitude": 52.391448,
       "longitude": 13.067032
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n769071647",
@@ -6496,7 +6576,8 @@
       "latitude": 52.509423,
       "longitude": 13.375751
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w241621812",
@@ -6527,7 +6608,8 @@
       "latitude": 52.50897,
       "longitude": 13.375722
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w241621811",
@@ -6546,7 +6628,7 @@
     },
     {
      "id": "osm-w237695520-w237695522-w237695524-w241621808",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.761,
      "kind": "escalator",
      "leadsTo": [],
@@ -6555,7 +6637,9 @@
       "latitude": 52.508387,
       "longitude": 13.375648
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -6624,7 +6708,8 @@
       "latitude": 52.509419,
       "longitude": 13.376052
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w241573898",
@@ -6655,7 +6740,8 @@
       "latitude": 52.508962,
       "longitude": 13.37604
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n2101984224",
@@ -6687,7 +6773,7 @@
     },
     {
      "id": "osm-w237695515-w237695512-w237695518-w241621800",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.757,
      "kind": "escalator",
      "leadsTo": [],
@@ -6696,7 +6782,9 @@
       "latitude": 52.508378,
       "longitude": 13.376037
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -6826,7 +6914,7 @@
     },
     {
      "id": "osm-w140162599-w140162597",
-     "name": "Escalator, north part",
+     "name": "Escalator down, north part",
      "position": 0.367,
      "kind": "escalator",
      "leadsTo": [],
@@ -6835,7 +6923,9 @@
       "latitude": 52.435057,
       "longitude": 13.5411
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -6877,9 +6967,9 @@
    "exits": [
     {
      "id": "osm-w272757262-w272757312",
-     "name": "Escalator, north part",
+     "name": "Stairs, north part",
      "position": 0.293,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "RE1",
@@ -6892,7 +6982,9 @@
       "latitude": 52.521917,
       "longitude": 13.410699
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w272757308-w272757259",
@@ -6905,11 +6997,12 @@
       "latitude": 52.521698,
       "longitude": 13.411045
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w272757311-w272757274",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.61,
      "kind": "escalator",
      "leadsTo": [],
@@ -6918,7 +7011,9 @@
       "latitude": 52.52149,
       "longitude": 13.411372
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w272757301",
@@ -7089,7 +7184,7 @@
    "exits": [
     {
      "id": "osm-w238192709-w238192707",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.007,
      "kind": "escalator",
      "leadsTo": [],
@@ -7098,7 +7193,9 @@
       "latitude": 52.504193,
       "longitude": 13.381563
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n2460456034",
@@ -7166,7 +7263,7 @@
    "exits": [
     {
      "id": "osm-w238192710-w238192701",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.008,
      "kind": "escalator",
      "leadsTo": [],
@@ -7175,7 +7272,9 @@
       "latitude": 52.504171,
       "longitude": 13.381812
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n2460456032",
@@ -7292,7 +7391,7 @@
    "exits": [
     {
      "id": "osm-w383293594",
-     "name": "Escalator, middle",
+     "name": "Escalator up only, middle",
      "position": 0.424,
      "kind": "escalator",
      "leadsTo": [],
@@ -7301,7 +7400,9 @@
       "latitude": 52.467529,
       "longitude": 13.48997
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n1535604476",
@@ -7393,7 +7494,7 @@
     },
     {
      "id": "osm-w383293583",
-     "name": "Escalator, middle",
+     "name": "Escalator up only, middle",
      "position": 0.577,
      "kind": "escalator",
      "leadsTo": [],
@@ -7402,7 +7503,9 @@
       "latitude": 52.467419,
       "longitude": 13.48978
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     }
    ]
   },
@@ -7463,7 +7566,8 @@
       "latitude": 52.520013,
       "longitude": 13.347615
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w376961887",
@@ -7830,7 +7934,7 @@
     },
     {
      "id": "osm-w227334767-w227334774",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.386,
      "kind": "escalator",
      "leadsTo": [],
@@ -7839,7 +7943,9 @@
       "latitude": 52.554477,
       "longitude": 13.397758
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w144132129",
@@ -7919,7 +8025,7 @@
     },
     {
      "id": "osm-w227334769-w227334771",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.389,
      "kind": "escalator",
      "leadsTo": [],
@@ -7928,7 +8034,9 @@
       "latitude": 52.554505,
       "longitude": 13.398036
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w144132127",
@@ -8066,11 +8174,12 @@
       "latitude": 52.51634,
       "longitude": 13.380494
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w416174751-w231716555",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 0.999,
      "kind": "escalator",
      "leadsTo": [],
@@ -8079,7 +8188,9 @@
       "latitude": 52.516506,
       "longitude": 13.38286
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -8303,16 +8414,18 @@
    "exits": [
     {
      "id": "osm-w1395785390-w1395785391",
-     "name": "Escalator, west end",
+     "name": "Stairs, west end",
      "position": 0.004,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.477636,
       "longitude": 13.328155
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3779421315",
@@ -8359,7 +8472,7 @@
     },
     {
      "id": "osm-w1395785398-w1395785400",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.482,
      "kind": "escalator",
      "leadsTo": [],
@@ -8368,7 +8481,9 @@
       "latitude": 52.47764,
       "longitude": 13.329462
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w374919451",
@@ -8424,9 +8539,9 @@
    "exits": [
     {
      "id": "osm-w377456634-w440321021",
-     "name": "Escalator to Wilmersdorfer Straße",
+     "name": "Stairs to Wilmersdorfer Straße",
      "position": 0.001,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Wilmersdorfer Straße"
      ],
@@ -8440,7 +8555,9 @@
       "latitude": 52.50513,
       "longitude": 13.305415
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -8911,7 +9028,7 @@
     },
     {
      "id": "osm-w254523876-w254523886",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.49,
      "kind": "escalator",
      "leadsTo": [],
@@ -8920,7 +9037,9 @@
       "latitude": 52.520366,
       "longitude": 13.387476
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w254523882",
@@ -8937,7 +9056,7 @@
     },
     {
      "id": "osm-w254523866-w254523889-w254523865",
-     "name": "Escalator, west end",
+     "name": "Escalator down, west end",
      "position": 0.885,
      "kind": "escalator",
      "leadsTo": [],
@@ -8951,7 +9070,9 @@
       "latitude": 52.520577,
       "longitude": 13.386397
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w82168031",
@@ -9013,7 +9134,7 @@
    "exits": [
     {
      "id": "osm-w274524370-w1455496568",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.002,
      "kind": "escalator",
      "leadsTo": [],
@@ -9024,13 +9145,15 @@
       "latitude": 52.521064,
       "longitude": 13.387047
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w254339568-w254523879",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.395,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "S3",
@@ -9042,11 +9165,13 @@
       "latitude": 52.520608,
       "longitude": 13.386479
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w337147278-w254339570",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.488,
      "kind": "escalator",
      "leadsTo": [],
@@ -9055,7 +9180,9 @@
       "latitude": 52.520492,
       "longitude": 13.386362
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3995012685",
@@ -9078,7 +9205,7 @@
     },
     {
      "id": "osm-w996596939-w237519484",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.995,
      "kind": "escalator",
      "leadsTo": [],
@@ -9087,7 +9214,9 @@
       "latitude": 52.519877,
       "longitude": 13.385699
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -9128,7 +9257,7 @@
    "exits": [
     {
      "id": "osm-w144135164-w896066202",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.001,
      "kind": "escalator",
      "leadsTo": [],
@@ -9137,7 +9266,9 @@
       "latitude": 52.632787,
       "longitude": 13.289763
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -9274,7 +9405,7 @@
     },
     {
      "id": "osm-w228849028-w228849032-w228849033",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.463,
      "kind": "escalator",
      "leadsTo": [],
@@ -9283,11 +9414,13 @@
       "latitude": 52.54904,
       "longitude": 13.389398
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w228849027-w228849026-w228849025",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.567,
      "kind": "escalator",
      "leadsTo": [],
@@ -9296,11 +9429,13 @@
       "latitude": 52.54905,
       "longitude": 13.389646
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w228960197-w59252799",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 0.998,
      "kind": "escalator",
      "leadsTo": [],
@@ -9314,7 +9449,9 @@
       "latitude": 52.549091,
       "longitude": 13.390672
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -9370,7 +9507,7 @@
     },
     {
      "id": "osm-w228960192-w228960195-w228960198",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.481,
      "kind": "escalator",
      "leadsTo": [],
@@ -9379,11 +9516,13 @@
       "latitude": 52.54927,
       "longitude": 13.389367
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w228960193-w228960196-w228960189",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.581,
      "kind": "escalator",
      "leadsTo": [],
@@ -9392,11 +9531,13 @@
       "latitude": 52.549236,
       "longitude": 13.38962
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w46872308-w228960191",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 0.999,
      "kind": "escalator",
      "leadsTo": [],
@@ -9411,7 +9552,9 @@
       "latitude": 52.549272,
       "longitude": 13.390655
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -9859,7 +10002,8 @@
       "latitude": 52.522648,
       "longitude": 13.402166
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n1812142550",
@@ -9876,7 +10020,7 @@
     },
     {
      "id": "osm-w170062886",
-     "name": "Escalator, middle",
+     "name": "Escalator up only, middle",
      "position": 0.576,
      "kind": "escalator",
      "leadsTo": [],
@@ -9885,7 +10029,9 @@
       "latitude": 52.52256,
       "longitude": 13.401773
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -10098,7 +10244,7 @@
     },
     {
      "id": "osm-w269400473-w59804714-w269400471",
-     "name": "Escalator, east part",
+     "name": "Escalator down, east part",
      "position": 0.323,
      "kind": "escalator",
      "leadsTo": [],
@@ -10114,7 +10260,9 @@
       "latitude": 52.525231,
       "longitude": 13.369829
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n742238063",
@@ -10160,7 +10308,7 @@
     },
     {
      "id": "osm-w269400497-w269400465-w59804717",
-     "name": "Escalator, west part",
+     "name": "Escalator down, west part",
      "position": 0.707,
      "kind": "escalator",
      "leadsTo": [],
@@ -10175,7 +10323,9 @@
       "latitude": 52.525164,
       "longitude": 13.368869
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -10250,7 +10400,8 @@
       "latitude": 52.391803,
       "longitude": 13.067065
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -10497,7 +10648,7 @@
     },
     {
      "id": "osm-w383989520-w383989524",
-     "name": "Escalator to Emserstraße;Siegfriedstraße;Warthestraße;Friedhöfe",
+     "name": "Escalator up to Emserstraße;Siegfriedstraße;Warthestraße;Friedhöfe",
      "position": 0.333,
      "kind": "escalator",
      "leadsTo": [
@@ -10509,7 +10660,9 @@
       "latitude": 52.467576,
       "longitude": 13.430755
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w478085263",
@@ -10613,16 +10766,18 @@
    "exits": [
     {
      "id": "osm-w304662796-w144134111",
-     "name": "Escalator, north end",
+     "name": "Stairs, north end",
      "position": 0.998,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.618075,
       "longitude": 13.306766
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -10826,7 +10981,8 @@
       "latitude": 52.488372,
       "longitude": 13.300566
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -11013,9 +11169,24 @@
    "exits": [
     {
      "id": "osm-w378955770",
-     "name": "Escalator to Brückenstraße",
+     "name": "Escalator up only, west end",
      "position": 0.0,
      "kind": "escalator",
+     "leadsTo": [],
+     "transfers": [],
+     "coordinate": {
+      "latitude": 52.514474,
+      "longitude": 13.418725
+     },
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
+    },
+    {
+     "id": "osm-n3823225691",
+     "name": "Lift to Brückenstraße",
+     "position": 0.071,
+     "kind": "elevator",
      "leadsTo": [
       "Brückenstraße",
       "Holzmarktstraße"
@@ -11024,19 +11195,6 @@
       "U8"
      ],
      "coordinate": {
-      "latitude": 52.514474,
-      "longitude": 13.418725
-     },
-     "source": "OpenStreetMap"
-    },
-    {
-     "id": "osm-n3823225691",
-     "name": "Lift, west end",
-     "position": 0.071,
-     "kind": "elevator",
-     "leadsTo": [],
-     "transfers": [],
-     "coordinate": {
       "latitude": 52.514424,
       "longitude": 13.418933
      },
@@ -11044,7 +11202,7 @@
     },
     {
      "id": "osm-w378955780",
-     "name": "Escalator, west part",
+     "name": "Escalator up only, west part",
      "position": 0.227,
      "kind": "escalator",
      "leadsTo": [],
@@ -11053,7 +11211,9 @@
       "latitude": 52.514306,
       "longitude": 13.419248
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w378955777",
@@ -11318,9 +11478,9 @@
    "exits": [
     {
      "id": "osm-w431884392-w37247507",
-     "name": "Escalator, west end",
+     "name": "Stairs, west end",
      "position": 0.0,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "U7",
@@ -11333,20 +11493,24 @@
       "latitude": 52.530241,
       "longitude": 13.298205
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w376520571-w376520569",
-     "name": "Escalator, east end",
+     "name": "Stairs, east end",
      "position": 0.904,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.530531,
       "longitude": 13.300294
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3774560305",
@@ -11739,16 +11903,18 @@
     },
     {
      "id": "osm-w60439759-w60439763-w393241752",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.537,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.529604,
       "longitude": 13.454652
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w383960627",
@@ -11852,9 +12018,9 @@
    "exits": [
     {
      "id": "osm-w422976855-w43632360",
-     "name": "Escalator, east end",
+     "name": "Stairs, east end",
      "position": 0.001,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "U5",
@@ -11868,7 +12034,9 @@
       "latitude": 52.510786,
       "longitude": 13.498803
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -12460,11 +12628,12 @@
       "latitude": 52.507009,
       "longitude": 13.282947
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w335540542-w437456756",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.997,
      "kind": "escalator",
      "leadsTo": [],
@@ -12473,7 +12642,9 @@
       "latitude": 52.508391,
       "longitude": 13.284003
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -12680,7 +12851,7 @@
     },
     {
      "id": "osm-w416099552-w268565341",
-     "name": "Escalator, west part",
+     "name": "Escalator down, west part",
      "position": 0.833,
      "kind": "escalator",
      "leadsTo": [],
@@ -12691,7 +12862,9 @@
       "latitude": 52.469326,
       "longitude": 13.442412
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -12906,7 +13079,7 @@
     },
     {
      "id": "osm-w229966069-w396459307",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 1.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -12915,7 +13088,9 @@
       "latitude": 52.532011,
       "longitude": 13.388113
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -12993,7 +13168,7 @@
     },
     {
      "id": "osm-w396459311-w396459316",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 1.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -13002,7 +13177,9 @@
       "latitude": 52.532102,
       "longitude": 13.388267
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -13374,22 +13551,24 @@
     },
     {
      "id": "osm-w417970888-w279531451",
-     "name": "Escalator, west end",
+     "name": "Stairs, west end",
      "position": 0.047,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.511298,
       "longitude": 13.434066
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w279531468-w279531493",
-     "name": "Escalator to Erich-Steinfurth-Straße",
+     "name": "Stairs to Erich-Steinfurth-Straße",
      "position": 0.14,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Erich-Steinfurth-Straße"
      ],
@@ -13404,7 +13583,9 @@
       "latitude": 52.511166,
       "longitude": 13.43434
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w279531471",
@@ -13423,9 +13604,9 @@
     },
     {
      "id": "osm-w279531440-w279531467",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.451,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "RE1",
@@ -13436,20 +13617,24 @@
       "latitude": 52.510762,
       "longitude": 13.435302
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381458384-w416157918",
-     "name": "Escalator, east part",
+     "name": "Stairs, east part",
      "position": 0.7,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.510438,
       "longitude": 13.43607
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3846599537",
@@ -13519,9 +13704,9 @@
     },
     {
      "id": "osm-w417970887-w279531500",
-     "name": "Escalator, west end",
+     "name": "Stairs, west end",
      "position": 0.048,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "S75"
@@ -13530,13 +13715,15 @@
       "latitude": 52.51118,
       "longitude": 13.433931
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w279531475-w279531461",
-     "name": "Escalator to Stralauer Platz",
+     "name": "Stairs to Stralauer Platz",
      "position": 0.155,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Stralauer Platz",
       "Erich-Steinfurth-Straße"
@@ -13546,7 +13733,9 @@
       "latitude": 52.511061,
       "longitude": 13.434218
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381462968",
@@ -13563,9 +13752,9 @@
     },
     {
      "id": "osm-w381418977-w381418980",
-     "name": "Escalator to Erich-Steinfurth-Straße",
+     "name": "Stairs to Erich-Steinfurth-Straße",
      "position": 0.528,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Erich-Steinfurth-Straße",
       "Stralauer Platz"
@@ -13575,13 +13764,15 @@
       "latitude": 52.510644,
       "longitude": 13.435221
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381457373-w416157919",
-     "name": "Escalator to Stralauer Platz",
+     "name": "Stairs to Stralauer Platz",
      "position": 0.802,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Stralauer Platz"
      ],
@@ -13596,7 +13787,9 @@
       "latitude": 52.510317,
       "longitude": 13.435931
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3846589372",
@@ -13680,7 +13873,8 @@
       "latitude": 52.502708,
       "longitude": 13.468937
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w548286777-w380091998-w380091987",
@@ -13697,7 +13891,8 @@
       "latitude": 52.502868,
       "longitude": 13.469031
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3834380619",
@@ -13723,7 +13918,8 @@
       "latitude": 52.503115,
       "longitude": 13.468998
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3834380960",
@@ -13762,7 +13958,8 @@
       "latitude": 52.503342,
       "longitude": 13.469089
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n6124519560",
@@ -13804,7 +14001,8 @@
       "latitude": 52.503643,
       "longitude": 13.469254
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n2557980629",
@@ -13892,7 +14090,8 @@
       "latitude": 52.503165,
       "longitude": 13.469021
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3834380960",
@@ -13939,7 +14138,8 @@
       "latitude": 52.502988,
       "longitude": 13.469694
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3896076233",
@@ -14011,7 +14211,7 @@
     },
     {
      "id": "osm-w380091999-w380091985-w380091996-w380091993",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.566,
      "kind": "escalator",
      "leadsTo": [],
@@ -14026,7 +14226,9 @@
       "latitude": 52.503394,
       "longitude": 13.469115
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3834380986",
@@ -14072,7 +14274,8 @@
       "latitude": 52.503261,
       "longitude": 13.469836
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3896076235",
@@ -14324,7 +14527,7 @@
    "exits": [
     {
      "id": "osm-w401589876",
-     "name": "Escalator, middle",
+     "name": "Escalator up only, middle",
      "position": 0.434,
      "kind": "escalator",
      "leadsTo": [],
@@ -14333,7 +14536,9 @@
       "latitude": 52.478568,
       "longitude": 13.473253
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n1106283835",
@@ -14447,7 +14652,7 @@
    "exits": [
     {
      "id": "osm-w237526540-w237526528",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.003,
      "kind": "escalator",
      "leadsTo": [],
@@ -14458,7 +14663,9 @@
       "latitude": 52.509136,
       "longitude": 13.376808
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w237526533",
@@ -14479,7 +14686,8 @@
       "latitude": 52.509552,
       "longitude": 13.376798
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w237526543-w237526549",
@@ -14513,11 +14721,12 @@
       "latitude": 52.509828,
       "longitude": 13.376795
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w464904277-w464904299",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.973,
      "kind": "escalator",
      "leadsTo": [],
@@ -14526,7 +14735,9 @@
       "latitude": 52.510564,
       "longitude": 13.376877
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -14568,7 +14779,7 @@
    "exits": [
     {
      "id": "osm-w464904278-w464904302",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.026,
      "kind": "escalator",
      "leadsTo": [],
@@ -14577,11 +14788,13 @@
       "latitude": 52.510579,
       "longitude": 13.376643
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w237526544-w237751555",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.606,
      "kind": "escalator",
      "leadsTo": [],
@@ -14598,7 +14811,9 @@
       "latitude": 52.509687,
       "longitude": 13.376488
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w237526547-w237526526",
@@ -14619,11 +14834,12 @@
       "latitude": 52.509513,
       "longitude": 13.376484
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w237526527-w237526537",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.994,
      "kind": "escalator",
      "leadsTo": [],
@@ -14634,7 +14850,9 @@
       "latitude": 52.509086,
       "longitude": 13.376522
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -15242,7 +15460,7 @@
     },
     {
      "id": "osm-w255641734",
-     "name": "Escalator, south part",
+     "name": "Escalator up only, south part",
      "position": 0.846,
      "kind": "escalator",
      "leadsTo": [],
@@ -15251,7 +15469,9 @@
       "latitude": 52.398365,
       "longitude": 13.389344
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -15302,7 +15522,7 @@
     },
     {
      "id": "osm-w255641738",
-     "name": "Escalator, south part",
+     "name": "Escalator up only, south part",
      "position": 0.622,
      "kind": "escalator",
      "leadsTo": [],
@@ -15311,7 +15531,9 @@
       "latitude": 52.398738,
       "longitude": 13.389439
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3534522593",
@@ -15527,7 +15749,7 @@
     },
     {
      "id": "osm-w276205116-w276205114",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.527,
      "kind": "escalator",
      "leadsTo": [],
@@ -15536,7 +15758,9 @@
       "latitude": 52.479285,
       "longitude": 13.351876
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w464762069",
@@ -15630,7 +15854,7 @@
     },
     {
      "id": "osm-w276205114-w464762068",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.378,
      "kind": "escalator",
      "leadsTo": [],
@@ -15639,13 +15863,15 @@
       "latitude": 52.479384,
       "longitude": 13.35194
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w276205116-w464762069",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.448,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "S41",
@@ -15656,7 +15882,9 @@
       "latitude": 52.479285,
       "longitude": 13.351876
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -15766,16 +15994,18 @@
     },
     {
      "id": "osm-w76964142-w1298213111",
-     "name": "Escalator, north end",
+     "name": "Stairs, north end",
      "position": 0.876,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.455228,
       "longitude": 13.509081
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n906425361",
@@ -15844,9 +16074,9 @@
     },
     {
      "id": "osm-w385422026-w1298213109",
-     "name": "Escalator, north end",
+     "name": "Stairs, north end",
      "position": 0.877,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "RB24",
@@ -15856,7 +16086,9 @@
       "latitude": 52.455339,
       "longitude": 13.509271
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n906425365",
@@ -16124,7 +16356,7 @@
    "exits": [
     {
      "id": "osm-w410233670-w424058350",
-     "name": "Escalator to Ausgang Spandau Arcaden",
+     "name": "Escalator down to Ausgang Spandau Arcaden",
      "position": 0.031,
      "kind": "escalator",
      "leadsTo": [
@@ -16137,11 +16369,13 @@
       "latitude": 52.534941,
       "longitude": 13.196451
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w48038661",
-     "name": "Escalator, east part",
+     "name": "Escalator up only, east part",
      "position": 0.787,
      "kind": "escalator",
      "leadsTo": [],
@@ -16150,7 +16384,9 @@
       "latitude": 52.534628,
       "longitude": 13.198245
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n4005411391",
@@ -16594,24 +16830,27 @@
       "latitude": 52.476365,
       "longitude": 13.365015
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381240816-w381240795",
-     "name": "Escalator, north part",
+     "name": "Stairs, north part",
      "position": 0.17,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.476265,
       "longitude": 13.365199
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381240771-w381240808",
-     "name": "Escalator, north part",
+     "name": "Escalator down, north part",
      "position": 0.23,
      "kind": "escalator",
      "leadsTo": [],
@@ -16620,7 +16859,9 @@
       "latitude": 52.476168,
       "longitude": 13.365234
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3662952428",
@@ -16637,7 +16878,7 @@
     },
     {
      "id": "osm-w381240750-w381240749-w130633746-w381240783",
-     "name": "Escalator, north part",
+     "name": "Escalator down, north part",
      "position": 0.317,
      "kind": "escalator",
      "leadsTo": [],
@@ -16646,11 +16887,13 @@
       "latitude": 52.475974,
       "longitude": 13.365063
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381240811",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.393,
      "kind": "escalator",
      "leadsTo": [],
@@ -16659,7 +16902,9 @@
       "latitude": 52.475921,
       "longitude": 13.36542
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3662952427",
@@ -16693,11 +16938,12 @@
       "latitude": 52.475734,
       "longitude": 13.365223
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381240817",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.551,
      "kind": "escalator",
      "leadsTo": [],
@@ -16706,7 +16952,9 @@
       "latitude": 52.475677,
       "longitude": 13.36557
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3844737562",
@@ -16736,11 +16984,12 @@
       "latitude": 52.475498,
       "longitude": 13.365378
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381240744",
-     "name": "Escalator, south part",
+     "name": "Escalator down, south part",
      "position": 0.713,
      "kind": "escalator",
      "leadsTo": [],
@@ -16749,7 +16998,9 @@
       "latitude": 52.475426,
       "longitude": 13.365731
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3844737320",
@@ -16780,24 +17031,27 @@
       "latitude": 52.475248,
       "longitude": 13.365539
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w381240812-w381240803",
-     "name": "Escalator, south end",
+     "name": "Stairs, south end",
      "position": 0.868,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.475173,
       "longitude": 13.365825
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w130633737",
-     "name": "Escalator, south end",
+     "name": "Escalator down, south end",
      "position": 0.943,
      "kind": "escalator",
      "leadsTo": [],
@@ -16806,7 +17060,9 @@
       "latitude": 52.47504,
       "longitude": 13.365819
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3662950724-n3844737024",
@@ -16878,7 +17134,7 @@
     },
     {
      "id": "osm-w381240771-w381240795",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.376,
      "kind": "escalator",
      "leadsTo": [],
@@ -16896,7 +17152,9 @@
       "latitude": 52.476269,
       "longitude": 13.365293
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3662952428",
@@ -16913,7 +17171,7 @@
     },
     {
      "id": "osm-w130633746-w130633744-w381240750",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.644,
      "kind": "escalator",
      "leadsTo": [],
@@ -16922,7 +17180,9 @@
       "latitude": 52.475925,
       "longitude": 13.365087
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w463436737",
@@ -17375,7 +17635,7 @@
    "exits": [
     {
      "id": "osm-w396032536",
-     "name": "Escalator, west part",
+     "name": "Escalator up only, west part",
      "position": 0.647,
      "kind": "escalator",
      "leadsTo": [],
@@ -17384,7 +17644,9 @@
       "latitude": 52.421326,
       "longitude": 13.179432
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3988280419",
@@ -17439,16 +17701,18 @@
    "exits": [
     {
      "id": "osm-w58873679-w396032537",
-     "name": "Escalator, west part",
+     "name": "Stairs, west part",
      "position": 0.652,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.421202,
       "longitude": 13.179614
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3988280414",
@@ -17540,7 +17804,7 @@
     },
     {
      "id": "osm-w659124266-w517641305",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.33,
      "kind": "escalator",
      "leadsTo": [],
@@ -17549,7 +17813,9 @@
       "latitude": 52.506273,
       "longitude": 13.450401
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -17615,7 +17881,7 @@
     },
     {
      "id": "osm-w517641304-w653877771",
-     "name": "Escalator, west part",
+     "name": "Escalator up, west part",
      "position": 0.33,
      "kind": "escalator",
      "leadsTo": [],
@@ -17624,7 +17890,9 @@
       "latitude": 52.506395,
       "longitude": 13.450466
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -17828,7 +18096,7 @@
     },
     {
      "id": "osm-w180403399-w438768582",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.445,
      "kind": "escalator",
      "leadsTo": [],
@@ -17837,7 +18105,9 @@
       "latitude": 52.518253,
       "longitude": 13.284377
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -17984,7 +18254,7 @@
    "exits": [
     {
      "id": "osm-w437984484-w373188847",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.396,
      "kind": "escalator",
      "leadsTo": [],
@@ -17997,7 +18267,9 @@
       "latitude": 52.500862,
       "longitude": 13.283742
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n740698308",
@@ -18075,7 +18347,8 @@
       "latitude": 52.500642,
       "longitude": 13.283926
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3998572157",
@@ -18196,16 +18469,18 @@
     },
     {
      "id": "osm-w373188847-w437984500",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.566,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.500829,
       "longitude": 13.283844
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w437984498-w59696567",
@@ -18218,7 +18493,8 @@
       "latitude": 52.500703,
       "longitude": 13.28396
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3998572157",
@@ -18786,7 +19062,7 @@
    "exits": [
     {
      "id": "osm-w397799112-w397799111",
-     "name": "Escalator, south part",
+     "name": "Escalator down, south part",
      "position": 0.232,
      "kind": "escalator",
      "leadsTo": [],
@@ -18802,11 +19078,13 @@
       "latitude": 52.506413,
       "longitude": 13.331215
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w273265057-w273265052-w273265061",
-     "name": "Escalator to Ausgang Hardenbergplatz",
+     "name": "Escalator down to Ausgang Hardenbergplatz",
      "position": 0.599,
      "kind": "escalator",
      "leadsTo": [
@@ -18817,7 +19095,9 @@
       "latitude": 52.506892,
       "longitude": 13.33166
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n4005741887",
@@ -19329,7 +19609,7 @@
     },
     {
      "id": "osm-w48038658",
-     "name": "Escalator, east end",
+     "name": "Escalator up only, east end",
      "position": 0.082,
      "kind": "escalator",
      "leadsTo": [],
@@ -19338,7 +19618,9 @@
       "latitude": 52.53447,
       "longitude": 13.198171
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w410233668",
@@ -19446,7 +19728,7 @@
     },
     {
      "id": "osm-w48038659",
-     "name": "Escalator, east end",
+     "name": "Escalator up only, east end",
      "position": 0.082,
      "kind": "escalator",
      "leadsTo": [],
@@ -19455,7 +19737,9 @@
       "latitude": 52.534349,
       "longitude": 13.198115
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w363627438",
@@ -19579,7 +19863,7 @@
    "exits": [
     {
      "id": "osm-w381240749-w381240811-w381240783",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.532,
      "kind": "escalator",
      "leadsTo": [],
@@ -19592,7 +19876,9 @@
       "latitude": 52.476021,
       "longitude": 13.36545
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3662952427",
@@ -19625,7 +19911,8 @@
       "latitude": 52.475734,
       "longitude": 13.365223
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w381240766",
@@ -19749,7 +20036,8 @@
       "latitude": 52.475248,
       "longitude": 13.365539
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3844737320",
@@ -19766,7 +20054,7 @@
     },
     {
      "id": "osm-w381240805-w381240744-w381240772",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.354,
      "kind": "escalator",
      "leadsTo": [],
@@ -19775,7 +20063,9 @@
       "latitude": 52.475526,
       "longitude": 13.365762
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -19817,7 +20107,7 @@
    "exits": [
     {
      "id": "osm-w381240761-w381240817-w381240797",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.587,
      "kind": "escalator",
      "leadsTo": [],
@@ -19834,7 +20124,9 @@
       "latitude": 52.475776,
       "longitude": 13.365601
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3844737562",
@@ -19871,7 +20163,8 @@
       "latitude": 52.475498,
       "longitude": 13.365378
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w381240787",
@@ -20017,7 +20310,7 @@
    "exits": [
     {
      "id": "osm-w390034359-w390034361",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.357,
      "kind": "escalator",
      "leadsTo": [],
@@ -20026,11 +20319,13 @@
       "latitude": 52.499851,
       "longitude": 13.30732
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w390034364-w390034366",
-     "name": "Escalator, north part",
+     "name": "Escalator up, north part",
      "position": 0.651,
      "kind": "escalator",
      "leadsTo": [],
@@ -20039,7 +20334,9 @@
       "latitude": 52.500137,
       "longitude": 13.307322
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n6402092740",
@@ -20269,7 +20566,7 @@
    "exits": [
     {
      "id": "osm-w272810804-w199426766-w272810805",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 0.003,
      "kind": "escalator",
      "leadsTo": [],
@@ -20280,7 +20577,9 @@
       "latitude": 52.521717,
       "longitude": 13.414343
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n2095738480",
@@ -20310,7 +20609,7 @@
     },
     {
      "id": "osm-w272780742-w272780723-w272780735-w272780726",
-     "name": "Escalator, west end",
+     "name": "Escalator up, west end",
      "position": 0.998,
      "kind": "escalator",
      "leadsTo": [],
@@ -20330,7 +20629,9 @@
       "latitude": 52.521038,
       "longitude": 13.412955
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -20366,7 +20667,7 @@
    "exits": [
     {
      "id": "osm-w272810808-w272810802-w272810806",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 0.001,
      "kind": "escalator",
      "leadsTo": [],
@@ -20377,7 +20678,9 @@
       "latitude": 52.52184,
       "longitude": 13.414185
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n2095738481",
@@ -20407,7 +20710,7 @@
     },
     {
      "id": "osm-w272780734-w272780732-w272780740-w272780730",
-     "name": "Escalator, west end",
+     "name": "Escalator up, west end",
      "position": 0.998,
      "kind": "escalator",
      "leadsTo": [],
@@ -20427,7 +20730,9 @@
       "latitude": 52.521165,
       "longitude": 13.412785
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -20672,7 +20977,7 @@
    "exits": [
     {
      "id": "osm-w373869530-w373869531",
-     "name": "Escalator, west end",
+     "name": "Escalator up, west end",
      "position": 0.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -20681,11 +20986,13 @@
       "latitude": 52.542083,
       "longitude": 13.349453
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w373869529-w373869526",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 1.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -20694,7 +21001,9 @@
       "latitude": 52.5426,
       "longitude": 13.35084
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -21093,7 +21402,8 @@
       "latitude": 52.487356,
       "longitude": 13.331274
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -21201,7 +21511,8 @@
       "latitude": 52.487346,
       "longitude": 13.331211
      },
-     "source": "OpenStreetMap (nearby)"
+     "source": "OpenStreetMap (nearby)",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -21458,7 +21769,7 @@
    "exits": [
     {
      "id": "osm-w376033749",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.54,
      "kind": "escalator",
      "leadsTo": [],
@@ -21469,7 +21780,9 @@
       "latitude": 52.5114,
       "longitude": 13.305229
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -21516,7 +21829,8 @@
       "latitude": 52.51163,
       "longitude": 13.305159
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -21552,7 +21866,7 @@
    "exits": [
     {
      "id": "osm-w376033756-w376033753",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.489,
      "kind": "escalator",
      "leadsTo": [],
@@ -21563,13 +21877,15 @@
       "latitude": 52.511755,
       "longitude": 13.305131
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w376033749-w376033755",
-     "name": "Escalator, south part",
+     "name": "Stairs, south part",
      "position": 0.814,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "U2"
@@ -21578,7 +21894,9 @@
       "latitude": 52.511365,
       "longitude": 13.30524
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -21624,7 +21942,8 @@
       "latitude": 52.451593,
       "longitude": 13.449303
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3883501024",
@@ -21650,7 +21969,8 @@
       "latitude": 52.452665,
       "longitude": 13.449036
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -21696,7 +22016,8 @@
       "latitude": 52.486432,
       "longitude": 13.321129
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n6049635176",
@@ -21818,7 +22139,7 @@
     },
     {
      "id": "osm-w416174752-w416174750-w237221896",
-     "name": "Escalator, west end",
+     "name": "Escalator up, west end",
      "position": 0.036,
      "kind": "escalator",
      "leadsTo": [],
@@ -21827,24 +22148,28 @@
       "latitude": 52.51655,
       "longitude": 13.380323
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w541320658-w1169204814",
-     "name": "Escalator, east part",
+     "name": "Stairs, east part",
      "position": 0.776,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.516654,
       "longitude": 13.381701
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w541320666",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 0.862,
      "kind": "escalator",
      "leadsTo": [],
@@ -21853,7 +22178,9 @@
       "latitude": 52.516651,
       "longitude": 13.381863
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w1169204826",
@@ -21871,7 +22198,8 @@
       "latitude": 52.516654,
       "longitude": 13.382024
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -22038,7 +22366,8 @@
       "latitude": 52.478466,
       "longitude": 13.328294
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w1395785393",
@@ -22126,7 +22455,8 @@
       "latitude": 52.478464,
       "longitude": 13.328694
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3779421317",
@@ -22676,7 +23006,7 @@
    "exits": [
     {
      "id": "osm-w524032293-w524032298",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 0.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -22685,7 +23015,9 @@
       "latitude": 52.489636,
       "longitude": 13.351129
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n9694574032-n9694574032",
@@ -22702,7 +23034,7 @@
     },
     {
      "id": "osm-w524032302-w524032291",
-     "name": "Escalator, west end",
+     "name": "Escalator up, west end",
      "position": 0.997,
      "kind": "escalator",
      "leadsTo": [],
@@ -22711,7 +23043,9 @@
       "latitude": 52.489471,
       "longitude": 13.349537
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -23082,7 +23416,8 @@
       "latitude": 52.565053,
       "longitude": 13.363636
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -23217,7 +23552,7 @@
     },
     {
      "id": "osm-w536939572-w536939571",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.997,
      "kind": "escalator",
      "leadsTo": [],
@@ -23226,7 +23561,9 @@
       "latitude": 52.472752,
       "longitude": 13.328699
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -23880,7 +24217,7 @@
     },
     {
      "id": "osm-w463255853-w463255854",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.386,
      "kind": "escalator",
      "leadsTo": [],
@@ -23889,7 +24226,9 @@
       "latitude": 52.536624,
       "longitude": 13.286415
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w463255856",
@@ -23942,7 +24281,7 @@
    "exits": [
     {
      "id": "osm-w49037865",
-     "name": "Escalator, east end",
+     "name": "Escalator up only, east end",
      "position": 0.002,
      "kind": "escalator",
      "leadsTo": [],
@@ -23951,7 +24290,9 @@
       "latitude": 52.497704,
       "longitude": 13.391255
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3881652479",
@@ -24018,18 +24359,18 @@
    "exits": [
     {
      "id": "osm-w382265034",
-     "name": "Escalator, east end",
+     "name": "Escalator up only, east end",
      "position": 0.003,
      "kind": "escalator",
      "leadsTo": [],
-     "transfers": [
-      "U6"
-     ],
+     "transfers": [],
      "coordinate": {
       "latitude": 52.497804,
       "longitude": 13.391251
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n3881652497",
@@ -24037,7 +24378,9 @@
      "position": 0.071,
      "kind": "elevator",
      "leadsTo": [],
-     "transfers": [],
+     "transfers": [
+      "U6"
+     ],
      "coordinate": {
       "latitude": 52.497798,
       "longitude": 13.391133
@@ -24094,7 +24437,7 @@
    "exits": [
     {
      "id": "osm-w1437070429-w1437070439",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.001,
      "kind": "escalator",
      "leadsTo": [],
@@ -24106,7 +24449,9 @@
       "latitude": 52.498497,
       "longitude": 13.391746
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n5130119176-n5130119176",
@@ -24178,7 +24523,8 @@
       "latitude": 52.518408,
       "longitude": 13.341996
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n5178978916",
@@ -24228,7 +24574,7 @@
    "exits": [
     {
      "id": "osm-w535238148-w535238161",
-     "name": "Escalator to U-Bhf Haselhorst",
+     "name": "Escalator up to U-Bhf Haselhorst",
      "position": 0.027,
      "kind": "escalator",
      "leadsTo": [
@@ -24239,7 +24585,9 @@
       "latitude": 52.538865,
       "longitude": 13.234303
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n5188542853",
@@ -24256,7 +24604,7 @@
     },
     {
      "id": "osm-w535238080-w535238064",
-     "name": "Escalator to U-Bhf Haselhorst",
+     "name": "Escalator up to U-Bhf Haselhorst",
      "position": 0.999,
      "kind": "escalator",
      "leadsTo": [
@@ -24267,7 +24615,9 @@
       "latitude": 52.538574,
       "longitude": 13.23205
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -24341,7 +24691,8 @@
       "latitude": 52.525638,
       "longitude": 13.369886
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w86380102",
@@ -24441,7 +24792,8 @@
       "latitude": 52.480666,
       "longitude": 13.313334
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -24624,7 +24976,7 @@
     },
     {
      "id": "osm-w467202128-w467202124-w467202127-w467202123-w467202126-w467202122",
-     "name": "Escalator to Hermannplatz / Hermannstraße",
+     "name": "Escalator up to Hermannplatz / Hermannstraße",
      "position": 0.596,
      "kind": "escalator",
      "leadsTo": [
@@ -24637,7 +24989,9 @@
       "latitude": 52.486361,
       "longitude": 13.424418
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w375128168",
@@ -24730,7 +25084,7 @@
     },
     {
      "id": "osm-w467202139-w467202140",
-     "name": "Escalator to Hasenheide/Lucy-Lameck-Straße/Volkspark-Hasenheide",
+     "name": "Escalator up to Hasenheide/Lucy-Lameck-Straße/Volkspark-Hasenheide",
      "position": 0.432,
      "kind": "escalator",
      "leadsTo": [
@@ -24742,11 +25096,13 @@
       "latitude": 52.486596,
       "longitude": 13.424448
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w467202124-w467202123-w467202122-w467202128-w467202127-w467202126",
-     "name": "Escalator, south part",
+     "name": "Escalator down, south part",
      "position": 0.657,
      "kind": "escalator",
      "leadsTo": [],
@@ -24757,7 +25113,9 @@
       "latitude": 52.486304,
       "longitude": 13.424392
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w375131547",
@@ -24810,7 +25168,7 @@
    "exits": [
     {
      "id": "osm-w479477636-w479477638-w479477650",
-     "name": "Escalator to Silbersteinstraße",
+     "name": "Escalator up to Silbersteinstraße",
      "position": 0.0,
      "kind": "escalator",
      "leadsTo": [
@@ -24823,7 +25181,9 @@
       "latitude": 52.467147,
       "longitude": 13.431457
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w478085252-w478085269",
@@ -24863,7 +25223,7 @@
     },
     {
      "id": "osm-w1015158658-w1584052448-w1584052449",
-     "name": "Escalator to Emserstraße;Siegfriedstraße;Warthestraße;Friedhöfe",
+     "name": "Escalator up to Emserstraße;Siegfriedstraße;Warthestraße;Friedhöfe",
      "position": 1.0,
      "kind": "escalator",
      "leadsTo": [
@@ -24875,7 +25235,9 @@
       "latitude": 52.468191,
       "longitude": 13.430881
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -25102,7 +25464,7 @@
     },
     {
      "id": "osm-w463222225-w463222224",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.614,
      "kind": "escalator",
      "leadsTo": [],
@@ -25111,7 +25473,9 @@
       "latitude": 52.53627,
       "longitude": 13.29347
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w463222226",
@@ -25174,7 +25538,7 @@
     },
     {
      "id": "osm-w1156831381-w1156831379",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.719,
      "kind": "escalator",
      "leadsTo": [],
@@ -25183,7 +25547,9 @@
       "latitude": 52.515354,
       "longitude": 13.418159
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n5715593865",
@@ -25267,7 +25633,8 @@
       "latitude": 52.429063,
       "longitude": 13.453871
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w388478120",
@@ -25284,7 +25651,7 @@
     },
     {
      "id": "osm-w388478115-w388478103",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.508,
      "kind": "escalator",
      "leadsTo": [],
@@ -25293,7 +25660,9 @@
       "latitude": 52.429224,
       "longitude": 13.45349
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3958115199",
@@ -25319,7 +25688,8 @@
       "latitude": 52.42969,
       "longitude": 13.452987
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -25385,7 +25755,7 @@
     },
     {
      "id": "osm-w435120854-w435120824-w435120846",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.991,
      "kind": "escalator",
      "leadsTo": [],
@@ -25399,7 +25769,9 @@
       "latitude": 52.530609,
       "longitude": 13.300834
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ]
   },
@@ -25432,7 +25804,7 @@
    "exits": [
     {
      "id": "osm-w435120822-w435120843",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.138,
      "kind": "escalator",
      "leadsTo": [],
@@ -25446,11 +25818,13 @@
       "latitude": 52.530431,
       "longitude": 13.300877
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w435120828",
-     "name": "Escalator, south part",
+     "name": "Escalator down only, south part",
      "position": 0.247,
      "kind": "escalator",
      "leadsTo": [],
@@ -25459,7 +25833,9 @@
       "latitude": 52.530541,
       "longitude": 13.300863
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n4330752241",
@@ -25692,7 +26068,8 @@
       "latitude": 52.460575,
       "longitude": 13.384794
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -25978,7 +26355,7 @@
     },
     {
      "id": "osm-w523986453-w523986461",
-     "name": "Escalator to U7",
+     "name": "Escalator up to U7",
      "position": 0.279,
      "kind": "escalator",
      "leadsTo": [
@@ -25989,11 +26366,13 @@
       "latitude": 52.490368,
       "longitude": 13.360568
      },
-     "source": "OpenStreetMap (nearby)"
+     "source": "OpenStreetMap (nearby)",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w523986444-w523986437",
-     "name": "Escalator to U7",
+     "name": "Escalator up to U7",
      "position": 0.714,
      "kind": "escalator",
      "leadsTo": [
@@ -26004,7 +26383,9 @@
       "latitude": 52.490384,
       "longitude": 13.359873
      },
-     "source": "OpenStreetMap (nearby)"
+     "source": "OpenStreetMap (nearby)",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -26172,7 +26553,7 @@
     },
     {
      "id": "osm-w388689208-w388689204-w388689205",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.994,
      "kind": "escalator",
      "leadsTo": [],
@@ -26181,7 +26562,9 @@
       "latitude": 52.49407,
       "longitude": 13.309551
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -26250,7 +26633,7 @@
     },
     {
      "id": "osm-w1340560535-w1340560536",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.568,
      "kind": "escalator",
      "leadsTo": [],
@@ -26259,7 +26642,9 @@
       "latitude": 52.498976,
       "longitude": 13.418272
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n4714615170",
@@ -26318,9 +26703,9 @@
    "exits": [
     {
      "id": "osm-w478218223-w478218266",
-     "name": "Escalator to Kottbusser Straße/Admiralstraße/Skalitzer Straße",
+     "name": "Stairs to Kottbusser Straße/Admiralstraße/Skalitzer Straße",
      "position": 0.349,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [
       "Kottbusser Straße/Admiralstraße/Skalitzer Straße"
      ],
@@ -26329,7 +26714,9 @@
       "latitude": 52.498804,
       "longitude": 13.418105
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w478218185",
@@ -26521,10 +26908,12 @@
    "exits": [
     {
      "id": "osm-w242094109",
-     "name": "Stairs, west part",
+     "name": "Stairs to U-Kurt-Schumacher-Platz (U6)",
      "position": 0.273,
      "kind": "stairs",
-     "leadsTo": [],
+     "leadsTo": [
+      "U-Kurt-Schumacher-Platz (U6)"
+     ],
      "transfers": [],
      "coordinate": {
       "latitude": 52.563353,
@@ -26658,7 +27047,7 @@
    "exits": [
     {
      "id": "osm-w373857300-w22963454-w22963451",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.507,
      "kind": "escalator",
      "leadsTo": [],
@@ -26669,7 +27058,9 @@
       "latitude": 52.546489,
       "longitude": 13.359223
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ]
   },
@@ -26702,7 +27093,7 @@
    "exits": [
     {
      "id": "osm-w373857297-w22963458-w22963457",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.495,
      "kind": "escalator",
      "leadsTo": [],
@@ -26713,7 +27104,9 @@
       "latitude": 52.546332,
       "longitude": 13.358983
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     }
    ]
   },
@@ -26760,7 +27153,7 @@
     },
     {
      "id": "osm-w22963457-w22963458-w373857297",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.359,
      "kind": "escalator",
      "leadsTo": [],
@@ -26769,11 +27162,13 @@
       "latitude": 52.546279,
       "longitude": 13.358981
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w22963451-w22963454-w373857300",
-     "name": "Escalator, east part",
+     "name": "Escalator up, east part",
      "position": 0.629,
      "kind": "escalator",
      "leadsTo": [],
@@ -26782,7 +27177,9 @@
       "latitude": 52.546494,
       "longitude": 13.359312
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -26956,7 +27353,8 @@
       "latitude": 52.424758,
       "longitude": 13.462334
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -27121,7 +27519,8 @@
       "latitude": 52.494019,
       "longitude": 13.38864
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w465683465",
@@ -27180,7 +27579,8 @@
       "latitude": 52.494067,
       "longitude": 13.388475
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w465683466",
@@ -27251,7 +27651,8 @@
       "latitude": 52.504118,
       "longitude": 13.37494
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -27309,7 +27710,8 @@
       "latitude": 52.50408,
       "longitude": 13.375108
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -27345,7 +27747,7 @@
    "exits": [
     {
      "id": "osm-w516635746-w516635747-w516635748",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -27354,11 +27756,13 @@
       "latitude": 52.525672,
       "longitude": 13.305475
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w767953646-w767953648",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.998,
      "kind": "escalator",
      "leadsTo": [],
@@ -27367,7 +27771,9 @@
       "latitude": 52.526644,
       "longitude": 13.304382
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -27480,7 +27886,8 @@
       "latitude": 52.517209,
       "longitude": 13.399411
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -27838,7 +28245,8 @@
       "latitude": 52.551493,
       "longitude": 13.367324
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n8676765525-n8676765525",
@@ -28547,7 +28955,8 @@
       "latitude": 52.450329,
       "longitude": 13.26959
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n6073064404",
@@ -28699,7 +29108,7 @@
     },
     {
      "id": "osm-w527299842-w527299845-w86875983",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.482,
      "kind": "escalator",
      "leadsTo": [],
@@ -28713,7 +29122,9 @@
       "latitude": 52.566822,
       "longitude": 13.411733
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w162054789",
@@ -28772,7 +29183,8 @@
       "latitude": 52.552358,
       "longitude": 13.381178
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w766705570-w766705569",
@@ -28785,7 +29197,8 @@
       "latitude": 52.552148,
       "longitude": 13.381744
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -28822,7 +29235,7 @@
    "exits": [
     {
      "id": "osm-w386161747-w386161750-w386161743",
-     "name": "Escalator, west end",
+     "name": "Escalator up, west end",
      "position": 0.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -28831,7 +29244,9 @@
       "latitude": 52.574263,
       "longitude": 13.348143
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w386161767-n320769628",
@@ -28857,7 +29272,8 @@
       "latitude": 52.574002,
       "longitude": 13.349924
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -28940,7 +29356,7 @@
    "exits": [
     {
      "id": "osm-w458254196-w458254200",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.006,
      "kind": "escalator",
      "leadsTo": [],
@@ -28949,7 +29365,9 @@
       "latitude": 52.44526,
       "longitude": 13.449715
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n6012809878",
@@ -28966,7 +29384,7 @@
     },
     {
      "id": "osm-w458254203-w458254205",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.998,
      "kind": "escalator",
      "leadsTo": [],
@@ -28975,7 +29393,9 @@
       "latitude": 52.444262,
       "longitude": 13.449345
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -29012,7 +29432,7 @@
    "exits": [
     {
      "id": "osm-w535255395-w535255396",
-     "name": "Escalator, west part",
+     "name": "Escalator up, west part",
      "position": 0.344,
      "kind": "escalator",
      "leadsTo": [],
@@ -29021,11 +29441,13 @@
       "latitude": 52.538022,
       "longitude": 13.247303
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w535255394-w535255392",
-     "name": "Escalator, east part",
+     "name": "Escalator up, east part",
      "position": 0.838,
      "kind": "escalator",
      "leadsTo": [],
@@ -29034,7 +29456,9 @@
       "latitude": 52.537959,
       "longitude": 13.248096
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -29315,7 +29739,8 @@
       "latitude": 52.588891,
       "longitude": 13.325548
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w622317895",
@@ -29328,7 +29753,8 @@
       "latitude": 52.587956,
       "longitude": 13.325949
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -29453,7 +29879,7 @@
     },
     {
      "id": "osm-w426553001-w426553006",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.247,
      "kind": "escalator",
      "leadsTo": [],
@@ -29462,11 +29888,13 @@
       "latitude": 52.534904,
       "longitude": 13.199829
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w426552993-w426552995",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.999,
      "kind": "escalator",
      "leadsTo": [],
@@ -29475,7 +29903,9 @@
       "latitude": 52.535705,
       "longitude": 13.200078
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n4258416529",
@@ -29553,7 +29983,7 @@
     },
     {
      "id": "osm-w426552992-w426553004",
-     "name": "Escalator, south part",
+     "name": "Escalator up, south part",
      "position": 0.248,
      "kind": "escalator",
      "leadsTo": [],
@@ -29562,11 +29992,13 @@
       "latitude": 52.534949,
       "longitude": 13.199551
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w426552999-w426553005",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.999,
      "kind": "escalator",
      "leadsTo": [],
@@ -29575,7 +30007,9 @@
       "latitude": 52.535734,
       "longitude": 13.199823
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n4258416537",
@@ -29683,7 +30117,7 @@
    "exits": [
     {
      "id": "osm-w520220511-w242650422",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.001,
      "kind": "escalator",
      "leadsTo": [],
@@ -29692,7 +30126,9 @@
       "latitude": 52.540507,
       "longitude": 13.369542
      },
-     "source": "OpenStreetMap (nearby)"
+     "source": "OpenStreetMap (nearby)",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n2501078845",
@@ -29764,7 +30200,8 @@
       "latitude": 52.571886,
       "longitude": 13.360077
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w386178021-w386178030-w386178014",
@@ -29777,7 +30214,8 @@
       "latitude": 52.570785,
       "longitude": 13.360665
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -29814,7 +30252,7 @@
    "exits": [
     {
      "id": "osm-w505312216-w505312218-w505312217",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.007,
      "kind": "escalator",
      "leadsTo": [],
@@ -29823,7 +30261,9 @@
       "latitude": 52.516165,
       "longitude": 13.30663
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3005760511",
@@ -29840,7 +30280,7 @@
     },
     {
      "id": "osm-w505312237-w505312239-w505312238",
-     "name": "Escalator, north end",
+     "name": "Escalator up, north end",
      "position": 0.952,
      "kind": "escalator",
      "leadsTo": [],
@@ -29849,7 +30289,9 @@
       "latitude": 52.517241,
       "longitude": 13.30656
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -29886,7 +30328,7 @@
    "exits": [
     {
      "id": "osm-w1340167247-w1499097325-w1499097327",
-     "name": "Escalator, east end",
+     "name": "Escalator up, east end",
      "position": 0.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -29895,11 +30337,13 @@
       "latitude": 52.53689,
       "longitude": 13.263471
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w1499097336-w1499097338-w1499097337",
-     "name": "Escalator, west end",
+     "name": "Escalator up, west end",
      "position": 1.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -29908,7 +30352,9 @@
       "latitude": 52.537088,
       "longitude": 13.261326
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -30117,7 +30563,8 @@
       "latitude": 52.518502,
       "longitude": 13.407609
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n8196659440-n8196659440",
@@ -30143,7 +30590,8 @@
       "latitude": 52.518909,
       "longitude": 13.408424
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -30191,7 +30639,8 @@
       "latitude": 52.415969,
       "longitude": 13.495822
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3973294045",
@@ -30250,7 +30699,8 @@
       "latitude": 52.52567,
       "longitude": 13.241177
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n4982612142",
@@ -30267,7 +30717,7 @@
     },
     {
      "id": "osm-w508966698",
-     "name": "Escalator, east end",
+     "name": "Escalator up only, east end",
      "position": 0.867,
      "kind": "escalator",
      "leadsTo": [],
@@ -30276,7 +30726,9 @@
       "latitude": 52.525508,
       "longitude": 13.241808
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     }
    ],
    "doorSide": {
@@ -30763,7 +31215,7 @@
     },
     {
      "id": "osm-w1290700870",
-     "name": "Escalator, middle",
+     "name": "Escalator up only, middle",
      "position": 0.432,
      "kind": "escalator",
      "leadsTo": [],
@@ -30772,7 +31224,9 @@
       "latitude": 52.549255,
       "longitude": 13.41368
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w375386244",
@@ -30834,7 +31288,8 @@
       "latitude": 52.492916,
       "longitude": 13.422116
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w381214617",
@@ -31062,20 +31517,22 @@
    "exits": [
     {
      "id": "osm-w523678811-w523678806",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.503,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.53676,
       "longitude": 13.272685
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w523678809-w523678803",
-     "name": "Escalator, middle",
+     "name": "Escalator up, middle",
      "position": 0.609,
      "kind": "escalator",
      "leadsTo": [],
@@ -31084,7 +31541,9 @@
       "latitude": 52.53677,
       "longitude": 13.272856
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n13827676149",
@@ -31819,7 +32278,8 @@
       "latitude": 52.525593,
       "longitude": 13.341212
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n1586335797",
@@ -31983,7 +32443,8 @@
       "latitude": 52.516987,
       "longitude": 13.38977
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n8196202076",
@@ -32011,7 +32472,8 @@
       "latitude": 52.516951,
       "longitude": 13.389097
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w882389492-w882389491-w882389490",
@@ -32026,7 +32488,8 @@
       "latitude": 52.516919,
       "longitude": 13.388574
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n8196202075",
@@ -32085,7 +32548,8 @@
       "latitude": 52.516966,
       "longitude": 13.388711
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w881606908",
@@ -32146,7 +32610,8 @@
       "latitude": 52.516978,
       "longitude": 13.38895
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w881606906",
@@ -32785,7 +33250,8 @@
       "latitude": 52.537287,
       "longitude": 13.342807
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -32831,7 +33297,8 @@
       "latitude": 52.445779,
       "longitude": 13.385752
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w386496540-w386496532",
@@ -32881,7 +33348,7 @@
    "exits": [
     {
      "id": "osm-w463682911-w463682913",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.0,
      "kind": "escalator",
      "leadsTo": [],
@@ -32890,7 +33357,9 @@
       "latitude": 52.505886,
       "longitude": 13.306901
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     }
    ],
    "doorSide": {
@@ -33002,7 +33471,8 @@
       "latitude": 52.501868,
       "longitude": 13.343119
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-w367377366-w394635413-n3868752064",
@@ -33141,7 +33611,8 @@
       "latitude": 52.501731,
       "longitude": 13.343042
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n3976156678-w367385437",
@@ -33517,7 +33988,8 @@
       "latitude": 52.506141,
       "longitude": 13.33235
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w421816041",
@@ -33569,7 +34041,7 @@
    "exits": [
     {
      "id": "osm-w274269229-w373401862-w373401859",
-     "name": "Escalator, south end",
+     "name": "Escalator up, south end",
      "position": 0.001,
      "kind": "escalator",
      "leadsTo": [],
@@ -33580,7 +34052,9 @@
       "latitude": 52.506365,
       "longitude": 13.332559
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "up"
     },
     {
      "id": "osm-n4207226960",
@@ -34207,7 +34681,7 @@
    "exits": [
     {
      "id": "osm-w273265067-w273265031",
-     "name": "Escalator, middle",
+     "name": "Escalator down, middle",
      "position": 0.43,
      "kind": "escalator",
      "leadsTo": [],
@@ -34216,7 +34690,9 @@
       "latitude": 52.50822,
       "longitude": 13.33301
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w273265071-w273265044",
@@ -34229,11 +34705,12 @@
       "latitude": 52.508048,
       "longitude": 13.332873
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w273265055-w273265072",
-     "name": "Escalator, south part",
+     "name": "Escalator down, south part",
      "position": 0.637,
      "kind": "escalator",
      "leadsTo": [],
@@ -34244,11 +34721,13 @@
       "latitude": 52.50755,
       "longitude": 13.332501
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w420761423-w420761429",
-     "name": "Escalator, south part",
+     "name": "Escalator down, south part",
      "position": 0.7,
      "kind": "escalator",
      "leadsTo": [],
@@ -34257,7 +34736,9 @@
       "latitude": 52.507348,
       "longitude": 13.332347
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "leaving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w420761426",
@@ -34348,29 +34829,33 @@
     },
     {
      "id": "osm-w273265079-w273265032",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.397,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.508141,
       "longitude": 13.333277
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w273265040-w273265047",
-     "name": "Escalator, middle",
+     "name": "Stairs, middle",
      "position": 0.451,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
       "latitude": 52.50797,
       "longitude": 13.33314
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-n4206820435",
@@ -34389,9 +34874,9 @@
     },
     {
      "id": "osm-w420761425-w420761434",
-     "name": "Escalator, south part",
+     "name": "Stairs, south part",
      "position": 0.666,
-     "kind": "escalator",
+     "kind": "stairs",
      "leadsTo": [],
      "transfers": [
       "S3",
@@ -34403,7 +34888,9 @@
       "latitude": 52.507281,
       "longitude": 13.332584
      },
-     "source": "OpenStreetMap"
+     "source": "OpenStreetMap",
+     "escalator": "arriving",
+     "leavesBy": "down"
     },
     {
      "id": "osm-w420761433",
