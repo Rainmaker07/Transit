@@ -171,12 +171,12 @@ struct JourneyDetailView: View {
         .refreshable {
             isRefreshing = true
             defer { isRefreshing = false }
-            #if DEBUG
-            // Long enough for a screenshot of the page while it refreshes.
-            if ProcessInfo.processInfo.arguments.contains("-slowRefresh") { try? await Task.sleep(for: .seconds(8)) }
-            #endif
-            // In a task of its own: redrawing the page can cancel the one of the pull.
+            // In a task of its own: redrawing the page cancels the one of the pull.
             await Task {
+                #if DEBUG
+                // Long enough for a screenshot of the page while it refreshes.
+                if ProcessInfo.processInfo.arguments.contains("-slowRefresh") { try? await Task.sleep(for: .seconds(14)) }
+                #endif
                 await refresh()
                 await loadBoards()
             }.value

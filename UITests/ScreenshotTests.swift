@@ -80,15 +80,18 @@ final class ScreenshotTests: XCTestCase {
         app.swipeDown()
         sleep(1)
         let window = app.windows.firstMatch
+        // Held down while it refreshes: the map must fill the top. The drag only returns once the spinner is
+        // gone, so the picture is taken on a timer meanwhile.
+        let meanwhile = Timer(timeInterval: 7, repeats: false) { _ in
+            MainActor.assumeIsolated { ScreenshotTests.save(XCUIScreen.main.screenshot(), as: "06a-journey-refreshing") }
+        }
+        RunLoop.main.add(meanwhile, forMode: .common)
         window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
             .press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.95)))
-        // Held down while it refreshes: the map must fill the top.
-        sleep(2)
-        snapshot("06a-journey-refreshing")
-        let refreshing = app.descendants(matching: .any)["journeyUpdating"].firstMatch.exists
-        sleep(9)
+        if meanwhile.isValid { RunLoop.main.run(until: .now + 8) }
+        let refreshed = app.descendants(matching: .any)["journeyUpdated"].firstMatch.waitForExistence(timeout: 40)
         snapshot("06b-journey-refreshed")
-        XCTAssertTrue(refreshing, "pulling down did not refresh")
+        XCTAssertTrue(refreshed, "pulling down did not refresh")
 
         // Check the connection off as taken, then look at it in the history.
         let took = app.buttons["tookTripButton"]
@@ -414,7 +417,10 @@ final class ScreenshotTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+        Self.save(screenshot, as: name)
+    }
 
+    private static func save(_ screenshot: XCUIScreenshot, as name: String) {
         guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty else { return }
         let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name).png")
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
