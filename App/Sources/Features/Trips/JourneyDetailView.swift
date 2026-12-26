@@ -9,8 +9,6 @@ struct JourneyDetailView: View {
     @State private var updated: Date?
     @State private var refreshError: String?
     @State private var isRefreshing = false
-    /// How far the map reaches above the screen, unseen until the page is held down.
-    private static let mapOverhang: CGFloat = 160
     /// Departure boards of the rides' first stops, by leg index, for frequencies the journey lacks.
     @State private var boards: [Int: [Departure]] = [:]
     @Environment(ExitStore.self) private var exitStore
@@ -74,18 +72,14 @@ struct JourneyDetailView: View {
         let stopChanges = work.stopChanges
         ScrollView {
             VStack(spacing: 0) {
-                // Pulling down (to refresh) stretches the map instead of leaving the top empty.
-                GeometryReader { proxy in
-                    // While refreshing, iOS holds the page down to make room for its spinner, but still reports it
-                    // at 0. So that strip can't be measured: the map always reaches further up than the screen.
-                    let stretch = max(0, proxy.frame(in: .global).minY)
-                    JourneyMap(legs: journey.legs)
-                        // The route is fitted to the part that is seen.
-                        .safeAreaPadding(.top, Self.mapOverhang)
-                        .frame(width: proxy.size.width, height: 260 + Self.mapOverhang + stretch)
-                        .offset(y: -Self.mapOverhang - stretch)
-                }
-                .frame(height: 260)
+                // Pulling down shows more of the map instead of leaving the top empty. It isn't stretched for
+                // that: while refreshing, iOS holds the page down but still reports it at 0, and a map that
+                // changes its size loses its view of the route.
+                Color.clear
+                    .frame(height: JourneyMap.height)
+                    .overlay(alignment: .bottom) {
+                        JourneyMap(legs: journey.legs, reachesUp: true).frame(height: JourneyMap.height + JourneyMap.overhang)
+                    }
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -561,9 +555,46 @@ private struct VerticalLine: Shape {
 
 struct JourneyMap: View {
     let legs: [Leg]
+    /// At the top of a page that can be pulled down, `height + overhang` tall.
+    var reachesUp = false
+    /// The part seen at the top of the page.
+    static let height: CGFloat = 260
+    /// How far it reaches above the screen, unseen until the page is pulled down.
+    static let overhang: CGFloat = 340
+    @State private var camera: MapCameraPosition = .automatic
 
     var body: some View {
-        Map(initialPosition: .automatic) {
+        GeometryReader { proxy in
+            map
+                .onChange(of: view(width: proxy.size.width), initial: true) { _, view in
+                    if let view { camera = .rect(view.rect) }
+                }
+        }
+    }
+
+    /// What the map shows, comparable so that it only moves when the route or the width changes.
+    private struct Visible: Equatable {
+        var x, y, width, height: Double
+        var rect: MKMapRect { MKMapRect(x: x, y: y, width: width, height: height) }
+    }
+
+    /// The whole route in the part that is seen, between the status bar and the card.
+    private func view(width: CGFloat) -> Visible? {
+        let points = legs.flatMap(route).map { MKMapPoint($0) }
+        guard reachesUp, width > 100, let left = points.map(\.x).min(), let right = points.map(\.x).max(),
+              let top = points.map(\.y).min(), let bottom = points.map(\.y).max(), let middle = points.first else { return nil }
+        let side = 45.0, above = 64.0, below = 36.0
+        // Map units per point on the screen; a very short way isn't shown closer than about 600 metres across.
+        let closest = 600 * MKMapPointsPerMeterAtLatitude(middle.coordinate.latitude) / width
+        let scale = max((right - left) / (width - 2 * side), (bottom - top) / (Self.height - above - below), closest)
+        let whole = Self.height + Self.overhang
+        let centre = Self.overhang + above + (Self.height - above - below) / 2
+        return Visible(x: (left + right) / 2 - width / 2 * scale, y: (top + bottom) / 2 - centre * scale,
+                       width: width * scale, height: whole * scale)
+    }
+
+    private var map: some View {
+        Map(position: $camera) {
             ForEach(Array(legs.enumerated()), id: \.offset) { _, leg in
                 let points = route(for: leg)
                 if points.count > 1 {

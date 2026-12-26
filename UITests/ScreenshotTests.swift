@@ -78,11 +78,17 @@ final class ScreenshotTests: XCTestCase {
         // Back at the top, pull down to refresh the connection.
         app.swipeDown()
         app.swipeDown()
+        sleep(1)
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
+            .press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.95)))
         // Held down while it refreshes: the map must fill the top.
         sleep(2)
         snapshot("06a-journey-refreshing")
+        let refreshing = app.descendants(matching: .any)["journeyUpdating"].firstMatch.exists
         sleep(9)
         snapshot("06b-journey-refreshed")
+        XCTAssertTrue(refreshing, "pulling down did not refresh")
 
         // Check the connection off as taken, then look at it in the history.
         let took = app.buttons["tookTripButton"]
