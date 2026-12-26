@@ -16,6 +16,7 @@ final class ScreenshotTests: XCTestCase {
             }
             return false
         }
+        app.launchArguments = ["-slowRefresh"]
         app.launch()
     }
 
@@ -77,7 +78,10 @@ final class ScreenshotTests: XCTestCase {
         // Back at the top, pull down to refresh the connection.
         app.swipeDown()
         app.swipeDown()
-        sleep(3)
+        // Held down while it refreshes: the map must fill the top.
+        sleep(2)
+        snapshot("06a-journey-refreshing")
+        sleep(9)
         snapshot("06b-journey-refreshed")
 
         // Check the connection off as taken, then look at it in the history.

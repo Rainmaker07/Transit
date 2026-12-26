@@ -8,6 +8,9 @@ struct JourneyDetailView: View {
     @State private var journey: Journey
     @State private var updated: Date?
     @State private var refreshError: String?
+    @State private var isRefreshing = false
+    /// How far the map reaches above the screen, unseen until the page is held down.
+    private static let mapOverhang: CGFloat = 160
     /// Departure boards of the rides' first stops, by leg index, for frequencies the journey lacks.
     @State private var boards: [Int: [Departure]] = [:]
     @Environment(ExitStore.self) private var exitStore
@@ -73,12 +76,14 @@ struct JourneyDetailView: View {
             VStack(spacing: 0) {
                 // Pulling down (to refresh) stretches the map instead of leaving the top empty.
                 GeometryReader { proxy in
-                    // From the top of the screen, so the strip iOS holds open for the spinner while refreshing is
-                    // covered too. The page ignores the top safe area, so at rest the map starts at 0.
+                    // While refreshing, iOS holds the page down to make room for its spinner, but still reports it
+                    // at 0. So that strip can't be measured: the map always reaches further up than the screen.
                     let stretch = max(0, proxy.frame(in: .global).minY)
                     JourneyMap(legs: journey.legs)
-                        .frame(width: proxy.size.width, height: 260 + stretch)
-                        .offset(y: -stretch)
+                        // The route is fitted to the part that is seen.
+                        .safeAreaPadding(.top, Self.mapOverhang)
+                        .frame(width: proxy.size.width, height: 260 + Self.mapOverhang + stretch)
+                        .offset(y: -Self.mapOverhang - stretch)
                 }
                 .frame(height: 260)
                 VStack(alignment: .leading, spacing: 14) {
@@ -100,7 +105,14 @@ struct JourneyDetailView: View {
                             }
                             .accessibilityIdentifier("timeStyleToggle")
                             ArrivalRainLabel(journey: journey)
-                            if let refreshError {
+                            if isRefreshing {
+                                // The map lies over the spinner iOS shows at the top.
+                                HStack(spacing: 6) {
+                                    ProgressView().controlSize(.mini)
+                                    Text("Updating").font(.caption).foregroundStyle(.secondary)
+                                }
+                                .accessibilityIdentifier("journeyUpdating")
+                            } else if let refreshError {
                                 Label(refreshError, systemImage: "exclamationmark.triangle")
                                     .font(.caption)
                                     .foregroundStyle(.orange)
@@ -163,8 +175,17 @@ struct JourneyDetailView: View {
             }
         }
         .refreshable {
-            await refresh()
-            await loadBoards()
+            isRefreshing = true
+            defer { isRefreshing = false }
+            #if DEBUG
+            // Long enough for a screenshot of the page while it refreshes.
+            if ProcessInfo.processInfo.arguments.contains("-slowRefresh") { try? await Task.sleep(for: .seconds(8)) }
+            #endif
+            // In a task of its own: redrawing the page can cancel the one of the pull.
+            await Task {
+                await refresh()
+                await loadBoards()
+            }.value
         }
         .task { await loadBoards() }
         .task { await loadShapes() }
