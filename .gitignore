@@ -8,4 +8,6 @@ screenshots/
 xcuserdata/
 .DS_Store
 __pycache__/
+# Written by the TestFlight workflow from the repository's secrets; never committed.
+App/Resources/BuiltInKeys.json
 *.pyc

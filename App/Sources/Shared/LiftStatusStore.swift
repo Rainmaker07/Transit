@@ -24,13 +24,20 @@ final class LiftStatusStore {
     private static let service = "de.rainmaker07.transit.db-api"
 
     init() {
-        let clientId = Self.read("clientId") ?? ""
-        let apiKey = Self.read("apiKey") ?? ""
-        let keys = DBCredentials(clientId: clientId, apiKey: apiKey)
-        credentials = keys.isComplete ? keys : nil
+        let keys = DBCredentials(clientId: Self.read("clientId") ?? "", apiKey: Self.read("apiKey") ?? "")
+        credentials = keys.isComplete ? keys : Self.builtInCredentials
         let token = Self.read("cloudToken") ?? ""
-        cloudToken = token.isEmpty ? nil : token
+        cloudToken = token.isEmpty ? BuiltInKeys.current.cloudToken : token
     }
+
+    private static var builtInCredentials: DBCredentials? {
+        let keys = DBCredentials(clientId: BuiltInKeys.current.dbClientId ?? "", apiKey: BuiltInKeys.current.dbApiKey ?? "")
+        return keys.isComplete ? keys : nil
+    }
+
+    /// Whether the keys in use came with this build, so there is nothing of the user's to remove.
+    var usesBuiltInDB: Bool { credentials != nil && credentials == Self.builtInCredentials }
+    var usesBuiltInCloud: Bool { cloudToken != nil && cloudToken == BuiltInKeys.current.cloudToken }
 
     var isConfigured: Bool { credentials != nil || cloudToken != nil }
     var hasDBKeys: Bool { credentials != nil }
@@ -39,13 +46,13 @@ final class LiftStatusStore {
     func saveCloud(token: String) {
         let clean = token.trimmingCharacters(in: .whitespacesAndNewlines)
         Self.write("cloudToken", clean)
-        cloudToken = clean.isEmpty ? nil : clean
+        cloudToken = clean.isEmpty ? BuiltInKeys.current.cloudToken : clean
         cache = [:]
     }
 
     func removeCloud() {
         Self.delete("cloudToken")
-        cloudToken = nil
+        cloudToken = BuiltInKeys.current.cloudToken
         cache = [:]
     }
 
@@ -73,7 +80,7 @@ final class LiftStatusStore {
     func remove() {
         Self.delete("clientId")
         Self.delete("apiKey")
-        credentials = nil
+        credentials = Self.builtInCredentials
         cache = [:]
         lastError = nil
     }

@@ -58,6 +58,27 @@ jobs:
       - name: Install tools
         run: brew install xcodegen
 
+      # Keys the app comes with, so a tester has nothing to type. Only secrets that are set go in.
+      # Anyone who has the build can get them out of it, so only TestFlight builds have them.
+      - name: Write the built-in keys
+        env:
+          DB_CLIENT_ID: ${{ secrets.DB_CLIENT_ID }}
+          DB_API_KEY: ${{ secrets.DB_API_KEY }}
+          ACCESSIBILITY_CLOUD_TOKEN: ${{ secrets.ACCESSIBILITY_CLOUD_TOKEN }}
+          PUSH_SERVER_URL: ${{ secrets.PUSH_SERVER_URL }}
+          FLINK_PUSH_SECRET: ${{ secrets.FLINK_PUSH_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          names = {"dbClientId": "DB_CLIENT_ID", "dbApiKey": "DB_API_KEY", "cloudToken": "ACCESSIBILITY_CLOUD_TOKEN",
+                   "pushServer": "PUSH_SERVER_URL", "pushSecret": "FLINK_PUSH_SECRET"}
+          keys = {key: os.environ[name].strip() for key, name in names.items() if os.environ.get(name, "").strip()}
+          with open("App/Resources/BuiltInKeys.json", "w") as file:
+              json.dump(keys, file)
+          for key, name in names.items():
+              print(f"{name}: {'built in' if key in keys else 'not set'}")
+          PY
+
       - name: Generate the project
         run: xcodegen generate
 

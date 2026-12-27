@@ -77,7 +77,7 @@ final class PushStore {
 
     private init() {
         enabled = UserDefaults.standard.bool(forKey: "pushEnabled")
-        serverAddress = UserDefaults.standard.string(forKey: "pushServer") ?? ""
+        serverAddress = UserDefaults.standard.string(forKey: "pushServer") ?? BuiltInKeys.current.pushServer ?? ""
         if enabled { status = .registering }
     }
 
@@ -248,9 +248,13 @@ final class PushStore {
 
     /// An optional shared secret the server asks for, kept in the Keychain.
     var secret: String {
-        get { Self.readSecret() ?? "" }
-        set { Self.writeSecret(newValue) }
+        get { Self.readSecret() ?? BuiltInKeys.current.secret(forServer: serverAddress) ?? "" }
+        // The built-in one isn't kept, so that a later build can bring a new one.
+        set { Self.writeSecret(newValue == BuiltInKeys.current.secret(forServer: serverAddress) ? "" : newValue) }
     }
+    /// What the user typed, which is all the settings screen shows.
+    var ownSecret: String { Self.readSecret() ?? "" }
+    var usesBuiltInSecret: Bool { ownSecret.isEmpty && BuiltInKeys.current.secret(forServer: serverAddress) != nil }
 
     @discardableResult
     private func request<Body: Encodable>(_ method: String, _ path: String, body: Body?) async throws -> Data {

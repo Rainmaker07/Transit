@@ -35,7 +35,7 @@ struct PushSettingsView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("pushServer")
-                SecureField("Shared secret (optional)", text: $secret)
+                SecureField(push.usesBuiltInSecret ? "Secret: came with this build" : "Shared secret (optional)", text: $secret)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 Button {
@@ -83,7 +83,7 @@ struct PushSettingsView: View {
         }
         .navigationTitle("Push notifications")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { secret = push.secret }
+        .onAppear { secret = push.ownSecret }
     }
 
     private var statusColor: Color {

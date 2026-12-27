@@ -22,6 +22,9 @@ struct DBKeysView: View {
                     Label("Live lift status is on", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                         .accessibilityIdentifier("dbKeysActive")
+                    if lifts.usesBuiltInDB {
+                        Text("The keys came with this build. Nothing to set up.").foregroundStyle(.secondary)
+                    }
                 } else {
                     Label("Not set up", systemImage: "circle.dashed").foregroundStyle(.secondary)
                 }
@@ -79,6 +82,9 @@ struct DBKeysView: View {
                     Label("accessibility.cloud is on", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                         .accessibilityIdentifier("cloudActive")
+                    if lifts.usesBuiltInCloud {
+                        Text("The token came with this build. Nothing to set up.").foregroundStyle(.secondary)
+                    }
                 }
                 SecureField("App token", text: $cloudToken)
                     .autocorrectionDisabled()
@@ -102,7 +108,7 @@ struct DBKeysView: View {
                 Link(destination: URL(string: "https://www.accessibility.cloud/")!) {
                     Label("Get a free token at accessibility.cloud", systemImage: "safari")
                 }
-                if lifts.hasCloudToken {
+                if lifts.hasCloudToken, !lifts.usesBuiltInCloud {
                     Button("Remove token", role: .destructive) {
                         lifts.removeCloud()
                         cloudToken = ""
@@ -115,7 +121,7 @@ struct DBKeysView: View {
                 Text("Covers lifts and escalators beyond Deutsche Bahn stations, U-Bahn included, where the service has data. Create a free account, add an app, and copy its app token here. The token stays in the Keychain on this iPhone and is sent only to accessibility.cloud.")
             }
 
-            if lifts.hasDBKeys {
+            if lifts.hasDBKeys, !lifts.usesBuiltInDB {
                 Section {
                     Button("Remove keys", role: .destructive) {
                         lifts.remove()
