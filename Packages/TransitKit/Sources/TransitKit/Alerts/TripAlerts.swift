@@ -234,7 +234,10 @@ public struct TripBreak: Hashable, Sendable {
             title = missed.title
             message = missed.message
             if let delay = missed.arriving.arrivalDelay, delay >= 60 {
-                message = "Your \(missed.arriving.line?.name ?? "ride") is \(delay / 60) min late. " + message
+                // Named once: "Your U7 is 6 min late. It reaches …"
+                message = "Your \(missed.arriving.line?.name ?? "ride") is \(delay / 60) min late. It reaches "
+                    + "\(missed.arriving.destination.name) at \(TimeOfDay(missed.arrives).label), and the "
+                    + "\(missed.next.line?.name ?? "next ride") leaves at \(TimeOfDay(missed.leaves).label)."
             }
         } else {
             title = "The \(ride.line?.name ?? "ride") is cancelled"
