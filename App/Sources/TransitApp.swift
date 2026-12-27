@@ -6,6 +6,7 @@ struct TransitApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// First of all, before the stores below read their files.
     private let hasRestored = BackupService.applyPending()
+    @AppStorage(Welcome.doneKey) private var welcomed = false
     @State private var exitStore = ExitStore()
     @State private var location = LocationProvider()
     @State private var recents = RecentPlaces()
@@ -23,9 +24,13 @@ struct TransitApp: App {
     @State private var saved = SavedPlaces()
     @State private var router = AppRouter()
 
+    init() { Welcome.settle() }
+
     var body: some Scene {
         WindowGroup {
-            RootView()
+            Group {
+                if welcomed { RootView() } else { WelcomeView { welcomed = true } }
+            }
                 .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).colorScheme)
                 .environment(exitStore)
                 .environment(location)
@@ -70,8 +75,7 @@ struct TransitApp: App {
                     // Your places and commute as they are now, when the app opens and when you put the phone away.
                     if phase != .inactive {
                         WatchLink.shared.update()
-                        AppGroup.publish(vbbOnly: UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true,
-                                         plans: commute.plans)
+                        AppGroup.publish(settings: .saved, plans: commute.plans)
                     }
                     if phase == .active {
                         CloudSync.shared.appBecameActive()
@@ -102,9 +106,11 @@ struct TransitApp: App {
 
 struct RootView: View {
     @Environment(AppRouter.self) private var router
+    @Environment(LiveTripStore.self) private var liveTrip
 
     var body: some View {
         @Bindable var router = router
+        @Bindable var liveTrip = liveTrip
         TabView(selection: $router.tab) {
             TodayView()
                 .tabItem { Label("Today", systemImage: "square.grid.2x2") }
@@ -127,6 +133,15 @@ struct RootView: View {
         }
         .animation(.default, value: OfflineNotice.shared.savedAt)
         .task { OfflineNotice.shared.connect() }
+        .sheet(isPresented: $liveTrip.showAnotherWay) {
+            if let journey = liveTrip.journey, let broken = TripBreak.of(journey) {
+                AnotherWayView(old: journey, broken: broken)
+            } else {
+                // It works again meanwhile.
+                ContentUnavailableView("Your trip works again", systemImage: "checkmark.circle",
+                                       description: Text("The times have changed: stay on your connection."))
+            }
+        }
     }
 }
 

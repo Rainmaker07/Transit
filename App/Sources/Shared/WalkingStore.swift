@@ -2,6 +2,17 @@ import Foundation
 import Observation
 import TransitKit
 
+extension SearchSettings {
+    /// As set by the user, for connections the app looks up by itself: the options that describe the
+    /// traveller (step-free, time to change) count, those of one search (via, modes) don't.
+    static var saved: SearchSettings {
+        let defaults = UserDefaults.standard
+        return SearchSettings(speed: WalkingStore.savedSpeed, maxWalkToStop: WalkingStore.savedMaxWalk,
+                              vbbOnly: defaults.object(forKey: "vbbOnly") as? Bool ?? true,
+                              preferences: RouteOptions.load(defaults.data(forKey: RouteOptions.key) ?? Data()).everyday)
+    }
+}
+
 /// How fast the user walks, kept between launches.
 @MainActor
 @Observable

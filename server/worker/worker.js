@@ -13,6 +13,28 @@ export function parseTime(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+// What this server can do besides telling delays and cancellations; the app asks before relying on it.
+const TELLS = ["missed", "share", "stops"];
+
+// Changes that no longer work: by the live times the next ride leaves before the one before it arrives.
+export function missedChanges(journey) {
+  const found = [];
+  let before = null;
+  for (const leg of journey.legs ?? []) {
+    if (leg.walking || !leg.line) continue;
+    if (leg.cancelled) break;
+    const arrives = parseTime(before?.arrival || before?.plannedArrival);
+    const leaves = parseTime(leg.departure || leg.plannedDeparture);
+    if (arrives && leaves && leaves < arrives) {
+      found.push({ id: `${leg.line.name ?? "?"} at ${leg.plannedDeparture || leg.departure}`, line: leg.line.name ?? "next ride",
+        before: before.line.name ?? "ride before", station: before.destination?.name ?? "the station",
+        arrives: before.arrival || before.plannedArrival, leaves: leg.departure || leg.plannedDeparture });
+    }
+    before = leg;
+  }
+  return found;
+}
+
 export function summarize(journey) {
   const legs = journey.legs ?? [];
   const rides = legs.filter((l) => !l.walking && l.line);
@@ -20,6 +42,7 @@ export function summarize(journey) {
     departure: legs.length ? legs[0].departure || legs[0].plannedDeparture || null : null,
     arrival: legs.length ? legs[legs.length - 1].arrival || legs[legs.length - 1].plannedArrival || null : null,
     cancelled: rides.filter((l) => l.cancelled).map((l) => `${l.line.name ?? "?"} from ${l.origin?.name ?? "?"}`),
+    missed: missedChanges(journey),
   };
 }
 
@@ -32,6 +55,13 @@ export function change(seen, current, thresholdMin, destination, now = null) {
   if (fresh.length) {
     return [`Cancelled: ${fresh.join(", ")}`,
       `Your connection to ${destination} no longer works. Open Flink for another one.`];
+  }
+  const missed = (current.missed ?? []).find((m) => !(seen.missed ?? []).includes(m.id)
+    && (!now || parseTime(m.arrives) > now));
+  if (missed) {
+    return [`You will miss the ${missed.line}`,
+      `The ${missed.before} reaches ${missed.station} at ${clock(parseTime(missed.arrives))}, and the ${missed.line} `
+        + `leaves at ${clock(parseTime(missed.leaves))}. Open Flink for another connection.`];
   }
   for (const [key, word] of [["departure", "leaves"], ["arrival", "arrives"]]) {
     const before = parseTime(seen[key]), after = parseTime(current[key]);
@@ -51,10 +81,16 @@ export function change(seen, current, thresholdMin, destination, now = null) {
 
 // What the next check compares with: what the user was last told, not what was last looked up.
 // Otherwise a delay that grows a minute at a time would never reach the threshold.
-export const nextSeen = (seen, current, told) => told ? current : {
-  departure: seen?.departure ?? current.departure,
-  arrival: seen?.arrival ?? current.arrival,
-  cancelled: seen?.cancelled ?? [],
+export const nextSeen = (seen, current, told) => {
+  const missed = (current.missed ?? []).map((m) => m.id);
+  if (told) return { ...current, missed };
+  return {
+    departure: seen?.departure ?? current.departure,
+    arrival: seen?.arrival ?? current.arrival,
+    cancelled: seen?.cancelled ?? [],
+    // A change that works again is told again when it breaks again.
+    missed: (seen?.missed ?? []).filter((id) => missed.includes(id)),
+  };
 };
 
 // ------------------------------------------------------------ Live Activities
@@ -200,8 +236,19 @@ export class D1Store {
     await this.db.prepare("INSERT OR REPLACE INTO devices (token, json) VALUES (?, ?)")
       .bind(device.token, JSON.stringify({ ...device, seen: new Date().toISOString() })).run();
   }
+  async share(id) {
+    return await this.db.prepare("SELECT watch, token FROM shares WHERE id = ?").bind(id).first();
+  }
+  async putShare(id, watch, token) {
+    await this.db.batch([
+      this.db.prepare("DELETE FROM shares WHERE watch = ?").bind(watch),
+      this.db.prepare("INSERT OR REPLACE INTO shares (id, watch, token) VALUES (?, ?, ?)").bind(id, watch, token),
+    ]);
+  }
+  async removeShares(watch) { await this.db.prepare("DELETE FROM shares WHERE watch = ?").bind(watch).run(); }
   async removeDevice(token) {
     await this.db.batch([
+      this.db.prepare("DELETE FROM shares WHERE token = ?").bind(token),
       this.db.prepare("DELETE FROM watches WHERE token = ?").bind(token),
       this.db.prepare("DELETE FROM devices WHERE token = ?").bind(token),
     ]);
@@ -219,7 +266,12 @@ export class D1Store {
   async updateWatch(id, watch) {
     await this.db.prepare("UPDATE watches SET json = ? WHERE id = ?").bind(JSON.stringify(watch), id).run();
   }
-  async removeWatch(id) { await this.db.prepare("DELETE FROM watches WHERE id = ?").bind(id).run(); }
+  async removeWatch(id) {
+    await this.db.batch([
+      this.db.prepare("DELETE FROM shares WHERE watch = ?").bind(id),
+      this.db.prepare("DELETE FROM watches WHERE id = ?").bind(id),
+    ]);
+  }
   async allWatches() {
     const rows = await this.db.prepare("SELECT id, json FROM watches").all();
     return rows.results.map((r) => [r.id, JSON.parse(r.json)]);
@@ -236,8 +288,26 @@ export class D1Store {
 // A journey can only be looked up at the server it came from, and Flink uses both of these.
 const TIMETABLES = ["https://v6.bvg.transport.rest", "https://v6.vbb.transport.rest"];
 
+// A trip with stops on the way is several journeys: the app puts their tokens into one.
+const STOPS_PREFIX = "flink-stops:";
+
+export function stopTokens(text) {
+  const bytes = Uint8Array.from(atob(text.slice(STOPS_PREFIX.length)), (c) => c.charCodeAt(0));
+  const parts = JSON.parse(new TextDecoder().decode(bytes)).parts.map((p) => p.token);
+  if (!parts.length || parts.length > 4 || parts.some((p) => typeof p !== "string" || p.startsWith(STOPS_PREFIX))) {
+    throw new Error("not a trip with stops");
+  }
+  return parts;
+}
+
+async function fetchTripWithStops(env, refreshToken, fetchFn, last) {
+  const found = await Promise.all(stopTokens(refreshToken).map((token) => fetchJourney(env, token, fetchFn, last)));
+  return { journey: { legs: found.flatMap((f) => f.journey.legs ?? []) }, server: found[0].server };
+}
+
 // The journey and the server that knew it, asking the one that knew it last time first.
 export async function fetchJourney(env, refreshToken, fetchFn, last = null) {
+  if (refreshToken.startsWith(STOPS_PREFIX)) return fetchTripWithStops(env, refreshToken, fetchFn, last);
   const servers = env.TIMETABLE ? [env.TIMETABLE] : [...TIMETABLES];
   if (servers.includes(last)) servers.sort((a, b) => (b === last) - (a === last));
   let failure;
@@ -347,6 +417,7 @@ async function tell(store, apns, id, listed, found, current, nowSec) {
     told = status === 200;
   }
   const before = JSON.stringify(watch);
+  if (watch.shared) watch.view = shareView(found.journey, nowSec);
   watch.seen = nextSeen(watch.seen, current, told);
   if (current.arrival) watch.arrival = current.arrival;
   watch.server = found.server;
@@ -356,14 +427,64 @@ async function tell(store, apns, id, listed, found, current, nowSec) {
   catch (error) { console.log(`${id}: live activity error ${error.message}`); }
 }
 
+// ------------------------------------------------------------ a trip shared with others
+
+// What the page shows: the rides only. No address, no walk, no position.
+export function shareView(journey, nowSec) {
+  const rides = (journey.legs ?? []).filter((l) => !l.walking && l.line).map((l) => ({
+    line: l.line.name ?? "?", direction: l.direction ?? "", from: l.origin?.name ?? "", to: l.destination?.name ?? "",
+    departure: l.departure || l.plannedDeparture || null, arrival: l.arrival || l.plannedArrival || null,
+    delay: Math.trunc((l.arrivalDelay ?? 0) / 60), cancelled: Boolean(l.cancelled),
+  }));
+  return { rides, updated: new Date(nowSec * 1000).toISOString() };
+}
+
+const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const time = (value) => { const d = parseTime(value); return d ? clock(d) : "–"; };
+
+export function sharePage(view) {
+  let body;
+  if (!view) {
+    body = "<h1>This trip has ended</h1><p>Or it is no longer shared.</p>";
+  } else if (!view.rides.length) {
+    body = "<h1>On the way</h1><p>The times will appear here shortly.</p>";
+  } else {
+    const last = view.rides[view.rides.length - 1];
+    const late = last.delay > 0 ? ` <span class="late">+${last.delay}</span>` : "";
+    body = `<p>Arrives at ${escape(last.to)}</p><h1>${time(last.arrival)}${late}</h1>` + view.rides.map((r) => `
+<section><b>${escape(r.line)}</b> to ${escape(r.direction || r.to)}${r.cancelled ? ' <span class="late">cancelled</span>' : ""}
+<div>${time(r.departure)} ${escape(r.from)}</div><div>${time(r.arrival)} ${escape(r.to)}${r.delay > 0 ? ` <span class="late">+${r.delay}</span>` : ""}</div></section>`).join("")
+      + `<p class="small">Updated ${time(view.updated)}, Berlin time. This page reloads by itself.</p>`;
+  }
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">${view ? '<meta http-equiv="refresh" content="60">' : ""}
+<title>A trip shared from Flink</title><style>
+:root{color-scheme:light dark}body{font:17px/1.4 -apple-system,system-ui,sans-serif;max-width:30rem;margin:0 auto;padding:24px}
+h1{font-size:2.6rem;margin:0 0 20px}section{border-top:1px solid #8884;padding:12px 0}.late{color:#d92d20}.small{font-size:.8rem;opacity:.6}
+</style></head><body>${body}</body></html>`;
+  return new Response(html, { status: view ? 200 : 404, headers: {
+    "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex",
+    "referrer-policy": "no-referrer", "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+  } });
+}
+
+const newShareId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+
 // ------------------------------------------------------------ HTTP
 
 const json = (status, body = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
-export async function handle(request, env, store, apns) {
+export async function handle(request, env, store, apns, fetchFn = fetch) {
   const url = new URL(request.url);
   const parts = url.pathname.split("/").filter(Boolean);
   if (request.method === "GET") {
+    // Open to whoever has the link: its 128 random bits are the key.
+    if (parts[0] === "t" && parts.length === 2) {
+      const share = /^[0-9a-f]{32}$/.test(parts[1]) ? await store.share(parts[1]) : null;
+      const watch = share ? await store.watch(share.watch) : null;
+      return sharePage(watch ? watch.view ?? { rides: [] } : null);
+    }
     if (parts[0] === "health" && parts.length === 1) {
       // Say whether the Apple key can be read, so a bad .p8 shows here and not as a bare 500.
       let key = "not set";
@@ -378,7 +499,7 @@ export async function handle(request, env, store, apns) {
 
   if (request.method === "POST" && parts.join("/") === "v1/devices" && body.token) {
     await store.putDevice(body);
-    return json(200, { ok: true });
+    return json(200, { ok: true, tells: TELLS });
   }
   if (request.method === "POST" && parts.join("/") === "v1/test") {
     const device = body.token ? await store.device(body.token) : null;
@@ -390,6 +511,22 @@ export async function handle(request, env, store, apns) {
     } catch (error) {
       return json(502, { error: error.message });
     }
+  }
+  if (request.method === "PUT" && parts.length === 3 && parts[0] === "v1" && parts[1] === "shares") {
+    const watch = await store.watch(parts[2]);
+    if (!watch || watch.token !== body.token) return json(404);
+    // The app may ask for the link it had before, so that it keeps working on a changed trip.
+    let id = typeof body.id === "string" && /^[0-9a-f]{32}$/.test(body.id) ? body.id : null;
+    const taken = id ? await store.share(id) : null;
+    if (!id || (taken && taken.token !== body.token)) id = newShareId();
+    watch.shared = true;
+    try {
+      const found = await fetchJourney(env, watch.refreshToken, fetchFn, watch.server);
+      watch.view = shareView(found.journey, Date.now() / 1000);
+    } catch (error) { console.log(`${parts[2]}: ${error.message}`); }
+    await store.saveWatch(parts[2], watch);
+    await store.putShare(id, parts[2], body.token);
+    return json(200, { ok: true, id });
   }
   if (request.method === "PUT" && parts.length === 3 && parts[0] === "v1" && parts[1] === "activities") {
     const watch = await store.watch(parts[2]);
@@ -410,7 +547,7 @@ export async function handle(request, env, store, apns) {
     const watch = { ...body };
     // Keep what was last seen, so a repeated watch doesn't notify again.
     watch.seen = old.seen ?? { departure: body.departure, arrival: body.arrival, cancelled: [] };
-    for (const key of ["activity", "activityStarted", "server"]) if (old[key] !== undefined) watch[key] = old[key];
+    for (const key of ["activity", "activityStarted", "server", "shared", "view"]) if (old[key] !== undefined) watch[key] = old[key];
     await store.saveWatch(parts[2], watch);
     return json(200, { ok: true });
   }
@@ -419,6 +556,15 @@ export async function handle(request, env, store, apns) {
     const watch = await store.watch(parts[2]);
     if (parts[1] === "activities") {
       if (watch && watch.token === queryToken) { delete watch.activity; await store.saveWatch(parts[2], watch); }
+      return json(200, { ok: true });
+    }
+    if (parts[1] === "shares") {
+      if (watch && watch.token === queryToken) {
+        await store.removeShares(parts[2]);
+        delete watch.shared;
+        delete watch.view;
+        await store.saveWatch(parts[2], watch);
+      }
       return json(200, { ok: true });
     }
     if (parts[1] === "watches") {

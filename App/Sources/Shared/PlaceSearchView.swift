@@ -51,7 +51,15 @@ struct PlaceSearchView: View {
                         }
                         .disabled(location.isDenied)
                     }
-                    let recentPlaces = stopsOnly ? recents.stops : recents.places
+                    if !saved.favourites.isEmpty {
+                        Section("Favourites") {
+                            ForEach(saved.favourites) { place in
+                                Button { choose(place) } label: { row(withLines(place)) }
+                            }
+                        }
+                    }
+                    // Not twice in one list.
+                    let recentPlaces = (stopsOnly ? recents.stops : recents.places).filter { !saved.isFavourite($0) }
                     if !recentPlaces.isEmpty {
                         Section("Recent") {
                             ForEach(recentPlaces) { place in
@@ -157,7 +165,7 @@ struct PlaceSearchView: View {
     /// Places the user has used, each once.
     private func usedPlaces() -> [Place] {
         var seen = Set<String>()
-        let all = [saved.home, saved.work].compactMap { $0 } + recents.places + history.entries.reversed().flatMap { [$0.from, $0.to] }
+        let all = [saved.home, saved.work].compactMap { $0 } + saved.favourites + recents.places + history.entries.reversed().flatMap { [$0.from, $0.to] }
         return all.filter { place in
             place.id != "current-location" && (!stopsOnly || place.isStop) && seen.insert(PlaceRanking.usageKey(place)).inserted
         }
@@ -166,7 +174,7 @@ struct PlaceSearchView: View {
     /// How often each place was used: saved as Home or Work, picked, searched, or travelled through.
     private func usageCounts() -> [String: Int] {
         var counts: [String: Int] = [:]
-        for place in [saved.home, saved.work].compactMap({ $0 }) { counts[PlaceRanking.usageKey(place), default: 0] += 3 }
+        for place in [saved.home, saved.work].compactMap({ $0 }) + saved.favourites { counts[PlaceRanking.usageKey(place), default: 0] += 3 }
         for place in recents.places { counts[PlaceRanking.usageKey(place), default: 0] += 1 }
         for entry in history.entries {
             for place in [entry.from, entry.to] where place.id != "current-location" {

@@ -57,6 +57,8 @@ public struct WatchState: Codable, Hashable, Sendable {
     public var speed: WalkingSpeed = .normal
     public var maxWalkToStop: Int = 2000
     public var vbbOnly = true
+    /// Step-free, time to change and the like, for trips that aren't a commute with its own.
+    public var preferences: ConnectionPreferences?
     public var trip: Trip?
     /// The user's own exit data, and the exits they prefer.
     public var exitEntries: [PlatformExitInfo] = []

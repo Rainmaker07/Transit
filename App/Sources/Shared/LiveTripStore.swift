@@ -30,14 +30,28 @@ final class LiveTripStore {
         var walks: AddedWalks?
         /// What the user was last told, which delays are measured from.
         var told: TripAlerts.Told?
+        /// The link others follow this trip with, while it is shared.
+        var shareId: String?
     }
 
     private(set) var journey: Journey?
     private(set) var updated: Date?
     private(set) var error: String?
     private var saved: Saved?
+    /// Set to open the screen with other connections for a trip that no longer works.
+    var showAnotherWay = false
 
     init() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-sampleBreak") {
+            let sample = Self.sampleBreak()
+            journey = sample
+            updated = .now
+            saved = Saved(token: "sample", journeyId: sample.id, destination: sample.legs.last?.destination.name ?? "",
+                          arrival: sample.arrival ?? .now, hints: [:], exits: [:])
+            return
+        }
+        #endif
         if let data = UserDefaults.standard.data(forKey: Self.savedKey),
            let decoded = try? JSONDecoder().decode(Saved.self, from: data),
            decoded.arrival > .now.addingTimeInterval(-15 * 60) {
@@ -79,6 +93,8 @@ final class LiveTripStore {
             Task { await PushStore.shared.unwatch(journeyId: previous, kind: .trip) }
         }
         stopActivities()
+        // A trip changed on the way, or started again: whoever has the link keeps seeing it.
+        let sharedAs = saved?.shareId
         var hints: [Int: String] = [:]
         var exits: [Int: String] = [:]
         for (index, item) in advice {
@@ -88,7 +104,8 @@ final class LiveTripStore {
             }
         }
         saved = Saved(token: token, journeyId: journey.id, destination: journey.legs.last?.destination.name ?? "",
-                      arrival: journey.arrival ?? .now, hints: hints, exits: exits, walks: journey.addedWalks, told: .init(journey))
+                      arrival: journey.arrival ?? .now, hints: hints, exits: exits, walks: journey.addedWalks, told: .init(journey),
+                      shareId: sharedAs)
         persist()
         self.journey = journey
         updated = .now
@@ -101,7 +118,10 @@ final class LiveTripStore {
         // Stopped or replaced while iOS asked about notifications.
         guard isLive(journey) else { return }
         // The server must know the trip before it is told about the activity, or it refuses the activity's token.
-        await PushStore.shared.watch(journey, kind: .trip, title: "Your trip to \(journey.legs.last?.destination.name ?? "your destination")")
+        let followed = await PushStore.shared.watch(journey, kind: .trip, title: Self.title(to: journey.legs.last?.destination.name))
+        if followed, let sharedAs, isLive(journey) {
+            _ = try? await PushStore.shared.share(watchId: PushProtocol.Watch.id(for: journey, kind: .trip), previous: sharedAs)
+        }
         guard isLive(journey) else { return }
         // The trip replaces a leave-now countdown.
         await LeaveNowActivity.endAll()
@@ -110,6 +130,8 @@ final class LiveTripStore {
         scheduleBackgroundRefresh()
         await LiveActivityPush.resync()
     }
+
+    private static func title(to destination: String?) -> String { "Your trip to \(destination ?? "your destination")" }
 
     func stop() {
         // By the saved id: after a restart the journey itself may not have been loaded yet.
@@ -130,12 +152,41 @@ final class LiveTripStore {
         WatchLink.shared.update()
     }
 
+    // MARK: Sharing
+
+    /// The page others follow this trip on, while it is shared.
+    var shareURL: URL? { saved?.shareId.flatMap { PushStore.shared.shareURL(id: $0) } }
+
+    func startSharing() async throws {
+        guard let saved, var journey else { return }
+        let push = PushStore.shared
+        let watchId = PushProtocol.Watch.id(journeyId: saved.journeyId, kind: .trip)
+        if !push.follows(journeyId: saved.journeyId, kind: .trip) {
+            journey.refreshToken = saved.token
+            guard journey.id == saved.journeyId,
+                  await push.watch(journey, kind: .trip, title: Self.title(to: saved.destination)) else {
+                throw URLError(.cannotConnectToHost, userInfo: [NSLocalizedDescriptionKey: "The push server can't follow this trip."])
+            }
+        }
+        let shared = try await push.share(watchId: watchId, previous: saved.shareId)
+        guard self.saved?.journeyId == saved.journeyId else { return }
+        self.saved?.shareId = shared.id
+        persist()
+    }
+
+    func stopSharing() {
+        guard let saved, saved.shareId != nil else { return }
+        self.saved?.shareId = nil
+        persist()
+        Task { await PushStore.shared.stopSharing(watchId: PushProtocol.Watch.id(journeyId: saved.journeyId, kind: .trip)) }
+    }
+
     // MARK: Refresh
 
     /// Loads the current times; tells the user about cancellations and delays, then moves the
     /// notifications and the Live Activity to the new times. Ends the trip once it has arrived.
     func refresh(client: BVGClient, speed: WalkingSpeed) async {
-        guard let saved else { return }
+        guard let saved, saved.token != "sample" else { return }
         if saved.arrival < .now.addingTimeInterval(-LiveActivitySweep.tripGrace) {
             stop()
             return
@@ -145,15 +196,20 @@ final class LiveTripStore {
         defer { scheduleBackgroundRefresh() }
         do {
             let fresh = try await client.refreshJourney(token: saved.token, keeping: saved.walks, remarks: true)
-            // With push on, the server tells about delays, even while the app sleeps.
             // Stopped or replaced by another trip while the answer was on its way.
             guard self.saved?.journeyId == saved.journeyId else { return }
             let told = saved.told ?? journey.map(TripAlerts.Told.init)
             if told == nil { self.saved?.told = .init(fresh) }
             if let told, let change = TripAlerts.change(from: told, to: fresh) {
                 self.saved?.told = .init(fresh)
-                if Self.alertsOn, !PushStore.shared.isActive { await deliver(change, after: nil) }
+                // A server that follows the trip tells about it, even while the app sleeps.
+                let push = PushStore.shared
+                let serverTells = push.follows(journeyId: saved.journeyId, kind: .trip)
+                    && (change.kind != .missed || push.tellsMissedChanges)
+                if Self.alertsOn, !serverTells { await deliver(change, after: nil) }
                 guard self.saved?.journeyId == saved.journeyId else { return }
+            } else {
+                self.saved?.told?.settle(with: fresh)
             }
             journey = fresh
             updated = .now
@@ -163,6 +219,19 @@ final class LiveTripStore {
             persist()
             if Self.alertsOn { await scheduleAlerts(for: fresh, speed: speed) }
             guard self.saved?.journeyId == saved.journeyId else { return }
+            // The server couldn't be reached when the trip was started: it takes over from here. The trip
+            // goes by the id it was started with, or the server would follow it twice.
+            if PushStore.shared.isActive, !PushStore.shared.follows(journeyId: saved.journeyId, kind: .trip) {
+                var known = fresh
+                known.refreshToken = saved.token
+                if known.id == saved.journeyId {
+                    await PushStore.shared.watch(known, kind: .trip, title: Self.title(to: saved.destination))
+                    guard self.saved?.journeyId == saved.journeyId else {
+                        await PushStore.shared.unwatch(journeyId: saved.journeyId, kind: .trip)
+                        return
+                    }
+                }
+            }
             await updateActivity(fresh, speed: speed)
             await LiveActivityPush.resync()
         } catch is CancellationError {
@@ -198,6 +267,38 @@ final class LiveTripStore {
         try? BGTaskScheduler.shared.submit(request)
     }
 
+    /// A notification about the trip was tapped: when it no longer works, show the other ways.
+    func openFromNotification() async {
+        guard isActive else { return }
+        await refresh(client: BVGClient(), speed: WalkingStore.savedSpeed)
+        if let journey, TripBreak.of(journey) != nil { showAnotherWay = true }
+    }
+
+    #if DEBUG
+    /// A U7 running late into a missed U8, for screenshots.
+    private static func sampleBreak() -> Journey {
+        func stop(_ id: String, _ name: String) -> Place { Place(kind: .stop, id: id, name: name) }
+        let now = Date.now
+        func ride(_ line: String, _ from: Place, _ to: Place, _ start: Double, _ end: Double, delay: Int) -> Leg {
+            var leg = Leg(origin: from, destination: to)
+            leg.line = Line(name: line, product: .subway)
+            leg.direction = line == "U7" ? "Rathaus Spandau" : "Wittenau"
+            leg.plannedDeparture = now.addingTimeInterval(start * 60)
+            leg.plannedArrival = now.addingTimeInterval(end * 60)
+            leg.departure = leg.plannedDeparture?.addingTimeInterval(Double(delay))
+            leg.arrival = leg.plannedArrival?.addingTimeInterval(Double(delay))
+            leg.departureDelay = delay
+            leg.arrivalDelay = delay
+            return leg
+        }
+        let change = stop("900078101", "U Hermannplatz")
+        return Journey(legs: [
+            ride("U7", stop("900078201", "U Rathaus Neukölln"), change, -1, 1, delay: 360),
+            ride("U8", change, stop("900100003", "S+U Alexanderplatz Bhf"), 4, 16, delay: 0),
+        ])
+    }
+    #endif
+
     // MARK: Notifications
 
     private func scheduleAlerts(for journey: Journey, speed: WalkingSpeed) async {
@@ -216,7 +317,7 @@ final class LiveTripStore {
         content.body = alert.body
         content.sound = .default
         content.threadIdentifier = "livetrip"
-        content.interruptionLevel = alert.kind == .getOff || alert.kind == .leave ? .timeSensitive : .active
+        content.interruptionLevel = [.getOff, .leave, .missed].contains(alert.kind) ? .timeSensitive : .active
         var trigger: UNNotificationTrigger?
         if let date {
             trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, date.timeIntervalSinceNow), repeats: false)

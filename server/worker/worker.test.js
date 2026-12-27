@@ -1,17 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarize, change, activityState, handle, checkAll, APNs, parseTime } from "./worker.js";
+import { summarize, change, activityState, handle, checkAll, APNs, parseTime, nextSeen, stopTokens, fetchJourney } from "./worker.js";
 
 class MemoryStore {
-  constructor() { this.devices = {}; this.watches = {}; }
+  constructor() { this.devices = {}; this.watches = {}; this.shares = {}; }
   async counts() { return { devices: Object.keys(this.devices).length, watches: Object.keys(this.watches).length }; }
   async device(t) { return this.devices[t] ?? null; }
   async putDevice(d) { this.devices[d.token] = d; }
+  async share(id) { return this.shares[id] ?? null; }
+  async putShare(id, watch, token) { await this.removeShares(watch); this.shares[id] = { watch, token }; }
+  async removeShares(watch) { for (const [k, s] of Object.entries(this.shares)) if (s.watch === watch) delete this.shares[k]; }
   async removeDevice(t) { delete this.devices[t]; for (const [k, w] of Object.entries(this.watches)) if (w.token === t) delete this.watches[k]; }
   async watch(id) { return this.watches[id] ? structuredClone(this.watches[id]) : null; }
   async saveWatch(id, w) { this.watches[id] = structuredClone(w); }
   async updateWatch(id, w) { if (this.watches[id]) this.watches[id] = structuredClone(w); }
-  async removeWatch(id) { delete this.watches[id]; }
+  async removeWatch(id) { delete this.watches[id]; await this.removeShares(id); }
   async allWatches() { return Object.entries(this.watches).map(([k, w]) => [k, structuredClone(w)]); }
 }
 
@@ -246,4 +249,69 @@ test("an alert Apple didn't take is tried again", async () => {
   const fetchFn = async () => new Response(JSON.stringify({ journey: journey("2026-01-01T10:05:00Z", "2026-01-01T10:25:00Z") }));
   for (let i = 0; i < 3; i++) await checkAll({}, store, apns, fetchFn, new Date("2026-01-01T09:30:00Z"));
   assert.equal(tries, 2);
+});
+
+const changing = (arrival) => ({ legs: [
+  { line: { name: "U7" }, origin: { name: "A" }, destination: { name: "Hermannplatz" }, departure: "2026-01-01T10:00:00Z", arrival },
+  { line: { name: "U8" }, origin: { name: "Hermannplatz" }, destination: { name: "C" }, departure: "2026-01-01T10:14:00Z",
+    plannedDeparture: "2026-01-01T10:14:00Z", arrival: "2026-01-01T10:30:00Z" },
+] });
+
+test("a change that stops working is told once, and again when it breaks again", () => {
+  const fine = summarize(changing("2026-01-01T10:12:00Z"));
+  const broken = summarize(changing("2026-01-01T10:16:00Z"));
+  const seen = nextSeen(null, fine, false);
+  const note = change(seen, broken, 3, "C", new Date("2026-01-01T10:05:00Z"));
+  assert.equal(note[0], "You will miss the U8");
+  assert.match(note[1], /reaches Hermannplatz at 11:16, and the U8 leaves at 11:14/);
+  const told = nextSeen(seen, broken, true);
+  assert.equal(change(told, broken, 3, "C", new Date("2026-01-01T10:06:00Z")), null);
+  assert.ok(change(nextSeen(told, fine, false), broken, 3, "C", new Date("2026-01-01T10:07:00Z")));
+});
+
+const stopsToken = (tokens) => "flink-stops:" + Buffer.from(JSON.stringify({ parts: tokens.map((token) => ({ token })),
+  stops: [{ place: { name: "Schöneberg" } }] })).toString("base64");
+
+test("a trip with stops is looked up part by part", async () => {
+  assert.deepEqual(stopTokens(stopsToken(["a", "b"])), ["a", "b"]);
+  const asked = [];
+  const fetchFn = async (url) => { asked.push(url); return new Response(JSON.stringify({ journey: changing("2026-01-01T10:12:00Z") })); };
+  const { journey } = await fetchJourney({ TIMETABLE: "https://t.test" }, stopsToken(["a", "b"]), fetchFn);
+  assert.equal(journey.legs.length, 4);
+  assert.equal(asked.length, 2);
+});
+
+test("a shared trip has a page without addresses, which ends with the watch", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  const fetchFn = async () => new Response(JSON.stringify({ journey: {
+    legs: [{ walking: true, origin: { address: "Secretstr. 1" }, destination: { name: "A" } }, ...changing("2026-01-01T10:12:00Z").legs] } }));
+  const call = (method, path, body) => handle(req(method, path, body), {}, store, apns, fetchFn);
+  const registered = await call("POST", "/v1/devices", { token: "t" }).then((r) => r.json());
+  assert.ok(registered.tells.includes("share"));
+  await call("PUT", "/v1/watches/w1", { token: "t", refreshToken: "r", destination: "Secretstr. 1", title: "To Secretstr. 1" });
+  assert.equal((await call("PUT", "/v1/shares/w1", { token: "other" })).status, 404);
+  const { id } = await call("PUT", "/v1/shares/w1", { token: "t" }).then((r) => r.json());
+  assert.match(id, /^[0-9a-f]{32}$/);
+  const page = await call("GET", `/t/${id}`);
+  const html = await page.text();
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get("content-security-policy"), /default-src 'none'/);
+  assert.match(html, /U8/);
+  assert.ok(!html.includes("Secretstr"));
+  // The same link is kept when asked for again.
+  assert.equal((await call("PUT", "/v1/shares/w1", { token: "t", id }).then((r) => r.json())).id, id);
+  await call("DELETE", "/v1/watches/w1?token=t");
+  assert.equal((await call("GET", `/t/${id}`)).status, 404);
+});
+
+test("stopping the sharing removes the page", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  const fetchFn = async () => new Response(JSON.stringify({ journey: changing("2026-01-01T10:12:00Z") }));
+  const call = (method, path, body) => handle(req(method, path, body), {}, store, apns, fetchFn);
+  await call("POST", "/v1/devices", { token: "t" });
+  await call("PUT", "/v1/watches/w1", { token: "t", refreshToken: "r" });
+  const { id } = await call("PUT", "/v1/shares/w1", { token: "t" }).then((r) => r.json());
+  await call("DELETE", "/v1/shares/w1?token=t");
+  assert.equal((await call("GET", `/t/${id}`)).status, 404);
+  assert.equal(Object.keys(store.watches).length, 1);
 });

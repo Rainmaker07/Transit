@@ -3,8 +3,6 @@ import TransitKit
 
 /// Today at a glance: the next trip you are likely to take, Home and Work, and trips you take often.
 struct TodayView: View {
-    enum Editing: String, Identifiable { case home, work; var id: String { rawValue } }
-
     @Environment(TripHistory.self) private var history
     @Environment(SavedPlaces.self) private var saved
     @Environment(LocationProvider.self) private var location
@@ -13,7 +11,8 @@ struct TodayView: View {
     @Environment(TakenTripStore.self) private var takenTrips
 
     @Environment(\.scenePhase) private var scenePhase
-    @State private var editing: Editing?
+    @State private var editing: PlacesView.Editing?
+    @State private var showingPlaces = false
     /// Bumped on pull to refresh and when the app comes back, so the cards load again.
     @State private var refreshTick = 0
     @State private var showingHistory = false
@@ -32,6 +31,7 @@ struct TodayView: View {
                     UsualLineDisruptions()
                     RainCard()
                     WinterCard()
+                    AnotherWayCard()
                     LiveTripCard()
                     CommuteCard()
                     UsualTripCard(refreshTick: refreshTick)
@@ -40,12 +40,18 @@ struct TodayView: View {
                     }
                     if let target = nextTarget {
                         NextTripCard(from: target.from, to: target.to, title: target.title, refreshTick: refreshTick)
+                        placesRow
+                    } else if saved.home == nil && saved.work == nil {
+                        // Nothing set up yet: what leaves around you makes the page useful from the start.
+                        placesRow
+                        NearbyDepartures(skipping: stopsToShow, refreshTick: refreshTick)
+                        setupCard
                     } else {
                         setupCard
+                        placesRow
                     }
-                    placesRow
                     frequentSection
-                    if let stop = nearbyRecentStop {
+                    ForEach(stopsToShow) { stop in
                         FavouriteStopCard(stop: stop)
                     }
                 }
@@ -57,6 +63,11 @@ struct TodayView: View {
             .sheet(item: $editing) { which in
                 PlaceSearchView(title: which == .home ? "Home" : "Work", offerCurrentLocation: false) { place in
                     if which == .home { saved.setHome(place) } else { saved.setWork(place) }
+                }
+            }
+            .sheet(isPresented: $showingPlaces) {
+                NavigationStack {
+                    PlacesView().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingPlaces = false } } }
                 }
             }
             .sheet(isPresented: $showingHistory) { HistoryView() }
@@ -143,6 +154,18 @@ struct TodayView: View {
         return (origin, destination, destination == saved.home ? "To Home" : "To Work")
     }
 
+    /// Your favourite stops close by, nearest first; without one, the stop you looked at last near here.
+    private var stopsToShow: [Place] {
+        guard let here = location.coordinate else {
+            return saved.favourites.isEmpty ? recents.stops.first.map { [$0] } ?? [] : Array(saved.favourites.prefix(2))
+        }
+        let near = saved.favourites
+            .compactMap { stop in stop.coordinate.map { (stop: stop, distance: here.distance(to: $0)) } }
+            .filter { $0.distance < 1500 }
+            .sorted { $0.distance < $1.distance }
+        return near.isEmpty ? nearbyRecentStop.map { [$0] } ?? [] : near.prefix(2).map(\.stop)
+    }
+
     /// The stop you looked at most recently that is close by. One across town isn't useful on Today.
     private var nearbyRecentStop: Place? {
         guard let here = location.coordinate else { return recents.stops.first }
@@ -163,9 +186,12 @@ struct TodayView: View {
     private var setupCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Your next trip shows up here").font(.headline)
-            Text("Set Home and Work. A trip you tick as taken on three days, from the same place at about the same time, appears on its own.")
+            Text("Set Home and Work, or tick trips as taken: one taken on three days, from the same place at about the same time, appears on its own.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            Button("Set Home, Work and commute") { showingPlaces = true }
+                .font(.subheadline.weight(.semibold))
+                .accessibilityIdentifier("setUpPlaces")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -188,11 +214,7 @@ struct TodayView: View {
             }
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(.subheadline)
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(color, in: Circle())
+                PlaceIcon(systemName: icon, color: color)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.subheadline.bold()).foregroundStyle(.primary)
                     Text(place?.name ?? "Set address")
@@ -210,6 +232,7 @@ struct TodayView: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button("Change \(title)", systemImage: "pencil", action: edit)
+            Button("Home, work and commute", systemImage: "slider.horizontal.3") { showingPlaces = true }
         }
         .accessibilityIdentifier("place\(title)")
     }
@@ -252,6 +275,39 @@ struct TodayView: View {
     }
 }
 
+/// The next departures at the two stops closest by.
+struct NearbyDepartures: View {
+    /// Stops the page shows anyway.
+    var skipping: [Place] = []
+    var refreshTick = 0
+
+    @Environment(\.bvgClient) private var client
+    @Environment(LocationProvider.self) private var location
+    @State private var stops: [Place] = []
+
+    var body: some View {
+        let shown = stops.filter { stop in !skipping.contains { StopID.same($0.id, stop.id) } }.prefix(2)
+        VStack(alignment: .leading, spacing: 10) {
+            if !shown.isEmpty {
+                Text("LEAVING NEAR YOU")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+                ForEach(Array(shown)) { stop in
+                    FavouriteStopCard(stop: stop)
+                }
+            }
+        }
+        .accessibilityIdentifier("nearbyDepartures")
+        // Again after about 100 metres.
+        .task(id: "\(location.coordinate.map { String(format: "%.3f,%.3f", $0.latitude, $0.longitude) } ?? "")#\(refreshTick)") {
+            guard let here = location.coordinate,
+                  let found = try? await client.nearbyStops(near: here, results: 4, maxDistance: 1000), !Task.isCancelled else { return }
+            stops = found
+        }
+    }
+}
+
 /// Countdown to the next departure of a trip, with where to board.
 struct NextTripCard: View {
     let from: Place
@@ -266,6 +322,8 @@ struct NextTripCard: View {
     @AppStorage("vbbOnly") private var vbbOnly = true
     @State private var journey: Journey?
     @State private var failed = false
+    /// Every connection in the next while is cancelled: no countdown to a train that doesn't run.
+    @State private var allCancelled = false
     /// The trip `journey` belongs to.
     @State private var loadedTrip: String?
 
@@ -306,6 +364,9 @@ struct NextTripCard: View {
                     } else if let journey {
                         Text(Format.duration(journey.duration)).font(.system(size: 40, weight: .heavy))
                         Text("Walking is quickest from here.").font(.subheadline)
+                    } else if allCancelled {
+                        Text("The next connections are cancelled").font(.title3.bold())
+                        Text("Tap to look for another way.").font(.subheadline)
                     } else if failed {
                         Text("Couldn't load the next connection.").font(.subheadline)
                     } else {
@@ -360,15 +421,15 @@ struct NextTripCard: View {
             loadedTrip = trip
             journey = nil
             failed = false
+            allCancelled = false
         }
         do {
-            let found = try await client.journeys(from: from, to: to, results: 3, excluding: vbbOnly ? [.express] : [],
-                                                  walkingSpeed: WalkingStore.savedSpeed,
-                                                  maxWalkToStop: WalkingStore.savedMaxWalk).journeys
+            let found = try await client.journeys(from: from, to: to, results: 4, settings: .saved).journeys
                 .filter { ($0.departure ?? .distantPast) > .now.addingTimeInterval(-60) }
             guard !Task.isCancelled else { return }
-            journey = found.first { !$0.legs.contains(where: \.cancelled) } ?? found.first
-            failed = journey == nil
+            journey = found.firstThatRuns
+            allCancelled = journey == nil && !found.isEmpty
+            failed = journey == nil && !allCancelled
         } catch {
             guard !Task.isCancelled else { return }
             failed = true

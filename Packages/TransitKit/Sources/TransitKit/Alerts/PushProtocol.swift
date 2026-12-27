@@ -26,6 +26,7 @@ public enum PushProtocol {
     }
 
     /// One journey for the server to follow until it arrives.
+    /// `refreshToken` may stand for a trip with stops (`StopTrips`), which only servers that say so can follow.
     public struct Watch: Codable, Hashable, Sendable {
         public enum Kind: String, Codable, Sendable { case trip, commute }
 

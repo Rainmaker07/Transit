@@ -9,6 +9,10 @@ struct NetworkMapView: View {
     @Environment(SavedPlaces.self) private var saved
     @Environment(AppRouter.self) private var router
     @State private var nearestStop: Place?
+    @State private var editing: PlacesView.Editing?
+    /// The area the stops shown were loaded for, and the vehicles' with their time.
+    @State private var stopArea: LoadedArea?
+    @State private var vehicleArea: LoadedArea?
 
     private static let initialRegion = MKCoordinateRegion(
         center: .berlin, span: MKCoordinateSpan(latitudeDelta: 0.04, longitudeDelta: 0.04)
@@ -86,6 +90,11 @@ struct NetworkMapView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) { filterMenu }
             }
+            .sheet(item: $editing) { which in
+                PlaceSearchView(title: which == .home ? "Home" : "Work", offerCurrentLocation: false) { place in
+                    if which == .home { saved.setHome(place) } else { saved.setWork(place) }
+                }
+            }
             .fullScreenCover(isPresented: $showingOffline) { OfflineNetworkView() }
             .navigationTitle("Explore")
             .navigationBarTitleDisplayMode(.inline)
@@ -157,8 +166,8 @@ struct NetworkMapView: View {
                         .glassCapsule()
                 }
                 HStack(spacing: 10) {
-                    shortcut("Home", icon: "house.fill", color: .blue, place: saved.home)
-                    shortcut("Work", icon: "briefcase.fill", color: .indigo, place: saved.work)
+                    shortcut("Home", icon: "house.fill", color: .blue, place: saved.home, which: .home)
+                    shortcut("Work", icon: "briefcase.fill", color: .indigo, place: saved.work, which: .work)
                 }
                 if let nearestStop {
                     FavouriteStopCard(stop: nearestStop)
@@ -169,23 +178,20 @@ struct NetworkMapView: View {
         }
     }
 
-    private func shortcut(_ title: String, icon: String, color: Color, place: Place?) -> some View {
+    private func shortcut(_ title: String, icon: String, color: Color, place: Place?, which: PlacesView.Editing) -> some View {
         Button {
-            if let place, let coordinate = location.coordinate {
-                router.plan(from: .currentLocation(coordinate), to: place)
+            if let place {
+                // Without a position the Routes tab asks where to start.
+                router.plan(from: location.coordinate.map(Place.currentLocation), to: place)
             } else {
-                router.tab = .today
+                editing = which
             }
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.footnote)
-                    .foregroundStyle(.white)
-                    .frame(width: 30, height: 30)
-                    .background(color, in: Circle())
+                PlaceIcon(systemName: icon, color: color, size: 30)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(.subheadline.bold())
-                    Text(place == nil ? "Set on Today" : "Plan from here").font(.caption).foregroundStyle(.secondary)
+                    Text(place == nil ? "Set address" : location.coordinate == nil ? "Choose a start" : "Plan from here").font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
             }
@@ -244,11 +250,19 @@ struct NetworkMapView: View {
         guard region.span.latitudeDelta < detailSpan else {
             stops = []
             vehicles = []
+            stopArea = nil
+            vehicleArea = nil
             status = "Zoom in to see stops and vehicles"
             return
         }
         status = nil
-        var hasStops = await loadStops(in: region)
+        // A small move stays inside what was loaded, with some to spare on every side.
+        var hasStops = stopArea?.covers(region) == true
+        if !hasStops { hasStops = await loadStops(in: region) }
+        if let vehicleArea, vehicleArea.covers(region) {
+            let wait = 15 - Date.now.timeIntervalSince(vehicleArea.at)
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+        }
         while !Task.isCancelled {
             let hasVehicles = await loadVehicles(in: region)
             if !hasStops { hasStops = await loadStops(in: region) }
@@ -260,10 +274,13 @@ struct NetworkMapView: View {
 
     private func loadStops(in region: MKCoordinateRegion) async -> Bool {
         let center = Coordinate(latitude: region.center.latitude, longitude: region.center.longitude)
-        // Half the diagonal of the region, in metres (1° latitude ≈ 111 km).
-        let radius = Int(111_000 * hypot(region.span.latitudeDelta, region.span.longitudeDelta * 0.61) / 2)
+        let radius = max(300, LoadedArea.radius(of: region) * 1.4)
         do {
-            stops = try await client.nearbyStops(near: center, results: 80, maxDistance: max(300, radius))
+            let found = try await client.nearbyStops(near: center, results: 80, maxDistance: Int(radius))
+            stops = found
+            // A full answer ends at the farthest stop in it, not at the edge that was asked for.
+            let reach = found.count < 80 ? radius : found.compactMap { $0.coordinate.map(center.distance) }.max() ?? 0
+            stopArea = LoadedArea(center: center, radius: reach, span: region.span.latitudeDelta, at: .now)
             return true
         } catch is CancellationError {
         } catch {
@@ -273,8 +290,9 @@ struct NetworkMapView: View {
     }
 
     private func loadVehicles(in region: MKCoordinateRegion) async -> Bool {
-        let halfLat = region.span.latitudeDelta / 2
-        let halfLon = region.span.longitudeDelta / 2
+        // A little more than is seen, so that a small move has its vehicles already.
+        let halfLat = region.span.latitudeDelta * 0.7
+        let halfLon = region.span.longitudeDelta * 0.7
         do {
             vehicles = try await client.radar(
                 north: region.center.latitude + halfLat,
@@ -282,12 +300,33 @@ struct NetworkMapView: View {
                 south: region.center.latitude - halfLat,
                 east: region.center.longitude + halfLon
             )
+            vehicleArea = LoadedArea(center: Coordinate(latitude: region.center.latitude, longitude: region.center.longitude),
+                                     radius: LoadedArea.radius(of: region) * 1.4, span: region.span.latitudeDelta, at: .now)
             return true
         } catch is CancellationError {
         } catch {
             status = error.localizedDescription
         }
         return false
+    }
+}
+
+/// The part of the map that something was loaded for.
+private struct LoadedArea {
+    var center: Coordinate
+    var radius: Double
+    var span: Double
+    var at: Date
+
+    /// Half the diagonal of a region, in metres (1° latitude ≈ 111 km).
+    static func radius(of region: MKCoordinateRegion) -> Double {
+        111_000 * hypot(region.span.latitudeDelta, region.span.longitudeDelta * 0.61) / 2
+    }
+
+    /// Whether all of the region was loaded, at about this zoom.
+    func covers(_ region: MKCoordinateRegion) -> Bool {
+        let middle = Coordinate(latitude: region.center.latitude, longitude: region.center.longitude)
+        return center.distance(to: middle) + Self.radius(of: region) <= radius && region.span.latitudeDelta > span / 2
     }
 }
 

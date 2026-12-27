@@ -79,12 +79,16 @@ pushes a cancelled ride or a change of departure or arrival of 3 minutes or more
 
 ## API
 
+`POST /v1/devices` answers `{ok, tells}`: what the server can do besides delays and cancellations (`missed` changes, `share` pages, `stops` for trips with stops on the way). The app only relies on what is listed. A shared page is open to whoever has its link (128 random bits), shows lines, stops, times and delays but no address or position, and is gone when the watch is.
+
 JSON over HTTPS; with `FLINK_PUSH_SECRET` set every write needs `Authorization: Bearer <secret>`.
 
 | Method | Path | Body |
 |---|---|---|
 | POST | `/v1/devices` | `{token, environment, bundleId, appVersion, startToken?}` |
 | DELETE | `/v1/devices/{token}` | |
+| PUT | `/v1/shares/{watchId}` (Worker only) | `{token, id?}` → `{id}`; the page is `GET /t/{id}` |
+| DELETE | `/v1/shares/{watchId}?token=` (Worker only) | |
 | PUT | `/v1/activities/{watchId}` | `{token, activityToken, destination, state}` |
 | DELETE | `/v1/activities/{watchId}?token=` | |
 | PUT | `/v1/watches/{id}` | `{id, token, kind, refreshToken, title, destination, departure, arrival, threshold}` |

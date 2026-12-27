@@ -32,7 +32,7 @@ public enum TransferRisks {
     public static func nearMisses(in journeys: [Journey], limit: Int = 3) -> [Journey] {
         var found: [Journey] = []
         var seen = Set<String>()
-        for first in journeys where first.transferRisk == nil {
+        for first in journeys where first.transferRisk == nil && first.stays.isEmpty {
             let rides = first.legs.indices.filter { first.legs[$0].isTransit }
             // A change needs a ride after this one.
             for (position, index) in rides.enumerated() where position < rides.count - 1 {
@@ -40,7 +40,7 @@ public enum TransferRisks {
                 guard !arriving.cancelled, let arrives = arriving.arrival ?? arriving.plannedArrival else { continue }
                 let plannedArrives = arriving.plannedArrival ?? arrives
                 let nextOfFirst = first.legs[rides[position + 1]]
-                for second in journeys where second.id != first.id && second.transferRisk == nil {
+                for second in journeys where second.id != first.id && second.transferRisk == nil && second.stays.isEmpty {
                     for j in second.legs.indices {
                         let leaving = second.legs[j]
                         guard leaving.isTransit, !leaving.cancelled, leaving.tripId != nextOfFirst.tripId,

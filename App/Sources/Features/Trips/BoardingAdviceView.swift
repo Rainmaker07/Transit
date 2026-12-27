@@ -12,26 +12,26 @@ struct BoardingAdviceView: View {
     /// How long from the doors to the exit, at the user's pace.
     var walk: ExitWalk?
 
+    /// Explanation, walking time, doors and the other exits, under "More".
+    @State private var expanded = false
+
+    /// What is needed on the platform: where to stand and which way out. The rest is one tap away.
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let recommended = advice.recommended {
-                Text(recommended.section.instruction.uppercased())
-                    .font(.footnote.weight(.heavy))
-                    .foregroundStyle(.blue)
-                Label {
-                    Text(recommended.exit.name)
-                        .fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: TrainDiagram.icon(for: recommended.exit))
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(recommended.section.instruction)
+                        .font(.headline)
                         .foregroundStyle(.blue)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    moreButton
                 }
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.primary)
-                .accessibilityIdentifier("recommendedExit")
-                Text(explanation(for: recommended))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                Text(wayOut(recommended.exit))
+                    .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("recommendedExit")
+                // Warnings stay in sight: an escalator the wrong way or a broken lift changes where to go.
                 if let note = advice.escalatorNote {
                     Label(note, systemImage: "info.circle")
                         .font(.caption.weight(.semibold))
@@ -39,17 +39,9 @@ struct BoardingAdviceView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("escalatorNote")
                 }
-                if let walk {
-                    Label(walkText(walk), systemImage: "figure.walk")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("exitWalk")
-                }
                 if let headline = outageHeadline(for: recommended.exit) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Label(headline,
-                              systemImage: "exclamationmark.triangle.fill")
+                        Label(headline, systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.orange)
                         if let other = AccessOutage.alternative(to: recommended, in: advice.options) {
@@ -60,28 +52,19 @@ struct BoardingAdviceView: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("accessOutage")
-                } else if let facilities, let working = LiftStatus.match(recommended.exit, in: facilities), !working.isOutOfOrder,
-                          working.state == .active {
-                    Label("\(recommended.exit.kind.displayName) working, live from \(Self.name(of: working.source))", systemImage: "checkmark.circle")
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                        .accessibilityIdentifier("liftWorking")
                 }
             } else {
-                Text("No exit stands out at \(arrivalStation). The exits are marked below.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("No exit stands out at \(arrivalStation).")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    moreButton
+                }
             }
 
-            TrainDiagram(options: advice.options, highlighted: advice.recommended)
-
-            if let side = advice.doorSide {
-                Label(side.instruction, systemImage: side == .left ? "arrow.left.to.line" : "arrow.right.to.line")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("doorSide")
-            }
+            TrainDiagram(options: advice.options, highlighted: advice.recommended, showsExits: false)
 
             // Data sources are credited in Settings › Credits.
             if advice.platform.source == nil && !advice.platform.verified {
@@ -89,12 +72,70 @@ struct BoardingAdviceView: View {
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
+
+            if expanded {
+                Divider()
+                VStack(alignment: .leading, spacing: 5) {
+                    if let recommended = advice.recommended {
+                        // The full name, when the line above shortens it.
+                        if wayOut(recommended.exit) != recommended.exit.name { Text(recommended.exit.name) }
+                        Text(explanation(for: recommended))
+                        if let walk {
+                            Text(walkText(walk)).accessibilityIdentifier("exitWalk")
+                        }
+                        if outageHeadline(for: recommended.exit) == nil, let facilities,
+                           let working = LiftStatus.match(recommended.exit, in: facilities), !working.isOutOfOrder, working.state == .active {
+                            Label("\(recommended.exit.kind.displayName) working, live from \(Self.name(of: working.source))",
+                                  systemImage: "checkmark.circle")
+                                .foregroundStyle(.green)
+                                .accessibilityIdentifier("liftWorking")
+                        }
+                    }
+                    if let side = advice.doorSide {
+                        Text(side.instruction).accessibilityIdentifier("doorSide")
+                    }
+                    if let others = otherExits { Text(others) }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(12)
-        .background(.background.opacity(0.75), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.8)))
-        .shadow(color: .blue.opacity(0.12), radius: 10, y: 4)
+        .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityIdentifier("boardingAdvice")
+    }
+
+    private var moreButton: some View {
+        Button(expanded ? "Less" : "More") { withAnimation { expanded.toggle() } }
+            .font(.subheadline.weight(.bold))
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("boardingMore")
+    }
+
+    /// "Escalator up to the U8" for a change, else the exit's own name.
+    private func wayOut(_ exit: PlatformExit) -> String {
+        guard case let .transfer(line) = advice.reason else { return exit.name }
+        var way = exit.kind.displayName
+        if exit.kind == .escalator, let direction = exit.escalatorDirection {
+            way += direction == .up ? " up" : " down"
+        }
+        return "\(way) to the \(line)"
+    }
+
+    /// "Other exits: stairs at the rear, elevator and stairs towards the front."
+    private var otherExits: String? {
+        let others = advice.options.filter { $0.id != advice.recommended?.id && $0.exit.isWayOff }
+        let places: [(String, ClosedRange<Double>)] = [("at the rear", 0...0.33), ("in the middle", 0.33...0.67), ("towards the front", 0.67...1)]
+        var rest = others
+        var parts: [String] = []
+        for (place, range) in places {
+            let here = rest.filter { range.contains($0.positionAlongTrain) }
+            rest.removeAll { range.contains($0.positionAlongTrain) }
+            let kinds = Set(here.map { $0.exit.kind.displayName.lowercased() }).sorted()
+            if !kinds.isEmpty { parts.append("\(kinds.formatted(.list(type: .and))) \(place)") }
+        }
+        return parts.isEmpty ? nil : "Other exits: " + parts.joined(separator: ", ") + "."
     }
 
     private static func name(of source: Facility.Source) -> String {
@@ -112,10 +153,9 @@ struct BoardingAdviceView: View {
         return nil
     }
 
-    /// "About 1 min from the doors off the platform by the stairs. From the middle of the train: 2 min."
+    /// "About 1 min off the platform at your pace. From the middle of the train: 2 min."
     private func walkText(_ walk: ExitWalk) -> String {
-        let way = (advice.recommended?.exit.kind ?? .stairs).displayName.lowercased()
-        var text = "About \(walk.minutes) min from the doors off the platform by the \(way), at your pace."
+        var text = "About \(walk.minutes) min off the platform at your pace."
         if walk.savedAgainstMiddle >= 30 {
             text += " From the middle of the train: \(max(1, Int((walk.fromMiddle / 60).rounded()))) min."
         }
@@ -148,6 +188,8 @@ struct TrainDiagram: View {
     let options: [BoardingOption]
     var highlighted: BoardingOption?
     var cars = 6
+    /// The marks of the exits under the cars.
+    var showsExits = true
 
     var body: some View {
         VStack(spacing: 4) {
@@ -173,7 +215,7 @@ struct TrainDiagram: View {
                     // Exits at (nearly) the same spot stand side by side.
                     let places = MarkerLayout.spread(options.map { $0.positionAlongTrain * Double(width) },
                                                      gap: 18, within: 8...max(8, Double(width) - 8))
-                    ForEach(Array(zip(options, places)), id: \.0.id) { option, x in
+                    ForEach(Array(zip(showsExits ? options : [], places)), id: \.0.id) { option, x in
                         Image(systemName: Self.icon(for: option.exit))
                             .font(.caption2)
                             .foregroundStyle(option.id == highlighted?.id ? Color.blue : Color.secondary)
@@ -183,7 +225,7 @@ struct TrainDiagram: View {
                     }
                 }
             }
-            .frame(height: 44)
+            .frame(height: showsExits ? 44 : 22)
             HStack {
                 Text("Rear").font(.caption2).foregroundStyle(.secondary)
                 Spacer()

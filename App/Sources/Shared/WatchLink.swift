@@ -57,9 +57,11 @@ final class WatchLink: NSObject {
         state.work = saved("savedWork", Place.self)
         state.recents = saved("recentPlaces", [Place].self) ?? []
         state.upcoming = CommuteStore.shared.upcoming()
-        state.speed = WalkingStore.savedSpeed
-        state.maxWalkToStop = WalkingStore.savedMaxWalk
-        state.vbbOnly = UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true
+        let settings = SearchSettings.saved
+        state.speed = settings.speed
+        state.maxWalkToStop = settings.maxWalkToStop
+        state.vbbOnly = settings.vbbOnly
+        state.preferences = settings.preferences
         state.trip = LiveTripStore.shared.watchTrip(phoneAlerts: phoneAlerts)
         state.exitEntries = ExitStore.shared?.userEntries ?? []
         state.exitPreferences = ExitStore.shared?.preferences ?? [:]

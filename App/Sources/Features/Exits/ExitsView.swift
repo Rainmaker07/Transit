@@ -89,7 +89,7 @@ struct PlatformRow: View {
                 ForEach(platform.lines, id: \.self) { name in
                     LineBadge(line: Line(name: name, product: product(for: name)), compact: true)
                 }
-                Text("\(platform.exits.count) exits").foregroundStyle(.secondary)
+                Text("\(platform.exits.count) exit\(platform.exits.count == 1 ? "" : "s")").foregroundStyle(.secondary)
             }
             HStack(spacing: 6) {
                 if platform.userContributed {

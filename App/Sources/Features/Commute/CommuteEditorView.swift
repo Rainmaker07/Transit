@@ -25,11 +25,15 @@ struct CommuteEditorView: View {
         var id: String { rawValue }
     }
 
-    init(plan: CommutePlan?, defaultFrom: Place? = nil, defaultTo: Place? = nil) {
+    init(plan: CommutePlan?, defaultFrom: Place? = nil, defaultTo: Place? = nil,
+         defaultName: String = "Work", defaultEdge: CommutePlan.CalendarEdge = .start) {
         let start = plan ?? CommutePlan(
-            name: "Work",
+            name: defaultName,
             from: defaultFrom ?? Place(kind: .location, id: "", name: ""),
-            to: defaultTo ?? Place(kind: .location, id: "", name: "")
+            to: defaultTo ?? Place(kind: .location, id: "", name: ""),
+            calendarLabelID: EventLabel.work.id,
+            calendarEdge: defaultEdge,
+            bufferMinutes: 0
         )
         _plan = State(initialValue: start)
         _linesText = State(initialValue: start.preferences.preferredLines.joined(separator: ", "))

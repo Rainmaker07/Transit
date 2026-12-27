@@ -118,6 +118,9 @@ public struct ConnectionPreferences: Codable, Hashable, Sendable {
         return copy
     }
 
+    /// What holds for every trip the app looks up by itself (Today, widgets, watch): step-free, time to change, preferred lines.
+    public var everyday: ConnectionPreferences { withoutSearchFilters }
+
     /// Whether `other` has the same options of one search.
     public func sameSearchFilters(as other: ConnectionPreferences) -> Bool {
         via?.id == other.via?.id && avoid == other.avoid && maxTransfers == other.maxTransfers && bike == other.bike
@@ -319,6 +322,11 @@ public struct CommutePlan: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+extension String {
+    /// "You will…" as "you will…", to go on after a colon.
+    var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
+}
+
 extension Journey {
     /// When the journey leaves according to the timetable, ignoring delays.
     public var plannedDeparture: Date? { legs.first?.plannedDeparture ?? legs.first?.departure }
@@ -380,11 +388,49 @@ public struct CommuteAlert: Hashable, Sendable {
     public var kind: Kind
     public var title: String
     public var body: String
+    /// Minutes late, for a delay: it is told again when it has grown.
+    public var minutes: Int?
+    /// Tells one alert of a kind from another on the same day, e.g. the departure that is cancelled.
+    public var tag: String?
 
-    public init(kind: Kind, title: String, body: String) {
+    public init(kind: Kind, title: String, body: String, minutes: Int? = nil, tag: String? = nil) {
         self.kind = kind
         self.title = title
         self.body = body
+        self.minutes = minutes
+        self.tag = tag
+    }
+
+    /// A delay counts as news again once it is this many minutes longer than the last one told.
+    public static let delayStep = 5
+
+    /// Whether to send this alert, given the keys of those already sent for the same trip and day.
+    /// - Returns: the key to remember it by, or nil when it was told already.
+    public func keyToSend(prefix: String, sent: Set<String>) -> String? {
+        let base = "\(prefix)|\(kind.rawValue)"
+        if let minutes {
+            // Without a number: sent by an earlier version of the app.
+            if sent.contains(base) { return nil }
+            let told = sent.filter { $0.hasPrefix(base + "|") }.compactMap { Int($0.dropFirst(base.count + 1)) }.max()
+            if let told, minutes < told + Self.delayStep { return nil }
+            return "\(base)|\(minutes)"
+        }
+        let key = tag.map { "\(base)|\($0)" } ?? base
+        return sent.contains(key) ? nil : key
+    }
+
+    /// The connection a plan was going to take is cancelled, and another one takes its place, or none.
+    public static func replaced(_ plan: CommutePlan, lost: Journey, by found: Journey?) -> CommuteAlert {
+        let line = lost.transitLegs.first(where: \.cancelled)?.line?.name ?? "A ride"
+        let was = time(lost.plannedDeparture)
+        var body = "Your \(was) connection to \(plan.to.name) doesn't run."
+        if let found {
+            let lines = found.transitLegs.compactMap { $0.line?.name }.joined(separator: " → ")
+            body += " Leave at \(time(found.plannedDeparture)) instead\(lines.isEmpty ? "" : " with \(lines)"), arriving at \(time(found.arrival))."
+        } else {
+            body += " Open Flink for another one."
+        }
+        return CommuteAlert(kind: .cancelled, title: "\(plan.name): \(line) is cancelled", body: body, tag: was)
     }
 
     /// Compares what the timetable says now with the plan. `minDelay` minutes and more count.
@@ -407,7 +453,8 @@ public struct CommuteAlert: Hashable, Sendable {
             alerts.append(CommuteAlert(
                 kind: .delayed,
                 title: "\(plan.name): \(worst.0.line?.name ?? "Ride") +\(worst.1) min",
-                body: "Your \(Self.time(journey.plannedDeparture)) connection arrives at \(Self.time(journey.arrival))."
+                body: "Your \(Self.time(journey.plannedDeparture)) connection arrives at \(Self.time(journey.arrival)).",
+                minutes: worst.1
             ))
         }
         if let warning = journey.disruptions.first {
@@ -417,7 +464,10 @@ public struct CommuteAlert: Hashable, Sendable {
                 body: warning.details ?? "Check your connection in Flink."
             ))
         }
-        if let tight = ChangeCheck.tightChanges(in: journey, speed: speed, buffer: plan.preferences.transferBuffer).first {
+        if let missed = MissedChange.all(in: journey).first {
+            alerts.append(CommuteAlert(kind: .tightChange, title: "\(plan.name): \(missed.title.lowercasedFirst)",
+                                       body: missed.message + " Open Flink for another connection.", tag: "missed"))
+        } else if let tight = ChangeCheck.tightChanges(in: journey, speed: speed, buffer: plan.preferences.transferBuffer).first {
             alerts.append(CommuteAlert(
                 kind: .tightChange,
                 title: "\(plan.name): tight change at \(tight.station)",

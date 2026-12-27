@@ -12,7 +12,9 @@ final class LineAlerts {
     static let shared = LineAlerts()
     static let settingKey = "lineDisruptionAlerts"
     static var enabled: Bool { UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true }
-    private static let seenKey = "lineDisruptionsSeen"
+    private static let seenKey = "lineDisruptionsSeenIds"
+    /// Earlier versions remembered headlines only.
+    private static let oldSeenKey = "lineDisruptionsSeen"
 
     private(set) var lines: [UsualLine] = []
     private(set) var disruptions: [Disruption] = []
@@ -36,24 +38,32 @@ final class LineAlerts {
                 continue
             }
             let ofLine = departures.filter { ($0.line?.name ?? "").replacingOccurrences(of: " ", with: "").uppercased() == line.name.uppercased() }
-            for notice in Disruption.collect(ofLine.map { ($0.line, $0.remarks) }) where !found.contains(where: { $0.headline == notice.headline }) {
+            for notice in Disruption.collect(ofLine.map { ($0.line, $0.remarks) }) where !found.contains(where: { $0.id == notice.id }) {
                 found.append(notice)
             }
         }
         if !unreachable.isEmpty {
             // What was known about lines that couldn't be asked stays, and they are asked again soon.
             for notice in disruptions where notice.lines.contains(where: { unreachable.contains($0.uppercased()) })
-                && !found.contains(where: { $0.headline == notice.headline }) { found.append(notice) }
+                && !found.contains(where: { $0.id == notice.id }) { found.append(notice) }
             lastCheck = Date.now.addingTimeInterval(-13 * 60)
         }
         disruptions = UsualLines.relevant(found, to: lines)
         await notifyNew()
     }
 
+    private static func seenId(_ notice: Disruption) -> String { SyncEngine.fingerprint(Data(notice.id.utf8)) }
+
     private func notifyNew() async {
         // In the order they were seen, so that the oldest are the ones forgotten.
         var seen = UserDefaults.standard.stringArray(forKey: Self.seenKey) ?? []
-        let fresh = disruptions.filter { !seen.contains($0.headline) }
+        if let headlines = UserDefaults.standard.stringArray(forKey: Self.oldSeenKey) {
+            // Once, so that an update doesn't tell everything again.
+            seen += disruptions.filter { headlines.contains($0.headline) }.map(Self.seenId)
+            UserDefaults.standard.removeObject(forKey: Self.oldSeenKey)
+            UserDefaults.standard.set(seen, forKey: Self.seenKey)
+        }
+        let fresh = disruptions.filter { !seen.contains(Self.seenId($0)) }
         guard !fresh.isEmpty else { return }
         let center = UNUserNotificationCenter.current()
         let allowed = await center.notificationSettings().authorizationStatus == .authorized
@@ -62,9 +72,9 @@ final class LineAlerts {
             content.title = "\(notice.lines.joined(separator: ", ")): \(notice.headline)"
             content.body = notice.details ?? "A disruption on a line you often take."
             content.sound = .default
-            try? await center.add(UNNotificationRequest(identifier: "line-\(SyncEngine.fingerprint(Data(notice.headline.utf8)))", content: content, trigger: nil))
+            try? await center.add(UNNotificationRequest(identifier: "line-\(Self.seenId(notice))", content: content, trigger: nil))
         }
-        seen += fresh.map(\.headline)
+        seen += fresh.map(Self.seenId)
         UserDefaults.standard.set(Array(seen.suffix(200)), forKey: Self.seenKey)
     }
 }

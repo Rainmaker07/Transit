@@ -43,9 +43,8 @@ enum WatchData {
         if let upcoming, upcoming.due > .now {
             time = upcoming.timing == .arriveBy ? .arrival(upcoming.due) : .departure(upcoming.due.addingTimeInterval(-5 * 60))
         }
-        return try await client.journeys(from: from, to: to, time: time, results: results,
-                                         excluding: state.vbbOnly ? [.express] : [], walkingSpeed: state.speed,
-                                         preferences: upcoming?.plan.preferences, maxWalkToStop: state.maxWalkToStop,
-                                         polylines: false).journeys
+        let settings = SearchSettings(speed: state.speed, maxWalkToStop: state.maxWalkToStop, vbbOnly: state.vbbOnly,
+                                      preferences: upcoming?.plan.preferences ?? state.preferences ?? ConnectionPreferences())
+        return try await client.journeys(from: from, to: to, time: time, results: results, settings: settings).journeys
     }
 }

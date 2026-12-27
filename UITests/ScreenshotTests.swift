@@ -16,7 +16,7 @@ final class ScreenshotTests: XCTestCase {
             }
             return false
         }
-        app.launchArguments = ["-slowRefresh"]
+        app.launchArguments = ["-slowRefresh", "-skipWelcome"]
         app.launch()
     }
 
@@ -26,10 +26,10 @@ final class ScreenshotTests: XCTestCase {
 
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.staticTexts["appVersion"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.descendants(matching: .any)["installExpiry"].exists)
         sleep(1)
         snapshot("05-settings")
 
+        openSettingsPage("travelLink")
         let calibrate = app.buttons["calibrateWalk"]
         for _ in 0..<5 where !calibrate.exists || !calibrate.isHittable { app.swipeUp() }
         XCTAssertTrue(calibrate.waitForExistence(timeout: 5))
@@ -40,6 +40,19 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(sheetShown, "the timing sheet did not open")
         XCTAssertTrue(app.staticTexts["Your speed"].exists)
         app.buttons["Cancel"].tap()
+        back()
+
+        openSettingsPage("alertsLink")
+        sleep(1)
+        snapshot("05a3-settings-alerts")
+        back()
+        openSettingsPage("advancedLink")
+        sleep(1)
+        snapshot("05a4-settings-advanced")
+        let expiry = app.descendants(matching: .any)["installExpiry"]
+        for _ in 0..<5 where !expiry.exists { app.swipeUp() }
+        XCTAssertTrue(expiry.waitForExistence(timeout: 5))
+        back()
 
         let credits = app.buttons["creditsLink"]
         for _ in 0..<8 where !credits.exists || !credits.isHittable { app.swipeUp() }
@@ -154,9 +167,31 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("12b-departures-board-scrolled")
 
+        app.swipeDown()
+        let star = app.buttons["favouriteStar"]
+        XCTAssertTrue(star.waitForExistence(timeout: 5))
+        star.tap()
+
         departure.tap()
         sleep(5)
         snapshot("13-trip-detail")
+        let showMap = app.buttons["showTripMap"]
+        for _ in 0..<6 where !showMap.exists || !showMap.isHittable { app.swipeUp() }
+        if showMap.exists {
+            showMap.tap()
+            sleep(3)
+            snapshot("13b-trip-detail-map")
+        }
+
+        back()
+        back()
+        XCTAssertTrue(app.descendants(matching: .any)["favouriteStopRow"].firstMatch.waitForExistence(timeout: 5),
+                      "the starred stop is not listed")
+        snapshot("14-departures-favourites")
+        // Not kept for the other tests.
+        app.descendants(matching: .any)["favouriteStopRow"].firstMatch.swipeLeft()
+        let delete = app.buttons["Delete"]
+        if delete.waitForExistence(timeout: 3) { delete.tap() }
     }
 
     func test3Map() {
@@ -170,6 +205,7 @@ final class ScreenshotTests: XCTestCase {
 
     func test4Exits() {
         app.tabBars.buttons["Settings"].tap()
+        openSettingsPage("advancedLink")
         let exits = app.buttons["exitsLink"]
         for _ in 0..<5 where !exits.exists || !exits.isHittable { app.swipeUp() }
         XCTAssertTrue(exits.waitForExistence(timeout: 5))
@@ -208,6 +244,8 @@ final class ScreenshotTests: XCTestCase {
 
     func test5Commute() {
         app.tabBars.buttons["Settings"].tap()
+        openSettingsPage("placesLink")
+        snapshot("39-places")
         let add = app.buttons["addCommute"]
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         add.tap()
@@ -250,6 +288,7 @@ final class ScreenshotTests: XCTestCase {
     func test6LiveTrips() {
         // What the widgets and the Live Activity look like.
         app.tabBars.buttons["Settings"].tap()
+        openSettingsPage("appearanceLink")
         let glance = app.buttons["glanceLink"]
         for _ in 0..<3 where !glance.exists { app.swipeUp() }
         XCTAssertTrue(glance.waitForExistence(timeout: 5))
@@ -262,7 +301,9 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("50c-widgets-preview-more")
 
-        app.navigationBars.buttons.firstMatch.tap()
+        back()
+        back()
+        openSettingsPage("advancedLink")
         let lifts = app.buttons["liftStatusLink"]
         for _ in 0..<3 where !lifts.exists { app.swipeUp() }
         if lifts.waitForExistence(timeout: 5) {
@@ -323,11 +364,13 @@ final class ScreenshotTests: XCTestCase {
 
         // Walking limit and push notifications in Settings.
         app.tabBars.buttons["Settings"].tap()
+        openSettingsPage("travelLink")
         let walkLimit = app.descendants(matching: .any)["maxWalkPicker"]
         for _ in 0..<4 where !walkLimit.exists { app.swipeUp() }
         sleep(1)
         snapshot("61-settings-walking-limit")
-        app.swipeDown(); app.swipeDown(); app.swipeDown()
+        back()
+        openSettingsPage("advancedLink")
         let push = app.buttons["pushLink"]
         for _ in 0..<4 where !push.isHittable { app.swipeUp() }
         if push.waitForExistence(timeout: 5) {
@@ -354,7 +397,7 @@ final class ScreenshotTests: XCTestCase {
     /// Every page of the recap, on made-up trips, moving by taps and swipes.
     func test8Recap() {
         app.terminate()
-        app.launchArguments = ["-sampleTrips"]
+        app.launchArguments = ["-sampleTrips", "-skipWelcome"]
         app.launch()
         app.tabBars.buttons["Today"].tap()
         let history = app.buttons["historyButton"]
@@ -396,7 +439,55 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 5))
     }
 
+    /// The three steps of a new install.
+    func test9Welcome() {
+        app.terminate()
+        app.launchArguments = ["-welcome"]
+        app.launch()
+        let next = app.buttons["welcomeNext"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        sleep(1)
+        snapshot("90-welcome-location")
+        next.tap()
+        sleep(1)
+        snapshot("91-welcome-places")
+        next.tap()
+        sleep(1)
+        snapshot("92-welcome-notifications")
+        next.tap()
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10))
+    }
+
+    /// A followed trip whose change is missed: the warning and the other ways.
+    func test9zAnotherWay() {
+        app.terminate()
+        app.launchArguments = ["-skipWelcome", "-sampleBreak"]
+        app.launch()
+        app.tabBars.buttons["Today"].tap()
+        let find = app.buttons["findAnotherWay"]
+        XCTAssertTrue(find.waitForExistence(timeout: 10), "no warning for the missed change")
+        sleep(2)
+        snapshot("93-today-missed-change")
+        find.tap()
+        let take = app.buttons["takeInstead"].firstMatch
+        let found = take.waitForExistence(timeout: 40)
+        snapshot("94-another-way")
+        XCTAssertTrue(found, "no other connection offered")
+    }
+
     // MARK: Helpers
+
+    private func openSettingsPage(_ link: String) {
+        let button = app.buttons[link]
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "\(link) not shown")
+        for _ in 0..<3 where !button.isHittable { app.swipeUp() }
+        button.tap()
+    }
+
+    private func back() {
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(1)
+    }
 
     private func choosePlace(field: String, query: String) {
         app.buttons[field].tap()

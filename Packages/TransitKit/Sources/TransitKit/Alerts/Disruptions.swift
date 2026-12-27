@@ -44,7 +44,8 @@ public struct Disruption: Hashable, Identifiable, Sendable {
     /// Names of the affected lines, as they appear in the connection.
     public var lines: [String]
 
-    public var id: String { headline }
+    /// Many notices share a headline ("Elevator out of service"); the text tells which one it is.
+    public var id: String { "\(headline)\n\(text ?? "")" }
 
     public init(headline: String, text: String? = nil, lines: [String] = []) {
         self.headline = headline
@@ -65,10 +66,11 @@ public struct Disruption: Hashable, Identifiable, Sendable {
             for remark in item.1 ?? [] where remark.isDisruption {
                 guard let headline = remark.headline else { continue }
                 let lineName = item.0?.name
-                if let index = result.firstIndex(where: { $0.headline == headline }) {
+                let text = remark.plainText
+                if let index = result.firstIndex(where: { $0.headline == headline && $0.text == text }) {
                     if let lineName, !result[index].lines.contains(lineName) { result[index].lines.append(lineName) }
                 } else {
-                    result.append(Disruption(headline: headline, text: remark.plainText, lines: lineName.map { [$0] } ?? []))
+                    result.append(Disruption(headline: headline, text: text, lines: lineName.map { [$0] } ?? []))
                 }
             }
         }

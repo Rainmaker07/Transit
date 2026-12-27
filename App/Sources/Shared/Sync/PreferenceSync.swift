@@ -16,7 +16,7 @@ final class PreferenceSync {
         "weatherHints", "weatherPrecision", "winterHints", "winterStrength",
         "liveActivity", "liveTripAlerts", "leaveNowActivity", "lineDisruptionAlerts",
         // Saved places
-        "savedHome", "savedWork",
+        "savedHome", "savedWork", "favouriteStops",
         // Commute trips
         "commutePlans",
     ]

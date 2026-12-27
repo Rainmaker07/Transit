@@ -87,6 +87,9 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
         self.isPointOfInterest = isPointOfInterest
     }
 
+    /// Whether this stands for where the user is, rather than one place.
+    public var isCurrentLocation: Bool { id == "current-location" }
+
     /// A place for the device's current position.
     public static func currentLocation(_ coordinate: Coordinate) -> Place {
         Place(

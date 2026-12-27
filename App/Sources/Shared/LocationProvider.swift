@@ -37,6 +37,19 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// Where the user is now: the last position when it is recent, else a new one, waited for briefly.
+    func current(maxAge: TimeInterval = 60, wait: TimeInterval = 4) async -> Coordinate? {
+        if let updatedAt, Date.now.timeIntervalSince(updatedAt) < maxAge { return coordinate }
+        guard isAuthorized else { return coordinate }
+        let asked = Date.now
+        start()
+        while Date.now.timeIntervalSince(asked) < wait, !Task.isCancelled {
+            if let updatedAt, updatedAt >= asked { break }
+            try? await Task.sleep(for: .milliseconds(150))
+        }
+        return coordinate
+    }
+
     private func start() {
         manager.startUpdatingLocation()
         timeout?.cancel()

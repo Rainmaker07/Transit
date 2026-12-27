@@ -91,33 +91,56 @@ final class TripHistory {
     }
 }
 
-/// Home and Work, set by the user.
+/// Home, Work and favourite stops, set by the user.
 @MainActor
 @Observable
 final class SavedPlaces {
     private(set) var home: Place?
     private(set) var work: Place?
+    /// Stops starred on their board, in the order the user put them.
+    private(set) var favourites: [Place] = []
 
     init() {
-        home = Self.load("savedHome")
-        work = Self.load("savedWork")
+        reload()
     }
 
     /// Reads the saved places again, after iCloud changed them.
     func reload() {
-        home = Self.load("savedHome")
-        work = Self.load("savedWork")
+        home = Self.load("savedHome", Place.self)
+        work = Self.load("savedWork", Place.self)
+        favourites = Self.load("favouriteStops", [Place].self) ?? []
+    }
+
+    // MARK: Favourite stops
+
+    func isFavourite(_ stop: Place) -> Bool { favourites.contains { StopID.same($0.id, stop.id) } }
+
+    func toggleFavourite(_ stop: Place) {
+        if isFavourite(stop) {
+            favourites.removeAll { StopID.same($0.id, stop.id) }
+        } else if stop.isStop {
+            var stop = stop
+            // How far it was when it was found says nothing later.
+            stop.distance = nil
+            favourites.append(stop)
+        }
+        Self.store(favourites, "favouriteStops")
+    }
+
+    func moveFavourites(from source: IndexSet, to target: Int) {
+        favourites.move(fromOffsets: source, toOffset: target)
+        Self.store(favourites, "favouriteStops")
     }
 
     func setHome(_ place: Place?) { home = place; Self.store(place, "savedHome") }
     func setWork(_ place: Place?) { work = place; Self.store(place, "savedWork") }
 
-    private static func load(_ key: String) -> Place? {
-        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(Place.self, from: $0) }
+    private static func load<T: Decodable>(_ key: String, _ type: T.Type) -> T? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 
-    private static func store(_ place: Place?, _ key: String) {
-        if let place, let data = try? JSONEncoder().encode(place) {
+    private static func store<T: Encodable>(_ value: T?, _ key: String) {
+        if let value, let data = try? JSONEncoder().encode(value) {
             UserDefaults.standard.set(data, forKey: key)
         } else {
             UserDefaults.standard.removeObject(forKey: key)
@@ -133,7 +156,8 @@ final class AppRouter {
 
     struct PendingTrip: Equatable {
         var id = UUID()
-        var from: Place
+        /// nil when it isn't known: the Routes tab asks for it.
+        var from: Place?
         var to: Place
     }
 
@@ -154,7 +178,7 @@ final class AppRouter {
         tab = .boards
     }
 
-    func plan(from: Place, to: Place) {
+    func plan(from: Place?, to: Place) {
         pendingTrip = PendingTrip(from: from, to: to)
         tab = .routes
     }

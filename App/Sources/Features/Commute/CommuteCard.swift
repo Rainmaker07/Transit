@@ -145,7 +145,8 @@ struct CommuteCard: View {
 
     private func statusText(_ status: CommuteStore.Status?) -> String {
         guard let status else { return "" }
-        if status.alerts.contains(where: { $0.kind == .cancelled }) { return "Cancelled" }
+        if status.journey?.legs.contains(where: \.cancelled) == true { return "Cancelled" }
+        if status.alerts.contains(where: { $0.kind == .cancelled }) { return "Other train" }
         let delay = (status.journey?.transitLegs.compactMap { $0.departureDelay }.max() ?? 0) / 60
         if delay >= 3 { return "+\(delay) min" }
         if !status.alerts.isEmpty { return "Check" }

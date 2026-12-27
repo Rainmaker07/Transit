@@ -46,6 +46,7 @@ final class CommuteStore {
     private static let plansKey = "commutePlans"
     private static let sentKey = "commuteAlertsSent"
     private static let watchedKey = "commuteWatched"
+    private static let chosenKey = "commuteChosen"
 
     /// The connection the push server follows for a plan.
     private struct Watched: Codable {
@@ -59,7 +60,18 @@ final class CommuteStore {
         }
     }
 
+    /// The connection last picked for each plan, to notice when it is cancelled and another takes its place.
+    @ObservationIgnored private var chosen: [UUID: Watched] = [:] {
+        didSet {
+            if let data = try? JSONEncoder().encode(chosen) { UserDefaults.standard.set(data, forKey: Self.chosenKey) }
+        }
+    }
+
     init() {
+        if let data = UserDefaults.standard.data(forKey: Self.chosenKey),
+           let decoded = try? JSONDecoder().decode([UUID: Watched].self, from: data) {
+            chosen = decoded
+        }
         if let data = UserDefaults.standard.data(forKey: Self.watchedKey),
            let decoded = try? JSONDecoder().decode([UUID: Watched].self, from: data) {
             watched = decoded
@@ -83,7 +95,10 @@ final class CommuteStore {
 
     func save(_ plan: CommutePlan) {
         if let index = plans.firstIndex(where: { $0.id == plan.id }) {
-            if plans[index] != plan { forget(plans[index]) }
+            if plans[index] != plan {
+                forget(plans[index])
+                chosen[plan.id] = nil
+            }
             plans[index] = plan
         } else {
             plans.append(plan)
@@ -95,6 +110,7 @@ final class CommuteStore {
     func delete(_ plan: CommutePlan) {
         plans.removeAll { $0.id == plan.id }
         statuses[plan.id] = nil
+        chosen[plan.id] = nil
         forget(plan)
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.reminderId(plan)])
         persist()
@@ -211,7 +227,8 @@ final class CommuteStore {
                 statuses[plan.id] = nil
                 continue
             }
-            checks.append((plan, due, Task { await lookUp(plan, due: due, client: client, speed: speed) }))
+            let before = chosen[plan.id].flatMap { $0.due == due ? $0.journeyId : nil }
+            checks.append((plan, due, Task { await lookUp(plan, due: due, client: client, speed: speed, before: before) }))
         }
         for check in checks {
             var status = await check.lookUp.value
@@ -240,18 +257,27 @@ final class CommuteStore {
     }
 
     private func handle(_ status: Status, of plan: CommutePlan, due: Date, speed: WalkingSpeed) async {
+        var status = status
+        // That the train changed stays on the card until the trip, although it is only found out once.
+        if let before = statuses[plan.id], before.due == due, !status.alerts.contains(where: { $0.kind == .cancelled }) {
+            status.alerts = before.alerts.filter { $0.kind == .cancelled && $0.tag != nil } + status.alerts
+        }
         statuses[plan.id] = status
+        // Known before this check, the server has told about a delay itself.
+        let serverTells = status.journey.map { PushStore.shared.follows(journeyId: $0.id, kind: .commute) } ?? false
+        if let journey = status.journey { chosen[plan.id] = Watched(journeyId: journey.id, due: due) }
         if plan.alerts, let journey = status.journey {
             // The server must know the connection before it is told about the countdown, and forget the one before.
             if let before = watched[plan.id], before.journeyId != journey.id { await unwatch(plan.id) }
-            await PushStore.shared.watch(journey, kind: .commute, title: plan.name)
-            if PushStore.shared.isActive { watched[plan.id] = Watched(journeyId: journey.id, due: due) }
+            if await PushStore.shared.watch(journey, kind: .commute, title: plan.name) { watched[plan.id] = Watched(journeyId: journey.id, due: due) }
         }
         if next?.plan.id == plan.id {
             await LeaveNowActivity.refresh(plan: plan, journey: status.journey, speed: speed)
         }
-        if plan.alerts, !status.unreachable, let journey = status.journey {
-            await send(status.alerts + (await winterAlert(for: plan, journey: journey)), for: plan, due: due)
+        if plan.alerts, !status.unreachable {
+            var alerts = status.alerts
+            if let journey = status.journey { alerts += await winterAlert(for: plan, journey: journey) }
+            await send(alerts, for: plan, due: due, toldByServer: serverTells ? [.delayed] : [])
         }
     }
 
@@ -266,7 +292,8 @@ final class CommuteStore {
                              body: "\(advice.warning.map { "German Weather Service: \($0)." } ?? "")\(extra)".trimmingCharacters(in: .whitespaces))]
     }
 
-    private func lookUp(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed) async -> Status {
+    /// - Parameter before: the connection picked at the last check, to tell when it is cancelled.
+    private func lookUp(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed, before: String? = nil) async -> Status {
         // Search a little before the time, so the first connection from it is among the results.
         let timing = plan.timing(for: due, events: plannedEvents)
         let time: BVGClient.TimeReference = timing == .leaveAt
@@ -275,20 +302,25 @@ final class CommuteStore {
         do {
             let response = try await client.journeys(
                 from: plan.from, to: plan.to, time: time, results: 6,
-                excluding: Self.vbbOnly ? [.express] : [],
-                walkingSpeed: speed, preferences: plan.preferences, remarks: true,
-                maxWalkToStop: WalkingStore.savedMaxWalk
+                settings: SearchSettings.saved.with(plan.preferences), remarks: true, polylines: true
             )
             let journey = plan.pick(from: response.journeys, due: due, timing: timing)
-            let alerts = journey.map { CommuteAlert.check(plan, journey: $0, speed: speed) } ?? []
+            var alerts = journey.map { CommuteAlert.check(plan, journey: $0, speed: speed) } ?? []
+            if let before, before != journey?.id {
+                // Another connection than last time: because the one before doesn't run any more? The search
+                // may leave a cancelled one out, so it is asked for by itself. An id is a token unless there was none.
+                var lost = response.journeys.first { $0.id == before }
+                if lost == nil { lost = try? await client.refreshJourney(token: before) }
+                if let lost, lost.legs.contains(where: \.cancelled) {
+                    alerts.insert(.replaced(plan, lost: lost, by: journey), at: 0)
+                }
+            }
             return Status(due: due, journey: journey, alerts: alerts, checkedAt: .now,
                           error: journey == nil ? "No connection found for these settings." : nil)
         } catch {
             return Status(due: due, journey: nil, alerts: [], checkedAt: .now, error: error.localizedDescription, unreachable: true)
         }
     }
-
-    private static var vbbOnly: Bool { UserDefaults.standard.object(forKey: "vbbOnly") as? Bool ?? true }
 
     // MARK: Notifications
 
@@ -303,13 +335,14 @@ final class CommuteStore {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
-    /// Sends alerts not sent before for this trip (one of each kind per plan and day).
-    private func send(_ alerts: [CommuteAlert], for plan: CommutePlan, due: Date) async {
+    /// Sends alerts not sent before for this trip; a delay again when it has grown.
+    /// - Parameter toldByServer: kinds the push server tells about: only noted here, so they aren't told twice.
+    private func send(_ alerts: [CommuteAlert], for plan: CommutePlan, due: Date, toldByServer: Set<CommuteAlert.Kind> = []) async {
         var sent = Set(UserDefaults.standard.stringArray(forKey: Self.sentKey) ?? [])
         let center = UNUserNotificationCenter.current()
         for alert in alerts {
-            let key = "\(plan.id)|\(CommutePlan.dayKey(due))|\(alert.kind.rawValue)"
-            guard !sent.contains(key) else { continue }
+            guard let key = alert.keyToSend(prefix: "\(plan.id)|\(CommutePlan.dayKey(due))", sent: sent) else { continue }
+            if toldByServer.contains(alert.kind) { sent.insert(key); continue }
             let content = UNMutableNotificationContent()
             content.title = alert.title
             content.body = alert.body

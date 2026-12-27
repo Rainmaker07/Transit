@@ -76,10 +76,9 @@ struct PushSettingsView: View {
             }
 
             Section("What you need") {
-                step(1, "A paid Apple developer account (99 € a year). Free accounts can't receive push notifications.")
-                step(2, "In Xcode, add the Push Notifications capability to the Transit target, then install Flink again.")
-                step(3, "Create an APNs key in your developer account and start the push server with it (server/README.md).")
-                step(4, "Enter the server's address here and turn push on.")
+                step(1, "A paid Apple developer account (99 € a year). Free accounts can't receive push notifications. TestFlight builds can receive them already.")
+                step(2, "Create an APNs key in your developer account and start the push server with it (server/README.md).")
+                step(3, "Enter the server's address and secret here and turn push on.")
             }
         }
         .navigationTitle("Push notifications")

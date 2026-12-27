@@ -206,6 +206,16 @@ final class TakenTripStore {
         persist()
     }
 
+    /// The trip was changed on the way: what is in the history for `old` becomes `journey`.
+    func replace(_ old: Journey, with journey: Journey, database: ExitDatabase) {
+        trips.removeAll { $0.journeyId == old.id && $0.edited != true }
+        let advice = BoardingAdvisor.advice(for: journey, database: database)
+        if !isTaken(journey) { trips.append(TakenTrip(journey: journey, advice: advice)) }
+        trips.sort { $0.departure > $1.departure }
+        Task { await resolveCurrentLocations() }
+        persist()
+    }
+
     func delete(_ trip: TakenTrip) {
         trips.removeAll { $0.id == trip.id }
         persist()

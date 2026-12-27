@@ -309,6 +309,11 @@ public final class BVGClient: Sendable {
     /// The same journey with current delays, platforms and cancellations. `walks` are the ones Flink
     /// added to it, which the timetable doesn't know and which are put back.
     public func refreshJourney(token: String, keeping walks: AddedWalks? = nil, remarks: Bool = false, tickets: Bool = false) async throws -> Journey {
+        if let trip = StopTrips.Token(token) {
+            var journey = try await refresh(trip, remarks: remarks)
+            journey.refreshToken = token
+            return journey
+        }
         let response: JourneyResponse = try await get("/journeys/\(Self.pathComponent(token))", [
             .init(name: "stopovers", value: "true"),
             .init(name: "polylines", value: "true"),

@@ -166,9 +166,7 @@ struct ConnectionProvider: AppIntentTimelineProvider {
         let from = configuration.from ?? AppGroup.commuteFrom.map(StopEntity.init(id:))
             ?? StopEntity(stopId: "900078101", name: "U Hermannplatz")
         let to = configuration.to ?? AppGroup.commuteTo.map(StopEntity.init(id:)) ?? .alexanderplatz
-        let vbbOnly = AppGroup.vbbOnly
-        guard let response = try? await BVGClient().journeys(from: from.place, to: to.place, results: 5,
-                                                             excluding: vbbOnly ? [.express] : []) else {
+        guard let response = try? await BVGClient().journeys(from: from.place, to: to.place, settings: AppGroup.search) else {
             return [ConnectionEntry(date: .now, from: from.name, to: to.name, journeys: [], failed: true)]
         }
         let start = Date.now

@@ -85,20 +85,21 @@ struct OfflineNetworkView: View {
         let factor = zoomFactor(gestureScale)
         let scale = self.scale * factor
         let offset = CGSize(width: self.offset.width * factor + gestureOffset.width, height: self.offset.height * factor + gestureOffset.height)
-        let visible = network.map.lines(of: products)
+        // Trams under the trains, the U-Bahn on top.
+        let visible = network.map.lines(of: products).sorted { order($0.product) < order($1.product) }
         let names = Set(visible.map(\.name))
         return Canvas { context, size in
             let centre = CGPoint(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
             let transform = CGAffineTransform(translationX: centre.x, y: centre.y).scaledBy(x: scale, y: scale)
-            // Trams under the trains, the U-Bahn on top.
-            for line in visible.sorted(by: { order($0.product) < order($1.product) }) {
+            for line in visible {
                 guard let path = network.paths[line.name] else { continue }
                 let width: Double = line.product == .tram ? 2 : 3.5
                 context.stroke(path.applying(transform),
                                with: .color(LineColors.background(for: Line(name: line.name, product: line.product))),
                                style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             }
-            let showLabels = scale > 0.06
+            // Measuring and placing the names is the slow part: not while the fingers are still pinching.
+            let showLabels = scale > 0.06 && gestureScale == 1
             let dot: Double = scale > 0.04 ? 7 : 4.5
             var labelled: [(station: NetworkMap.Station, point: CGPoint)] = []
             for station in network.map.stations where station.lines.contains(where: names.contains) {

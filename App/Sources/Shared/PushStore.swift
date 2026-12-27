@@ -51,6 +51,30 @@ final class PushStore {
     /// Whether the server follows the user's trips, so the app can leave delay alerts to it.
     var isActive: Bool { status == .active }
 
+    // MARK: Who tells
+
+    /// Journeys the server confirmed it follows, by watch id. Kept over restarts: the server goes on
+    /// following them while the app starts again.
+    @ObservationIgnored private var confirmed = Set(UserDefaults.standard.stringArray(forKey: "pushConfirmed") ?? []) {
+        didSet { UserDefaults.standard.set(Array(confirmed), forKey: "pushConfirmed") }
+    }
+    /// What the server can tell besides delays and cancellations; older ones don't say.
+    @ObservationIgnored private var abilities = Set(UserDefaults.standard.stringArray(forKey: "pushAbilities") ?? []) {
+        didSet { UserDefaults.standard.set(Array(abilities), forKey: "pushAbilities") }
+    }
+
+    /// Whether the server tells the user about this journey, so that the app must not. False when the
+    /// server never took the journey or can't be reached: then the app's own alerts are all there is.
+    func follows(journeyId: String, kind: PushProtocol.Watch.Kind) -> Bool {
+        guard enabled, status == .active || status == .registering else { return false }
+        return confirmed.contains(PushProtocol.Watch.id(journeyId: journeyId, kind: kind))
+    }
+
+    /// Whether the server notices changes that no longer work.
+    var tellsMissedChanges: Bool { abilities.contains("missed") }
+    /// Whether the server can show a trip on a page for others.
+    var canShareTrips: Bool { isActive && abilities.contains("share") }
+
     private init() {
         enabled = UserDefaults.standard.bool(forKey: "pushEnabled")
         serverAddress = UserDefaults.standard.string(forKey: "pushServer") ?? ""
@@ -86,6 +110,7 @@ final class PushStore {
         let token = deviceToken
         status = .off
         UIApplication.shared.unregisterForRemoteNotifications()
+        confirmed = []
         if let token { Task { _ = try? await request("DELETE", "v1/devices/\(token)", body: Optional<Int>.none) } }
         deviceToken = nil
     }
@@ -105,7 +130,9 @@ final class PushStore {
             startToken: startToken
         )
         do {
-            try await request("POST", "v1/devices", body: device)
+            struct Answer: Decodable { var tells: [String]? }
+            let answer = try await request("POST", "v1/devices", body: device)
+            abilities = Set((try? JSONDecoder().decode(Answer.self, from: answer))?.tells ?? [])
             status = .active
             lastSent = .now
             // Live Activities that got their token before the server could be reached.
@@ -135,16 +162,56 @@ final class PushStore {
     // MARK: Journeys
 
     /// Has the server follow a journey until it arrives.
-    func watch(_ journey: Journey, kind: PushProtocol.Watch.Kind, title: String) async {
+    /// - Returns: whether it does; if not, the app has to tell about delays itself.
+    @discardableResult
+    func watch(_ journey: Journey, kind: PushProtocol.Watch.Kind, title: String) async -> Bool {
         guard isActive, let token = deviceToken,
-              let watch = PushProtocol.Watch(journey: journey, token: token, kind: kind, title: title) else { return }
-        try? await request("PUT", "v1/watches/\(watch.id)", body: watch)
+              let watch = PushProtocol.Watch(journey: journey, token: token, kind: kind, title: title) else { return false }
+        // A trip with stops is several journeys, which only a server that says so can look up.
+        if StopTrips.isToken(watch.refreshToken), !abilities.contains("stops") { return false }
+        do {
+            try await request("PUT", "v1/watches/\(watch.id)", body: watch)
+        } catch {
+            // It may have forgotten this phone: introduce it again, once.
+            await sendDevice()
+            guard isActive, (try? await request("PUT", "v1/watches/\(watch.id)", body: watch)) != nil else {
+                confirmed.remove(watch.id)
+                return false
+            }
+        }
+        confirmed.insert(watch.id)
+        return true
     }
 
     func unwatch(journeyId: String, kind: PushProtocol.Watch.Kind) async {
         guard isActive, let token = deviceToken else { return }
         let id = PushProtocol.Watch.id(journeyId: journeyId, kind: kind)
+        confirmed.remove(id)
         try? await request("DELETE", "v1/watches/\(id)?token=\(token)", body: Optional<Int>.none)
+    }
+
+    // MARK: Sharing
+
+    /// Puts the followed journey on a page anyone with the link can open.
+    /// - Parameter previous: the id of the link shared before, which then stays the same.
+    /// - Returns: the id and the address of the page.
+    func share(watchId: String, previous: String?) async throws -> (id: String, url: URL) {
+        struct Body: Encodable { var token: String; var id: String? }
+        struct Answer: Decodable { var id: String }
+        guard let token = deviceToken, let base = PushProtocol.baseURL(serverAddress) else { throw URLError(.badURL) }
+        let data = try await request("PUT", "v1/shares/\(watchId)", body: Body(token: token, id: previous))
+        let id = try JSONDecoder().decode(Answer.self, from: data).id
+        return (id, base.appendingPathComponent("t").appendingPathComponent(id))
+    }
+
+    /// The address of a shared page.
+    func shareURL(id: String) -> URL? {
+        PushProtocol.baseURL(serverAddress)?.appendingPathComponent("t").appendingPathComponent(id)
+    }
+
+    func stopSharing(watchId: String) async {
+        guard let token = deviceToken else { return }
+        try? await request("DELETE", "v1/shares/\(watchId)?token=\(token)", body: Optional<Int>.none)
     }
 
     // MARK: Live Activities
@@ -254,6 +321,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUser
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         Task { @MainActor in PushStore.shared.didFail(error) }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        Task { @MainActor in await LiveTripStore.shared.openFromNotification() }
+        completionHandler()
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,

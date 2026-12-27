@@ -120,6 +120,30 @@ class State:
 
 # ---------------------------------------------------------------- what changed
 
+# What this server can do besides telling delays and cancellations; the app asks before relying on it.
+TELLS = ["missed"]
+
+
+def missed_changes(journey: dict) -> list[dict]:
+    """Changes that no longer work: by the live times the next ride leaves before the one before arrives."""
+    found, before = [], None
+    for leg in journey.get("legs", []):
+        if leg.get("walking") or not leg.get("line"):
+            continue
+        if leg.get("cancelled"):
+            break
+        arrives = before and (before.get("arrival") or before.get("plannedArrival"))
+        leaves = leg.get("departure") or leg.get("plannedDeparture")
+        if parse_time(arrives) and parse_time(leaves) and parse_time(leaves) < parse_time(arrives):
+            found.append({"id": f"{leg['line'].get('name', '?')} at {leg.get('plannedDeparture') or leaves}",
+                          "line": leg["line"].get("name", "next ride"),
+                          "before": before["line"].get("name", "ride before"),
+                          "station": before.get("destination", {}).get("name", "the station"),
+                          "arrives": arrives, "leaves": leaves})
+        before = leg
+    return found
+
+
 def summarize(journey: dict) -> dict:
     """Departure, arrival and cancelled rides of a timetable journey."""
     legs = journey.get("legs", [])
@@ -131,6 +155,7 @@ def summarize(journey: dict) -> dict:
             f"{leg['line'].get('name', '?')} from {leg.get('origin', {}).get('name', '?')}"
             for leg in rides if leg.get("cancelled")
         ],
+        "missed": missed_changes(journey),
     }
 
 
@@ -141,6 +166,14 @@ def change(seen: dict, current: dict, threshold_min: int, destination: str,
     if new_cancelled:
         return ("Cancelled: " + ", ".join(new_cancelled),
                 f"Your connection to {destination} no longer works. Open Flink for another one.")
+    for missed in current.get("missed", []):
+        if missed["id"] in seen.get("missed", []) or (at_time and parse_time(missed["arrives"]) <= at_time):
+            continue
+        arrives = parse_time(missed["arrives"]).astimezone().strftime("%H:%M")
+        leaves = parse_time(missed["leaves"]).astimezone().strftime("%H:%M")
+        return (f"You will miss the {missed['line']}",
+                f"The {missed['before']} reaches {missed['station']} at {arrives}, and the {missed['line']} "
+                f"leaves at {leaves}. Open Flink for another connection.")
     for key, word in (("departure", "leaves"), ("arrival", "arrives")):
         before, after = parse_time(seen.get(key)), parse_time(current.get(key))
         # Once it has left, a new departure time is of no use to anyone; the arrival still is.
@@ -328,10 +361,13 @@ def next_seen(seen: dict, current: dict, told: bool) -> dict:
 
     Otherwise a delay that grows a minute at a time would never reach the threshold.
     """
+    missed = [m["id"] for m in current.get("missed", [])]
     if told:
-        return current
+        return {**current, "missed": missed}
     return {"departure": seen.get("departure") or current["departure"],
-            "arrival": seen.get("arrival") or current["arrival"], "cancelled": seen.get("cancelled") or []}
+            "arrival": seen.get("arrival") or current["arrival"], "cancelled": seen.get("cancelled") or [],
+            # A change that works again is told again when it breaks again.
+            "missed": [i for i in seen.get("missed", []) if i in missed]}
 
 
 def update_activity(state: State, apns: APNs, watch_id: str, watch: dict, device: dict, journey: dict):
@@ -471,7 +507,7 @@ def make_handler(state: State, apns: APNs):
             body = self._body()
             if parts == ["v1", "devices"] and body.get("token"):
                 state.add_device(body)
-                return self._reply(200, {"ok": True})
+                return self._reply(200, {"ok": True, "tells": TELLS})
             if parts == ["v1", "test"] and body.get("token") in state.devices:
                 if not apns.configured:
                     return self._reply(503, {"error": "APNs key not configured"})

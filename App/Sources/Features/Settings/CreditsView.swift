@@ -71,7 +71,7 @@ struct CreditsView: View {
             } header: {
                 Text("Platform exits")
             } footer: {
-                Text("Wrong exit data can be fixed in Settings › Exits by platform, or in OpenStreetMap itself, which helps everyone.")
+                Text("Wrong exit data can be fixed in Settings › Advanced › Exits by platform, or in OpenStreetMap itself, which helps everyone.")
             }
 
             Section {

@@ -189,6 +189,8 @@ public struct Journey: Decodable, Hashable, Identifiable, Sendable {
     /// Set on a connection Flink put together itself, whose change is missed by the live times by a
     /// minute or two (see `TransferRisks`). Never set on what the timetable returned.
     public var transferRisk: TransferRisk?
+    /// Where the trip pauses, when it has stops on the way (see `StopTrips`).
+    public var stays: [Stay] = []
 
     private enum CodingKeys: String, CodingKey { case legs, refreshToken, tickets }
 
@@ -204,7 +206,13 @@ public struct Journey: Decodable, Hashable, Identifiable, Sendable {
     public var departure: Date? { legs.first?.departure ?? legs.first?.plannedDeparture }
     public var arrival: Date? { legs.last?.arrival ?? legs.last?.plannedArrival }
     public var transitLegs: [Leg] { legs.filter(\.isTransit) }
-    public var transfers: Int { max(0, transitLegs.count - 1) }
+    /// Changes between rides; getting back on after a stay isn't one.
+    public var transfers: Int {
+        let cuts = [0] + stays.map { min($0.legIndex, legs.count) } + [legs.count]
+        return zip(cuts, cuts.dropFirst()).reduce(0) { sum, part in
+            sum + max(0, legs[part.0..<part.1].filter(\.isTransit).count - 1)
+        }
+    }
     public var duration: TimeInterval? {
         guard let departure, let arrival else { return nil }
         return arrival.timeIntervalSince(departure)

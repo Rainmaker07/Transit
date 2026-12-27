@@ -36,6 +36,19 @@ class ChangeTests(unittest.TestCase):
         small = ps.summarize(journey("2026-12-12T08:00:00+01:00", "2026-12-12T08:21:00+01:00"))
         self.assertIsNone(ps.change(seen, small, 3, "Alexanderplatz"))
 
+    def test_missed_change_once(self):
+        def changing(arrival):
+            return {"legs": [
+                {"line": {"name": "U7"}, "departure": "2026-12-12T08:00:00+01:00", "arrival": arrival,
+                 "destination": {"name": "Hermannplatz"}},
+                {"line": {"name": "U8"}, "departure": "2026-12-12T08:14:00+01:00", "arrival": "2026-12-12T08:30:00+01:00"},
+            ]}
+        seen = ps.next_seen({}, ps.summarize(changing("2026-12-12T08:12:00+01:00")), False)
+        broken = ps.summarize(changing("2026-12-12T08:16:00+01:00"))
+        note = ps.change(seen, broken, 3, "Home")
+        self.assertEqual(note[0], "You will miss the U8")
+        self.assertIsNone(ps.change(ps.next_seen(seen, broken, True), broken, 3, "Home"))
+
     def test_cancellation_once(self):
         seen = ps.summarize(journey("2026-12-12T08:00:00+01:00", "2026-12-12T08:20:00+01:00"))
         gone = ps.summarize(journey("2026-12-12T08:00:00+01:00", "2026-12-12T08:20:00+01:00", cancelled=True))

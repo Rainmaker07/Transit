@@ -3,7 +3,7 @@ import MetricKit
 
 /// Crash and hang reports, kept on the phone. iOS collects them and hands them to the app the next time
 /// it starts (MetricKit). Nothing is sent anywhere: the reports stay here until you share one yourself
-/// from Settings › Crash reports.
+/// from Settings › Advanced › Crash reports.
 final class CrashReports: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
     static let shared = CrashReports()
 

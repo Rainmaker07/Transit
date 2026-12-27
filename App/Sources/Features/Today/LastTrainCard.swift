@@ -9,10 +9,8 @@ struct LastTrainCard: View {
     var refreshTick = 0
 
     @Environment(\.bvgClient) private var client
-    @Environment(WalkingStore.self) private var walking
     @Environment(AppRouter.self) private var router
     @AppStorage("lastTrainReminder") private var reminderOn = true
-    @AppStorage("vbbOnly") private var vbbOnly = true
     @State private var found: LastTrain?
 
     var body: some View {
@@ -75,10 +73,7 @@ struct LastTrainCard: View {
             found = nil
             return
         }
-        guard let response = try? await client.journeys(from: from, to: home, results: 8,
-                                                        excluding: vbbOnly ? [.express] : [],
-                                                        walkingSpeed: walking.speed,
-                                                        maxWalkToStop: walking.maxWalkToStop) else { return }
+        guard let response = try? await client.journeys(from: from, to: home, results: 8, settings: .saved) else { return }
         found = LastTrain.find(in: response.journeys)
         await scheduleReminder()
     }
