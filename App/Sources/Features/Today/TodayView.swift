@@ -298,6 +298,7 @@ struct NearbyDepartures: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nearbyDepartures")
         // Again after about 100 metres.
         .task(id: "\(location.coordinate.map { String(format: "%.3f,%.3f", $0.latitude, $0.longitude) } ?? "")#\(refreshTick)") {

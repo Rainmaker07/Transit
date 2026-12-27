@@ -30,6 +30,7 @@ struct AnotherWayCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .glassPanel(cornerRadius: 26, tint: Color.orange.opacity(0.14))
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("anotherWayCard")
         }
     }

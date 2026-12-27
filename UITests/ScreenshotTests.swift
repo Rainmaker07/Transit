@@ -245,6 +245,7 @@ final class ScreenshotTests: XCTestCase {
     func test5Commute() {
         app.tabBars.buttons["Settings"].tap()
         openSettingsPage("placesLink")
+        sleep(1)
         snapshot("39-places")
         let add = app.buttons["addCommute"]
         XCTAssertTrue(add.waitForExistence(timeout: 5))

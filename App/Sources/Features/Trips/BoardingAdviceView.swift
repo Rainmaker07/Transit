@@ -103,6 +103,7 @@ struct BoardingAdviceView: View {
         }
         .padding(12)
         .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("boardingAdvice")
     }
 

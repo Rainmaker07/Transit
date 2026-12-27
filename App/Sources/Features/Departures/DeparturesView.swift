@@ -225,7 +225,7 @@ struct StationDeparturesView: View {
                         } else {
                             DepartureBoard(kind: kind, departures: Array(coming.prefix(12)), now: context.date) { departure in
                                 AnyView(TripDetailView(tripId: departure.tripId, line: departure.line,
-                                                       direction: departure.direction, highlightStopId: stop.id))
+                                                       direction: departure.direction, highlightStop: stop))
                             }
                         }
                     }
@@ -330,7 +330,8 @@ struct TripDetailView: View {
     let tripId: String
     let line: Line?
     let direction: String?
-    var highlightStopId: String?
+    /// The stop you came from the board of.
+    var highlightStop: Place?
 
     @Environment(\.bvgClient) private var client
     @AppStorage(TimeStyle.key) private var scheduledTimes = true
@@ -355,13 +356,14 @@ struct TripDetailView: View {
                         TimelineView(.periodic(from: .now, by: 30)) { context in
                             VStack(alignment: .leading, spacing: 0) {
                                 ForEach(Array((trip.stopovers ?? []).enumerated()), id: \.offset) { index, stopover in
-                                    row(stopover, now: context.date).id(index)
+                                    row(stopover, here: index == hereIndex, now: context.date).id(index)
                                 }
                             }
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 6)
                         .glassPanel(cornerRadius: 24)
+                        .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("tripStops")
                         if showingMap {
                             JourneyMap(legs: [trip])
@@ -393,7 +395,7 @@ struct TripDetailView: View {
             .task {
                 await load()
                 // The list opens at your stop, with one or two before it in sight.
-                guard let index = trip?.stopovers?.firstIndex(where: isHere), index > 3 else { return }
+                guard let index = hereIndex, index > 3 else { return }
                 try? await Task.sleep(for: .milliseconds(150))
                 proxy.scrollTo(index - 2, anchor: .top)
             }
@@ -403,12 +405,19 @@ struct TripDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func isHere(_ stopover: Stopover) -> Bool {
-        highlightStopId.map { StopID.same($0, stopover.stop.id) } ?? false
+    /// Where your stop is in the list. A big station has several stops of its own in the timetable
+    /// (the bus may call at a street beside it), so without the same one the closest counts.
+    private var hereIndex: Int? {
+        guard let stop = highlightStop, let stopovers = trip?.stopovers else { return nil }
+        if let index = stopovers.firstIndex(where: { StopID.same(stop.id, $0.stop.id) }) { return index }
+        guard let here = stop.coordinate else { return nil }
+        let near = stopovers.enumerated()
+            .compactMap { index, stopover in stopover.stop.coordinate.map { (index: index, distance: here.distance(to: $0)) } }
+            .min { $0.distance < $1.distance }
+        return near.flatMap { $0.distance < 400 ? $0.index : nil }
     }
 
-    private func row(_ stopover: Stopover, now: Date) -> some View {
-        let here = isHere(stopover)
+    private func row(_ stopover: Stopover, here: Bool, now: Date) -> some View {
         let passed = !here && (stopover.bestTime ?? .distantFuture) < now.addingTimeInterval(-30)
         let platform = stopover.departurePlatform ?? stopover.arrivalPlatform
         return HStack(spacing: 10) {
