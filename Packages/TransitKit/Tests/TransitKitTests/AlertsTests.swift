@@ -41,7 +41,7 @@ final class AlertsTests: XCTestCase {
             Remark(type: "warning", summary: "Lift out of order", text: "The lift at <b>Kottbusser Tor</b> is out of order.&nbsp;"),
         ]
         var second = ride(b, d, at: 8, for: 10, line: "U1")
-        second.remarks = [Remark(type: "warning", summary: "Lift out of order", text: "Same")]
+        second.remarks = [Remark(type: "warning", summary: "Lift out of order", text: "The lift at Kottbusser Tor is out of order.")]
         let journey = Journey(legs: [first, second])
         let disruptions = journey.disruptions
         XCTAssertEqual(disruptions.count, 1)
@@ -49,6 +49,16 @@ final class AlertsTests: XCTestCase {
         XCTAssertEqual(disruptions[0].lines, ["U8", "U1"])
         XCTAssertEqual(disruptions[0].text, "The lift at Kottbusser Tor is out of order.")
         XCTAssertEqual(disruptions[0].details, "The lift at Kottbusser Tor is out of order.")
+    }
+
+    func testDisruptionsWithOneHeadlineAndDifferentTextsStayApart() {
+        var first = ride(a, b, at: 0, for: 5)
+        first.remarks = [Remark(type: "warning", summary: "Elevator out of service", text: "At Kottbusser Tor.")]
+        var second = ride(b, d, at: 8, for: 10, line: "U1")
+        second.remarks = [Remark(type: "warning", summary: "Elevator out of service", text: "At Prinzenstraße.")]
+        let disruptions = Journey(legs: [first, second]).disruptions
+        XCTAssertEqual(disruptions.map(\.text), ["At Kottbusser Tor.", "At Prinzenstraße."])
+        XCTAssertEqual(Set(disruptions.map(\.id)).count, 2)
     }
 
     func testHeadlineFallsBackToFirstSentence() {
