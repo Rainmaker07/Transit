@@ -166,7 +166,13 @@ final class PushStore {
     @discardableResult
     func watch(_ journey: Journey, kind: PushProtocol.Watch.Kind, title: String) async -> Bool {
         guard isActive, let token = deviceToken,
-              let watch = PushProtocol.Watch(journey: journey, token: token, kind: kind, title: title) else { return false }
+              var watch = PushProtocol.Watch(journey: journey, token: token, kind: kind, title: title) else { return false }
+        // The choices are about the trip the user is on; a commute is told as before.
+        if kind == .trip {
+            let muted = AlertPreferences.saved().muted
+            watch.never = muted.never
+            watch.quiet = muted.withActivity
+        }
         // A trip with stops is several journeys, which only a server that says so can look up.
         if StopTrips.isToken(watch.refreshToken), !abilities.contains("stops") { return false }
         do {

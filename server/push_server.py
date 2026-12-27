@@ -189,6 +189,13 @@ def change(seen: dict, current: dict, threshold_min: int, destination: str,
     return None
 
 
+def muted(watch: dict, note: tuple[str, str]) -> bool:
+    """Whether the user doesn't want this note: never, or not while the Live Activity shows the trip."""
+    title = note[0]
+    kind = "cancelled" if title.startswith("Cancelled") else "missed" if title.startswith("You will miss") else "late"
+    return kind in (watch.get("never") or []) or bool(watch.get("activity") and kind in (watch.get("quiet") or []))
+
+
 # ---------------------------------------------------------------- Live Activities
 
 WALK_SPEED_MS = 1.25  # when the app didn't send a state, to time the walk to the first stop
@@ -436,6 +443,9 @@ def check_all(state: State, apns: APNs):
         note = change(seen, current, int(watch.get("threshold", 3)), watch.get("destination", ""), current_time)
         device = state.devices.get(watch["token"])
         told = False
+        # A muted note counts as told, or it would come later, when the lock screen is gone.
+        if note and muted(state.watches.get(watch_id, watch), note):
+            note, told = None, True
         if note and device and apns.configured:
             status = apns.send(device, *note, thread=watch.get("kind", "trip"))
             if status == 410:  # the app was deleted or push turned off

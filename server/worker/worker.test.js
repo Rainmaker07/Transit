@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarize, change, activityState, handle, checkAll, APNs, parseTime, nextSeen, stopTokens, fetchJourney } from "./worker.js";
+import { summarize, change, activityState, handle, checkAll, APNs, parseTime, nextSeen, stopTokens, fetchJourney, muted } from "./worker.js";
 
 class MemoryStore {
   constructor() { this.devices = {}; this.watches = {}; this.shares = {}; }
@@ -314,4 +314,13 @@ test("stopping the sharing removes the page", async () => {
   await call("DELETE", "/v1/shares/w1?token=t");
   assert.equal((await call("GET", `/t/${id}`)).status, 404);
   assert.equal(Object.keys(store.watches).length, 1);
+});
+
+test("notes the user muted are recognised", () => {
+  const late = ["4 min later: now arrives 08:24", ""];
+  assert.equal(muted({}, late), false);
+  assert.equal(muted({ never: ["late"] }, late), true);
+  assert.equal(muted({ quiet: ["late"] }, late), false);
+  assert.equal(muted({ quiet: ["late"], activity: { token: "a" } }, late), true);
+  assert.equal(muted({ never: ["cancelled"] }, ["Cancelled: U8 from U Hermannplatz", ""]), true);
 });

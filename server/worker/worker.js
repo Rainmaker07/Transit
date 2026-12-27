@@ -16,6 +16,12 @@ export function parseTime(value) {
 // What this server can do besides telling delays and cancellations; the app asks before relying on it.
 const TELLS = ["missed", "share", "stops"];
 
+// Whether the user doesn't want this note: never, or not while the Live Activity shows the trip.
+export function muted(watch, note) {
+  const kind = note[0].startsWith("Cancelled") ? "cancelled" : note[0].startsWith("You will miss") ? "missed" : "late";
+  return Boolean(watch.never?.includes(kind) || (watch.activity && watch.quiet?.includes(kind)));
+}
+
 // Changes that no longer work: by the live times the next ride leaves before the one before it arrives.
 export function missedChanges(journey) {
   const found = [];
@@ -411,7 +417,9 @@ async function tell(store, apns, id, listed, found, current, nowSec) {
   const note = change(watch.seen ?? {}, current, Number(watch.threshold ?? 3), watch.destination ?? "",
     new Date(nowSec * 1000));
   let told = false;
-  if (note && device && apns.configured) {
+  // A muted note counts as told, or it would come later, when the lock screen is gone.
+  if (note && muted(watch, note)) told = true;
+  else if (note && device && apns.configured) {
     const status = await apns.send(device, ...note, watch.kind ?? "trip");
     if (status === 410) { await store.removeDevice(watch.token); return; }
     told = status === 200;

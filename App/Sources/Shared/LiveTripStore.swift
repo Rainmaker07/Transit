@@ -127,6 +127,8 @@ final class LiveTripStore {
         await LeaveNowActivity.endAll()
         guard isLive(journey) else { return }
         startActivity(journey, speed: speed)
+        // Now that it is on the lock screen, the notifications that would only repeat it go.
+        if Self.alertsOn, activityShowing, await CommuteStore.mayNotify() { await scheduleAlerts(for: journey, speed: speed) }
         scheduleBackgroundRefresh()
         await LiveActivityPush.resync()
     }
@@ -206,7 +208,10 @@ final class LiveTripStore {
                 let push = PushStore.shared
                 let serverTells = push.follows(journeyId: saved.journeyId, kind: .trip)
                     && (change.kind != .missed || push.tellsMissedChanges)
-                if Self.alertsOn, !serverTells { await deliver(change, after: nil) }
+                if Self.alertsOn, !serverTells,
+                   AlertPreferences.saved().allows(change.kind, activityShowing: activityShowing) {
+                    await deliver(change, after: nil)
+                }
                 guard self.saved?.journeyId == saved.journeyId else { return }
             } else {
                 self.saved?.told?.settle(with: fresh)
@@ -232,7 +237,10 @@ final class LiveTripStore {
                     }
                 }
             }
+            let wasShowing = activityShowing
             await updateActivity(fresh, speed: speed)
+            // Put on the lock screen only now, or swiped away: the waiting notifications follow.
+            if Self.alertsOn, activityShowing != wasShowing, isLive(fresh) { await scheduleAlerts(for: fresh, speed: speed) }
             await LiveActivityPush.resync()
         } catch is CancellationError {
         } catch {
@@ -301,10 +309,29 @@ final class LiveTripStore {
 
     // MARK: Notifications
 
+    /// Whether the followed trip is on the lock screen right now.
+    private var activityShowing: Bool {
+        Activity<TripActivityAttributes>.activities.contains {
+            !$0.attributes.leaveNow && ($0.activityState == .active || $0.activityState == .stale)
+        }
+    }
+
+    /// The choices under Alerts changed: the notifications waiting and the server follow them.
+    func alertChoicesChanged(speed: WalkingSpeed) async {
+        guard let saved, var journey else { return }
+        if Self.alertsOn, await CommuteStore.mayNotify() { await scheduleAlerts(for: journey, speed: speed) }
+        journey.refreshToken = saved.token
+        if journey.id == saved.journeyId, PushStore.shared.follows(journeyId: saved.journeyId, kind: .trip) {
+            await PushStore.shared.watch(journey, kind: .trip, title: Self.title(to: saved.destination))
+        }
+    }
+
     private func scheduleAlerts(for journey: Journey, speed: WalkingSpeed) async {
         await removeAlerts()
         let alerts = TripAlerts.plan(for: journey, speed: speed, hints: saved?.hints ?? [:], exits: saved?.exits ?? [:])
-        for alert in alerts {
+        let choices = AlertPreferences.saved()
+        let showing = activityShowing
+        for alert in alerts where choices.allows(alert.kind, activityShowing: showing) {
             // The trip was stopped meanwhile, and its notifications taken away.
             guard isLive(journey) else { return }
             await deliver(alert, after: alert.fireDate)

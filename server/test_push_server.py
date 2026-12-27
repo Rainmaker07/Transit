@@ -49,6 +49,14 @@ class ChangeTests(unittest.TestCase):
         self.assertEqual(note[0], "You will miss the U8")
         self.assertIsNone(ps.change(ps.next_seen(seen, broken, True), broken, 3, "Home"))
 
+    def test_muted_notes(self):
+        late = ("4 min later: now arrives 08:24", "")
+        self.assertFalse(ps.muted({}, late))
+        self.assertTrue(ps.muted({"never": ["late"]}, late))
+        self.assertFalse(ps.muted({"quiet": ["late"]}, late))
+        self.assertTrue(ps.muted({"quiet": ["late"], "activity": {"token": "a"}}, late))
+        self.assertFalse(ps.muted({"never": ["late"]}, ("You will miss the U8", "")))
+
     def test_cancellation_once(self):
         seen = ps.summarize(journey("2026-12-12T08:00:00+01:00", "2026-12-12T08:20:00+01:00"))
         gone = ps.summarize(journey("2026-12-12T08:00:00+01:00", "2026-12-12T08:20:00+01:00", cancelled=True))

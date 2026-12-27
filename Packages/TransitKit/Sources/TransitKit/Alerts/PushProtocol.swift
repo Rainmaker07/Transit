@@ -41,6 +41,10 @@ public enum PushProtocol {
         public var arrival: Date?
         /// Minutes of change in arrival or departure that are worth a notification.
         public var threshold: Int
+        /// Sorts of news ("late", "cancelled", "missed") the user doesn't want to be told at all.
+        public var never: [String]?
+        /// Those not wanted while the Live Activity shows the trip.
+        public var quiet: [String]?
 
         public init(id: String, token: String, kind: Kind, refreshToken: String, title: String, destination: String,
                     departure: Date?, arrival: Date?, threshold: Int = 3) {

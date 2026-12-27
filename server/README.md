@@ -79,7 +79,7 @@ pushes a cancelled ride or a change of departure or arrival of 3 minutes or more
 
 ## API
 
-`POST /v1/devices` answers `{ok, tells}`: what the server can do besides delays and cancellations (`missed` changes, `share` pages, `stops` for trips with stops on the way). The app only relies on what is listed. A shared page is open to whoever has its link (128 random bits), shows lines, stops, times and delays but no address or position, and is gone when the watch is.
+`POST /v1/devices` answers `{ok, tells}`: what the server can do besides delays and cancellations (`missed` changes, `share` pages, `stops` for trips with stops on the way). The app only relies on what is listed. A watch may carry `never` and `quiet`, lists of `late`, `cancelled` and `missed`: news not to send at all, or not while the trip's Live Activity is registered. A shared page is open to whoever has its link (128 random bits), shows lines, stops, times and delays but no address or position, and is gone when the watch is.
 
 JSON over HTTPS; with `FLINK_PUSH_SECRET` set every write needs `Authorization: Bearer <secret>`.
 

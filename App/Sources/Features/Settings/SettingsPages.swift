@@ -135,6 +135,28 @@ struct TravelSettingsView: View {
 
 }
 
+/// When one sort of notification about a followed trip is wanted.
+private struct TripAlertPicker: View {
+    let sort: AlertPreferences.Sort
+    @AppStorage private var mode: String
+
+    init(sort: AlertPreferences.Sort) {
+        self.sort = sort
+        _mode = AppStorage(wrappedValue: AlertPreferences.Mode.withoutActivity.rawValue, sort.key)
+    }
+
+    var body: some View {
+        Picker(sort.title, selection: $mode) {
+            ForEach(AlertPreferences.Mode.allCases, id: \.self) { Text($0.title).tag($0.rawValue) }
+        }
+        .pickerStyle(.menu)
+        .accessibilityIdentifier("tripAlert-\(sort.rawValue)")
+        .onChange(of: mode) {
+            Task { await LiveTripStore.shared.alertChoicesChanged(speed: WalkingStore.savedSpeed) }
+        }
+    }
+}
+
 /// What Flink tells you about, and when.
 struct AlertsSettingsView: View {
     @AppStorage("liveTripAlerts") private var liveTripAlerts = true
@@ -154,6 +176,17 @@ struct AlertsSettingsView: View {
             Text("Live trips")
             } footer: {
             Text("Tick \"I took this\" on a connection before it leaves and Flink follows it: \"leave now\" and \"next stop\" alerts, news of delays and cancellations, and the trip on your lock screen. In the evening, Today shows the last train home.")
+            }
+            if liveTripAlerts {
+                Section {
+                    ForEach(AlertPreferences.Sort.allCases, id: \.self) { sort in
+                        TripAlertPicker(sort: sort)
+                    }
+                } header: {
+                    Text("Notifications for a trip")
+                } footer: {
+                    Text("\"Without Live Activity\" stays quiet while the trip is on your lock screen. The lock screen doesn't buzz: choose \"Always\" for what you want to feel.")
+                }
             }
             Section {
             Toggle(isOn: $leaveNowActivity) {
