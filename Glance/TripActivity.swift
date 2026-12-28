@@ -164,7 +164,7 @@ struct TripLockScreenView: View {
         let ride = state.currentRide(at: now)
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Label("To \(destination)", systemImage: "tram.fill")
+                Label("To \(ShortName.destination(destination))", systemImage: "tram.fill")
                     .font(.footnote.weight(.bold))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 6)
@@ -198,10 +198,11 @@ struct TripLockScreenView: View {
                         if ride.cancelled {
                             Text("Cancelled – open Flink").font(.headline).foregroundStyle(.red)
                         } else if ride.departure > now {
-                            Text("\(ride.from) · \(ride.departure.formatted(date: .omitted, time: .shortened))")
+                            // The time goes on the line below, so the stop's name has the whole of this one.
+                            Text(ride.from)
                                 .font(.subheadline.weight(.semibold))
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text([ride.platform.map { "Pl. \($0)" }, ride.hint ?? "to \(ride.direction)"].compactMap { $0 }.joined(separator: " · "))
+                            Text([ride.departure.formatted(date: .omitted, time: .shortened), ride.platform.map { "Pl. \($0)" }, ride.hint ?? "to \(ride.direction)"].compactMap { $0 }.joined(separator: " · "))
                                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         } else {
                             Text("Get off at \(ride.to)").font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
