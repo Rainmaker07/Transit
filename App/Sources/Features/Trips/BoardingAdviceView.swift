@@ -64,7 +64,7 @@ struct BoardingAdviceView: View {
                 }
             }
 
-            TrainDiagram(options: advice.options, highlighted: advice.recommended, showsExits: false)
+            TrainDiagram(options: advice.options, highlighted: advice.recommended)
 
             // Data sources are credited in Settings › Credits.
             if advice.platform.source == nil && !advice.platform.verified {
@@ -189,8 +189,6 @@ struct TrainDiagram: View {
     let options: [BoardingOption]
     var highlighted: BoardingOption?
     var cars = 6
-    /// The marks of the exits under the cars.
-    var showsExits = true
 
     var body: some View {
         VStack(spacing: 4) {
@@ -216,7 +214,7 @@ struct TrainDiagram: View {
                     // Exits at (nearly) the same spot stand side by side.
                     let places = MarkerLayout.spread(options.map { $0.positionAlongTrain * Double(width) },
                                                      gap: 18, within: 8...max(8, Double(width) - 8))
-                    ForEach(Array(zip(showsExits ? options : [], places)), id: \.0.id) { option, x in
+                    ForEach(Array(zip(options, places)), id: \.0.id) { option, x in
                         Image(systemName: Self.icon(for: option.exit))
                             .font(.caption2)
                             .foregroundStyle(option.id == highlighted?.id ? Color.blue : Color.secondary)
@@ -226,7 +224,7 @@ struct TrainDiagram: View {
                     }
                 }
             }
-            .frame(height: showsExits ? 44 : 22)
+            .frame(height: 44)
             HStack {
                 Text("Rear").font(.caption2).foregroundStyle(.secondary)
                 Spacer()
