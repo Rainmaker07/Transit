@@ -170,7 +170,8 @@ test("an activity is ended even when the finished trip can no longer be fetched"
   await store.saveWatch("w", { token: "t", refreshToken: "r", arrival: "2026-01-01T10:20:00Z", activity: { token: "a", state }, seen: {} });
   await checkAll({}, store, apns, async () => new Response("gone", { status: 404 }), now);
   assert.deepEqual(apns.sent, [["activity", "end"]]);
-  assert.equal(store.watches.w.activity, undefined);
+  // Kept, to be sent again.
+  assert.equal(store.watches.w.activity.ends, 1);
 });
 
 test("a commute countdown is ended a minute after the first ride leaves", async () => {
@@ -323,4 +324,15 @@ test("notes the user muted are recognised", () => {
   assert.equal(muted({ quiet: ["late"] }, late), false);
   assert.equal(muted({ quiet: ["late"], activity: { token: "a" } }, late), true);
   assert.equal(muted({ never: ["cancelled"] }, ["Cancelled: U8 from U Hermannplatz", ""]), true);
+});
+
+test("the end of an activity is sent five times, a minute apart, then forgotten", async () => {
+  const state = activityState(journey("2026-01-01T10:00:00Z", "2026-01-01T10:20:00Z"));
+  const store = new MemoryStore(), apns = fakeApns();
+  await store.putDevice({ token: "t" });
+  await store.saveWatch("w", { token: "t", refreshToken: "r", arrival: "2026-01-01T10:20:00Z", activity: { token: "a", state }, seen: {} });
+  const gone = async () => { throw new Error("gone"); };
+  for (let minute = 26; minute < 33; minute++) await checkAll({}, store, apns, gone, new Date(`2026-01-01T10:${minute}:00Z`));
+  assert.equal(apns.sent.filter((s) => s[1] === "end").length, 5);
+  assert.equal(store.watches.w.activity, undefined);
 });

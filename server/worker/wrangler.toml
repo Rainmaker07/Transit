@@ -2,6 +2,10 @@ name = "flink-push"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 
+# Keep the log, so that what happened to a Live Activity can be looked up later.
+[observability]
+enabled = true
+
 # Every minute: follow the watched trips.
 [triggers]
 crons = ["* * * * *"]

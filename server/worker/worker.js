@@ -339,10 +339,14 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
     const commute = watch.kind === "commute";
     const arrived = (commute ? next.rides[0].departure + 60 : next.arrival + TRIP_GRACE) < nowSec;
     const signature = activitySignature(next, nowSec);
-    if (arrived || signature !== activity.sent) {
-      const status = await apns.liveActivity(device, activity.token, arrived ? "end" : "update", next, null, 0);
-      if (status === 200 && !arrived) { activity.sent = signature; activity.state = next; }
-      else if (status === 400 || status === 410 || arrived) delete watch.activity;
+    if (arrived) {
+      // Once sent, endFinishedActivity repeats it.
+      if (!activity.ends) await endActivity(store, apns, id, watch, device, next);
+    } else if (!activity.ends && signature !== activity.sent) {
+      const status = await apns.liveActivity(device, activity.token, "update", next, null, 0);
+      console.log(`${id}: activity update sent, Apple ${status}`);
+      if (status === 200) { activity.sent = signature; activity.state = next; }
+      else if (status === 400 || status === 410) delete watch.activity;
       await store.updateWatch(id, watch);
     }
     return;
@@ -359,6 +363,23 @@ async function updateActivity(store, apns, id, watch, device, journey, nowSec) {
 // How long a followed trip stays on the lock screen after arriving, in seconds.
 const TRIP_GRACE = 300;
 
+// The phone may drop a push that Apple took, and the end is the one that must not get lost:
+// it goes out this many times, once a minute.
+const END_SENDS = 5;
+
+async function endActivity(store, apns, id, watch, device, state) {
+  const activity = watch.activity;
+  const status = await apns.liveActivity(device, activity.token, "end", state, null, 0);
+  console.log(`${id}: activity end ${(activity.ends ?? 0) + 1} of ${END_SENDS} sent, Apple ${status}`);
+  if (status === 200) {
+    activity.ends = (activity.ends ?? 0) + 1;
+    activity.state = state;
+    if (activity.ends >= END_SENDS) delete watch.activity;
+  } else if (status === 400 || status === 410) delete watch.activity;
+  else return;
+  await store.updateWatch(id, watch);
+}
+
 // A finished trip may no longer be fetchable from the timetable, so ending its activity can't wait for a fresh journey.
 async function endFinishedActivity(store, apns, id, watch, nowSec) {
   const activity = watch.activity;
@@ -373,11 +394,7 @@ async function endFinishedActivity(store, apns, id, watch, nowSec) {
   if (finish === null || finish >= nowSec) return;
   const device = await store.device(watch.token);
   if (!device) return;
-  const status = await apns.liveActivity(device, activity.token, "end", state, null, 0);
-  if (status === 200 || status === 400 || status === 410) {
-    delete watch.activity;
-    await store.updateWatch(id, watch);
-  }
+  await endActivity(store, apns, id, watch, device, state);
 }
 
 export async function checkAll(env, store, apns, fetchFn = fetch, now = new Date()) {
@@ -538,7 +555,11 @@ export async function handle(request, env, store, apns, fetchFn = fetch) {
   }
   if (request.method === "PUT" && parts.length === 3 && parts[0] === "v1" && parts[1] === "activities") {
     const watch = await store.watch(parts[2]);
-    if (!watch || watch.token !== body.token || !body.activityToken) return json(404);
+    if (!watch || watch.token !== body.token || !body.activityToken) {
+      console.log(`${parts[2]}: activity address refused, the trip isn't followed`);
+      return json(404);
+    }
+    console.log(`${parts[2]}: activity address received`);
     const old = watch.activity ?? {};
     watch.activity = { token: body.activityToken, state: body.state ?? old.state,
       destination: body.destination ?? watch.destination ?? "",
@@ -556,6 +577,7 @@ export async function handle(request, env, store, apns, fetchFn = fetch) {
     // Keep what was last seen, so a repeated watch doesn't notify again.
     watch.seen = old.seen ?? { departure: body.departure, arrival: body.arrival, cancelled: [] };
     for (const key of ["activity", "activityStarted", "server", "shared", "view"]) if (old[key] !== undefined) watch[key] = old[key];
+    console.log(`${parts[2]}: following`);
     await store.saveWatch(parts[2], watch);
     return json(200, { ok: true });
   }
@@ -576,7 +598,10 @@ export async function handle(request, env, store, apns, fetchFn = fetch) {
       return json(200, { ok: true });
     }
     if (parts[1] === "watches") {
-      if (watch && (queryToken === null || watch.token === queryToken)) await store.removeWatch(parts[2]);
+      if (watch && (queryToken === null || watch.token === queryToken)) {
+        console.log(`${parts[2]}: the app stopped following`);
+        await store.removeWatch(parts[2]);
+      }
       return json(200, { ok: true });
     }
   }
