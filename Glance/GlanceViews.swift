@@ -8,6 +8,7 @@ struct DeparturesWidgetView: View {
     let departures: [Departure]
     let now: Date
     var failed = false
+    var note: String?
     /// Set by the app's preview; widgets read the family from the environment.
     var family: WidgetFamily?
     @Environment(\.widgetFamily) private var environmentFamily
@@ -31,7 +32,7 @@ struct DeparturesWidgetView: View {
                 ForEach(departures.prefix(rows)) { departure in
                     HStack(spacing: 4) {
                         Text(departure.line?.name ?? "").bold()
-                        Text(departure.direction ?? "").fixedSize(horizontal: false, vertical: true)
+                        Text(ShortName.direction(departure.direction ?? "")).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 2)
                         Text(Format.relative(departure.bestTime, now: now)).monospacedDigit()
                     }
@@ -39,38 +40,49 @@ struct DeparturesWidgetView: View {
                 }
             }
         } else {
-            VStack(alignment: .leading, spacing: size == .systemSmall ? 5 : 6) {
-                HStack {
-                    Image(systemName: "clock.fill").foregroundStyle(.blue)
-                    Text(stopName).font(.caption.bold()).fixedSize(horizontal: false, vertical: true)
-                }
-                if failed && departures.isEmpty {
-                    Text("Couldn't load departures.").font(.caption).foregroundStyle(.secondary)
-                } else if departures.isEmpty {
-                    Text("Nothing leaves in the next hour.").font(.caption).foregroundStyle(.secondary)
-                }
-                ForEach(departures.prefix(rows)) { departure in
-                    HStack(spacing: 6) {
-                        LineBadge(line: departure.line, compact: true)
-                        if size != .systemSmall {
-                            Text(departure.direction ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                                .strikethrough(departure.cancelled)
-                        }
-                        Spacer(minLength: 2)
-                        if departure.cancelled {
-                            Text("Cancelled").font(.caption.bold()).foregroundStyle(.red)
-                        } else {
-                            Text(Format.relative(departure.bestTime, now: now))
-                                .font(.subheadline.weight(.semibold))
-                                .monospacedDigit()
-                            DelayText(seconds: departure.delay)
-                        }
+            // As many rows as fit with room to breathe: a long name takes two lines.
+            ViewThatFits(in: .vertical) {
+                list(rows)
+                list(rows - 1)
+                list(rows - 2)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    private func list(_ count: Int) -> some View {
+        VStack(alignment: .leading, spacing: size == .systemSmall ? 6 : 8) {
+            HStack {
+                Image(systemName: "clock.fill").foregroundStyle(.blue)
+                Text(stopName).font(.caption.bold()).fixedSize(horizontal: false, vertical: true)
+            }
+            if failed && departures.isEmpty {
+                Text(note ?? "Couldn't load departures.").font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if departures.isEmpty {
+                Text("Nothing leaves in the next hour.").font(.caption).foregroundStyle(.secondary)
+            }
+            ForEach(departures.prefix(count)) { departure in
+                HStack(spacing: 6) {
+                    LineBadge(line: departure.line, compact: true)
+                    if size != .systemSmall {
+                        Text(ShortName.direction(departure.direction ?? "")).font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .strikethrough(departure.cancelled)
+                    }
+                    Spacer(minLength: 2)
+                    if departure.cancelled {
+                        Text("Cancelled").font(.caption.bold()).foregroundStyle(.red)
+                    } else {
+                        Text(Format.relative(departure.bestTime, now: now))
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                        DelayText(seconds: departure.delay)
                     }
                 }
-                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

@@ -32,10 +32,14 @@ struct StopEntity: AppEntity {
 
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
 
+    /// Not a stop of its own: whichever is nearest when the widget is drawn.
+    static let nearest = StopEntity(stopId: "nearest", name: "Nearest station")
+    var isNearest: Bool { stopId == Self.nearest.stopId }
+
     static let alexanderplatz = StopEntity(stopId: "900100003", name: "S+U Alexanderplatz")
     static let hauptbahnhof = StopEntity(stopId: "900003201", name: "S+U Berlin Hauptbahnhof")
     static let suggestions: [StopEntity] = [
-        alexanderplatz, hauptbahnhof,
+        nearest, alexanderplatz, hauptbahnhof,
         StopEntity(stopId: "900100001", name: "S+U Friedrichstr."),
         StopEntity(stopId: "900023201", name: "S+U Zoologischer Garten"),
         StopEntity(stopId: "900120003", name: "S Ostkreuz"),
@@ -62,7 +66,7 @@ struct StopQuery: EntityStringQuery {
 
 struct DeparturesIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Departures"
-    static let description = IntentDescription("The next departures from a stop.")
+    static let description = IntentDescription("The next departures from the nearest station, or a stop you pick.")
 
     @Parameter(title: "Stop")
     var stop: StopEntity?
@@ -73,6 +77,8 @@ struct DeparturesEntry: TimelineEntry {
     let stopName: String
     let departures: [Departure]
     var failed = false
+    /// Why there is no stop to show.
+    var note: String?
 }
 
 struct DeparturesProvider: AppIntentTimelineProvider {
@@ -95,7 +101,14 @@ struct DeparturesProvider: AppIntentTimelineProvider {
     /// One entry a minute for the next hour, each without the departures gone by then. iOS often reloads
     /// a widget later than asked, and until then the countdown must go on.
     private func entries(for configuration: DeparturesIntent) async -> [DeparturesEntry] {
-        let stop = configuration.stop ?? .alexanderplatz
+        var stop = configuration.stop ?? .nearest
+        if stop.isNearest {
+            guard let found = await Self.nearestStop() else {
+                return [DeparturesEntry(date: .now, stopName: stop.name, departures: [], failed: true,
+                                        note: "Allow Flink your location, or edit this widget and pick a stop.")]
+            }
+            stop = found
+        }
         guard let departures = try? await BVGClient().departures(stopId: stop.stopId, duration: 60, results: 60) else {
             return [DeparturesEntry(date: .now, stopName: stop.name, departures: [], failed: true)]
         }
@@ -112,14 +125,31 @@ struct DeparturesProvider: AppIntentTimelineProvider {
     }
 }
 
+extension DeparturesProvider {
+    private static let lastKey = "lastNearestStop"
+
+    /// The station nearest to the phone, or the one found last time when that can't be told now.
+    static func nearestStop() async -> StopEntity? {
+        if let here = await WidgetLocation().current(),
+           let stops = try? await BVGClient().nearbyStops(near: here, results: 12, maxDistance: 2000),
+           let stop = NearestStop.choose(from: stops) {
+            let entity = StopEntity(stopId: stop.id, name: stop.name)
+            UserDefaults.standard.set(entity.id, forKey: lastKey)
+            return entity
+        }
+        return UserDefaults.standard.string(forKey: lastKey).map(StopEntity.init(id:))
+    }
+}
+
 struct DeparturesWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "departures", intent: DeparturesIntent.self, provider: DeparturesProvider()) { entry in
-            DeparturesWidgetView(stopName: entry.stopName, departures: entry.departures, now: entry.date, failed: entry.failed)
+            DeparturesWidgetView(stopName: entry.stopName, departures: entry.departures, now: entry.date, failed: entry.failed,
+                                 note: entry.note)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Departures")
-        .description("The next departures from a stop you choose.")
+        .description("The next departures from the nearest station, or a stop you choose.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }

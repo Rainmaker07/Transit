@@ -8,6 +8,11 @@ final class ShortNameTests: XCTestCase {
         XCTAssertEqual(ShortName.destination("Alexanderplatz, 10178 Berlin-Mitte"), "Alexanderplatz")
     }
 
+    func testADirectionLosesItsVia() {
+        XCTAssertEqual(ShortName.direction("U Breitenbachplatz via S Südkreuz"), "U Breitenbachplatz")
+        XCTAssertEqual(ShortName.direction("Falkenberg"), "Falkenberg")
+    }
+
     func testAStopKeepsItsName() {
         XCTAssertEqual(ShortName.destination("Mitte, Memhardstr."), "Mitte, Memhardstr.")
     }

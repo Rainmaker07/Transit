@@ -35,7 +35,7 @@ struct GlancePreviewView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("To add one").font(.headline)
-                        Text("Touch and hold the home screen, tap Edit, then Add Widget, and pick Flink. Touch and hold the widget and choose Edit Widget to pick the stop, or the two stops of a connection. The lock screen takes the small Departures and Connection widgets too.")
+                        Text("Touch and hold the home screen, tap Edit, then Add Widget, and pick Flink. Touch and hold the widget and choose Edit Widget to pick the stop, or the two stops of a connection. Departures shows the nearest station unless you pick a stop, if Flink may see your location. The lock screen takes the small Departures and Connection widgets too.")
                         Text("The Live Activity starts when you tick \"I took this\" on a connection that hasn't arrived yet. It updates when Flink is open or iOS gives it time in the background, and by itself at any time with push notifications on (Settings, Advanced).")
                     }
                     .font(.subheadline)

@@ -1,5 +1,6 @@
 import SwiftUI
 import TransitKit
+import WidgetKit
 
 @main
 struct TransitApp: App {
@@ -76,6 +77,8 @@ struct TransitApp: App {
                     if phase != .inactive {
                         WatchLink.shared.update()
                         AppGroup.publish(settings: .saved, plans: commute.plans)
+                        // The widget for the nearest station looks again where the app was just used.
+                        if phase == .background { WidgetCenter.shared.reloadTimelines(ofKind: "departures") }
                     }
                     if phase == .active {
                         CloudSync.shared.appBecameActive()
