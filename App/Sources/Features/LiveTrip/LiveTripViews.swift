@@ -67,9 +67,6 @@ struct LiveTripCard: View {
                     if let updated = liveTrip.updated {
                         Text("Updated \(Format.time(updated))")
                     }
-                    if let error = liveTrip.error {
-                        Text(error).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-                    }
                     Spacer()
                     ShareLiveButton()
                     Button("Stop following") { liveTrip.stop() }
@@ -79,6 +76,13 @@ struct LiveTripCard: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
+                // On a line of its own: beside the buttons it was squeezed into a narrow column.
+                if let error = liveTrip.error {
+                    Text(error).font(.caption).foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 10)
+                }
             }
             .glassPanel(cornerRadius: 28, tint: Color.green.opacity(0.1))
             .accessibilityIdentifier("liveTripCard")
