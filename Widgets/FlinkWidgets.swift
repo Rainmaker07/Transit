@@ -228,7 +228,6 @@ struct TripLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TripActivityAttributes.self) { context in
             TripActivityView(destination: context.attributes.destination, state: context.state, isStale: context.isStale)
-                .activityBackgroundTint(Color.black.opacity(0.25))
         } dynamicIsland: { context in
             let ride = context.state.currentRide(at: .now)
             return DynamicIsland {
@@ -289,6 +288,7 @@ private struct TripActivityView: View {
             TripActivityFamilyView(destination: destination, state: state, isStale: isStale)
         } else {
             TripLockScreenView(destination: destination, state: state, isStale: isStale)
+                .activityBackgroundTint(Color.black.opacity(0.25))
         }
     }
 }
@@ -302,9 +302,12 @@ private struct TripActivityFamilyView: View {
 
     var body: some View {
         if family == .small {
+            // Solid: in the Smart Stack the cards behind would show through.
             TripWatchActivityView(state: state)
+                .activityBackgroundTint(Color.black)
         } else {
             TripLockScreenView(destination: destination, state: state, isStale: isStale)
+                .activityBackgroundTint(Color.black.opacity(0.25))
         }
     }
 }
