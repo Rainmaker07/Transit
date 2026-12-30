@@ -68,6 +68,20 @@ final class AddressFallbackTests: XCTestCase {
         XCTAssertTrue(response.journeys.isEmpty)
     }
 
+    func testSameRides() {
+        let a = Place(kind: .stop, id: "1", name: "A"), b = Place(kind: .stop, id: "2", name: "B")
+        let departs = Date(timeIntervalSince1970: 1_800_000_000)
+        func journey(_ line: String, _ at: Date) -> Journey {
+            var leg = Leg(origin: a, destination: b, departure: at, arrival: at.addingTimeInterval(600),
+                          line: Line(name: line, product: .suburban))
+            leg.plannedDeparture = at
+            return Journey(legs: [leg])
+        }
+        XCTAssertTrue(BVGClient.haveSameRides(journey("S2", departs), journey("S2", departs)))
+        XCTAssertFalse(BVGClient.haveSameRides(journey("S2", departs), journey("S25", departs)))
+        XCTAssertFalse(BVGClient.haveSameRides(journey("S2", departs), journey("S2", departs.addingTimeInterval(600))))
+    }
+
     func testFindsAStopAgainUnderItsNewId() {
         let here = Coordinate(latitude: 52.4236, longitude: 13.3747)
         let old = Place(kind: .stop, id: "old", name: "S Marienfelde (Berlin)", coordinate: here)

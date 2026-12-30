@@ -326,8 +326,40 @@ public final class BVGClient: Sendable {
     }
 
     /// The same journey with current delays, platforms and cancellations. `walks` are the ones Flink
-    /// added to it, which the timetable doesn't know and which are put back.
-    public func refreshJourney(token: String, keeping walks: AddedWalks? = nil, remarks: Bool = false, tickets: Bool = false) async throws -> Journey {
+    /// added to it, which the timetable doesn't know and which are put back. The server now and then refuses
+    /// a token it gave out itself; with the journey as `known`, its rides are then searched for again.
+    public func refreshJourney(token: String, keeping walks: AddedWalks? = nil, remarks: Bool = false, tickets: Bool = false,
+                               known: Journey? = nil) async throws -> Journey {
+        do {
+            return try await reloadJourney(token: token, keeping: walks, remarks: remarks, tickets: tickets)
+        } catch let error as BVGError {
+            guard case let .http(status, _) = error, (400..<500).contains(status), status != 429,
+                  StopTrips.Token(token) == nil, let known,
+                  var found = try await sameRides(as: known.withoutAddedWalks, remarks: remarks, tickets: tickets)
+            else { throw error }
+            found.refreshToken = token
+            return found.adding(walks)
+        }
+    }
+
+    private func sameRides(as journey: Journey, remarks: Bool, tickets: Bool) async throws -> Journey? {
+        guard let first = journey.legs.first, let last = journey.legs.last, !journey.transitLegs.isEmpty,
+              let start = first.plannedDeparture ?? first.departure else { return nil }
+        // From a little earlier: the walk to the first ride may be timed differently this time.
+        let found = try await journeys(from: first.origin, to: last.destination,
+                                       time: .departure(start.addingTimeInterval(-10 * 60)), results: 8,
+                                       remarks: remarks, tickets: tickets)
+        return found.journeys.first { Self.haveSameRides($0, journey) }
+    }
+
+    static func haveSameRides(_ a: Journey, _ b: Journey) -> Bool {
+        func rides(_ journey: Journey) -> [String] {
+            journey.transitLegs.map { "\($0.line?.name ?? "") \(($0.plannedDeparture ?? $0.departure)?.timeIntervalSince1970 ?? 0)" }
+        }
+        return rides(a) == rides(b)
+    }
+
+    private func reloadJourney(token: String, keeping walks: AddedWalks?, remarks: Bool, tickets: Bool) async throws -> Journey {
         if let trip = StopTrips.Token(token) {
             var journey = try await refresh(trip, remarks: remarks)
             journey.refreshToken = token

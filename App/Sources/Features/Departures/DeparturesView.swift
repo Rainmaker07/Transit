@@ -13,6 +13,7 @@ struct DeparturesView: View {
     @State private var firstKind: BoardKind?
     @State private var nearby: [Place] = []
     @State private var nearbyError: String?
+    @State private var pulls = 0
     @State private var isSearching = false
     /// No position after a while: say so rather than go on looking.
     @State private var gaveUp = false
@@ -76,7 +77,9 @@ struct DeparturesView: View {
             .sheet(isPresented: $isSearching) {
                 PlaceSearchView(title: "Departures", stopsOnly: true) { path.append($0) }
             }
+            .sensoryFeedback(.impact(weight: .medium), trigger: pulls)
             .refreshable {
+                pulls += 1
                 gaveUp = false
                 _ = await location.current(maxAge: 30, wait: 8)
                 gaveUp = location.coordinate == nil
@@ -153,6 +156,8 @@ struct StationDeparturesView: View {
         if let firstKind, kinds.contains(firstKind) { return firstKind }
         return kinds.first
     }
+
+    @State private var pulls = 0
 
     var body: some View {
         ScrollView {
@@ -248,7 +253,11 @@ struct StationDeparturesView: View {
             }
         }
         .overlay { if isLoading && departures.isEmpty { ProgressView() } }
-        .refreshable { await load() }
+        .sensoryFeedback(.impact(weight: .medium), trigger: pulls)
+        .refreshable {
+            pulls += 1
+            await load()
+        }
         .task {
             recents.add(stop)
             // Show what is remembered at once; reload only when it is getting old.

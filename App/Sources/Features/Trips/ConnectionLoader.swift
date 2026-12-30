@@ -68,7 +68,8 @@ final class ConnectionLoader {
             return
         }
         do {
-            show(try await client.refreshJourney(token: token, keeping: journey.addedWalks, remarks: true, tickets: true))
+            show(try await client.refreshJourney(token: token, keeping: journey.addedWalks, remarks: true, tickets: true,
+                                                    known: journey))
             updated = .now
             error = nil
         } catch is CancellationError {
@@ -89,7 +90,7 @@ final class ConnectionLoader {
     func loadShapes(client: BVGClient) async {
         guard journey.legs.contains(where: { $0.isTransit && ($0.polyline?.count ?? 0) < 2 }),
               let token = journey.refreshToken,
-              let fresh = try? await client.refreshJourney(token: token) else { return }
+              let fresh = try? await client.refreshJourney(token: token, known: journey) else { return }
         let freshRides = fresh.legs.filter(\.isTransit)
         // As they are now: the connection may have been refreshed meanwhile.
         var drawn = journey

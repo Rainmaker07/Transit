@@ -14,6 +14,7 @@ struct TodayView: View {
     @State private var editing: PlacesView.Editing?
     @State private var showingPlaces = false
     /// Bumped on pull to refresh and when the app comes back, so the cards load again.
+    @State private var pulls = 0
     @State private var refreshTick = 0
     @State private var showingHistory = false
     @State private var showingCalendar = false
@@ -72,7 +73,9 @@ struct TodayView: View {
             }
             .sheet(isPresented: $showingHistory) { HistoryView() }
             .sheet(isPresented: $showingCalendar) { CalendarView() }
+            .sensoryFeedback(.impact(weight: .medium), trigger: pulls)
             .refreshable {
+                pulls += 1
                 location.request()
                 refreshTick += 1
             }

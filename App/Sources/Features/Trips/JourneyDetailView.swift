@@ -62,6 +62,8 @@ struct JourneyDetailView: View {
         return derived
     }
 
+    @State private var pulls = 0
+
     var body: some View {
         let work = worked()
         let advice = work.advice
@@ -188,7 +190,13 @@ struct JourneyDetailView: View {
                 .offset(y: -30)
             }
         }
+        // A tap when the pull takes, and another when the answer is there.
+        .sensoryFeedback(.impact(weight: .medium), trigger: pulls)
+        .sensoryFeedback(trigger: loader.isRefreshing) { was, now in
+            was && !now ? (loader.error == nil ? .success : .error) : nil
+        }
         .refreshable {
+            pulls += 1
             // In a task of its own: redrawing the page cancels the one of the pull.
             await Task { await loader.pull(client: client) }.value
         }

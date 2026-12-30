@@ -197,7 +197,7 @@ final class LiveTripStore {
         // Live Activity would stay on until the app is opened.
         defer { scheduleBackgroundRefresh() }
         do {
-            let fresh = try await client.refreshJourney(token: saved.token, keeping: saved.walks, remarks: true)
+            let fresh = try await client.refreshJourney(token: saved.token, keeping: saved.walks, remarks: true, known: journey)
             // Stopped or replaced by another trip while the answer was on its way.
             guard self.saved?.journeyId == saved.journeyId else { return }
             let told = saved.told ?? journey.map(TripAlerts.Told.init)
