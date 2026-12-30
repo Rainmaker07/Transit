@@ -37,6 +37,7 @@
 		244EB01C7D26E20F02846A64 /* UsualTripCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79F9C11358B800FD256AFC5D /* UsualTripCard.swift */; };
 		267E26CB3BFB31C783FFD039 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = BA9DA96AE6D6260611EC18A7 /* TransitKit */; };
 		27A843445D05090F6408B38C /* TakenTripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */; };
+		295D58854A844613CB6009C1 /* WidgetLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B6E95F27A317E088D00A4A /* WidgetLocation.swift */; };
 		2FF802E03641429C3EEA5BAE /* JourneyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23CAD55EE23E765D4770F8B /* JourneyView.swift */; };
 		30088B1C7F2BE721C040A22E /* RecapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFB63858B5633E0B920DB85 /* RecapView.swift */; };
 		3141E183AB4DBA8187288153 /* LiveActivityPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */; };
@@ -234,6 +235,7 @@
 		188F67197B647487F63518CD /* FlinkWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FlinkWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0D12EA829E92F34162105B /* DisruptionLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisruptionLogView.swift; sourceTree = "<group>"; };
 		20FC610650FE98EF234A3830 /* RainCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainCard.swift; sourceTree = "<group>"; };
+		23B6E95F27A317E088D00A4A /* WidgetLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLocation.swift; sourceTree = "<group>"; };
 		24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityPush.swift; sourceTree = "<group>"; };
 		28F58A39E8E2AA1C82DE4B04 /* ExitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitsView.swift; sourceTree = "<group>"; };
 		2C91127DF5B35672D151695E /* PreferenceSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferenceSync.swift; sourceTree = "<group>"; };
@@ -650,6 +652,7 @@
 			children = (
 				B9BB709DCF93E4A4396B0A72 /* FlinkWidgets.swift */,
 				00A1F4A60EE60E90B794DD31 /* Info.plist */,
+				23B6E95F27A317E088D00A4A /* WidgetLocation.swift */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";
@@ -1041,6 +1044,7 @@
 				8F166DD1433C64185A04305E /* GlanceViews.swift in Sources */,
 				BE2BB1718CF9790E6AE6849F /* Styling.swift in Sources */,
 				8A61E2CD7E5B134DB83CF0F6 /* TripActivity.swift in Sources */,
+				295D58854A844613CB6009C1 /* WidgetLocation.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
