@@ -173,9 +173,28 @@ public final class BVGClient: Sendable {
             var via: Place?
             if let kept = preferences?.via { via = await currentStop(for: kept) }
             if let via { changed?.via = via }
-            guard start != nil || end != nil || via != nil else { throw error }
-            return try await search(start ?? origin, end ?? destination, changed)
+            let from = start ?? origin, to = end ?? destination
+            var failure = error
+            if start != nil || end != nil || via != nil {
+                do { return try await search(from, to, changed) }
+                catch let again as BVGError where again.isUnknownStop { failure = again }
+            }
+            // Still unknown: search from where the stop is instead of by its id. The start first, so the
+            // other end stays the stop that was picked.
+            let here = Self.byPosition(from), there = Self.byPosition(to)
+            for pair in [(here, Optional(to)), (Optional(from), there), (here, there)] {
+                guard let a = pair.0, let b = pair.1 else { continue }
+                do { return try await search(a, b, changed) }
+                catch let again as BVGError where again.isUnknownStop { failure = again }
+            }
+            throw failure
         }
+    }
+
+    /// A stop as a plain position, which the timetable understands without knowing the stop's id.
+    static func byPosition(_ place: Place) -> Place? {
+        guard place.isStop, let coordinate = place.coordinate else { return nil }
+        return Place(kind: .location, id: "", name: place.name, coordinate: coordinate)
     }
 
     /// The stop as the timetable knows it now, when that is under another id; else nil.

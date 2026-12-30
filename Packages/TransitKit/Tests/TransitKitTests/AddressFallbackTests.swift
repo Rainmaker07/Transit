@@ -55,6 +55,19 @@ final class AddressFallbackTests: XCTestCase {
         XCTAssertFalse(BVGError.http(status: 500, message: "H890: journeys search unsuccessful").isUnknownStop)
     }
 
+    func testSearchesByPositionWhenAStopIdStaysUnknown() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [UnknownStopService.self]
+        let client = BVGClient(baseURL: URL(string: "https://timetable.test")!, session: URLSession(configuration: configuration))
+        let from = Place(kind: .stop, id: "old", name: "S Marienfelde",
+                         coordinate: Coordinate(latitude: 52.4236, longitude: 13.3747))
+        let to = Place(kind: .stop, id: "900100003", name: "S+U Alexanderplatz",
+                       coordinate: Coordinate(latitude: 52.5216, longitude: 13.4122))
+        // Answers only once the start is asked by position, with the destination still by id.
+        let response = try await client.journeys(from: from, to: to)
+        XCTAssertTrue(response.journeys.isEmpty)
+    }
+
     func testFindsAStopAgainUnderItsNewId() {
         let here = Coordinate(latitude: 52.4236, longitude: 13.3747)
         let old = Place(kind: .stop, id: "old", name: "S Marienfelde (Berlin)", coordinate: here)
@@ -68,5 +81,30 @@ final class AddressFallbackTests: XCTestCase {
         var far = new
         far.coordinate = Coordinate(latitude: 52.52, longitude: 13.41)
         XCTAssertNil(BVGClient.sameStop(as: old, in: [far]))
+    }
+}
+
+/// A timetable that doesn't know the stop "old", and finds no stop by name.
+private final class UnknownStopService: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+
+    override func startLoading() {
+        guard let url = request.url, let client else { return }
+        let query = url.query ?? ""
+        let status: Int
+        let body: String
+        if url.path == "/locations" {
+            (status, body) = (200, "[]")
+        } else if query.contains("from.latitude=") && query.contains("to=900100003") {
+            (status, body) = (200, #"{"journeys":[]}"#)
+        } else {
+            (status, body) = (400, #"{"message":"LOCATION: location/stop not found"}"#)
+        }
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
+        client.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client.urlProtocol(self, didLoad: Data(body.utf8))
+        client.urlProtocolDidFinishLoading(self)
     }
 }
