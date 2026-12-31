@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Stopover: Decodable, Hashable, Sendable {
+public struct Stopover: Codable, Hashable, Sendable {
     public var stop: Place
     public var arrival: Date?
     public var plannedArrival: Date?

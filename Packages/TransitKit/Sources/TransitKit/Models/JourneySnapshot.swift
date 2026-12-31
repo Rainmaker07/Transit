@@ -17,6 +17,9 @@ public struct JourneySnapshot: Codable, Hashable, Sendable {
         var walking: Bool
         var distance: Int?
         var tripId: String?
+        var stopovers: [Stopover]?
+        /// The route on the map, thinned to what a phone screen can show.
+        var polyline: [Coordinate]?
     }
 
     var rides: [Ride]
@@ -28,15 +31,18 @@ public struct JourneySnapshot: Codable, Hashable, Sendable {
             Ride(origin: $0.origin, destination: $0.destination, departure: $0.departure, plannedDeparture: $0.plannedDeparture,
                  arrival: $0.arrival, plannedArrival: $0.plannedArrival, departurePlatform: $0.departurePlatform,
                  arrivalPlatform: $0.arrivalPlatform, line: $0.line, direction: $0.direction, walking: $0.walking,
-                 distance: $0.distance, tripId: $0.tripId)
+                 distance: $0.distance, tripId: $0.tripId, stopovers: $0.stopovers,
+                 polyline: $0.polyline.map { TakenLeg.sampled($0, max: 200) })
         }
     }
 
-    /// The connection with the times as last seen; stops in between and route shapes come with the next look-up.
+    /// The connection as last seen.
     public var journey: Journey {
         Journey(legs: rides.map { ride in
             var leg = Leg(origin: ride.origin, destination: ride.destination, departure: ride.departure,
-                          arrival: ride.arrival, line: ride.line, direction: ride.direction, walking: ride.walking)
+                          arrival: ride.arrival, line: ride.line, direction: ride.direction, walking: ride.walking,
+                          stopovers: ride.stopovers)
+            leg.polyline = ride.polyline
             leg.plannedDeparture = ride.plannedDeparture
             leg.plannedArrival = ride.plannedArrival
             leg.departurePlatform = ride.departurePlatform

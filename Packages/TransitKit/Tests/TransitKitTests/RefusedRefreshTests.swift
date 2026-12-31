@@ -57,11 +57,13 @@ final class JourneySnapshotTests: XCTestCase {
                       line: Line(name: "S2", product: .suburban))
         leg.tripId = "run1"
         leg.plannedDeparture = departs
+        leg.stopovers = [Stopover(stop: a, departure: departs), Stopover(stop: b, arrival: departs.addingTimeInterval(600))]
         let journey = Journey(legs: [leg], refreshToken: "token")
         let data = try JSONEncoder().encode(JourneySnapshot(journey))
         let restored = try JSONDecoder().decode(JourneySnapshot.self, from: data).journey
         XCTAssertEqual(restored.id, journey.id)
         XCTAssertTrue(BVGClient.haveSameRides(restored, journey))
         XCTAssertEqual(restored.legs.first?.tripId, "run1")
+        XCTAssertEqual(restored.legs.first?.stopovers, leg.stopovers)
     }
 }
