@@ -154,6 +154,10 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         direction = try c.decodeIfPresent(String.self, forKey: .direction)
         walking = try c.decodeIfPresent(Bool.self, forKey: .walking) ?? false
         distance = try c.decodeIfPresent(Int.self, forKey: .distance)
+        if walking {
+            distance = Self.believableWalk(distance, from: origin.coordinate, to: destination.coordinate,
+                                           departs: plannedDeparture ?? departure, arrives: plannedArrival ?? arrival)
+        }
         // Legs carry "tripId"; a trip from /trips/:id carries its own "id".
         tripId = try c.decodeIfPresent(String.self, forKey: .tripId) ?? c.decodeIfPresent(String.self, forKey: .id)
         stopovers = try c.decodeIfPresent([Stopover].self, forKey: .stopovers)
@@ -163,6 +167,20 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         alternatives = try? c.decodeIfPresent([Departure].self, forKey: .alternatives)
         remarks = try? c.decodeIfPresent([Remark].self, forKey: .remarks)
         loadFactor = try? c.decodeIfPresent(String.self, forKey: .loadFactor)
+    }
+
+    /// Now and then the timetable gives a walk a distance it couldn't be walked in: 1 km in 4 minutes where
+    /// the two stops are 200 m apart. Then the way between them is estimated instead, or left out when
+    /// their positions aren't known, and the walk takes the timetable's time.
+    static func believableWalk(_ metres: Int?, from: Coordinate?, to: Coordinate?, departs: Date?, arrives: Date?) -> Int? {
+        guard let metres, let departs, let arrives else { return metres }
+        let seconds = arrives.timeIntervalSince(departs)
+        // Faster than anyone walks to a connection.
+        guard seconds >= 60, Double(metres) / seconds > 2.5 else { return metres }
+        guard let from, let to else { return nil }
+        let estimate = from.distance(to: to) * 1.3
+        // A long way round between two close points can be real: only a much longer one is replaced.
+        return Double(metres) > estimate * 1.5 + 100 ? Int(estimate) : metres
     }
 }
 
