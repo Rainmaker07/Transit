@@ -38,6 +38,7 @@
 		267E26CB3BFB31C783FFD039 /* TransitKit in Frameworks */ = {isa = PBXBuildFile; productRef = BA9DA96AE6D6260611EC18A7 /* TransitKit */; };
 		27A843445D05090F6408B38C /* TakenTripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */; };
 		295D58854A844613CB6009C1 /* WidgetLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B6E95F27A317E088D00A4A /* WidgetLocation.swift */; };
+		2E81EE470604A623FEFB9A62 /* StaleStops.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8255300FF6A6E7FEF4D6AD /* StaleStops.swift */; };
 		2FF802E03641429C3EEA5BAE /* JourneyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23CAD55EE23E765D4770F8B /* JourneyView.swift */; };
 		30088B1C7F2BE721C040A22E /* RecapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFB63858B5633E0B920DB85 /* RecapView.swift */; };
 		3141E183AB4DBA8187288153 /* LiveActivityPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */; };
@@ -298,6 +299,7 @@
 		A3327E41B3CCF0A072555933 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		A43F84740D51D14E73188CF3 /* RankingExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankingExplanationView.swift; sourceTree = "<group>"; };
 		A54064C6AB40FF4AD6C64301 /* escalators.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = escalators.json; sourceTree = "<group>"; };
+		AA8255300FF6A6E7FEF4D6AD /* StaleStops.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaleStops.swift; sourceTree = "<group>"; };
 		AC33C92C363D3F1AB037AF42 /* TakenTripDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakenTripDetailView.swift; sourceTree = "<group>"; };
 		AEFFFCB69C0616032ED9BC9F /* FlinkWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlinkWatchApp.swift; sourceTree = "<group>"; };
 		B12CCDC7DF40C6E90BDC64B0 /* TrainPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainPickerView.swift; sourceTree = "<group>"; };
@@ -685,6 +687,7 @@
 				E1ABC0B4576D7EE74FD8F243 /* PlannerStore.swift */,
 				50C7866B60162593688F0E62 /* PushStore.swift */,
 				10108DF990768A43BDA798A7 /* RecentPlaces.swift */,
+				AA8255300FF6A6E7FEF4D6AD /* StaleStops.swift */,
 				BAA788407340325E330F1841 /* Styling.swift */,
 				CFC8F98E8DCEFA5011227EB2 /* TakenTripStore.swift */,
 				8BF3B692C0E541FE3270C2F4 /* TimeStyle.swift */,
@@ -998,6 +1001,7 @@
 				7CF804D6142B42790967ABD5 /* SampleTrips.swift in Sources */,
 				7C0161B812833520A0A2FEEF /* SettingsPages.swift in Sources */,
 				C4FA5E6F584A110E795C5464 /* SettingsView.swift in Sources */,
+				2E81EE470604A623FEFB9A62 /* StaleStops.swift in Sources */,
 				74C8C8121BC20CE44DE8DC89 /* StopPointViews.swift in Sources */,
 				D5C8DB207D3E3036A95F1081 /* Styling.swift in Sources */,
 				E89520DE6CBFBF77D136D41F /* SyncCoding.swift in Sources */,
