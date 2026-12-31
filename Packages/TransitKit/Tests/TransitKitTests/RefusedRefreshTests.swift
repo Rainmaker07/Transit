@@ -48,3 +48,20 @@ private final class RefusingService: URLProtocol {
         client.urlProtocolDidFinishLoading(self)
     }
 }
+
+final class JourneySnapshotTests: XCTestCase {
+    func testKeepsWhatIsNeededToFindTheRidesAgain() throws {
+        let a = Place(kind: .stop, id: "900000001", name: "A"), b = Place(kind: .stop, id: "900000002", name: "B")
+        let departs = Date(timeIntervalSince1970: 1_800_000_000)
+        var leg = Leg(origin: a, destination: b, departure: departs, arrival: departs.addingTimeInterval(600),
+                      line: Line(name: "S2", product: .suburban))
+        leg.tripId = "run1"
+        leg.plannedDeparture = departs
+        let journey = Journey(legs: [leg], refreshToken: "token")
+        let data = try JSONEncoder().encode(JourneySnapshot(journey))
+        let restored = try JSONDecoder().decode(JourneySnapshot.self, from: data).journey
+        XCTAssertEqual(restored.id, journey.id)
+        XCTAssertTrue(BVGClient.haveSameRides(restored, journey))
+        XCTAssertEqual(restored.legs.first?.tripId, "run1")
+    }
+}

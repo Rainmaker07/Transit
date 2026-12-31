@@ -32,6 +32,8 @@ final class LiveTripStore {
         var told: TripAlerts.Told?
         /// The link others follow this trip with, while it is shared.
         var shareId: String?
+        /// The connection itself, so it can be found again after a restart. nil for trips started earlier.
+        var snapshot: JourneySnapshot?
     }
 
     private(set) var journey: Journey?
@@ -56,6 +58,8 @@ final class LiveTripStore {
            let decoded = try? JSONDecoder().decode(Saved.self, from: data),
            decoded.arrival > .now.addingTimeInterval(-15 * 60) {
             saved = decoded
+            // Shown at once with the times as last seen; the first look-up brings the rest.
+            journey = decoded.snapshot?.journey
         }
     }
 
@@ -105,7 +109,7 @@ final class LiveTripStore {
         }
         saved = Saved(token: token, journeyId: journey.id, destination: journey.legs.last?.destination.name ?? "",
                       arrival: journey.arrival ?? .now, hints: hints, exits: exits, walks: journey.addedWalks, told: .init(journey),
-                      shareId: sharedAs)
+                      shareId: sharedAs, snapshot: .init(journey))
         persist()
         self.journey = journey
         updated = .now
@@ -221,6 +225,9 @@ final class LiveTripStore {
             TakenTripStore.shared?.update(journeyId: saved.journeyId, from: fresh)
             error = nil
             self.saved?.arrival = fresh.arrival ?? saved.arrival
+            var snapshot = fresh
+            snapshot.refreshToken = saved.token
+            self.saved?.snapshot = .init(snapshot)
             persist()
             if Self.alertsOn { await scheduleAlerts(for: fresh, speed: speed) }
             guard self.saved?.journeyId == saved.journeyId else { return }
