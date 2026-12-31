@@ -1,0 +1,50 @@
+import XCTest
+@testable import TransitKit
+
+final class RefusedRefreshTests: XCTestCase {
+    func testReadsTheRunsWhenNeitherTheTokenNorTheSearchHelps() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [RefusingService.self]
+        let client = BVGClient(baseURL: URL(string: "https://refusing.test")!, session: URLSession(configuration: configuration))
+        let a = Place(kind: .stop, id: "900000001", name: "A"), b = Place(kind: .stop, id: "900000002", name: "B")
+        let departs = Date(timeIntervalSince1970: 1_800_000_000)
+        var leg = Leg(origin: a, destination: b, departure: departs, arrival: departs.addingTimeInterval(600),
+                      line: Line(name: "S2", product: .suburban))
+        leg.tripId = "run1"
+        let fresh = try await client.refreshJourney(token: "token", known: Journey(legs: [leg]))
+        XCTAssertEqual(fresh.legs.first?.departureDelay, 120)
+        XCTAssertEqual(fresh.legs.first?.departure, departs.addingTimeInterval(120))
+        XCTAssertEqual(fresh.refreshToken, "token")
+    }
+}
+
+/// Refuses the token, finds nothing in a search, and knows the run.
+private final class RefusingService: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+
+    override func startLoading() {
+        guard let url = request.url, let client else { return }
+        let status: Int
+        let body: String
+        if url.path == "/journeys" {
+            (status, body) = (200, #"{"journeys":[]}"#)
+        } else if url.path == "/trips/run1" {
+            (status, body) = (200, """
+            {"trip":{"id":"run1","origin":{"type":"stop","id":"900000001","name":"A"},
+            "destination":{"type":"stop","id":"900000002","name":"B"},"stopovers":[
+            {"stop":{"type":"stop","id":"900000001","name":"A"},"plannedDeparture":"2027-01-15T08:00:00Z",
+             "departure":"2027-01-15T08:02:00Z","departureDelay":120},
+            {"stop":{"type":"stop","id":"900000002","name":"B"},"plannedArrival":"2027-01-15T08:10:00Z",
+             "arrival":"2027-01-15T08:10:00Z"}]}}
+            """)
+        } else {
+            (status, body) = (400, "{}")
+        }
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
+        client.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client.urlProtocol(self, didLoad: Data(body.utf8))
+        client.urlProtocolDidFinishLoading(self)
+    }
+}

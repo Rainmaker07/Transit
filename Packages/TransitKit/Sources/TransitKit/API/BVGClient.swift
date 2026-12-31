@@ -341,12 +341,44 @@ public final class BVGClient: Sendable {
             return try await reloadJourney(token: token, keeping: walks, remarks: remarks, tickets: tickets)
         } catch let error as BVGError {
             guard case let .http(status, _) = error, (400..<500).contains(status), status != 429,
-                  StopTrips.Token(token) == nil, let known,
-                  var found = try await sameRides(as: known.withoutAddedWalks, remarks: remarks, tickets: tickets)
-            else { throw error }
-            found.refreshToken = token
-            return found.adding(walks)
+                  StopTrips.Token(token) == nil, let known else { throw error }
+            if var found = try? await sameRides(as: known.withoutAddedWalks, remarks: remarks, tickets: tickets) {
+                found.refreshToken = token
+                return found.adding(walks)
+            }
+            // The search doesn't list these rides (any more): each one's own run still has its times.
+            guard var followed = await followingRuns(known) else { throw error }
+            followed.refreshToken = token
+            return followed
         }
+    }
+
+    /// `journey` with the current times of each ride, read from the run of its vehicle. nil unless every
+    /// ride could be read.
+    private func followingRuns(_ journey: Journey) async -> Journey? {
+        var journey = journey
+        let rides = journey.legs.indices.filter { journey.legs[$0].isTransit }
+        guard !rides.isEmpty else { return nil }
+        for index in rides {
+            var leg = journey.legs[index]
+            guard let id = leg.tripId, let stops = try? await trip(id: id).stopovers,
+                  let start = stops.firstIndex(where: { StopID.same($0.stop.id, leg.origin.id) }),
+                  let end = stops[start...].dropFirst().firstIndex(where: { StopID.same($0.stop.id, leg.destination.id) })
+            else { return nil }
+            let from = stops[start], to = stops[end]
+            leg.departure = from.departure ?? from.plannedDeparture ?? leg.departure
+            leg.plannedDeparture = from.plannedDeparture ?? leg.plannedDeparture
+            leg.departureDelay = from.departureDelay
+            leg.departurePlatform = from.departurePlatform ?? leg.departurePlatform
+            leg.arrival = to.arrival ?? to.plannedArrival ?? leg.arrival
+            leg.plannedArrival = to.plannedArrival ?? leg.plannedArrival
+            leg.arrivalDelay = to.arrivalDelay
+            leg.arrivalPlatform = to.arrivalPlatform ?? leg.arrivalPlatform
+            leg.cancelled = from.cancelled || to.cancelled
+            leg.stopovers = Array(stops[start...end])
+            journey.legs[index] = leg
+        }
+        return journey
     }
 
     private func sameRides(as journey: Journey, remarks: Bool, tickets: Bool) async throws -> Journey? {
