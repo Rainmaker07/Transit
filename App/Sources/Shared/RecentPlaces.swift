@@ -30,6 +30,15 @@ final class RecentPlaces {
         persist()
     }
 
+    /// Swaps stops for their current versions, by the old id.
+    func replace(_ fixes: [String: Place]) {
+        var seen = Set<String>()
+        let updated = places.map { fixes[$0.id] ?? $0 }.filter { seen.insert($0.id).inserted }
+        guard updated != places else { return }
+        places = updated
+        persist()
+    }
+
     /// Loads the lines of recent stops that were saved without them, and keeps them.
     func fillMissingLines(client: BVGClient) async {
         let missing = places.filter { $0.isStop && ($0.lines ?? []).isEmpty }

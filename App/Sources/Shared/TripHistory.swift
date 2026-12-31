@@ -47,6 +47,14 @@ final class TripHistory {
         }
     }
 
+    /// Swaps stops for their current versions, by the old id.
+    func replace(_ fixes: [String: Place]) {
+        let updated = entries.map { Entry(from: fixes[$0.from.id] ?? $0.from, to: fixes[$0.to.id] ?? $0.to, date: $0.date) }
+        guard updated != entries else { return }
+        entries = updated
+        if let data = try? JSONEncoder().encode(entries) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
     /// Trips searched for on at least three different days lately, most frequent first.
     var frequent: [FrequentTrip] {
         let entries = entries  // read through observation, so views update
@@ -129,6 +137,17 @@ final class SavedPlaces {
 
     func moveFavourites(from source: IndexSet, to target: Int) {
         favourites.move(fromOffsets: source, toOffset: target)
+        Self.store(favourites, "favouriteStops")
+    }
+
+    /// Swaps stops for their current versions, by the old id.
+    func replace(_ fixes: [String: Place]) {
+        if let home, let current = fixes[home.id] { setHome(current) }
+        if let work, let current = fixes[work.id] { setWork(current) }
+        var seen = Set<String>()
+        let updated = favourites.map { fixes[$0.id] ?? $0 }.filter { seen.insert($0.id).inserted }
+        guard updated != favourites else { return }
+        favourites = updated
         Self.store(favourites, "favouriteStops")
     }
 

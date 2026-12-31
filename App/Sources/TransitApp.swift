@@ -87,6 +87,7 @@ struct TransitApp: App {
                             await LiveActivityPush.resync()
                         }
                         Task { await push.retryIfNeeded() }
+                        Task { await StaleStops.repair(saved: saved, recents: recents, history: history, commute: commute, client: BVGClient()) }
                         Task { await takenTrips.settleDelays(client: BVGClient()) }
                         Task { await commute.checkIfStale(client: BVGClient(), speed: walking.speed) }
                         Task { await liveTrip.refreshIfStale(client: BVGClient(), speed: walking.speed) }

@@ -204,6 +204,13 @@ public final class BVGClient: Sendable {
         return Self.sameStop(as: place, in: found)
     }
 
+    /// The timetable's stop for a saved one whose id it no longer lists under that name and spot; nil when
+    /// the saved one is still right. Throws when the timetable can't be asked.
+    public func currentVersion(of place: Place) async throws -> Place? {
+        guard place.isStop, place.coordinate != nil else { return nil }
+        return Self.sameStop(as: place, in: try await searchLocations(place.name, results: 8, stopsOnly: true))
+    }
+
     /// Among `found`, the stop meant by `place`, if it has another id: the one with its name, near where it was.
     static func sameStop(as place: Place, in found: [Place]) -> Place? {
         let key = StationName.key(place.name)

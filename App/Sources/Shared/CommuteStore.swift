@@ -107,6 +107,17 @@ final class CommuteStore {
         persist()
     }
 
+    /// Swaps stops for their current versions, by the old id.
+    func replace(_ fixes: [String: Place]) {
+        for plan in plans {
+            var updated = plan
+            updated.from = fixes[plan.from.id] ?? plan.from
+            updated.to = fixes[plan.to.id] ?? plan.to
+            if let via = plan.preferences.via { updated.preferences.via = fixes[via.id] ?? via }
+            if updated != plan { save(updated) }
+        }
+    }
+
     func delete(_ plan: CommutePlan) {
         plans.removeAll { $0.id == plan.id }
         statuses[plan.id] = nil
