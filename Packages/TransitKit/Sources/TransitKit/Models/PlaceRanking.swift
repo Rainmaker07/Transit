@@ -48,7 +48,16 @@ public enum PlaceRanking {
             }
         }
         for place in remote { add(place, preferring: true) }
-        for place in known + nearby where matches(place, query: query) { add(place, preferring: false) }
+        // A stop stored long ago can carry an id the timetable no longer works with. When the server has a
+        // stop of that name at that spot, only the server's is offered, and what was used counts for it.
+        var usage = usage
+        for place in known + nearby where matches(place, query: query) {
+            if let current = replacement(for: place, in: remote) {
+                usage[usageKey(current), default: 0] += usage.removeValue(forKey: usageKey(place)) ?? 0
+            } else {
+                add(place, preferring: false)
+            }
+        }
 
         func distance(_ place: Place) -> Double? {
             if let location, let coordinate = place.coordinate { return location.distance(to: coordinate) }
@@ -71,6 +80,16 @@ public enum PlaceRanking {
             return a.index < b.index
         }
         return Array(ranked.prefix(limit).map(\.place))
+    }
+
+    /// The server's stop meant by a stored one that has another id: same name, same spot.
+    static func replacement(for stored: Place, in remote: [Place]) -> Place? {
+        guard stored.isStop, !remote.contains(where: { usageKey($0) == usageKey(stored) }) else { return nil }
+        return remote.first { stop in
+            guard stop.isStop, words(stop.name) == words(stored.name),
+                  let a = stored.coordinate, let b = stop.coordinate else { return false }
+            return a.distance(to: b) < 300
+        }
     }
 
     /// One key per place: the HAFAS stop id, or the name for addresses.

@@ -76,4 +76,15 @@ final class PlaceRankingTests: XCTestCase {
         let again = try JSONDecoder().decode(Place.self, from: JSONEncoder().encode(place))
         XCTAssertEqual(again.lines?.count, 2)
     }
+
+    func testAStoredStopWithAnOldIdGivesWayToTheServersStop() {
+        let spot = Coordinate(latitude: 52.4238, longitude: 13.3750)
+        let stored = Place(kind: .stop, id: "old", name: "S Marienfelde", coordinate: spot)
+        let current = Place(kind: .stop, id: "900073101", name: "S Marienfelde", coordinate: spot)
+        let ranked = PlaceRanking.rank(query: "s marienfelde", remote: [current], known: [stored],
+                                       usage: [PlaceRanking.usageKey(stored): 3])
+        XCTAssertEqual(ranked.map(\.id), ["900073101"])
+        // Without an answer from the server the stored one is all there is.
+        XCTAssertEqual(PlaceRanking.rank(query: "s marienfelde", remote: [], known: [stored]).map(\.id), ["old"])
+    }
 }
