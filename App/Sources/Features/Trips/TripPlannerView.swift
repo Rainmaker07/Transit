@@ -79,54 +79,8 @@ struct TripPlannerView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(spacing: 12) {
-                    searchPanel
-                    optionsRow
-                    if timeMode != .now {
-                        DatePicker("Time", selection: $date)
-                            .padding(.horizontal, 16).padding(.vertical, 8)
-                            .glassPanel(cornerRadius: 20)
-                    }
-                    searchButton
-                    if let error = results.error {
-                        Text(error)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .glassPanel(cornerRadius: 20)
-                    }
-                    if let oldPosition, from?.isCurrentLocation == true || to?.isCurrentLocation == true {
-                        Label("Your position couldn't be updated. Searched from where you were at \(Format.time(oldPosition)).",
-                              systemImage: "location.slash")
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 6)
-                            .accessibilityIdentifier("oldPosition")
-                    }
-                    resultList
-                }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 24)
-                // Never wider than the screen, whatever a result contains.
-                .containerRelativeFrame(.horizontal)
-            }
-            .background(GlassBackdrop())
-            .navigationTitle("Routes")
-            .navigationDestination(for: Journey.self) { JourneyDetailView(journey: $0) }
-            .sheet(item: $editing) { field in
-                PlaceSearchView(title: field.title, offerCurrentLocation: field == .from || field == .to) { place in
-                    switch field {
-                    case .from: from = place; startDefaulted = true
-                    case .to: to = place
-                    case .newStop: stops.append(TripStop(place: place))
-                    case let .stop(id): if let index = stops.firstIndex(where: { $0.id == id }) { stops[index].place = place }
-                    }
-                }
-            }
+            // In two pieces: as one expression it is more than the compiler can type-check.
+            screen
             .onChange(of: from) { _, _ in clearResults() }
             .onChange(of: to) { _, _ in clearResults() }
             .onChange(of: stops) { old, new in
@@ -155,6 +109,57 @@ struct TripPlannerView: View {
                 defaultStart()
             }
             .onChange(of: location.coordinate) { _, _ in defaultStart() }
+        }
+    }
+
+    private var screen: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                searchPanel
+                optionsRow
+                if timeMode != .now {
+                    DatePicker("Time", selection: $date)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                        .glassPanel(cornerRadius: 20)
+                }
+                searchButton
+                if let error = results.error {
+                    Text(error)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .glassPanel(cornerRadius: 20)
+                }
+                if let oldPosition, from?.isCurrentLocation == true || to?.isCurrentLocation == true {
+                    Label("Your position couldn't be updated. Searched from where you were at \(Format.time(oldPosition)).",
+                          systemImage: "location.slash")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 6)
+                        .accessibilityIdentifier("oldPosition")
+                }
+                resultList
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 24)
+            // Never wider than the screen, whatever a result contains.
+            .containerRelativeFrame(.horizontal)
+        }
+        .background(GlassBackdrop())
+        .navigationTitle("Routes")
+        .navigationDestination(for: Journey.self) { JourneyDetailView(journey: $0) }
+        .sheet(item: $editing) { field in
+            PlaceSearchView(title: field.title, offerCurrentLocation: field == .from || field == .to) { place in
+                switch field {
+                case .from: from = place; startDefaulted = true
+                case .to: to = place
+                case .newStop: stops.append(TripStop(place: place))
+                case let .stop(id): if let index = stops.firstIndex(where: { $0.id == id }) { stops[index].place = place }
+                }
+            }
         }
     }
 
