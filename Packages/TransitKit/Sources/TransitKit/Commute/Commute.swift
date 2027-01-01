@@ -347,8 +347,8 @@ public struct TightChange: Hashable, Sendable {
 }
 
 public enum ChangeCheck {
-    /// Changes where the walk at `speed`, plus `buffer` minutes, takes longer than the timetable
-    /// allows. A change on the same platform with no walk only counts the buffer.
+    /// Changes where the walk at `speed` takes longer than the timetable allows, or less time is left
+    /// than the `buffer` minutes asked for as a minimum.
     /// - Parameter platformTime: seconds from the doors to the exit after a ride, by its leg index
     ///   (see `PlatformWalk.platformTimes`), added to the walk of the change that follows.
     public static func tightChanges(in journey: Journey, speed: WalkingSpeed, buffer: Int = 0,
@@ -363,7 +363,7 @@ public enum ChangeCheck {
                    let arrived = legs[previous].arrival ?? legs[previous].plannedArrival,
                    let leaves = leg.departure ?? leg.plannedDeparture {
                     let available = leaves.timeIntervalSince(arrived)
-                    let needed = speed.duration(forMeters: walked) + Double(buffer * 60) + (platformTime[previous] ?? 0)
+                    let needed = max(speed.duration(forMeters: walked) + (platformTime[previous] ?? 0), Double(buffer * 60))
                     if needed > available + 15 {
                         result.append(TightChange(nextLegIndex: index, available: available, needed: needed,
                                                   station: leg.origin.name))
@@ -382,7 +382,7 @@ public enum ChangeCheck {
 /// What changed for a planned commute trip, worth a notification.
 public struct CommuteAlert: Hashable, Sendable {
     public enum Kind: String, Hashable, Sendable {
-        case cancelled, delayed, disruption, tightChange, weather
+        case cancelled, delayed, disruption, tightChange, weather, late
     }
 
     public var kind: Kind
@@ -434,8 +434,9 @@ public struct CommuteAlert: Hashable, Sendable {
     }
 
     /// Compares what the timetable says now with the plan. `minDelay` minutes and more count.
+    /// - Parameter arriveBy: when to be there, for a trip planned that way.
     public static func check(_ plan: CommutePlan, journey: Journey, speed: WalkingSpeed,
-                             minDelay: Int = 3) -> [CommuteAlert] {
+                             minDelay: Int = 3, arriveBy: Date? = nil) -> [CommuteAlert] {
         var alerts: [CommuteAlert] = []
         let rides = journey.transitLegs
         if let cancelled = rides.first(where: \.cancelled) {
@@ -471,7 +472,16 @@ public struct CommuteAlert: Hashable, Sendable {
             alerts.append(CommuteAlert(
                 kind: .tightChange,
                 title: "\(plan.name): tight change at \(tight.station)",
-                body: "You have \(Int(tight.available / 60)) min; at your pace you need about \(Int((tight.needed / 60).rounded(.up))) min."
+                body: "You have \(Int(tight.available / 60)) min; you need about \(Int((tight.needed / 60).rounded(.up))) min."
+            ))
+        }
+        // A delay alert already names the arrival; a timetable that has nothing early enough doesn't.
+        if let arriveBy, let arrives = journey.arrival, arrives.timeIntervalSince(arriveBy) >= 60,
+           !alerts.contains(where: { $0.kind == .cancelled || $0.kind == .delayed }) {
+            alerts.append(CommuteAlert(
+                kind: .late,
+                title: "\(plan.name): you'll arrive after \(Self.time(arriveBy))",
+                body: "The best connection found arrives at \(Self.time(arrives))."
             ))
         }
         return alerts

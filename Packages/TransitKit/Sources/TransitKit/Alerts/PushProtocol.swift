@@ -45,6 +45,23 @@ public enum PushProtocol {
         public var never: [String]?
         /// Those not wanted while the Live Activity shows the trip.
         public var quiet: [String]?
+        /// The rides one by one, which the server reads when the timetable refuses `refreshToken`.
+        public var rides: [Ride]?
+        /// Seconds from leaving to the first ride, and from the last ride to arriving.
+        public var walkBefore: Int?
+        public var walkAfter: Int?
+
+        public struct Ride: Codable, Hashable, Sendable {
+            public var tripId: String
+            /// Stop ids.
+            public var from: String
+            public var to: String
+            public var fromName: String
+            public var toName: String
+            public var line: String
+            public var product: Product?
+            public var direction: String?
+        }
 
         public init(id: String, token: String, kind: Kind, refreshToken: String, title: String, destination: String,
                     departure: Date?, arrival: Date?, threshold: Int = 3) {
@@ -67,6 +84,23 @@ public enum PushProtocol {
             self.init(id: Self.id(for: journey, kind: kind), token: token, kind: kind, refreshToken: refreshToken,
                       title: title, destination: journey.legs.last?.destination.name ?? "",
                       departure: known.departure, arrival: known.arrival)
+            let transit = known.transitLegs
+            let rides = transit.compactMap { leg in
+                leg.tripId.map {
+                    Ride(tripId: $0, from: leg.origin.id, to: leg.destination.id, fromName: leg.origin.name,
+                         toName: leg.destination.name, line: leg.line?.name ?? "?", product: leg.line?.product,
+                         direction: leg.direction)
+                }
+            }
+            // Only all of them: half a trip would be told wrongly.
+            guard !rides.isEmpty, rides.count == transit.count else { return }
+            self.rides = rides
+            if let leaves = known.departure, let first = transit.first?.departure ?? transit.first?.plannedDeparture {
+                walkBefore = max(0, Int(first.timeIntervalSince(leaves)))
+            }
+            if let arrives = known.arrival, let last = transit.last?.arrival ?? transit.last?.plannedArrival {
+                walkAfter = max(0, Int(arrives.timeIntervalSince(last)))
+            }
         }
 
         /// Stable for the same journey, and short enough for a URL path.

@@ -38,6 +38,8 @@ final class RouteSearch {
     private(set) var isLoading = false
     /// Set while the connections shown are an earlier answer to the same search, until the new one arrives.
     private(set) var savedAt: Date?
+    /// When the connections shown arrived from the timetable.
+    private(set) var loadedAt: Date?
     private(set) var error: String?
     /// What the connections shown (or being loaded) were searched with.
     private(set) var query: Query?
@@ -159,6 +161,7 @@ final class RouteSearch {
             earlierRef = found.earlierRef
             laterRef = found.laterRef
             savedAt = nil
+            loadedAt = .now
             shown = query
             if isCached { JourneyCache.store((found.journeys, found.earlierRef, found.laterRef), for: cacheKey) }
             error = found.journeys.isEmpty ? Self.nothingFound(query) : nil
@@ -184,31 +187,47 @@ final class RouteSearch {
         return required.isEmpty ? "No connections found." : "No connection with \(required) in the next few hours."
     }
 
-    /// With required lines, only the connections that ride them are kept, and later departures are
-    /// searched until a few are found (or the search has gone on for several hours).
+    /// With required lines, only the connections that ride them are kept, and further ones are searched
+    /// until a few are found (or the search has gone on for several hours): later departures, or for
+    /// "arrive by" earlier ones, as later ones would be late.
     private func keepingRequiredLines(_ response: JourneysResponse, of query: Query)
         async throws -> (journeys: [Journey], earlierRef: String?, laterRef: String?) {
         let preferences = query.preferences
         guard !preferences.mustUse.isEmpty else { return (response.journeys, response.earlierRef, response.laterRef) }
-        var found = response.journeys.filter(preferences.usesRequiredLines)
+        var deadline: Date?
+        if case let .arrive(date) = query.when { deadline = date }
+        func wanted(_ journey: Journey) -> Bool {
+            guard preferences.usesRequiredLines(journey) else { return false }
+            guard let deadline, let arrives = journey.arrival else { return true }
+            return arrives <= deadline
+        }
+        var found = response.journeys.filter(wanted)
+        var earlier = response.earlierRef
         var later = response.laterRef
         var rounds = 0
-        while found.count < 3, let ref = later, rounds < 6 {
+        while found.count < 3, let ref = deadline == nil ? later : earlier, rounds < 6 {
             let more: JourneysResponse
             do {
-                more = try await client.journeys(from: query.from, to: query.to, page: .later(ref),
+                more = try await client.journeys(from: query.from, to: query.to,
+                                                 page: deadline == nil ? .later(ref) : .earlier(ref),
                                                  settings: settings(for: query), remarks: true, tickets: true)
             } catch {
-                // Better the ones found so far than none; "Later" goes on from here.
+                // Better the ones found so far than none; "Earlier" or "Later" goes on from here.
                 if found.isEmpty || Task.isCancelled { throw error }
                 break
             }
             let known = Set(found.map(\.id))
-            found += more.journeys.filter { preferences.usesRequiredLines($0) && !known.contains($0.id) }
-            later = more.laterRef
+            let new = more.journeys.filter { wanted($0) && !known.contains($0.id) }
+            if deadline == nil {
+                found += new
+                later = more.laterRef
+            } else {
+                found.insert(contentsOf: new, at: 0)
+                earlier = more.earlierRef
+            }
             rounds += 1
         }
-        return (found, response.earlierRef, later)
+        return (found, earlier, later)
     }
 
     private func loadPage(earlier: Bool, ref: String, of query: Query) async {

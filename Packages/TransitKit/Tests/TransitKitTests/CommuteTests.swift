@@ -106,8 +106,9 @@ final class CommuteTests: XCTestCase {
         XCTAssertEqual(tight.count, 1)
         XCTAssertEqual(tight.first?.nextLegIndex, 2)
         XCTAssertEqual(tight.first?.station, "U Kottbusser Tor")
-        // A buffer counts too.
-        XCTAssertEqual(ChangeCheck.tightChanges(in: trip, speed: WalkingSpeed(kmh: 6.5), buffer: 2).count, 1)
+        // The minimum time to change counts too.
+        XCTAssertTrue(ChangeCheck.tightChanges(in: trip, speed: WalkingSpeed(kmh: 6.5), buffer: 2).isEmpty)
+        XCTAssertEqual(ChangeCheck.tightChanges(in: trip, speed: WalkingSpeed(kmh: 6.5), buffer: 5).count, 1)
     }
 
     func testAlerts() {
@@ -125,6 +126,13 @@ final class CommuteTests: XCTestCase {
         var disrupted = journey(leaving: friday(7, 32))
         disrupted.legs[0].remarks = [Remark(type: "warning", summary: "U8: Bauarbeiten", text: "Ersatzverkehr")]
         XCTAssertEqual(CommuteAlert.check(commute, journey: disrupted, speed: .normal).map(\.kind), [.disruption])
+    }
+
+    func testSaysWhenArriveByIsMissed() {
+        let commute = plan(.arriveBy, at: TimeOfDay(hour: 8, minute: 0))
+        let trip = journey(leaving: friday(7, 58)) // arrives 8:03
+        XCTAssertEqual(CommuteAlert.check(commute, journey: trip, speed: .normal, arriveBy: friday(8)).map(\.kind), [.late])
+        XCTAssertTrue(CommuteAlert.check(commute, journey: trip, speed: .normal, arriveBy: friday(8, 10)).isEmpty)
     }
 
     func testPlanRoundTrip() throws {

@@ -74,7 +74,7 @@ final class LiveTripStore {
         guard let saved, saved.arrival > .now.addingTimeInterval(-LiveActivitySweep.tripGrace) else { return nil }
         return WatchState.Trip(token: saved.token, journeyId: saved.journeyId, destination: saved.destination,
                                arrival: saved.arrival, hints: saved.hints, exits: saved.exits, walks: saved.walks,
-                               phoneAlerts: phoneAlerts)
+                               phoneAlerts: phoneAlerts, snapshot: saved.snapshot?.compact)
     }
 
     func isLive(_ journeyId: String) -> Bool { saved?.journeyId == journeyId }

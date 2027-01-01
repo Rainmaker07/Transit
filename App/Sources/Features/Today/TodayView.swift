@@ -450,6 +450,20 @@ struct FavouriteStopCard: View {
     @Environment(AppRouter.self) private var router
     @State private var departures: [Departure] = []
 
+    /// The next three that run, and the first cancelled one before them, so cancellations don't fill the card.
+    private static func rows(_ coming: [Departure]) -> [Departure] {
+        var running = 0, cancelled = 0
+        return coming.filter { departure in
+            guard running < 3 else { return false }
+            if departure.cancelled {
+                cancelled += 1
+                return cancelled == 1
+            }
+            running += 1
+            return true
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
@@ -468,7 +482,7 @@ struct FavouriteStopCard: View {
                     if coming.isEmpty {
                         Text("No departures loaded").font(.subheadline).foregroundStyle(.secondary)
                     }
-                    ForEach(coming.prefix(3)) { departure in
+                    ForEach(Self.rows(coming)) { departure in
                         HStack(spacing: 8) {
                             LineBadge(line: departure.line, compact: true)
                             Text(departure.direction ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
@@ -494,9 +508,10 @@ struct FavouriteStopCard: View {
                 let cached = DepartureCache.departures(for: stop.id)
                 if let cached { departures = cached.items }
                 if cached == nil || cached!.age >= DepartureCache.freshFor,
-                   let fresh = try? await client.departures(stopId: stop.id, duration: 30), !Task.isCancelled {
-                    departures = fresh
-                    DepartureCache.store(fresh, for: stop.id)
+                   // The same look-up as the board's: it starts from what is stored here.
+                   let fresh = try? await client.departures(stopId: stop.id, duration: 60, remarks: true), !Task.isCancelled {
+                    departures = fresh.sorted { ($0.bestTime ?? .distantFuture) < ($1.bestTime ?? .distantFuture) }
+                    DepartureCache.store(departures, for: stop.id)
                 }
                 try? await Task.sleep(for: .seconds(60))
             }

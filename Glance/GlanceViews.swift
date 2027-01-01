@@ -97,11 +97,24 @@ struct ConnectionWidgetView: View {
 
     private var size: WidgetFamily { family ?? environmentFamily }
 
+    private static func isCancelled(_ journey: Journey) -> Bool { journey.legs.contains(where: \.cancelled) }
+
+    /// In time order, with at most one cancelled one, so cancellations don't take all the room.
+    private func rows(_ count: Int) -> [Journey] {
+        var cancelled = 0
+        return Array(journeys.filter { journey in
+            guard Self.isCancelled(journey) else { return true }
+            cancelled += 1
+            return cancelled == 1
+        }.prefix(count))
+    }
+
     var body: some View {
         if size == .accessoryRectangular {
             VStack(alignment: .leading, spacing: 1) {
                 Text("To \(to)").font(.caption2.bold()).fixedSize(horizontal: false, vertical: true)
-                ForEach(journeys.prefix(2)) { journey in
+                // No room for cancelled ones on the lock screen: only what runs.
+                ForEach(journeys.filter { !Self.isCancelled($0) }.prefix(2)) { journey in
                     HStack(spacing: 4) {
                         Text(Format.relative(journey.departure, now: now)).bold().monospacedDigit()
                         Text(journey.transitLegs.compactMap { $0.line?.name }.joined(separator: " › ")).fixedSize(horizontal: false, vertical: true)
@@ -119,10 +132,12 @@ struct ConnectionWidgetView: View {
                     Text(failed ? "Couldn't load connections." : "No connection found.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                ForEach(journeys.prefix(size == .systemSmall ? 2 : 3)) { journey in
+                ForEach(rows(size == .systemSmall ? 2 : 3)) { journey in
                     HStack(spacing: 6) {
-                        Text(Format.relative(journey.departure, now: now))
+                        Text(Self.isCancelled(journey) ? "✕" : Format.relative(journey.departure, now: now))
                             .font(.headline)
+                            .foregroundStyle(Self.isCancelled(journey) ? Color.red : Color.primary)
+                            .accessibilityLabel(Self.isCancelled(journey) ? "Cancelled" : Format.relative(journey.departure, now: now))
                             .monospacedDigit()
                             .frame(minWidth: 44, alignment: .leading)
                         HStack(spacing: 3) {
@@ -131,7 +146,9 @@ struct ConnectionWidgetView: View {
                             }
                         }
                         Spacer(minLength: 2)
-                        if size != .systemSmall {
+                        if Self.isCancelled(journey) {
+                            if size != .systemSmall { Text("Cancelled").font(.caption.bold()).foregroundStyle(.red) }
+                        } else if size != .systemSmall {
                             Text("arr. \(Format.time(journey.arrival))").font(.caption).foregroundStyle(.secondary).monospacedDigit()
                         }
                     }

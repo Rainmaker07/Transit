@@ -94,8 +94,9 @@ final class WatchLink: NSObject {
         case let .stop(journeyId):
             if LiveTripStore.shared.isLive(journeyId) { LiveTripStore.shared.stop() }
             answer(true)
-        case let .follow(token, walks):
-            guard var journey = try? await BVGClient().refreshJourney(token: token, keeping: walks, remarks: true) else { return answer(false) }
+        case let .follow(token, walks, snapshot):
+            guard var journey = try? await BVGClient().refreshJourney(token: token, keeping: walks, remarks: true,
+                                                                      known: snapshot?.journey) else { return answer(false) }
             // The timetable may name the same journey differently; both sides must know it by one id.
             journey.refreshToken = token
             guard LiveTripStore.canFollow(journey) else { return answer(false) }

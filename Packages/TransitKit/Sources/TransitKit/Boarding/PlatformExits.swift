@@ -279,6 +279,24 @@ public struct ExitDatabase: Sendable {
             }
     }
 
+    /// Stations of a journey's train rides where the exit data shows no lift or ramp, or only for some of
+    /// the line's platforms there. The timetable is asked for step-free connections, but doesn't reliably keep
+    /// to it. Trams, buses and ferries board at street level and aren't listed.
+    public func stepFreeUnconfirmed(in journey: Journey) -> [String] {
+        var names: [String] = []
+        for leg in journey.legs where leg.isTransit {
+            guard let line = leg.line, [.suburban, .subway, .regional, .express].contains(line.product) else { continue }
+            for station in [leg.origin, leg.destination] {
+                let found = platforms(at: station, line: line.name)
+                let confirmed = !found.isEmpty && found.allSatisfy { platform in
+                    platform.exits.contains { $0.kind == .elevator || $0.kind == .ramp }
+                }
+                if !confirmed, !names.contains(station.name) { names.append(station.name) }
+            }
+        }
+        return names
+    }
+
     private func matches(station: Place, info: PlatformExitInfo) -> Bool {
         if StopID.same(station.id, info.stationId) || NameMatch.same(station.name, info.stationName) { return true }
         return distance(station, info) <= Self.matchRadius

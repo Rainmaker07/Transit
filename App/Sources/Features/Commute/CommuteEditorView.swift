@@ -141,6 +141,7 @@ struct CommuteEditorView: View {
             Stepper(value: Binding(get: { plan.bufferMinutes ?? 0 }, set: { plan.bufferMinutes = $0 }), in: 0...120, step: 5) {
                 Text(plan.calendarEdge == .end
                      ? "Leave \(plan.bufferMinutes ?? 0) min after it ends"
+                     : (plan.bufferMinutes ?? 0) == 0 ? "Otherwise arrive by the time it starts"
                      : "Otherwise arrive \(plan.bufferMinutes ?? 0) min before it starts")
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -195,7 +196,7 @@ struct CommuteEditorView: View {
                 ForEach(1...3, id: \.self) { n in Text("At most \(n)").tag(Int?.some(n)) }
             }
             Stepper(value: $plan.preferences.transferBuffer, in: 0...15) {
-                LabeledContent("Extra time to change", value: plan.preferences.transferBuffer == 0 ? "None" : "\(plan.preferences.transferBuffer) min")
+                LabeledContent("Minimum time to change", value: plan.preferences.transferBuffer == 0 ? "None" : "\(plan.preferences.transferBuffer) min")
             }
             Toggle("Step-free only", isOn: $plan.preferences.stepFree)
             Toggle("With my bike", isOn: $plan.preferences.bike)

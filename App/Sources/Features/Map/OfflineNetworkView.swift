@@ -112,17 +112,27 @@ struct OfflineNetworkView: View {
                 labelled.append((station, point))
             }
             if showLabels {
-                // Interchanges first; a name that would overlap one already placed is left out until
-                // you zoom in far enough.
-                var taken: [CGRect] = []
+                // Interchanges first; a name that would overlap one already placed or a station, or would
+                // leave the map, goes to the left of its dot, or is left out until you zoom in far enough.
+                let attribution = context.resolve(Text(network.map.attribution ?? "© OpenStreetMap contributors").font(.caption2))
+                    .measure(in: size)
+                var taken = [CGRect(x: 0, y: size.height - attribution.height - 16,
+                                    width: attribution.width + 16, height: attribution.height + 16),
+                             // The button that shows your position.
+                             CGRect(x: size.width - 70, y: size.height - 70, width: 70, height: 70)]
+                let dots = labelled.map { CGRect(x: $0.point.x - dot / 2, y: $0.point.y - dot / 2, width: dot, height: dot) }
+                let canvas = CGRect(origin: .zero, size: size)
                 for item in labelled.sorted(by: { $0.station.lines.count > $1.station.lines.count }) {
                     let text = context.resolve(Text(item.station.name).font(.caption2.weight(.semibold)).foregroundColor(.primary))
                     let measured = text.measure(in: CGSize(width: 400, height: 40))
-                    let box = CGRect(x: item.point.x + dot, y: item.point.y - measured.height / 2,
-                                     width: measured.width, height: measured.height).insetBy(dx: -2, dy: -1)
-                    if taken.contains(where: { $0.intersects(box) }) { continue }
-                    taken.append(box)
-                    context.draw(text, at: CGPoint(x: item.point.x + dot, y: item.point.y), anchor: .leading)
+                    for x in [item.point.x + dot, item.point.x - dot - measured.width] {
+                        let box = CGRect(x: x, y: item.point.y - measured.height / 2, width: measured.width, height: measured.height)
+                        guard canvas.contains(box), !taken.contains(where: { $0.intersects(box.insetBy(dx: -2, dy: -1)) }),
+                              !dots.contains(where: { $0.intersects(box) }) else { continue }
+                        taken.append(box.insetBy(dx: -2, dy: -1))
+                        context.draw(text, at: CGPoint(x: x, y: item.point.y), anchor: .leading)
+                        break
+                    }
                 }
             }
             if let here = location.coordinate {

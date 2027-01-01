@@ -65,6 +65,8 @@ struct TripPlannerView: View {
     @State private var showingWhy = false
     @State private var path: [Journey] = []
     @State private var hints = BoardingHints()
+    /// When the search had to use a position from a while ago: when it was measured.
+    @State private var oldPosition: Date?
 
     /// Where to board per connection, kept between redraws.
     private final class BoardingHints {
@@ -92,6 +94,16 @@ struct TripPlannerView: View {
                             .frame(maxWidth: .infinity)
                             .padding()
                             .glassPanel(cornerRadius: 20)
+                    }
+                    if let oldPosition, from?.isCurrentLocation == true || to?.isCurrentLocation == true {
+                        Label("Your position couldn't be updated. Searched from where you were at \(Format.time(oldPosition)).",
+                              systemImage: "location.slash")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 6)
+                            .accessibilityIdentifier("oldPosition")
                     }
                     resultList
                 }
@@ -129,9 +141,11 @@ struct TripPlannerView: View {
                 if phase == .active {
                     expireFilters()
                     if from?.isCurrentLocation == true { location.request() }
+                    refreshIfOld()
                 }
             }
             .onAppear {
+                refreshIfOld()
                 expireFilters()
                 takePendingTrip()
                 if (from == nil && !startDefaulted) || from?.isCurrentLocation == true { location.request() }
@@ -352,12 +366,18 @@ struct TripPlannerView: View {
                 let learned = learnedPreferences()
                 ForEach(withNearMisses(ordered(learned: learned))) { journey in
                     NavigationLink(value: journey) {
+                        TimelineView(.periodic(from: .now, by: 30)) { context in
                         JourneyRow(journey: journey, boardingHint: boardingHint(for: journey),
                                    tag: lastTrain?.last == journey ? "Last train" : (LastTrain.needsNightLine(journey) ? "Night line" : nil),
                                    habitTag: learned[journey.id]?.tag,
                                    rainTag: rainTag(for: journey),
                                    iceTag: iceTag(for: journey),
-                                   riskNote: journey.transferRisk?.message)
+                                   riskNote: journey.transferRisk?.message,
+                                   stepFreeNote: preferences.wrappedValue.stepFree
+                                       ? StepFreeNote.text(journey, database: exitStore.database) : nil,
+                                   departed: Self.hasLeft(journey, at: context.date))
+                            .opacity(Self.hasLeft(journey, at: context.date) ? 0.6 : 1)
+                        }
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .glassPanel(cornerRadius: 22)
@@ -379,6 +399,18 @@ struct TripPlannerView: View {
                                        weatherOn: preferences.wrappedValue.avoidsRain || preferences.wrappedValue.avoidsIce)
             }
         }
+    }
+
+    private static func hasLeft(_ journey: Journey, at now: Date) -> Bool {
+        guard let first = journey.transitLegs.first, let leaves = first.departure ?? first.plannedDeparture else { return false }
+        return leaves < now.addingTimeInterval(-30)
+    }
+
+    /// A list for "Now" that was searched a while ago is searched again on coming back to it.
+    private func refreshIfOld() {
+        guard timeMode == .now, path.isEmpty, !results.isLoading, let searched = results.query, searched == query,
+              let loaded = results.loadedAt, Date.now.timeIntervalSince(loaded) > 120 else { return }
+        search(isNew: false)
     }
 
     private func boardingHint(for journey: Journey) -> String? {
@@ -507,7 +539,12 @@ struct TripPlannerView: View {
         expireFilters()
         guard let query else { return }
         if isNew { history.record(from: query.from, to: query.to) }
-        results.start(query, client: client, weather: weather, after: delay, locate: { await location.current() }) { moved in
+        oldPosition = nil
+        results.start(query, client: client, weather: weather, after: delay, locate: {
+            let here = await location.current()
+            oldPosition = location.updatedAt.flatMap { Date.now.timeIntervalSince($0) > 120 ? $0 : nil }
+            return here
+        }) { moved in
             // Set together with the search, so that the new position doesn't clear its results.
             from = moved.from
             to = moved.to

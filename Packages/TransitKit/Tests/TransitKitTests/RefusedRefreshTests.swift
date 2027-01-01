@@ -67,3 +67,14 @@ final class JourneySnapshotTests: XCTestCase {
         XCTAssertEqual(restored.legs.first?.stopovers, leg.stopovers)
     }
 }
+
+final class StepFreeTests: XCTestCase {
+    func testNamesTrainStationsWithoutAKnownLift() {
+        let a = Place(kind: .stop, id: "900000001", name: "A"), b = Place(kind: .stop, id: "900000002", name: "B")
+        let ride = Leg(origin: a, destination: b, line: Line(name: "U7", product: .subway))
+        let bus = Leg(origin: a, destination: b, line: Line(name: "100", product: .bus))
+        let database = ExitDatabase(platforms: [])
+        XCTAssertEqual(database.stepFreeUnconfirmed(in: Journey(legs: [ride])), ["A", "B"])
+        XCTAssertTrue(database.stepFreeUnconfirmed(in: Journey(legs: [bus])).isEmpty)
+    }
+}

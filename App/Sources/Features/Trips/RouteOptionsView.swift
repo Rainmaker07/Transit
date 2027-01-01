@@ -54,16 +54,19 @@ struct RouteOptionsView: View {
                     }
                     .accessibilityIdentifier("changesPicker")
                     Stepper(value: $preferences.transferBuffer, in: 0...15) {
-                        LabeledContent {
+                        // A row of its own: inside a stepper, a labelled value puts the icon above the words.
+                        HStack {
+                            Label("Minimum time to change", systemImage: "timer")
+                            Spacer(minLength: 8)
                             Text(preferences.transferBuffer == 0 ? "None" : "\(preferences.transferBuffer) min")
-                        } label: {
-                            Label("Extra time to change", systemImage: "timer")
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
                         }
                     }
                 } header: {
                     Text("Getting about")
                 } footer: {
-                    Text("Step-free connections use lifts and ramps only, where the timetable knows them.")
+                    Text("The timetable is asked for lifts and ramps only, but doesn't always keep to it. Connections say where Flink's station data doesn't confirm step-free access.")
                 }
 
                 Section {

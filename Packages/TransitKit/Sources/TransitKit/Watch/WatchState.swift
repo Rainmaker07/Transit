@@ -17,9 +17,13 @@ public struct WatchState: Codable, Hashable, Sendable {
         /// Whether the iPhone sends this trip's notifications, which iOS passes on to the watch, or the
         /// user turned them off. Otherwise the watch sends its own.
         public var phoneAlerts: Bool
+        /// The connection's rides, to find it again when the timetable refuses `token`.
+        public var snapshot: JourneySnapshot?
 
         public init(token: String, journeyId: String, destination: String, arrival: Date, hints: [Int: String] = [:],
-                    exits: [Int: String] = [:], walks: AddedWalks? = nil, phoneAlerts: Bool = false) {
+                    exits: [Int: String] = [:], walks: AddedWalks? = nil, phoneAlerts: Bool = false,
+                    snapshot: JourneySnapshot? = nil) {
+            self.snapshot = snapshot
             self.token = token
             self.journeyId = journeyId
             self.destination = destination
@@ -97,7 +101,7 @@ public struct WatchState: Codable, Hashable, Sendable {
 /// What the watch asks of the iPhone.
 public enum WatchRequest: Codable, Hashable, Sendable {
     /// Follow this journey, as when it is ticked on the iPhone.
-    case follow(token: String, walks: AddedWalks?)
+    case follow(token: String, walks: AddedWalks?, snapshot: JourneySnapshot? = nil)
     case stop(journeyId: String)
 }
 

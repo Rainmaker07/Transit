@@ -24,6 +24,7 @@ import json
 import os
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -279,6 +280,72 @@ def activity_signature(state: dict, at: float | None = None) -> list:
 
 # ---------------------------------------------------------------- timetable and Apple
 
+def _stop_id(value) -> str:
+    return next((p for p in str(value or "").split(":") if len(p) == 9 and p.startswith("900")), str(value or ""))
+
+
+def _get_json(url: str) -> dict:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=15) as response:
+        return json.loads(response.read())
+
+
+def _shifted(value, seconds: float):
+    date = parse_time(value)
+    return (date + dt.timedelta(seconds=seconds)).isoformat() if date else value
+
+
+def journey_from_rides(watch: dict) -> dict:
+    """Puts the journey together from the run of each ride, for when the timetable refuses its token."""
+    legs = []
+    for ride in watch["rides"]:
+        stops, failure = None, OSError("no timetable server")
+        for server in TIMETABLES:
+            url = f"{server}/trips/{urllib.parse.quote(ride['tripId'], safe='')}?stopovers=true&remarks=false"
+            try:
+                data = _get_json(url)
+                stops = data.get("trip", data).get("stopovers") or []
+                break
+            except (OSError, ValueError) as error:
+                failure = error
+        if stops is None:
+            raise failure
+        ids = [_stop_id(s.get("stop", {}).get("id")) for s in stops]
+        start = ids.index(_stop_id(ride["from"]))
+        end = ids.index(_stop_id(ride["to"]), start + 1)
+        origin, to = stops[start], stops[end]
+        legs.append({
+            "origin": {"name": ride.get("fromName")}, "destination": {"name": ride.get("toName")},
+            "line": {"name": ride.get("line"), "product": ride.get("product")}, "direction": ride.get("direction"),
+            "departure": origin.get("departure") or origin.get("plannedDeparture"),
+            "plannedDeparture": origin.get("plannedDeparture"), "departureDelay": origin.get("departureDelay"),
+            "departurePlatform": origin.get("departurePlatform"),
+            "arrival": to.get("arrival") or to.get("plannedArrival"), "plannedArrival": to.get("plannedArrival"),
+            "arrivalDelay": to.get("arrivalDelay"),
+            "cancelled": bool(origin.get("cancelled") or to.get("cancelled")),
+        })
+    before, after = watch.get("walkBefore") or 0, watch.get("walkAfter") or 0
+    if before > 0:
+        leaves = legs[0]["departure"]
+        legs.insert(0, {"walking": True, "distance": before * 1.25, "departure": _shifted(leaves, -before),
+                        "arrival": leaves})
+    if after > 0:
+        arrives = legs[-1]["arrival"]
+        legs.append({"walking": True, "distance": after * 1.25, "departure": arrives,
+                     "arrival": _shifted(arrives, after)})
+    return {"legs": legs}
+
+
+def fetch_watched(watch: dict) -> dict:
+    """The journey of a watch: by its token, and ride by ride when the timetable refuses that."""
+    try:
+        return fetch_journey(watch["refreshToken"])
+    except urllib.error.HTTPError as error:
+        if not (400 <= error.code < 500 and error.code != 429 and watch.get("rides")):
+            raise
+        return journey_from_rides(watch)
+
+
 def fetch_journey(refresh_token: str) -> dict:
     failure: Exception = OSError("no timetable server")
     for server in TIMETABLES:
@@ -431,7 +498,7 @@ def check_all(state: State, apns: APNs):
         if departure and departure > current_time + dt.timedelta(hours=2):
             continue
         try:
-            journey = fetch_journey(watch["refreshToken"])
+            journey = fetch_watched(watch)
             current = summarize(journey)
         except Exception as error:  # noqa: BLE001 - try again next round
             print(f"{watch_id}: timetable error {error}", flush=True)

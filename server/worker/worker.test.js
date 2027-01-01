@@ -336,3 +336,18 @@ test("the end of an activity is sent five times, a minute apart, then forgotten"
   assert.equal(apns.sent.filter((s) => s[1] === "end").length, 5);
   assert.equal(store.watches.w.activity, undefined);
 });
+
+test("a token the timetable refuses is replaced by the runs of the rides", async () => {
+  const store = new MemoryStore(), apns = fakeApns();
+  await store.putDevice({ token: "t", bundleId: "b" });
+  await store.saveWatch("w", { ...followed, walkBefore: 300, walkAfter: 0,
+    rides: [{ tripId: "run1", from: "900000001", to: "900000002", fromName: "A", toName: "B", line: "S2" }] });
+  const fetchFn = async (url) => url.includes("/journeys/") ? new Response("{}", { status: 400 })
+    : new Response(JSON.stringify({ trip: { stopovers: [
+      { stop: { id: "900000001" }, plannedDeparture: "2026-01-01T10:05:00Z", departure: "2026-01-01T10:09:00Z" },
+      { stop: { id: "900000002" }, plannedArrival: "2026-01-01T10:20:00Z", arrival: "2026-01-01T10:24:00Z" },
+    ] } }));
+  await checkAll({}, store, apns, fetchFn, new Date("2026-01-01T09:30:00Z"));
+  assert.equal(apns.sent.filter((s) => s[0] !== "activity").length, 1);
+  assert.match(apns.sent[0][0], /^4 min later/);
+});

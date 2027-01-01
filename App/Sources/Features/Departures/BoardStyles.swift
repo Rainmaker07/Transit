@@ -106,9 +106,9 @@ struct DepartureBoard: View {
     private func row(_ departure: Departure, featured: Bool) -> some View {
         let minutes = minutesText(departure)
         if kind == .busTram {
-            HStack(spacing: 10) {
+            DirectionLine(name: departure.direction ?? "", struck: departure.cancelled) {
                 Text(departure.line?.name ?? "").fixedSize().frame(minWidth: 46, alignment: .leading)
-                Text(departure.direction ?? "").fixedSize(horizontal: false, vertical: true).strikethrough(departure.cancelled)
+            } trailing: {
                 if !departure.disruptions.isEmpty { Text("!").foregroundStyle(.orange) }
                 Spacer(minLength: 4)
                 if let occupancy = departure.occupancy { OccupancyIcon(occupancy: occupancy) }
@@ -121,12 +121,10 @@ struct DepartureBoard: View {
             .contentShape(Rectangle())
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 10) {
+                DirectionLine(name: departure.direction ?? "", font: featured ? .system(size: 24, weight: .bold) : kind.font,
+                              struck: departure.cancelled) {
                     badge(departure.line, large: featured)
-                    Text(departure.direction ?? "")
-                        .font(featured ? .system(size: 24, weight: .bold) : kind.font)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .strikethrough(departure.cancelled)
+                } trailing: {
                     if !departure.disruptions.isEmpty {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.caption)
@@ -216,5 +214,60 @@ struct LEDDots: View {
             }
             context.fill(path, with: .color(.black.opacity(0.45)))
         }
+    }
+}
+
+/// Line, destination and what follows on one row, as long as the destination's longest word fits beside
+/// the others; otherwise the destination goes underneath, so that it never breaks in the middle of a word.
+private struct DirectionLine<Badge: View, Trailing: View>: View {
+    let name: String
+    var font: Font?
+    var struck = false
+    @ViewBuilder let badge: Badge
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                badge
+                WholeWords {
+                    Text(longestWord).font(font).lineLimit(1).fixedSize().hidden().accessibilityHidden(true)
+                    destination
+                }
+                trailing
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 10) {
+                    badge
+                    trailing
+                }
+                destination
+            }
+        }
+    }
+
+    private var destination: some View {
+        Text(name).font(font).strikethrough(struck).fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// A line may also break after a hyphen or a slash.
+    private var longestWord: String {
+        let words = name.replacingOccurrences(of: "-", with: "- ").replacingOccurrences(of: "/", with: "/ ")
+        return words.split(separator: " ").map(String.init).max { $0.count < $1.count } ?? name
+    }
+}
+
+/// Takes the width of its first view, a word, as the narrowest and ideal width of its second, the whole text.
+private struct WholeWords: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 2 else { return .zero }
+        let word = subviews[0].sizeThatFits(.unspecified).width
+        return subviews[1].sizeThatFits(ProposedViewSize(width: max(word, proposal.width ?? word), height: proposal.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        subviews[0].place(at: bounds.origin, proposal: .unspecified)
+        subviews[1].place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
     }
 }

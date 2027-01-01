@@ -245,19 +245,42 @@ public final class BVGClient: Sendable {
         } catch let error as BVGError where error.isNoStopNearAddress {
             // The service only looks for stops a short walk from an address. Start or end at the
             // nearest stop within the walk the user allows instead, and add the walk to or from it.
-            let start = try await nearestStop(for: origin, within: maxWalkToStop)
-            let end = try await nearestStop(for: destination, within: maxWalkToStop)
-            guard start != nil || end != nil else { throw error }
-            var response = try await searchJourneys(from: start?.stop ?? origin, to: end?.stop ?? destination, time: time,
-                                                    page: page, results: results, excluding: excludedProducts,
-                                                    walkingSpeed: walkingSpeed, preferences: preferences,
-                                                    remarks: remarks, tickets: tickets, polylines: polylines)
+            var start: (stop: Place, distance: Int)?
+            var end: (stop: Place, distance: Int)?
+            var noStop: Error?
+            do { start = try await nearestStop(for: origin, within: maxWalkToStop) } catch { noStop = error }
+            do { end = try await nearestStop(for: destination, within: maxWalkToStop) } catch { noStop = error }
+            guard start != nil || end != nil else { throw noStop ?? error }
             let speed = walkingSpeed ?? .normal
-            response.journeys = response.journeys.map { journey in
-                Self.addingWalks(to: journey, from: start.map { (origin, $0.stop, $0.distance) },
-                                 to: end.map { ($0.stop, destination, $0.distance) }, speed: speed)
+            // The service doesn't say which end it means, so one is replaced first, and both only if needed.
+            var tries = [(start, end)]
+            if start != nil, end != nil { tries = [(start, nil), (nil, end), (start, end)] }
+            var failure: Error = noStop ?? error
+            for (start, end) in tries {
+                // The walk takes time: the ride leaves that much later, or arrives that much earlier.
+                let before = start.map { speed.duration(forMeters: Double($0.distance)) } ?? 0
+                let after = end.map { speed.duration(forMeters: Double($0.distance)) } ?? 0
+                let moved: TimeReference? = switch time {
+                case let .departure(date): .departure(date.addingTimeInterval(before))
+                case let .arrival(date): .arrival(date.addingTimeInterval(-after))
+                case nil: before > 0 ? .departure(Date.now.addingTimeInterval(before)) : nil
+                }
+                do {
+                    var response = try await searchJourneys(from: start?.stop ?? origin, to: end?.stop ?? destination,
+                                                            time: moved, page: page, results: results,
+                                                            excluding: excludedProducts, walkingSpeed: walkingSpeed,
+                                                            preferences: preferences, remarks: remarks,
+                                                            tickets: tickets, polylines: polylines)
+                    response.journeys = response.journeys.map { journey in
+                        Self.addingWalks(to: journey, from: start.map { (origin, $0.stop, $0.distance) },
+                                         to: end.map { ($0.stop, destination, $0.distance) }, speed: speed)
+                    }
+                    return response
+                } catch let again as BVGError where again.isNoStopNearAddress {
+                    failure = again
+                }
             }
-            return response
+            throw failure
         }
     }
 
@@ -558,7 +581,8 @@ public final class BVGClient: Sendable {
     private struct ErrorBody: Decodable { var message: String? }
 
     /// The free timetable service now and then answers 502/503/504 or drops a connection for a
-    /// moment. Asking again a second later usually works, so try up to three times.
+    /// moment. Asking again a second later usually works, so try up to three times. A request that ran into
+    /// its time limit isn't asked again: the wait was long enough already.
     static func fetch(_ request: URLRequest, using session: URLSession, attempts: Int = 3) async throws -> (Data, URLResponse) {
         var attempt = 1
         while true {
@@ -574,7 +598,7 @@ public final class BVGClient: Sendable {
                 // A screen that went away: callers tell this apart from a failure.
                 throw CancellationError()
             } catch let error as URLError where attempt < attempts
-                && [.timedOut, .networkConnectionLost, .cannotConnectToHost, .dnsLookupFailed].contains(error.code) {
+                && [.networkConnectionLost, .cannotConnectToHost, .dnsLookupFailed].contains(error.code) {
                 try await Task.sleep(for: .milliseconds(600 * attempt))
                 attempt += 1
             }

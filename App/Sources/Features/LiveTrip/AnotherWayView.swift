@@ -87,14 +87,14 @@ struct AnotherWayView: View {
 
     private var subtitle: String {
         var text = "From \(broken.from.name)"
-        if let line = broken.arrivingLine { text += ", where your \(line) arrives at \(Format.clock(broken.time))," }
+        if let line = broken.arrivingLine { text += ", where your \(line) arrives at \(Format.time(broken.time))," }
         return text + " to \(broken.to.name)"
     }
 
     private func card(_ journey: Journey, soonest: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(Format.clock(journey.arrival))
+                Text(Format.time(journey.arrival))
                     .font(.title2.weight(.heavy))
                     .monospacedDigit()
                 Text("arrival").font(.subheadline).foregroundStyle(.secondary)
@@ -133,7 +133,7 @@ struct AnotherWayView: View {
     private func detail(_ journey: Journey) -> String {
         guard let index = journey.legs.firstIndex(where: \.isTransit) else { return "On foot." }
         let ride = journey.legs[index]
-        var text = "\(ride.line?.name ?? "Ride") at \(Format.clock(ride.departure ?? ride.plannedDeparture))"
+        var text = "\(ride.line?.name ?? "Ride") at \(Format.time(ride.departure ?? ride.plannedDeparture))"
         if ride.origin.name != broken.from.name { text += " from \(ride.origin.name)" }
         if let platform = ride.departurePlatform { text += ", platform \(platform)" }
         text += "."

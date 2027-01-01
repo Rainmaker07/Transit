@@ -271,6 +271,13 @@ struct TripEditorView: View {
 
         let next = index + 1
         guard let oldArrival, let newArrival = leg.arrival, var follower = trip?.legs[safe: next] else { return }
+        // The trip now ends elsewhere: a last walk from the old stop to another stop (the one first planned
+        // for) was never taken. A walk on to an address stays, and starts from the new stop.
+        if follower.walking, trip?.legs.count == next + 1, follower.origin == oldDestination, leg.destination != oldDestination,
+           follower.destinationId != nil {
+            trip?.legs.remove(at: next)
+            return
+        }
         let before = follower
         var stopsChanged = false
         if follower.origin == oldDestination, leg.destination != oldDestination {

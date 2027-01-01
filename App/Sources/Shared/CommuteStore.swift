@@ -316,7 +316,9 @@ final class CommuteStore {
                 settings: SearchSettings.saved.with(plan.preferences), remarks: true, polylines: true
             )
             let journey = plan.pick(from: response.journeys, due: due, timing: timing)
-            var alerts = journey.map { CommuteAlert.check(plan, journey: $0, speed: speed) } ?? []
+            var alerts = journey.map {
+                CommuteAlert.check(plan, journey: $0, speed: speed, arriveBy: timing == .arriveBy ? due : nil)
+            } ?? []
             if let before, before != journey?.id {
                 // Another connection than last time: because the one before doesn't run any more? The search
                 // may leave a cancelled one out, so it is asked for by itself. An id is a token unless there was none.

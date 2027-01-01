@@ -32,6 +32,19 @@ final class AddressFallbackTests: XCTestCase {
         XCTAssertEqual(journey.transfers, 0)
     }
 
+    func testLeavesTimeForTheWalkToTheStop() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [FarAddressService.self]
+        let client = BVGClient(baseURL: URL(string: "https://far.test")!, session: URLSession(configuration: configuration))
+        let from = Place(kind: .location, id: "", name: "Gartenweg 1",
+                         coordinate: Coordinate(latitude: 52.4236, longitude: 13.3747))
+        let to = Place(kind: .stop, id: "900100003", name: "S+U Alexanderplatz")
+        // 960 m at 4.8 km/h is 12 minutes, so the ride is asked for from 12 minutes later.
+        let response = try await client.journeys(from: from, to: to,
+                                                 time: .departure(Date(timeIntervalSince1970: 1_800_000_000)))
+        XCTAssertTrue(response.journeys.isEmpty)
+    }
+
     func testSamePlace() {
         let here = Coordinate(latitude: 52.5219, longitude: 13.4132)
         let a = Place(kind: .location, id: "current-location", name: "My location", coordinate: here)
@@ -95,6 +108,31 @@ final class AddressFallbackTests: XCTestCase {
         var far = new
         far.coordinate = Coordinate(latitude: 52.52, longitude: 13.41)
         XCTAssertNil(BVGClient.sameStop(as: old, in: [far]))
+    }
+}
+
+/// A timetable that finds no stop near the address, and answers only for the right time from the nearest one.
+private final class FarAddressService: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+
+    override func startLoading() {
+        guard let url = request.url, let client else { return }
+        let query = url.query ?? ""
+        let status: Int
+        let body: String
+        if url.path == "/locations/nearby" {
+            (status, body) = (200, #"[{"type":"stop","id":"900000001","name":"Far Stop","distance":960}]"#)
+        } else if query.contains("from=900000001") && query.contains("departure=1800000720") {
+            (status, body) = (200, #"{"journeys":[]}"#)
+        } else {
+            (status, body) = (500, #"{"message":"H9220: journeys search: no stations found close to the address"}"#)
+        }
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
+        client.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client.urlProtocol(self, didLoad: Data(body.utf8))
+        client.urlProtocolDidFinishLoading(self)
     }
 }
 

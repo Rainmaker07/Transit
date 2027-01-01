@@ -23,6 +23,16 @@ struct ExitsView: View {
             .sorted { $0.station.localizedCompare($1.station) == .orderedAscending }
     }
 
+    /// What tells a platform from another of the same lines at this station; nil when nothing else is like it.
+    private static func detail(of platform: PlatformExitInfo, among all: [PlatformExitInfo]) -> String? {
+        let alike = all.filter { $0.lines == platform.lines }
+        guard alike.count > 1 else { return nil }
+        func text(_ platform: PlatformExitInfo) -> String { "Towards \(platform.towardsLabel)" }
+        let same = alike.filter { text($0) == text(platform) }
+        guard same.count > 1, let number = same.firstIndex(where: { $0.id == platform.id }) else { return text(platform) }
+        return "\(text(platform)) · platform \(number + 1) of \(same.count)"
+    }
+
     var body: some View {
         List {
             Section {
@@ -42,7 +52,7 @@ struct ExitsView: View {
                         NavigationLink {
                             PlatformDetailView(platform: platform)
                         } label: {
-                            PlatformRow(platform: platform)
+                            PlatformRow(platform: platform, detail: Self.detail(of: platform, among: group.platforms))
                         }
                         .accessibilityIdentifier("platformRow")
                     }
@@ -56,6 +66,7 @@ struct ExitsView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
+                    .background(.bar)
                     .accessibilityIdentifier("exitAttribution")
             }
         }
@@ -82,6 +93,7 @@ struct ExitsView: View {
 
 struct PlatformRow: View {
     let platform: PlatformExitInfo
+    var detail: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -90,6 +102,10 @@ struct PlatformRow: View {
                     LineBadge(line: Line(name: name, product: product(for: name)), compact: true)
                 }
                 Text("\(platform.exits.count) exit\(platform.exits.count == 1 ? "" : "s")").foregroundStyle(.secondary)
+            }
+            if let detail {
+                Text(detail).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 6) {
                 if platform.userContributed {
@@ -123,6 +139,13 @@ struct PlatformDetailView: View {
 
     init(platform: PlatformExitInfo) { opened = platform }
 
+    /// Exits of the same name are numbered along the platform, so they can be told apart.
+    private static func name(of exit: PlatformExit, on platform: PlatformExitInfo) -> String {
+        let alike = platform.exits.filter { $0.name == exit.name }.sorted { $0.position < $1.position }
+        guard alike.count > 1, let number = alike.firstIndex(where: { $0.id == exit.id }) else { return exit.name }
+        return "\(exit.name) (\(number + 1))"
+    }
+
     /// As it is now: it may have been edited from here.
     private var platform: PlatformExitInfo { store.platform(id: opened.id) ?? opened }
 
@@ -137,7 +160,7 @@ struct PlatformDetailView: View {
                         TrainDiagram(options: BoardingAdvisor.options(for: platform, towardsReference: towards))
                         ForEach(BoardingAdvisor.options(for: platform, towardsReference: towards)) { option in
                             HStack {
-                                Text(option.exit.name)
+                                Text(Self.name(of: option.exit, on: platform))
                                 Spacer()
                                 Text(option.section.displayName)
                                     .bold()
@@ -155,7 +178,7 @@ struct PlatformDetailView: View {
             Section("Exits") {
                 ForEach(platform.exits) { exit in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(exit.name).bold()
+                        Text(Self.name(of: exit, on: platform)).bold()
                         Text("\(exit.kind.displayName) · \(Int(exit.position * 100))% towards \(platform.towardsLabel)")
                             .font(.caption).foregroundStyle(.secondary)
                         if exit.escalator == .arriving {

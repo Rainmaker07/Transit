@@ -63,7 +63,7 @@ struct LegTimelineView<Extra: View>: View {
                                   let place = leg.origin.coordinate else { ground = nil; return }
                             ground = await weather.groundAdvice(near: place, at: start)
                         }
-                        if let message = ground?.message ?? ground?.warning {
+                        if hasWalk, let message = ground?.message ?? ground?.warning {
                             VStack(alignment: .leading, spacing: 2) {
                                 Label(message, systemImage: "snowflake")
                                     .font(.caption.weight(.semibold))
@@ -75,7 +75,7 @@ struct LegTimelineView<Extra: View>: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("walkGround")
                         }
-                        if let message = rain?.message {
+                        if hasWalk, let message = rain?.message {
                             Label(message, systemImage: "cloud.rain.fill")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.blue)
@@ -155,8 +155,11 @@ struct LegTimelineView<Extra: View>: View {
         return end.timeIntervalSince(start)
     }
 
+    /// Whether there is anywhere to go: a change on the spot has no walk to warn about.
+    private var hasWalk: Bool { (leg.distance ?? 0) > 0 || (rideTime ?? 60) >= 60 }
+
     private var walkText: String {
-        let minutes = rideTime.map { " · \(Int($0 / 60)) min" } ?? ""
+        let minutes = rideTime.flatMap { $0 >= 60 ? " · \(Int($0 / 60)) min" : nil } ?? ""
         // A walk is timed at the user's own speed, not the timetable's.
         if let distance = leg.distance, distance > 0 {
             let minutes = walking.minutes(forMeters: distance)

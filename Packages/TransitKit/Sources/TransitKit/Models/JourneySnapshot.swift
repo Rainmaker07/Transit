@@ -36,6 +36,13 @@ public struct JourneySnapshot: Codable, Hashable, Sendable {
         }
     }
 
+    /// The same without the routes on the map, small enough to send to the watch.
+    public var compact: JourneySnapshot {
+        var snapshot = self
+        for index in snapshot.rides.indices { snapshot.rides[index].polyline = nil }
+        return snapshot
+    }
+
     /// The connection as last seen.
     public var journey: Journey {
         Journey(legs: rides.map { ride in

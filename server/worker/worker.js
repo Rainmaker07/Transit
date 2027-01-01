@@ -311,6 +311,69 @@ async function fetchTripWithStops(env, refreshToken, fetchFn, last) {
   return { journey: { legs: found.flatMap((f) => f.journey.legs ?? []) }, server: found[0].server };
 }
 
+const stopId = (id) => String(id ?? "").split(":").find((part) => part.length === 9 && part.startsWith("900")) ?? String(id ?? "");
+
+// The timetable now and then refuses the token it gave out itself. Then each ride of the watch is read
+// from the run of its vehicle, and the journey put together from those.
+export async function journeyFromRides(env, watch, fetchFn) {
+  const servers = env.TIMETABLE ? [env.TIMETABLE] : [...TIMETABLES];
+  if (servers.includes(watch.server)) servers.sort((a, b) => (b === watch.server) - (a === watch.server));
+  let used = servers[0];
+  const legs = [];
+  for (const ride of watch.rides) {
+    let stops, failure;
+    for (const server of servers) {
+      try {
+        const response = await fetchFn(`${server}/trips/${encodeURIComponent(ride.tripId)}?stopovers=true&remarks=false`,
+          { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(`timetable run ${response.status}`);
+        const data = await response.json();
+        stops = (data.trip ?? data).stopovers ?? [];
+        used = server;
+        break;
+      } catch (error) { failure = error; }
+    }
+    if (!stops) throw failure;
+    const start = stops.findIndex((s) => stopId(s.stop?.id) === stopId(ride.from));
+    const from = stops[start];
+    const to = stops.slice(start + 1).find((s) => stopId(s.stop?.id) === stopId(ride.to));
+    if (start < 0 || !to) throw new Error("the run no longer calls at the stops of the ride");
+    legs.push({
+      origin: { name: ride.fromName }, destination: { name: ride.toName },
+      line: { name: ride.line, product: ride.product }, direction: ride.direction,
+      departure: from.departure || from.plannedDeparture, plannedDeparture: from.plannedDeparture,
+      departureDelay: from.departureDelay, departurePlatform: from.departurePlatform,
+      arrival: to.arrival || to.plannedArrival, plannedArrival: to.plannedArrival, arrivalDelay: to.arrivalDelay,
+      cancelled: Boolean(from.cancelled || to.cancelled),
+    });
+  }
+  const shifted = (value, seconds) => {
+    const date = parseTime(value);
+    return date ? new Date(date.getTime() + seconds * 1000).toISOString() : value;
+  };
+  const walk = (seconds, departure, arrival) => ({ walking: true, distance: seconds * WALK_SPEED_MS, departure, arrival });
+  if (watch.walkBefore > 0) {
+    const leaves = legs[0].departure;
+    legs.unshift(walk(watch.walkBefore, shifted(leaves, -watch.walkBefore), leaves));
+  }
+  if (watch.walkAfter > 0) {
+    const arrives = legs[legs.length - 1].arrival;
+    legs.push(walk(watch.walkAfter, arrives, shifted(arrives, watch.walkAfter)));
+  }
+  return { journey: { legs }, server: used };
+}
+
+// The journey of a watch: by its token, and ride by ride when the timetable refuses that.
+export async function fetchWatched(env, watch, fetchFn) {
+  try {
+    return await fetchJourney(env, watch.refreshToken, fetchFn, watch.server);
+  } catch (error) {
+    const refused = error.status >= 400 && error.status < 500 && error.status !== 429;
+    if (!refused || !watch.rides?.length) throw error;
+    return await journeyFromRides(env, watch, fetchFn);
+  }
+}
+
 // The journey and the server that knew it, asking the one that knew it last time first.
 export async function fetchJourney(env, refreshToken, fetchFn, last = null) {
   if (refreshToken.startsWith(STOPS_PREFIX)) return fetchTripWithStops(env, refreshToken, fetchFn, last);
@@ -321,7 +384,7 @@ export async function fetchJourney(env, refreshToken, fetchFn, last = null) {
     try {
       const response = await fetchFn(`${server}/journeys/${encodeURIComponent(refreshToken)}?stopovers=false&remarks=false`,
         { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(10000) });
-      if (!response.ok) throw new Error(`timetable ${response.status}`);
+      if (!response.ok) throw Object.assign(new Error(`timetable ${response.status}`), { status: response.status });
       const data = await response.json();
       return { journey: data.journey ?? data, server };
     } catch (error) { failure = error; }
@@ -415,7 +478,7 @@ export async function checkAll(env, store, apns, fetchFn = fetch, now = new Date
     checked++;
     let found, current;
     try {
-      found = await fetchJourney(env, watch.refreshToken, fetchFn, watch.server);
+      found = await fetchWatched(env, watch, fetchFn);
       current = summarize(found.journey);
     } catch (error) {
       console.log(`${id}: ${error.message}`);
@@ -546,7 +609,7 @@ export async function handle(request, env, store, apns, fetchFn = fetch) {
     if (!id || (taken && taken.token !== body.token)) id = newShareId();
     watch.shared = true;
     try {
-      const found = await fetchJourney(env, watch.refreshToken, fetchFn, watch.server);
+      const found = await fetchWatched(env, watch, fetchFn);
       watch.view = shareView(found.journey, Date.now() / 1000);
     } catch (error) { console.log(`${parts[2]}: ${error.message}`); }
     await store.saveWatch(parts[2], watch);

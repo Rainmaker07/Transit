@@ -1,6 +1,14 @@
 import SwiftUI
 import TransitKit
 
+/// "Step-free access not confirmed at X", or nil when the exit data shows a lift or ramp everywhere.
+enum StepFreeNote {
+    static func text(_ journey: Journey, database: ExitDatabase) -> String? {
+        let names = database.stepFreeUnconfirmed(in: journey)
+        return names.isEmpty ? nil : "Step-free access not confirmed at \(names.joined(separator: ", "))"
+    }
+}
+
 /// One connection in a list: how long, when, which lines, and what to know about it.
 struct JourneyRow: View {
     let journey: Journey
@@ -15,6 +23,10 @@ struct JourneyRow: View {
     var iceTag: String?
     /// For a connection the timetable dropped because a delay makes the change just impossible.
     var riskNote: String?
+    /// With "Step-free only": where the exit data shows no lift or ramp.
+    var stepFreeNote: String?
+    /// The first train has gone.
+    var departed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -55,6 +67,14 @@ struct JourneyRow: View {
                 }
             }
             FlowLayout(spacing: 6) {
+                if departed {
+                    Text("Departed")
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .foregroundStyle(.white)
+                        .background(Color.gray, in: Capsule())
+                        .accessibilityIdentifier("departedTag")
+                }
                 if let tag {
                     Text(tag)
                         .font(.caption2.weight(.heavy))
@@ -101,6 +121,13 @@ struct JourneyRow: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("transferRisk")
+            }
+            if let stepFreeNote {
+                Label(stepFreeNote, systemImage: "figure.roll")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("stepFreeNote")
             }
             if !journey.stays.isEmpty {
                 Label("Stops at " + journey.stays.map { "\($0.place.name) (\($0.minutes) min)" }.joined(separator: ", "),

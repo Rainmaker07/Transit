@@ -69,13 +69,14 @@ final class WatchStore {
         UserDefaults.standard.set(state.trip.flatMap { $0.journeyId == journey.id ? nil : $0.journeyId }, forKey: Self.stoppedKey)
         let trip = WatchState.Trip(token: token, journeyId: journey.id, destination: journey.legs.last?.destination.name ?? "",
                                    arrival: journey.arrival ?? .now, hints: advice.compactMapValues { $0.recommended?.section.instruction },
-                                   exits: advice.compactMapValues { $0.recommended?.exit.name }, walks: journey.addedWalks)
+                                   exits: advice.compactMapValues { $0.recommended?.exit.name }, walks: journey.addedWalks,
+                                   snapshot: JourneySnapshot(journey).compact)
         self.journey = journey
         updated = .now
         error = nil
         follow(trip, byPhone: false)
         WidgetCenter.shared.reloadAllTimelines()
-        let reply = await PhoneLink.shared.ask(.follow(token: token, walks: journey.addedWalks))
+        let reply = await PhoneLink.shared.ask(.follow(token: token, walks: journey.addedWalks, snapshot: trip.snapshot))
         // Stopped again, or taken over by what the phone sent, while it answered.
         guard let followed, followed.trip.journeyId == trip.journeyId else { return }
         if let reply, reply.done, !followed.byPhone {
@@ -119,7 +120,8 @@ final class WatchStore {
             return
         }
         do {
-            var fresh = try await client.refreshJourney(token: current.trip.token, keeping: current.trip.walks)
+            let known = journey ?? current.trip.snapshot?.journey
+            var fresh = try await client.refreshJourney(token: current.trip.token, keeping: current.trip.walks, known: known)
             // Stopped or replaced meanwhile.
             guard followed?.trip.journeyId == current.trip.journeyId, var trip = followed?.trip else { return }
             fresh.refreshToken = trip.token

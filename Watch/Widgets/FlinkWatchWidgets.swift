@@ -61,7 +61,8 @@ struct NextTripProvider: AppIntentTimelineProvider {
         let state = WatchData.state
         let now = Date.now
         if let trip = WatchData.followed?.trip {
-            guard let journey = try? await BVGClient().refreshJourney(token: trip.token, keeping: trip.walks) else {
+            guard let journey = try? await BVGClient().refreshJourney(token: trip.token, keeping: trip.walks,
+                                                                   known: trip.snapshot?.journey) else {
                 return ([NextTripEntry(date: now, content: .message("To \(trip.destination), arrive \(Format.time(trip.arrival))"))], 5)
             }
             // One entry per step: the countdown runs by itself in between.

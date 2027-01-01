@@ -15,7 +15,7 @@ struct CreditsView: View {
                 )
                 credit(
                     title: "transport.rest",
-                    detail: "The free, community-run BVG API that Flink uses to read that data (v6.bvg.transport.rest), built on hafas-client.",
+                    detail: "The free, community-run BVG and VBB APIs that Flink uses to read that data (v6.bvg.transport.rest and v6.vbb.transport.rest), built on hafas-client.",
                     links: [("transport.rest", "https://transport.rest"), ("hafas-client", "https://github.com/public-transport/hafas-client")]
                 )
             } header: {

@@ -76,12 +76,6 @@ enum Format {
         return date.formatted(date: .omitted, time: .shortened)
     }
 
-    /// The time without "AM"/"PM", for the large figures.
-    static func clock(_ date: Date?) -> String {
-        guard let date else { return "–" }
-        return date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
-    }
-
     static func duration(_ interval: TimeInterval?) -> String {
         guard let interval else { return "–" }
         let minutes = Int((interval / 60).rounded())

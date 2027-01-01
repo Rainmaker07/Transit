@@ -240,6 +240,7 @@ struct StationDeparturesView: View {
             .padding(.bottom, 24)
         }
         .background(GlassBackdrop())
+        .solidTopBar()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -289,6 +290,13 @@ struct StationDeparturesView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+}
+
+private extension View {
+    /// A bar behind the clock and the back button, so that the list doesn't show through them once scrolled.
+    func solidTopBar() -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(.bar) }
     }
 }
 
@@ -410,6 +418,7 @@ struct TripDetailView: View {
             }
         }
         .background(GlassBackdrop())
+        .solidTopBar()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -430,10 +439,11 @@ struct TripDetailView: View {
         let passed = !here && (stopover.bestTime ?? .distantFuture) < now.addingTimeInterval(-30)
         let platform = stopover.departurePlatform ?? stopover.arrivalPlatform
         return HStack(spacing: 10) {
-            Text(Format.clock(scheduledTimes ? (stopover.plannedTime ?? stopover.bestTime) : stopover.bestTime))
+            Text(Format.time(scheduledTimes ? (stopover.plannedTime ?? stopover.bestTime) : stopover.bestTime))
                 .font(.subheadline.weight(.bold))
                 .monospacedDigit()
-                .frame(width: 48, alignment: .leading)
+                .fixedSize()
+                .frame(minWidth: 48, alignment: .leading)
             Circle()
                 .fill(passed ? Color.secondary.opacity(0.35) : color)
                 .frame(width: here ? 18 : 12, height: here ? 18 : 12)

@@ -119,6 +119,27 @@ def full_journey(departure_delay_s=0, arrival_delay_s=0):
     ]}
 
 
+class RefusedTokenTests(unittest.TestCase):
+    def test_journey_from_the_runs_of_the_rides(self):
+        asked = []
+
+        def answer(url):
+            asked.append(url)
+            return {"trip": {"stopovers": [
+                {"stop": {"id": "900000001"}, "departure": "2026-01-01T10:09:00+00:00"},
+                {"stop": {"id": "900000002"}, "arrival": "2026-01-01T10:24:00+00:00"}]}}
+
+        original, ps._get_json = ps._get_json, answer
+        try:
+            found = ps.journey_from_rides({"walkBefore": 300, "rides": [
+                {"tripId": "run|1", "from": "900000001", "to": "900000002", "line": "S2"}]})
+        finally:
+            ps._get_json = original
+        self.assertIn("/trips/run%7C1?", asked[0])
+        self.assertEqual(found["legs"][0]["departure"], "2026-01-01T10:04:00+00:00")
+        self.assertEqual(ps.summarize(found)["arrival"], "2026-01-01T10:24:00+00:00")
+
+
 class FakeAPNs:
     configured = True
 

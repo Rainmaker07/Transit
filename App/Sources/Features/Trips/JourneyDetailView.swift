@@ -14,6 +14,7 @@ struct JourneyDetailView: View {
     @Environment(LiftStatusStore.self) private var lifts
     @AppStorage(TimeStyle.key) private var scheduledTimes = true
     @AppStorage("hasDeutschlandticket") private var hasDeutschlandticket = false
+    @AppStorage(RouteOptions.key) private var preferencesData = Data()
 
     /// Boarding advice, tight changes and stop changes, worked out once per journey, walking
     /// speed and exit data rather than on every redraw (toggling times, refreshing, scrolling).
@@ -83,8 +84,8 @@ struct JourneyDetailView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .center, spacing: 8) {
                             Text(scheduledTimes
-                                 ? "\(Format.clock(journey.legs.first?.plannedDeparture ?? journey.departure)) → \(Format.clock(journey.legs.last?.plannedArrival ?? journey.arrival))"
-                                 : "\(Format.clock(journey.departure)) → \(Format.clock(journey.arrival))")
+                                 ? "\(Format.time(journey.legs.first?.plannedDeparture ?? journey.departure)) → \(Format.time(journey.legs.last?.plannedArrival ?? journey.arrival))"
+                                 : "\(Format.time(journey.departure)) → \(Format.time(journey.arrival))")
                                 .font(.title.weight(.heavy))
                                 .monospacedDigit()
                                 .lineLimit(1)
@@ -103,7 +104,7 @@ struct JourneyDetailView: View {
                         }
                         if scheduledTimes, let change = arrivalChange {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("Now arriving \(Format.clock(journey.arrival))")
+                                Text("Now arriving \(Format.time(journey.arrival))")
                                     .font(.title3.weight(.bold))
                                     .monospacedDigit()
                                     .foregroundStyle(change > 0 ? Color.red : Color.green)
@@ -119,6 +120,14 @@ struct JourneyDetailView: View {
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("fareLine")
+                        if RouteOptions.load(preferencesData).stepFree,
+                           let note = StepFreeNote.text(journey, database: exitStore.database) {
+                            Label(note, systemImage: "figure.roll")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("stepFreeNote")
+                        }
                         Button {
                             scheduledTimes.toggle()
                         } label: {

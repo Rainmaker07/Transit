@@ -46,12 +46,19 @@ public enum StopTrips {
     }
 
     /// Up to five trips through all of `stops`, soonest first.
-    static func find(from: Place, to: Place, stops: [TripStop], time: BVGClient.TimeReference?, search: Search) async throws -> [Journey] {
+    static func find(from: Place, to: Place, stops: [TripStop], time: BVGClient.TimeReference?,
+                     maxTransfers: Int? = nil, search: Search) async throws -> [Journey] {
+        // The most changes asked for count for the whole trip, not for each part by itself.
+        func fits(_ journeys: [Journey], with chain: [Journey] = []) -> [Journey] {
+            guard let maxTransfers else { return journeys }
+            let used = chain.reduce(0) { $0 + $1.transfers }
+            return journeys.filter { used + $0.transfers <= maxTransfers }
+        }
         let places = [from] + stops.map(\.place) + [to]
         var chains: [[Journey]]
         if case let .arrival(end) = time {
             // From the end: the last part arrives in time, the one before it in time for that one.
-            chains = try await search(places[places.count - 2], to, .arrival(end)).filter(runs).map { [$0] }
+            chains = fits(try await search(places[places.count - 2], to, .arrival(end))).filter(runs).map { [$0] }
             for index in stops.indices.reversed() {
                 let stay = Double(stops[index].minutes * 60)
                 func deadline(_ chain: [Journey]) -> Date? { chain.first?.departure?.addingTimeInterval(-stay) }
@@ -60,15 +67,15 @@ public enum StopTrips {
                 var next: [[Journey]] = []
                 for chain in chains {
                     guard let limit = deadline(chain) else { continue }
-                    if best(before: limit, in: pool) == nil {
+                    if best(before: limit, in: fits(pool, with: chain)) == nil {
                         pool += ((try? await search(places[index], places[index + 1], .arrival(limit))) ?? []).filter(runs)
                     }
-                    if let part = best(before: limit, in: pool) { next.append([part] + chain) }
+                    if let part = best(before: limit, in: fits(pool, with: chain)) { next.append([part] + chain) }
                 }
                 chains = next
             }
         } else {
-            chains = try await search(from, places[1], time).filter(runs).map { [$0] }
+            chains = fits(try await search(from, places[1], time)).filter(runs).map { [$0] }
             for index in stops.indices {
                 let stay = Double(stops[index].minutes * 60)
                 func readyTime(_ chain: [Journey]) -> Date? { chain.last?.arrival?.addingTimeInterval(stay) }
@@ -77,10 +84,10 @@ public enum StopTrips {
                 var next: [[Journey]] = []
                 for chain in chains {
                     guard let ready = readyTime(chain) else { continue }
-                    if best(after: ready, in: pool) == nil {
+                    if best(after: ready, in: fits(pool, with: chain)) == nil {
                         pool += ((try? await search(places[index + 1], places[index + 2], .departure(ready))) ?? []).filter(runs)
                     }
-                    if let part = best(after: ready, in: pool) { next.append(chain + [part]) }
+                    if let part = best(after: ready, in: fits(pool, with: chain)) { next.append(chain + [part]) }
                 }
                 chains = next
             }
@@ -182,7 +189,8 @@ extension BVGClient {
         preferences.via = nil
         preferences.requiredLines = nil
         let settings = settings.with(preferences)
-        return try await StopTrips.find(from: origin, to: destination, stops: stops, time: time) { from, to, time in
+        return try await StopTrips.find(from: origin, to: destination, stops: stops, time: time,
+                                        maxTransfers: preferences.maxTransfers) { from, to, time in
             try await self.journeys(from: from, to: to, time: time, results: 6, settings: settings, remarks: true).journeys
         }
     }
