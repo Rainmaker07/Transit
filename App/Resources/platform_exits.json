@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-25T11:17:19Z",
+ "generatedAt": "2027-01-01T20:43:17Z",
  "importerVersion": "c2b7a369d368",
  "sources": [
   "OpenStreetMap"
@@ -827,17 +827,17 @@
    "towardsStopName": "Bernau-Friedenstal, S-Bahnhof",
    "ends": [
     {
-     "latitude": 52.676085,
-     "longitude": 13.592687
+     "latitude": 52.676087,
+     "longitude": 13.592683
     },
     {
      "latitude": 52.674816,
-     "longitude": 13.590135
+     "longitude": 13.590136
     }
    ],
    "center": {
-    "latitude": 52.675535,
-    "longitude": 13.591581
+    "latitude": 52.675537,
+    "longitude": 13.59158
    },
    "platformRefs": [
     "1",
@@ -3361,17 +3361,17 @@
    "towardsStopName": "Zoologischer Garten",
    "ends": [
     {
-     "latitude": 52.525126,
-     "longitude": 13.371681
+     "latitude": 52.52512,
+     "longitude": 13.371684
     },
     {
-     "latitude": 52.524079,
-     "longitude": 13.365622
+     "latitude": 52.524081,
+     "longitude": 13.365621
     }
    ],
    "center": {
-    "latitude": 52.524591,
-    "longitude": 13.368585
+    "latitude": 52.524606,
+    "longitude": 13.368684
    },
    "platformRefs": [
     "11",
@@ -3384,7 +3384,7 @@
     {
      "id": "osm-w59733868-w269400463-w269400496",
      "name": "Escalator down, east part",
-     "position": 0.266,
+     "position": 0.267,
      "kind": "escalator",
      "leadsTo": [],
      "transfers": [
@@ -32284,13 +32284,13 @@
     {
      "id": "osm-n1586335797",
      "name": "Lift, north part",
-     "position": 0.757,
+     "position": 0.758,
      "kind": "elevator",
      "leadsTo": [],
      "transfers": [],
      "coordinate": {
-      "latitude": 52.526351,
-      "longitude": 13.34133
+      "latitude": 52.526352,
+      "longitude": 13.341331
      },
      "source": "OpenStreetMap"
     },
