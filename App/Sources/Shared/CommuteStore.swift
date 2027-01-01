@@ -52,6 +52,8 @@ final class CommuteStore {
     private struct Watched: Codable {
         var journeyId: String
         var due: Date
+        /// The connection picked, to find it again when the timetable refuses its token.
+        var snapshot: JourneySnapshot?
     }
     /// By plan. Kept over restarts, or a plan deleted later would go on sending alerts.
     @ObservationIgnored private var watched: [UUID: Watched] = [:] {
@@ -238,7 +240,7 @@ final class CommuteStore {
                 statuses[plan.id] = nil
                 continue
             }
-            let before = chosen[plan.id].flatMap { $0.due == due ? $0.journeyId : nil }
+            let before = chosen[plan.id].flatMap { $0.due == due ? $0 : nil }
             checks.append((plan, due, Task { await lookUp(plan, due: due, client: client, speed: speed, before: before) }))
         }
         for check in checks {
@@ -276,7 +278,9 @@ final class CommuteStore {
         statuses[plan.id] = status
         // Known before this check, the server has told about a delay itself.
         let serverTells = status.journey.map { PushStore.shared.follows(journeyId: $0.id, kind: .commute) } ?? false
-        if let journey = status.journey { chosen[plan.id] = Watched(journeyId: journey.id, due: due) }
+        if let journey = status.journey {
+            chosen[plan.id] = Watched(journeyId: journey.id, due: due, snapshot: JourneySnapshot(journey).compact)
+        }
         if plan.alerts, let journey = status.journey {
             // The server must know the connection before it is told about the countdown, and forget the one before.
             if let before = watched[plan.id], before.journeyId != journey.id { await unwatch(plan.id) }
@@ -304,7 +308,7 @@ final class CommuteStore {
     }
 
     /// - Parameter before: the connection picked at the last check, to tell when it is cancelled.
-    private func lookUp(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed, before: String? = nil) async -> Status {
+    private func lookUp(_ plan: CommutePlan, due: Date, client: BVGClient, speed: WalkingSpeed, before: Watched? = nil) async -> Status {
         // Search a little before the time, so the first connection from it is among the results.
         let timing = plan.timing(for: due, events: plannedEvents)
         let time: BVGClient.TimeReference = timing == .leaveAt
@@ -319,11 +323,11 @@ final class CommuteStore {
             var alerts = journey.map {
                 CommuteAlert.check(plan, journey: $0, speed: speed, arriveBy: timing == .arriveBy ? due : nil)
             } ?? []
-            if let before, before != journey?.id {
+            if let before, before.journeyId != journey?.id {
                 // Another connection than last time: because the one before doesn't run any more? The search
                 // may leave a cancelled one out, so it is asked for by itself. An id is a token unless there was none.
-                var lost = response.journeys.first { $0.id == before }
-                if lost == nil { lost = try? await client.refreshJourney(token: before) }
+                var lost = response.journeys.first { $0.id == before.journeyId }
+                if lost == nil { lost = try? await client.refreshJourney(token: before.journeyId, known: before.snapshot?.journey) }
                 if let lost, lost.legs.contains(where: \.cancelled) {
                     alerts.insert(.replaced(plan, lost: lost, by: journey), at: 0)
                 }

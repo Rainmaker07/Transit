@@ -24,9 +24,12 @@ public struct JourneySnapshot: Codable, Hashable, Sendable {
 
     var rides: [Ride]
     var token: String?
+    /// Where a trip with stops pauses. nil in snapshots kept before this was.
+    var stays: [Stay]?
 
     public init(_ journey: Journey) {
         token = journey.refreshToken
+        stays = journey.stays
         rides = journey.legs.map {
             Ride(origin: $0.origin, destination: $0.destination, departure: $0.departure, plannedDeparture: $0.plannedDeparture,
                  arrival: $0.arrival, plannedArrival: $0.plannedArrival, departurePlatform: $0.departurePlatform,
@@ -45,7 +48,7 @@ public struct JourneySnapshot: Codable, Hashable, Sendable {
 
     /// The connection as last seen.
     public var journey: Journey {
-        Journey(legs: rides.map { ride in
+        var journey = Journey(legs: rides.map { ride in
             var leg = Leg(origin: ride.origin, destination: ride.destination, departure: ride.departure,
                           arrival: ride.arrival, line: ride.line, direction: ride.direction, walking: ride.walking,
                           stopovers: ride.stopovers)
@@ -58,5 +61,7 @@ public struct JourneySnapshot: Codable, Hashable, Sendable {
             leg.tripId = ride.tripId
             return leg
         }, refreshToken: token)
+        journey.stays = stays ?? []
+        return journey
     }
 }

@@ -64,6 +64,8 @@ struct TripPlannerView: View {
     @Environment(WeatherStore.self) private var weather
     @State private var showingWhy = false
     @State private var path: [Journey] = []
+    /// Set while a connection is open: coming back from it keeps the list as it was.
+    @State private var wasViewing = false
     @State private var hints = BoardingHints()
     /// When the search had to use a position from a while ago: when it was measured.
     @State private var oldPosition: Date?
@@ -144,8 +146,9 @@ struct TripPlannerView: View {
                     refreshIfOld()
                 }
             }
+            .onChange(of: path) { _, new in if !new.isEmpty { wasViewing = true } }
             .onAppear {
-                refreshIfOld()
+                if wasViewing, path.isEmpty { wasViewing = false } else { refreshIfOld() }
                 expireFilters()
                 takePendingTrip()
                 if (from == nil && !startDefaulted) || from?.isCurrentLocation == true { location.request() }
@@ -406,10 +409,11 @@ struct TripPlannerView: View {
         return leaves < now.addingTimeInterval(-30)
     }
 
-    /// A list for "Now" that was searched a while ago is searched again on coming back to it.
+    /// A list for "Now" that was searched a while ago is searched again on coming back to it. One with
+    /// earlier or later connections added is kept longer, as searching again would drop them.
     private func refreshIfOld() {
         guard timeMode == .now, path.isEmpty, !results.isLoading, let searched = results.query, searched == query,
-              let loaded = results.loadedAt, Date.now.timeIntervalSince(loaded) > 120 else { return }
+              let loaded = results.loadedAt, Date.now.timeIntervalSince(loaded) > (results.hasMore ? 30 * 60 : 120) else { return }
         search(isNew: false)
     }
 

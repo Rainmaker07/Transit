@@ -18,7 +18,7 @@ public struct TripStop: Codable, Hashable, Identifiable, Sendable {
 }
 
 /// Where a journey with several stops pauses.
-public struct Stay: Hashable, Sendable {
+public struct Stay: Codable, Hashable, Sendable {
     /// The index of the leg that goes on from here.
     public var legIndex: Int
     public var place: Place
@@ -195,11 +195,26 @@ extension BVGClient {
         }
     }
 
+    /// The rides of each part of `known`, to find them again by; nil for each when it doesn't fit the token.
+    static func parts(of known: Journey?, in trip: StopTrips.Token) -> [Journey?] {
+        let none = [Journey?](repeating: nil, count: trip.parts.count)
+        guard let known, known.stays.count == trip.parts.count - 1 else { return none }
+        let cuts = [0] + known.stays.map(\.legIndex) + [known.legs.count]
+        guard zip(cuts, cuts.dropFirst()).allSatisfy({ $0 < $1 }) else { return none }
+        return zip(trip.parts, zip(cuts, cuts.dropFirst())).map { part, cut in
+            Journey(legs: Array(known.legs[cut.0..<cut.1]), refreshToken: part.token)
+        }
+    }
+
     /// Looks every part of a trip with stops up again.
-    func refresh(_ trip: StopTrips.Token, remarks: Bool) async throws -> Journey {
+    func refresh(_ trip: StopTrips.Token, remarks: Bool, known: Journey? = nil) async throws -> Journey {
+        let rides = Self.parts(of: known, in: trip)
         let parts = try await withThrowingTaskGroup(of: (Int, Journey).self) { group in
             for (index, part) in trip.parts.enumerated() {
-                group.addTask { (index, try await self.refreshJourney(token: part.token, keeping: part.walks, remarks: remarks)) }
+                let before = rides[index]
+                group.addTask {
+                    (index, try await self.refreshJourney(token: part.token, keeping: part.walks, remarks: remarks, known: before))
+                }
             }
             var found: [Int: Journey] = [:]
             for try await (index, journey) in group { found[index] = journey }

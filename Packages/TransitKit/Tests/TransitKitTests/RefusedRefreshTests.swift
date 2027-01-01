@@ -78,3 +78,19 @@ final class StepFreeTests: XCTestCase {
         XCTAssertTrue(database.stepFreeUnconfirmed(in: Journey(legs: [bus])).isEmpty)
     }
 }
+
+final class StopTripRefusedTests: XCTestCase {
+    func testSplitsAKnownTripWithAStopIntoItsParts() throws {
+        func ride(_ line: String) -> Journey {
+            let a = Place(kind: .stop, id: "900000001", name: "A"), b = Place(kind: .stop, id: "900000002", name: "B")
+            return Journey(legs: [Leg(origin: a, destination: b, line: Line(name: line, product: .subway))], refreshToken: line)
+        }
+        let stop = TripStop(place: Place(kind: .stop, id: "900000002", name: "B"))
+        let joined = StopTrips.join([ride("U7"), ride("U8")], stops: [stop])
+        let token = try XCTUnwrap(joined.refreshToken.flatMap(StopTrips.Token.init))
+        let restored = JourneySnapshot(joined).journey
+        XCTAssertEqual(restored.stays, joined.stays)
+        XCTAssertEqual(BVGClient.parts(of: restored, in: token).map { $0?.legs.first?.line?.name }, ["U7", "U8"])
+        XCTAssertEqual(BVGClient.parts(of: nil, in: token).count, 2)
+    }
+}

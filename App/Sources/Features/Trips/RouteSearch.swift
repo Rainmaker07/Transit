@@ -40,6 +40,8 @@ final class RouteSearch {
     private(set) var savedAt: Date?
     /// When the connections shown arrived from the timetable.
     private(set) var loadedAt: Date?
+    /// Whether "Earlier" or "Later" added connections to the ones first found.
+    private(set) var hasMore = false
     private(set) var error: String?
     /// What the connections shown (or being loaded) were searched with.
     private(set) var query: Query?
@@ -162,6 +164,7 @@ final class RouteSearch {
             laterRef = found.laterRef
             savedAt = nil
             loadedAt = .now
+            hasMore = false
             shown = query
             if isCached { JourneyCache.store((found.journeys, found.earlierRef, found.laterRef), for: cacheKey) }
             error = found.journeys.isEmpty ? Self.nothingFound(query) : nil
@@ -244,6 +247,7 @@ final class RouteSearch {
                 journeys.append(contentsOf: fresh)
                 laterRef = response.laterRef
             }
+            hasMore = true
             isLoading = false
             await updateWeather(query)
         } catch {

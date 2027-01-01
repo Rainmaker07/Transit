@@ -361,7 +361,7 @@ public final class BVGClient: Sendable {
     public func refreshJourney(token: String, keeping walks: AddedWalks? = nil, remarks: Bool = false, tickets: Bool = false,
                                known: Journey? = nil) async throws -> Journey {
         do {
-            return try await reloadJourney(token: token, keeping: walks, remarks: remarks, tickets: tickets)
+            return try await reloadJourney(token: token, keeping: walks, remarks: remarks, tickets: tickets, known: known)
         } catch let error as BVGError {
             guard case let .http(status, _) = error, (400..<500).contains(status), status != 429,
                   StopTrips.Token(token) == nil, let known else { throw error }
@@ -421,9 +421,11 @@ public final class BVGClient: Sendable {
         return rides(a) == rides(b)
     }
 
-    private func reloadJourney(token: String, keeping walks: AddedWalks?, remarks: Bool, tickets: Bool) async throws -> Journey {
+    private func reloadJourney(token: String, keeping walks: AddedWalks?, remarks: Bool, tickets: Bool,
+                               known: Journey?) async throws -> Journey {
         if let trip = StopTrips.Token(token) {
-            var journey = try await refresh(trip, remarks: remarks)
+            // Each part falls back on its own rides when the timetable refuses its token.
+            var journey = try await refresh(trip, remarks: remarks, known: known)
             journey.refreshToken = token
             return journey
         }
