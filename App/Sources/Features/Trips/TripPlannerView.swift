@@ -77,39 +77,53 @@ struct TripPlannerView: View {
         var revision = -1
     }
 
+    // In small pieces: as one expression this screen is more than the compiler can type-check.
     var body: some View {
         NavigationStack(path: $path) {
-            // In two pieces: as one expression it is more than the compiler can type-check.
-            screen
+            followingSearch
+                .onChange(of: router.pendingTrip) { _, _ in takePendingTrip() }
+                .onChange(of: scenePhase) { _, phase in cameBack(phase) }
+                .onChange(of: path) { _, new in opened(new) }
+                .onAppear { appeared() }
+                .onChange(of: location.coordinate) { _, _ in defaultStart() }
+        }
+    }
+
+    /// The screen, searching again or clearing when what was asked changes.
+    private var followingSearch: some View {
+        screen
             .onChange(of: from) { _, _ in clearResults() }
             .onChange(of: to) { _, _ in clearResults() }
-            .onChange(of: stops) { old, new in
-                // Another stay is another way of asking for the same trip; another place is another trip.
-                if old.map(\.place) == new.map(\.place) { optionsChanged() } else { clearResults() }
-            }
+            .onChange(of: stops) { old, new in changedStops(old, new) }
             .onChange(of: vbbOnly) { _, _ in optionsChanged() }
             .onChange(of: preferencesData) { _, _ in optionsChanged() }
             // The connections shown are for the time they were searched with: search again.
             .onChange(of: when) { _, _ in optionsChanged(after: 0.8) }
             .sheet(isPresented: $showingOptions) { RouteOptionsView(preferences: preferences) }
-            .onChange(of: router.pendingTrip) { _, _ in takePendingTrip() }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active {
-                    expireFilters()
-                    if from?.isCurrentLocation == true { location.request() }
-                    refreshIfOld()
-                }
-            }
-            .onChange(of: path) { _, new in if !new.isEmpty { wasViewing = true } }
-            .onAppear {
-                if wasViewing, path.isEmpty { wasViewing = false } else { refreshIfOld() }
-                expireFilters()
-                takePendingTrip()
-                if (from == nil && !startDefaulted) || from?.isCurrentLocation == true { location.request() }
-                defaultStart()
-            }
-            .onChange(of: location.coordinate) { _, _ in defaultStart() }
-        }
+    }
+
+    private func changedStops(_ old: [TripStop], _ new: [TripStop]) {
+        // Another stay is another way of asking for the same trip; another place is another trip.
+        if old.map(\.place) == new.map(\.place) { optionsChanged() } else { clearResults() }
+    }
+
+    private func cameBack(_ phase: ScenePhase) {
+        guard phase == .active else { return }
+        expireFilters()
+        if from?.isCurrentLocation == true { location.request() }
+        refreshIfOld()
+    }
+
+    private func opened(_ path: [Journey]) {
+        if !path.isEmpty { wasViewing = true }
+    }
+
+    private func appeared() {
+        if wasViewing, path.isEmpty { wasViewing = false } else { refreshIfOld() }
+        expireFilters()
+        takePendingTrip()
+        if (from == nil && !startDefaulted) || from?.isCurrentLocation == true { location.request() }
+        defaultStart()
     }
 
     private var screen: some View {
