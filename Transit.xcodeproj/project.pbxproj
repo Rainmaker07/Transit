@@ -82,6 +82,7 @@
 		77FB333D6F17EFCC697379F2 /* JourneyShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983DF9AB264AE545626AC799 /* JourneyShare.swift */; };
 		7B137755E0520875AFBD6EE8 /* TripPlannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D3B9B30C9A9EC8A59C98AB0 /* TripPlannerView.swift */; };
 		7C0161B812833520A0A2FEEF /* SettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA18E79DEEF2C720124D0474 /* SettingsPages.swift */; };
+		7CDCBB5EAD03604A1E4AD72E /* ConnectionMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B5E898FC3BD00F2713B9F2F /* ConnectionMapView.swift */; };
 		7CF804D6142B42790967ABD5 /* SampleTrips.swift in Sources */ = {isa = PBXBuildFile; fileRef = D552677183561C78CF911399 /* SampleTrips.swift */; };
 		7E1415E6E2A18A43D9C04E5A /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8E9551C3869B8EB8A8BA48 /* TodayView.swift */; };
 		8192388A1528814C42CCB2A4 /* WalkRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3F62460564D47B45A418D46 /* WalkRoute.swift */; };
@@ -295,6 +296,7 @@
 		95708FC29EA4387EB2F84C2C /* LineAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineAlerts.swift; sourceTree = "<group>"; };
 		983DF9AB264AE545626AC799 /* JourneyShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyShare.swift; sourceTree = "<group>"; };
 		9A3823D1765B7F4C14F2E0EA /* AnotherWayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnotherWayView.swift; sourceTree = "<group>"; };
+		9B5E898FC3BD00F2713B9F2F /* ConnectionMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionMapView.swift; sourceTree = "<group>"; };
 		9BD12A77DD3EBB6AEDE8A475 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
 		9DEA0D92822A26A5CCD6B69E /* PlaceSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchView.swift; sourceTree = "<group>"; };
 		9EFB63858B5633E0B920DB85 /* RecapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapView.swift; sourceTree = "<group>"; };
@@ -402,6 +404,7 @@
 			children = (
 				6E0E01AA1F236E89497DE4FC /* BoardingAdviceView.swift */,
 				DADDD9811F6B0BF22214A89F /* ConnectionLoader.swift */,
+				9B5E898FC3BD00F2713B9F2F /* ConnectionMapView.swift */,
 				5A197D9EC6F27C42B69F733D /* JourneyDetailView.swift */,
 				D69471925F6AD7565B464257 /* JourneyMap.swift */,
 				14C5A7DB07CAAABA95BE98C3 /* JourneyRow.swift */,
@@ -951,6 +954,7 @@
 				4EA4F43A418B137F0CC2B60F /* CommuteEditorView.swift in Sources */,
 				9032784585FB657BCB3C1A19 /* CommuteStore.swift in Sources */,
 				16F79B12ADD56A394D359F28 /* ConnectionLoader.swift in Sources */,
+				7CDCBB5EAD03604A1E4AD72E /* ConnectionMapView.swift in Sources */,
 				6B5DE1FAD8032D1D4EAD3C6F /* CrashReports.swift in Sources */,
 				3E1ED68E60C0BBDC5AD856DA /* CrashReportsView.swift in Sources */,
 				13FD9371EAE1B97260E20D06 /* CreditsView.swift in Sources */,
