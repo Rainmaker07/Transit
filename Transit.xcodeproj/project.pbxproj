@@ -26,6 +26,7 @@
 		14FD213EAC82801B8F835C4C /* WalkCalibrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C3BC2A70BD0DC4CD657F2D4 /* WalkCalibrationView.swift */; };
 		16ADA823FEA1A80BD43647A4 /* RequestTimingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDFA68189BA7FEFB61D57FD4 /* RequestTimingsView.swift */; };
 		16F79B12ADD56A394D359F28 /* ConnectionLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADDD9811F6B0BF22214A89F /* ConnectionLoader.swift */; };
+		16FBAF1CD5D10F138DB6BD3F /* exit_signs.json in Resources */ = {isa = PBXBuildFile; fileRef = 24FF85739D12E5C07EA39AF8 /* exit_signs.json */; };
 		1797493F5141647B8FAC98E9 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD12A77DD3EBB6AEDE8A475 /* WatchLink.swift */; };
 		17FDFD9E974F27B209E8FE31 /* LiveTripViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138A12C87A97364F42618E58 /* LiveTripViews.swift */; };
 		18B4AF41A685E3B20E41710B /* WatchData.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE59A4D6DB60BA45A6F5233E /* WatchData.swift */; };
@@ -72,6 +73,7 @@
 		6C2C0D2190B5E63C07E509D4 /* TransitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0535A0A8667C5FBA34D6FFAE /* TransitApp.swift */; };
 		6CF849B5C2AAE8FCAE7AB4BF /* DisruptionLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0D12EA829E92F34162105B /* DisruptionLogView.swift */; };
 		6E6CB04F0CB9A24A3EF02F77 /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2E1DE1994915A1567AF20A /* LocationProvider.swift */; };
+		71986650ABC7C2488FC0E9CA /* ExitSigns.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3D8842211F93504E7F0505 /* ExitSigns.swift */; };
 		71AA34568794986E78C2660E /* GlanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB5712DA7D17C2390DE2138F /* GlanceViews.swift */; };
 		72AD711CE83EC427B608C8CD /* JourneyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A197D9EC6F27C42B69F733D /* JourneyDetailView.swift */; };
 		73A5A311619BF43E3F6D5BDA /* NavigationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44BE88BDA3990DB0DD8DFDA4 /* NavigationApp.swift */; };
@@ -238,6 +240,7 @@
 		20FC610650FE98EF234A3830 /* RainCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainCard.swift; sourceTree = "<group>"; };
 		23B6E95F27A317E088D00A4A /* WidgetLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLocation.swift; sourceTree = "<group>"; };
 		24E6871DB56A3207290B8A0E /* LiveActivityPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityPush.swift; sourceTree = "<group>"; };
+		24FF85739D12E5C07EA39AF8 /* exit_signs.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = exit_signs.json; sourceTree = "<group>"; };
 		28F58A39E8E2AA1C82DE4B04 /* ExitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitsView.swift; sourceTree = "<group>"; };
 		2C91127DF5B35672D151695E /* PreferenceSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferenceSync.swift; sourceTree = "<group>"; };
 		371275D2C1BF525E9FA6F753 /* PlacesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesView.swift; sourceTree = "<group>"; };
@@ -252,6 +255,7 @@
 		490F4366C527C2AECAF39855 /* TransitKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TransitKit; path = Packages/TransitKit; sourceTree = SOURCE_ROOT; };
 		4AC141463986288C7D0B61CF /* TripEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEditorView.swift; sourceTree = "<group>"; };
 		4D3B9B30C9A9EC8A59C98AB0 /* TripPlannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlannerView.swift; sourceTree = "<group>"; };
+		4F3D8842211F93504E7F0505 /* ExitSigns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitSigns.swift; sourceTree = "<group>"; };
 		50C7866B60162593688F0E62 /* PushStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushStore.swift; sourceTree = "<group>"; };
 		518A76E8CEB0A69286CC6E9C /* WatchStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStyle.swift; sourceTree = "<group>"; };
 		5398F50A0E4A86AD2E24AA14 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
@@ -427,6 +431,7 @@
 				F7D6E19EE1302E490FC4D1F9 /* bus_lines.json */,
 				CA2872FC2AC1FF92F9BCB71D /* bus_network.json */,
 				A54064C6AB40FF4AD6C64301 /* escalators.json */,
+				24FF85739D12E5C07EA39AF8 /* exit_signs.json */,
 				4157FB8903FBFDC0384C978E /* network.json */,
 				DC078519256119560F89F074 /* platform_exits.json */,
 				7741689A5ABFEFFB599D7929 /* stop_positions.json */,
@@ -669,6 +674,7 @@
 				BAD666864E2C8C8489161291 /* CrashReports.swift */,
 				D64CB4DB7871CFF0383BCA91 /* DepartureCache.swift */,
 				C88413E8EA73723F2E0CDC95 /* DisruptionViews.swift */,
+				4F3D8842211F93504E7F0505 /* ExitSigns.swift */,
 				7268814C45A0AAF09E5AA8A4 /* ExitStore.swift */,
 				A3327E41B3CCF0A072555933 /* Glass.swift */,
 				E07FD8177850497A7F61FAE8 /* InstallInfo.swift */,
@@ -904,6 +910,7 @@
 				0A69598F2FDD5A20C8BAA940 /* bus_lines.json in Resources */,
 				E7F3ECB5511697E0CA37CD60 /* bus_network.json in Resources */,
 				07FB27832A86ECF14922F2BE /* escalators.json in Resources */,
+				16FBAF1CD5D10F138DB6BD3F /* exit_signs.json in Resources */,
 				AEEC1A553A0C5D3433A904D5 /* network.json in Resources */,
 				8CDE101151B6D1EAE561D1C0 /* platform_exits.json in Resources */,
 				D64E86ADDE80F2221CBE9C58 /* stop_positions.json in Resources */,
@@ -955,6 +962,7 @@
 				133D691602FE2F0B334DABE5 /* DisruptionViews.swift in Sources */,
 				4FCAC1B0A3535BF656D333C5 /* EventEditorView.swift in Sources */,
 				C03546A931EC041B4F336DE7 /* ExitEditorView.swift in Sources */,
+				71986650ABC7C2488FC0E9CA /* ExitSigns.swift in Sources */,
 				C5718322D5BBC7643F451AEE /* ExitStore.swift in Sources */,
 				3C8ACF24C719FC0DAAF476CD /* ExitsView.swift in Sources */,
 				6A7A45D4DEB11B46AB7A9387 /* GlancePreviewView.swift in Sources */,
