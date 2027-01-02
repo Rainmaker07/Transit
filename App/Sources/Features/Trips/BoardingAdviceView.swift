@@ -137,7 +137,8 @@ struct BoardingAdviceView: View {
         let shown = wayOut(exit)
         let streets = exit.leadsTo.isEmpty ? ExitSigns.streets(for: exit.id) : exit.leadsTo
         let more = streets.filter { !shown.localizedCaseInsensitiveContains($0) }
-        return more.isEmpty ? nil : more.joined(separator: " · ")
+        // A big station's exit can lead to many places; three are enough to find it.
+        return more.isEmpty ? nil : more.prefix(3).joined(separator: " · ")
     }
 
     private static func name(of source: Facility.Source) -> String {
