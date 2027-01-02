@@ -57,7 +57,7 @@ public struct Departure: Decodable, Hashable, Identifiable, Sendable {
         delay = try c.decodeIfPresent(Int.self, forKey: .delay)
         platform = try c.decodeIfPresent(String.self, forKey: .platform)
         plannedPlatform = try c.decodeIfPresent(String.self, forKey: .plannedPlatform)
-        direction = try c.decodeIfPresent(String.self, forKey: .direction)
+        direction = try c.decodeIfPresent(String.self, forKey: .direction).map(ShortName.withoutCity)
         line = try c.decodeIfPresent(Line.self, forKey: .line)
         cancelled = try c.decodeIfPresent(Bool.self, forKey: .cancelled) ?? false
         remarks = try? c.decodeIfPresent([Remark].self, forKey: .remarks)

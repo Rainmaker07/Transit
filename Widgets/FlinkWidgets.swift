@@ -240,8 +240,8 @@ struct TripLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     if let ride {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(ride.departure > .now ? "\(ride.from) · \(ride.departure.formatted(date: .omitted, time: .shortened))"
-                                                       : "Get off at \(ride.to)")
+                            Text(ride.departure > .now ? "\(ShortName.withoutCity(ride.from)) · \(ride.departure.formatted(date: .omitted, time: .shortened))"
+                                                       : "Get off at \(ShortName.withoutCity(ride.to))")
                                 .font(.headline)
                             if let hint = ride.departure > .now ? ride.hint : ride.exit.map({ "Exit: \($0)" }) {
                                 Text(hint).font(.caption).foregroundStyle(.secondary)

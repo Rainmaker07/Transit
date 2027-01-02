@@ -33,7 +33,7 @@ export function missedChanges(journey) {
     const leaves = parseTime(leg.departure || leg.plannedDeparture);
     if (arrives && leaves && leaves < arrives) {
       found.push({ id: `${leg.line.name ?? "?"} at ${leg.plannedDeparture || leg.departure}`, line: leg.line.name ?? "next ride",
-        before: before.line.name ?? "ride before", station: before.destination?.name ?? "the station",
+        before: before.line.name ?? "ride before", station: plain(before.destination?.name ?? "the station"),
         arrives: before.arrival || before.plannedArrival, leaves: leg.departure || leg.plannedDeparture });
     }
     before = leg;
@@ -47,7 +47,7 @@ export function summarize(journey) {
   return {
     departure: legs.length ? legs[0].departure || legs[0].plannedDeparture || null : null,
     arrival: legs.length ? legs[legs.length - 1].arrival || legs[legs.length - 1].plannedArrival || null : null,
-    cancelled: rides.filter((l) => l.cancelled).map((l) => `${l.line.name ?? "?"} from ${l.origin?.name ?? "?"}`),
+    cancelled: rides.filter((l) => l.cancelled).map((l) => `${l.line.name ?? "?"} from ${plain(l.origin?.name ?? "?")}`),
     missed: missedChanges(journey),
   };
 }
@@ -101,6 +101,9 @@ export const nextSeen = (seen, current, told) => {
 
 // ------------------------------------------------------------ Live Activities
 
+// A stop's name without the city, as the app shows it.
+const plain = (name) => String(name ?? "").replace(/ ?\((Berlin|Bln)\)/g, "").trim();
+
 const seconds = (value) => { const d = parseTime(value); return d ? d.getTime() / 1000 : null; };
 
 export function activityState(journey, base = null, at = null) {
@@ -116,9 +119,9 @@ export function activityState(journey, base = null, at = null) {
     const ride = {
       ...old,
       line: leg.line.name ?? "?",
-      direction: leg.direction || leg.destination?.name || "",
-      from: leg.origin?.name ?? "",
-      to: leg.destination?.name ?? "",
+      direction: plain(leg.direction || leg.destination?.name),
+      from: plain(leg.origin?.name),
+      to: plain(leg.destination?.name),
       departure, arrival,
       cancelled: Boolean(leg.cancelled),
     };
@@ -520,7 +523,7 @@ async function tell(store, apns, id, listed, found, current, nowSec) {
 // What the page shows: the rides only. No address, no walk, no position.
 export function shareView(journey, nowSec) {
   const rides = (journey.legs ?? []).filter((l) => !l.walking && l.line).map((l) => ({
-    line: l.line.name ?? "?", direction: l.direction ?? "", from: l.origin?.name ?? "", to: l.destination?.name ?? "",
+    line: l.line.name ?? "?", direction: plain(l.direction), from: plain(l.origin?.name), to: plain(l.destination?.name),
     departure: l.departure || l.plannedDeparture || null, arrival: l.arrival || l.plannedArrival || null,
     delay: Math.trunc((l.arrivalDelay ?? 0) / 60), cancelled: Boolean(l.cancelled),
   }));

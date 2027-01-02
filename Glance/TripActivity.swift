@@ -199,13 +199,13 @@ struct TripLockScreenView: View {
                             Text("Cancelled – open Flink").font(.headline).foregroundStyle(.red)
                         } else if ride.departure > now {
                             // The time goes on the line below, so the stop's name has the whole of this one.
-                            Text(ride.from)
+                            Text(ShortName.withoutCity(ride.from))
                                 .font(.subheadline.weight(.semibold))
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text([ride.departure.formatted(date: .omitted, time: .shortened), ride.platform.map { "Pl. \($0)" }, ride.hint ?? "to \(ride.direction)"].compactMap { $0 }.joined(separator: " · "))
+                            Text([ride.departure.formatted(date: .omitted, time: .shortened), ride.platform.map { "Pl. \($0)" }, ride.hint ?? "to \(ShortName.withoutCity(ride.direction))"].compactMap { $0 }.joined(separator: " · "))
                                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         } else {
-                            Text("Get off at \(ride.to)").font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                            Text("Get off at \(ShortName.withoutCity(ride.to))").font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                             Text(ride.exit.map { "Exit: \($0)" } ?? "at \(ride.arrival.formatted(date: .omitted, time: .shortened))")
                                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
@@ -222,7 +222,7 @@ struct TripLockScreenView: View {
                     HStack(spacing: 6) {
                         Text("then").foregroundStyle(.secondary)
                         LineBadge(line: next.lineValue, compact: true)
-                        Text("at \(next.departure.formatted(date: .omitted, time: .shortened)) to \(next.direction)")
+                        Text("at \(next.departure.formatted(date: .omitted, time: .shortened)) to \(ShortName.withoutCity(next.direction))")
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.caption)

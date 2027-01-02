@@ -151,7 +151,7 @@ public struct Leg: Decodable, Hashable, Identifiable, Sendable {
         arrivalPlatform = try c.decodeIfPresent(String.self, forKey: .arrivalPlatform)
         plannedArrivalPlatform = try c.decodeIfPresent(String.self, forKey: .plannedArrivalPlatform)
         line = try c.decodeIfPresent(Line.self, forKey: .line)
-        direction = try c.decodeIfPresent(String.self, forKey: .direction)
+        direction = try c.decodeIfPresent(String.self, forKey: .direction).map(ShortName.withoutCity)
         walking = try c.decodeIfPresent(Bool.self, forKey: .walking) ?? false
         distance = try c.decodeIfPresent(Int.self, forKey: .distance)
         if walking {

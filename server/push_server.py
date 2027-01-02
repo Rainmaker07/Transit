@@ -22,6 +22,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -139,7 +140,7 @@ def missed_changes(journey: dict) -> list[dict]:
             found.append({"id": f"{leg['line'].get('name', '?')} at {leg.get('plannedDeparture') or leaves}",
                           "line": leg["line"].get("name", "next ride"),
                           "before": before["line"].get("name", "ride before"),
-                          "station": before.get("destination", {}).get("name", "the station"),
+                          "station": plain(before.get("destination", {}).get("name", "the station")),
                           "arrives": arrives, "leaves": leaves})
         before = leg
     return found
@@ -207,6 +208,11 @@ def _ts(value: str | None) -> float | None:
     return parsed.timestamp() if parsed else None
 
 
+def plain(name) -> str:
+    """A stop's name without the city, as the app shows it."""
+    return re.sub(r" ?\((Berlin|Bln)\)", "", name or "").strip()
+
+
 def activity_state(journey: dict, base: dict | None = None, at: float | None = None) -> dict | None:
     """The Live Activity's content state for a journey, with times as seconds since 1970.
 
@@ -227,9 +233,9 @@ def activity_state(journey: dict, base: dict | None = None, at: float | None = N
         ride = {
             **old,
             "line": line.get("name", "?"),
-            "direction": leg.get("direction") or leg.get("destination", {}).get("name", ""),
-            "from": leg.get("origin", {}).get("name", ""),
-            "to": leg.get("destination", {}).get("name", ""),
+            "direction": plain(leg.get("direction") or leg.get("destination", {}).get("name", "")),
+            "from": plain(leg.get("origin", {}).get("name", "")),
+            "to": plain(leg.get("destination", {}).get("name", "")),
             "departure": departure,
             "arrival": arrival,
             "cancelled": bool(leg.get("cancelled")),

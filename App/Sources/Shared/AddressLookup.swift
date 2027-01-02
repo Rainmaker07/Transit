@@ -9,7 +9,7 @@ enum AddressLookup {
         let street = [mark.thoroughfare, mark.subThoroughfare].compactMap { $0 }.joined(separator: " ")
         let main = street.isEmpty ? (mark.name ?? "") : street
         guard !main.isEmpty else { return nil }
-        if let area = mark.subLocality, !area.isEmpty { return "\(main), \(area)" }
+        if let area = mark.subLocality, !area.isEmpty { return ShortName.withoutCity("\(main), \(area)") }
         return main
     }
 }

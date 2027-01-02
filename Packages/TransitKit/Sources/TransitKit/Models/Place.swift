@@ -110,7 +110,7 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
         let type = try c.decodeIfPresent(String.self, forKey: .type) ?? "location"
         kind = Kind(rawValue: type) ?? .location
         address = try c.decodeIfPresent(String.self, forKey: .address)
-        name = Self.displayName(try c.decodeIfPresent(String.self, forKey: .name) ?? address ?? "Unknown")
+        name = ShortName.withoutCity(try c.decodeIfPresent(String.self, forKey: .name) ?? address ?? "Unknown")
         products = try c.decodeIfPresent(Products.self, forKey: .products)
         distance = try c.decodeIfPresent(Int.self, forKey: .distance)
         isPointOfInterest = try c.decodeIfPresent(Bool.self, forKey: .poi) ?? false
@@ -147,18 +147,6 @@ public struct Place: Codable, Hashable, Identifiable, Sendable {
         try c.encodeIfPresent(distance, forKey: .distance)
         if isPointOfInterest { try c.encode(true, forKey: .poi) }
         try c.encodeIfPresent(lines, forKey: .lines)
-    }
-
-    /// Drops the " (Berlin)" the API appends to every Berlin stop name.
-    static func displayName(_ raw: String) -> String {
-        var name = raw
-        // Called for every stop of every answer; most names need no change.
-        if !raw.utf8.contains(UInt8(ascii: "(")), !raw.contains("  "), raw.first != " ", raw.last != " " { return raw }
-        for suffix in [" (Berlin)", " (Bln)", "(Bln)", "(Berlin)"] {
-            name = name.replacingOccurrences(of: suffix, with: "")
-        }
-        return name.replacingOccurrences(of: "  ", with: " ")
-            .trimmingCharacters(in: .whitespaces)
     }
 
     /// Query parameters naming this place as `from`, `to` or `via` of a journey search.

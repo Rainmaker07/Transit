@@ -16,4 +16,12 @@ final class ShortNameTests: XCTestCase {
     func testAStopKeepsItsName() {
         XCTAssertEqual(ShortName.destination("Mitte, Memhardstr."), "Mitte, Memhardstr.")
     }
+
+    func testTheCityIsLeftOut() {
+        XCTAssertEqual(ShortName.withoutCity("S+U Potsdamer Platz Bhf (Berlin)"), "S+U Potsdamer Platz Bhf")
+        XCTAssertEqual(ShortName.withoutCity("Tauentzienstraße 13, Berlin-Charlottenburg"), "Tauentzienstraße 13, Charlottenburg")
+        XCTAssertEqual(ShortName.withoutCity("10785 Berlin-Tiergarten, Potsdamer Str. 1"), "10785 Tiergarten, Potsdamer Str. 1")
+        XCTAssertEqual(ShortName.withoutCity("Alexanderplatz 1, Berlin"), "Alexanderplatz 1")
+        XCTAssertEqual(ShortName.withoutCity("S+U Berlin Hauptbahnhof"), "S+U Berlin Hauptbahnhof")
+    }
 }
