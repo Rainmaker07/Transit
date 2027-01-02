@@ -12,7 +12,7 @@ struct BoardingAdviceView: View {
     /// How long from the doors to the exit, at the user's pace.
     var walk: ExitWalk?
 
-    /// Explanation, walking time, doors and the other exits, under "More".
+    /// Explanation, walking time and doors, under "More".
     @State private var expanded = false
 
     /// What is needed on the platform: where to stand and which way out. The rest is one tap away.
@@ -31,6 +31,14 @@ struct BoardingAdviceView: View {
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("recommendedExit")
+                // The name to look for on the station's signs, when the data has it.
+                if let signed = signed(recommended.exit) {
+                    Label(signed, systemImage: "signpost.right")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("exitSign")
+                }
                 // Warnings stay in sight: an escalator the wrong way or a broken lift changes where to go.
                 if let note = advice.escalatorNote {
                     Label(note, systemImage: "info.circle")
@@ -79,7 +87,7 @@ struct BoardingAdviceView: View {
                     if let recommended = advice.recommended {
                         // The full name, when the line above shortens it.
                         if wayOut(recommended.exit) != recommended.exit.name { Text(recommended.exit.name) }
-                        Text(explanation(for: recommended))
+                        if let reason = explanation { Text(reason) }
                         if let walk {
                             Text(walkText(walk)).accessibilityIdentifier("exitWalk")
                         }
@@ -94,7 +102,6 @@ struct BoardingAdviceView: View {
                     if let side = advice.doorSide {
                         Text(side.instruction).accessibilityIdentifier("doorSide")
                     }
-                    if let others = otherExits { Text(others) }
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -124,19 +131,11 @@ struct BoardingAdviceView: View {
         return "\(way) to the \(line)"
     }
 
-    /// "Other exits: stairs at the rear, elevator and stairs towards the front."
-    private var otherExits: String? {
-        let others = advice.options.filter { $0.id != advice.recommended?.id && $0.exit.isWayOff }
-        let places: [(String, ClosedRange<Double>)] = [("at the rear", 0...0.33), ("in the middle", 0.33...0.67), ("towards the front", 0.67...1)]
-        var rest = others
-        var parts: [String] = []
-        for (place, range) in places {
-            let here = rest.filter { range.contains($0.positionAlongTrain) }
-            rest.removeAll { range.contains($0.positionAlongTrain) }
-            let kinds = Set(here.map { $0.exit.kind.displayName.lowercased() }).sorted()
-            if !kinds.isEmpty { parts.append("\(kinds.formatted(.list(type: .and))) \(place)") }
-        }
-        return parts.isEmpty ? nil : "Other exits: " + parts.joined(separator: ", ") + "."
+    /// "Erich-Steinfurth-Straße, Stralauer Platz", unless the exit's name above already says it.
+    private func signed(_ exit: PlatformExit) -> String? {
+        let shown = wayOut(exit)
+        let more = exit.leadsTo.filter { !shown.localizedCaseInsensitiveContains($0) }
+        return more.isEmpty ? nil : more.joined(separator: ", ")
     }
 
     private static func name(of source: Facility.Source) -> String {
@@ -154,32 +153,17 @@ struct BoardingAdviceView: View {
         return nil
     }
 
-    /// "About 1 min off the platform at your pace. From the middle of the train: 2 min."
     private func walkText(_ walk: ExitWalk) -> String {
-        var text = "About \(walk.minutes) min off the platform at your pace."
-        if walk.savedAgainstMiddle >= 30 {
-            text += " From the middle of the train: \(max(1, Int((walk.fromMiddle / 60).rounded()))) min."
-        }
-        return text
+        "About \(walk.minutes) min off the platform at your pace."
     }
 
-    private func explanation(for option: BoardingOption) -> String {
-        var parts: [String] = []
+    /// Why this exit, where the lines above don't already say.
+    private var explanation: String? {
         switch advice.reason {
-        case let .transfer(line):
-            parts.append("Closest to the \(line) at \(arrivalStation).")
-        case let .towards(place):
-            parts.append("On your way to \(place).")
-        case .yourChoice:
-            parts.append("At \(arrivalStation), as you chose in your history.")
-        default:
-            parts.append("At \(arrivalStation).")
+        case let .towards(place): "On your way to \(place)."
+        case .yourChoice: "As you chose in your history."
+        default: nil
         }
-        let leadsTo = option.exit.leadsTo.filter { !option.exit.name.localizedCaseInsensitiveContains($0) }
-        if !leadsTo.isEmpty {
-            parts.append("Leads to \(leadsTo.joined(separator: ", ")).")
-        }
-        return parts.joined(separator: " ")
     }
 }
 
