@@ -47,7 +47,7 @@ struct CreditsView: View {
                 )
                 credit(
                     title: "Verkehrsverbund Berlin-Brandenburg (VBB)",
-                    detail: "Stops of bus and ferry lines missing from OpenStreetMap, from the VBB timetable file, when it is used.",
+                    detail: "The streets each station exit leads to (CC BY 4.0), and stops of bus and ferry lines missing from OpenStreetMap, from the VBB timetable file.",
                     links: [("vbb.de", "https://www.vbb.de")]
                 )
                 credit(

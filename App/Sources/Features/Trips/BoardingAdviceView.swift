@@ -93,7 +93,7 @@ struct BoardingAdviceView: View {
                         }
                         if outageHeadline(for: recommended.exit) == nil, let facilities,
                            let working = LiftStatus.match(recommended.exit, in: facilities), !working.isOutOfOrder, working.state == .active {
-                            Label("\(recommended.exit.kind.displayName) working, live from \(Self.name(of: working.source))",
+                            Label("\(recommended.exit.kind.displayName) working",
                                   systemImage: "checkmark.circle")
                                 .foregroundStyle(.green)
                                 .accessibilityIdentifier("liftWorking")
@@ -131,11 +131,13 @@ struct BoardingAdviceView: View {
         return "\(way) to the \(line)"
     }
 
-    /// "Erich-Steinfurth-Straße, Stralauer Platz", unless the exit's name above already says it.
+    /// "Leipziger Platz · Stresemannstraße", unless the exit's name above already says it. The exit's
+    /// own streets come first: OpenStreetMap's, or what the user entered.
     private func signed(_ exit: PlatformExit) -> String? {
         let shown = wayOut(exit)
-        let more = exit.leadsTo.filter { !shown.localizedCaseInsensitiveContains($0) }
-        return more.isEmpty ? nil : more.joined(separator: ", ")
+        let streets = exit.leadsTo.isEmpty ? ExitSigns.streets(for: exit.id) : exit.leadsTo
+        let more = streets.filter { !shown.localizedCaseInsensitiveContains($0) }
+        return more.isEmpty ? nil : more.joined(separator: " · ")
     }
 
     private static func name(of source: Facility.Source) -> String {

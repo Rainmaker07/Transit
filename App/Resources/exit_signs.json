@@ -1,0 +1,3189 @@
+{
+"generatedAt": "2027-01-02T06:40:20Z",
+"exitsGeneratedAt": "2027-01-01T20:43:17Z",
+"version": "b18a3a29b93c",
+"attribution": "Station entrances: VBB Verkehrsverbund Berlin-Brandenburg GmbH (CC BY 4.0)",
+"signs": {
+"osm-n1010926776": [
+"Florastraße"
+],
+"osm-n10185805650": [
+"Buschkrugallee Jahnstraße (B)"
+],
+"osm-n1080572746": [
+"1 Luxemburger Straße Müllerstraße"
+],
+"osm-n10895912185-n10895912185": [
+"Innsbrucker Straße Freiherr-vom-Stein-Straße (A)",
+"1 Innsbrucker Straße Freiherr-vom-Stein-Straße"
+],
+"osm-n11010234267": [
+"Skalitzer Straße Schlesische Straße"
+],
+"osm-n11010234272": [
+"Skalitzer Straße Oppelner Straße"
+],
+"osm-n11012480437": [
+"Torstraße Rosa-Luxemburg-Platz (A)"
+],
+"osm-n11056990895": [
+"Zwickauer Damm"
+],
+"osm-n11161431169": [
+"Halemweg (C)",
+"Halemweg (B)"
+],
+"osm-n11906470353": [
+"Tempelhofer Damm (B)",
+"1 Tempelhofer Damm",
+"Viktoriastraße (A)"
+],
+"osm-n12035211645": [
+"Bushafen Pfarrer-Lütkehaus-Platz",
+"Hilbertstraße"
+],
+"osm-n12040166012": [
+"Wünsdorfer Straße",
+"Bahnhofstraße"
+],
+"osm-n12439552386": [
+"Kurfürstenstraße Potsdamer Straße (B)",
+"1 Kürfürstenstraße Potsdamer Straße"
+],
+"osm-n12544052545": [
+"Bahnstraße",
+"Finkenkruger Straße"
+],
+"osm-n13188606083": [
+"Gehrenseestraße"
+],
+"osm-n13202254426": [
+"Buckower Chaussee"
+],
+"osm-n13202254427": [
+"Buckower Chaussee"
+],
+"osm-n13202254428": [
+"Buckower Chaussee"
+],
+"osm-n13202254429": [
+"Buckower Chaussee"
+],
+"osm-n13204944909-n13204944909": [
+"Eislebener Straße"
+],
+"osm-n13536614567-n13536614567": [
+"Müllerstraße Seestraße"
+],
+"osm-n13638136395": [
+"Breite Straße Havelstraße"
+],
+"osm-n13827676149": [
+"Popitzweg Siemensdamm"
+],
+"osm-n13931075950-n13931075950": [
+"Invalidenstraße"
+],
+"osm-n14287344900": [
+"Doktor-Albert-Schweitzer-Straße"
+],
+"osm-n1535604476": [
+"Glanzstraße",
+"Baumschulenstraße"
+],
+"osm-n1667735093": [
+"Georgenstraße"
+],
+"osm-n1812142550": [
+"Neue Promenade",
+"Henriette Herz Platz"
+],
+"osm-n1935587520": [
+"Westhafenstraße/An der Putlitzbrücke"
+],
+"osm-n1936000880": [
+"Bundesallee Berliner Straße",
+"Berliner Straße Bundesallee"
+],
+"osm-n1979754258": [
+"Baumschulenstraße"
+],
+"osm-n2079691217": [
+"Tempelhofer Damm Albrechtstraße"
+],
+"osm-n2089375198": [
+"Europaplatz",
+"Invalidenstraße",
+"Ella-Trebe-Straße nördliche"
+],
+"osm-n2095738480": [
+"Alexanderplatz"
+],
+"osm-n2097309544": [
+"Else-Lasker-Schüler-Straße"
+],
+"osm-n2098466202-n2098466202": [
+"Friedrichstraße Leipziger Straße (H)"
+],
+"osm-n2101984224": [
+"Alte Potsdamer-/Linkstraße"
+],
+"osm-n2101984268": [
+"Potsdamer-/Ebertstraße/DB Zentrale"
+],
+"osm-n2252818894": [
+"Hubertusdamm/Boenkestraße"
+],
+"osm-n2252947598": [
+"Wiesenbrücke"
+],
+"osm-n2376668596": [
+"Brunnenstraße (C)",
+"Badstraße (A)",
+"Behmstraße (B)"
+],
+"osm-n2422607558": [
+"Falkenberger Chaussee"
+],
+"osm-n2422607567": [
+"Falkenberger Chaussee"
+],
+"osm-n2451641811": [
+"Unter den Linden Pariser Platz (B)",
+"Unter den Linden Wilhelmstraße (A)",
+"1 Unter den Linden Pariser Platz"
+],
+"osm-n2460456032": [
+"Elise Tilse Park"
+],
+"osm-n2460456034": [
+"Elise Tilse Park"
+],
+"osm-n2463862341": [
+"Feuerbachbrücke"
+],
+"osm-n2463902608": [
+"Moltkestraße"
+],
+"osm-n2465354337-w404905927": [
+"Sundgauer Straße"
+],
+"osm-n2488813231": [
+"Pasewalker Straße"
+],
+"osm-n2491876076": [
+"Leipziger Platz"
+],
+"osm-n2501078845": [
+"Müllerstraße"
+],
+"osm-n2557980623": [
+"Hauptstraße"
+],
+"osm-n2751032215": [
+"Erich-Steinfurth-Straße"
+],
+"osm-n2774900804": [
+"1 Karl-Marx-Allee"
+],
+"osm-n2837394798": [
+"Emser Straße Karl-Marx-Straße",
+"Saalestraße Karl-Marx-Straße"
+],
+"osm-n2850024366-w394563355": [
+"Fabeckstraße"
+],
+"osm-n2917673302": [
+"1 Frankrurter Allee Magdalenenstraße"
+],
+"osm-n3005760511": [
+"Richard-Wagner-Straße Otto-Suhr-Allee"
+],
+"osm-n3068826641": [
+"Brückenstraße"
+],
+"osm-n315294362": [
+"Alexanderplatz",
+"Dircksenstraße",
+"Gontardstraße/Fernsehturm"
+],
+"osm-n3154163852": [
+"Rigaer Straße (A)"
+],
+"osm-n3154211700": [
+"Greifswalder Straße"
+],
+"osm-n3259281561": [
+"Stuttgarter Platz bei der Wilmersdorfer Straße"
+],
+"osm-n3259281562": [
+"Stuttgarter Platz bei der Wilmersdorfer Straße"
+],
+"osm-n3411532695": [
+"1 Karl-Marx-Allee"
+],
+"osm-n3423152603": [
+"Reichsbahnstraße",
+"Bahnhofshalle Kronprinzessinnenweg",
+"Kronprinzessinnenweg von der"
+],
+"osm-n3426281221": [
+"Spandauer Damm Nord"
+],
+"osm-n344654448": [
+"Oranienburger Straße"
+],
+"osm-n3508661416": [
+"Benno-König-Straße"
+],
+"osm-n3534511098": [
+"Barnetstraße"
+],
+"osm-n3534522593": [
+"Barnetstraße"
+],
+"osm-n3625410103-n4407931324-n4406891349": [
+"Washingtonplatz",
+"Ella-Trebe-Straße südliche"
+],
+"osm-n3627068534": [
+"Hönower Weg"
+],
+"osm-n3662950724-n3844737024": [
+"Osthalle am Parkhaus"
+],
+"osm-n3662952429-n3844738049": [
+"Westhalle am Hildegard-Knef-Platz"
+],
+"osm-n3697400419": [
+"Brunnenstraße"
+],
+"osm-n3697400420": [
+"1 Brunnenstraße"
+],
+"osm-n3707523567": [
+"Tempelhofer Damm Germaniastraße (C)",
+"Tempelhofer Damm Manteuffelstraße (D)"
+],
+"osm-n3731536472": [
+"Schönhauser Allee Arcaden"
+],
+"osm-n3731536474": [
+"Greifenhagener Brücke bei der Wichertstraße",
+"Greifenhagener Brücke bei der Gethsemanestraße"
+],
+"osm-n3772920565": [
+"Müllerstraße"
+],
+"osm-n3779421315": [
+"Bundesallee"
+],
+"osm-n3779421317": [
+"Bundesallee",
+"Bernhardstraße",
+"Varziner Platz"
+],
+"osm-n3783200793": [
+"Hohenzollerndamm"
+],
+"osm-n3787163732": [
+"Prenzlauer Allee West",
+"Prenzlauer Allee Ost"
+],
+"osm-n3787655840": [
+"Quitzowstraße/An der Putlitzbrücke",
+"Westhafenstraße/An der Putlitzbrücke"
+],
+"osm-n3789034784": [
+"1 Tempelhofer Damm",
+"Tempelhofer Damm Ringbahnstraße (B)",
+"Tempelhofer Damm Hoeppnerstraße (A)"
+],
+"osm-n3792748995": [
+"Hauptstraße",
+"Innsbrucker Platz"
+],
+"osm-n3804816499": [
+"Straße des 17 Juni",
+"Bachstraße"
+],
+"osm-n3808684875": [
+"Alexanderstraße Grunerstraße",
+"Alexanderplatz"
+],
+"osm-n3823225691": [
+"Alexanderstraße",
+"Holzmarktstraße",
+"Schicklerstraße"
+],
+"osm-n3836989073": [
+"Rosenthaler Straße Torstraße",
+"Weinbergsweg",
+"Brunnenstraße"
+],
+"osm-n3846415851": [
+"Hermannplatz Hasenheide"
+],
+"osm-n3846415854": [
+"Hermannstraße"
+],
+"osm-n3846589194": [
+"1 Karl-Marx-Allee Andreasstraße Lebuser Straße"
+],
+"osm-n3875341764": [
+"Kuhligkshofstraße",
+"Berlinickestraße"
+],
+"osm-n3875930825": [
+"Wallstraße"
+],
+"osm-n3881652497": [
+"Hallesches Ufer/Waterlooufer (C)",
+"Schalterhalle Blücherplatz (D)"
+],
+"osm-n3883501024": [
+"Fritz-Reuter-Allee hinter Blaschkoallee"
+],
+"osm-n3890247649": [
+"Brunnenstraße (C)",
+"Badstraße (A)",
+"Behmstraße (B)"
+],
+"osm-n3892955345": [
+"Hauptstraße unter der Kynastbrücke"
+],
+"osm-n3904484916": [
+"Zugang Friedrichstraße Kochstraße"
+],
+"osm-n3904674212": [
+"Spittelmarkt Leipziger Straße"
+],
+"osm-n3906729689": [
+"Chausseestraße"
+],
+"osm-n3947277229": [
+"Dominicusstraße/Sachsendamm"
+],
+"osm-n3949521967-n3949521967": [
+"Tempelhofer Damm Paradestraße"
+],
+"osm-n3958115199": [
+"Höltermannsteig Otto-Wels-Ring"
+],
+"osm-n3958280476-n3958280476": [
+"Lipschitzallee"
+],
+"osm-n3964552101": [
+"Landsberger Allee",
+"Paul-Heyse-Straße",
+"Hermann-Blankenstein-Straße"
+],
+"osm-n3973294045": [
+"Neuköllner Straße"
+],
+"osm-n3979742152": [
+"Wilhelmsruher Damm",
+"Göschenplatz Oranienburger Straße"
+],
+"osm-n3988280414": [
+"Reichsbahnstraße",
+"Kronprinzessinnenweg"
+],
+"osm-n3988280419": [
+"Bahnhofshalle Kronprinzessinnenweg",
+"Kronprinzessinnenweg von der",
+"Reichsbahnstraße"
+],
+"osm-n3995012685": [
+"Georgenstraße Eingang"
+],
+"osm-n3998550598": [
+"zum Kolonnenstraße Nordseite und Bahnsteig Gleis 1"
+],
+"osm-n3998550602": [
+"zur Kolonnenstraße Nordseite und Bahnsteig Gleis 2",
+"zum Kolonnenstraße Nordseite und Bahnsteig Gleis 2"
+],
+"osm-n4005411389": [
+"Stabholzgarten am Rathaus"
+],
+"osm-n4005411390": [
+"Stabholzgarten am Rathaus"
+],
+"osm-n4005411391": [
+"Bahnhofshalle Seegefelder Straße/Altstädter Ring",
+"Bahnhofshalle Klosterstraße/Spandau Arcaden"
+],
+"osm-n4005741887": [
+"Bahnhofshalle Hardenbergplatz",
+"Bahnhofshalle Jebensstraße/Bundesverwaltungsgericht",
+"N Hardenbergplatz"
+],
+"osm-n4005791621": [
+"Bahnhofshalle Hardenbergplatz/Taxistand",
+"Bahnhofshalle Jebensstraße/Bundesverwaltungsgericht",
+"Bahnhofshalle Jebensstraße/Hardenbergstraße"
+],
+"osm-n4010648747": [
+"Friedrichstraße",
+"Georgenstraße",
+"Tränenpalast Eingang Ost"
+],
+"osm-n4012956709": [
+"Warschauer Straße"
+],
+"osm-n4017819064": [
+"Hönower Straße Süd"
+],
+"osm-n4017819065": [
+"Hönower Straße"
+],
+"osm-n4258414363": [
+"Stabholzgarten Rathaus"
+],
+"osm-n4258414368": [
+"Klosterstraße Brunsbütteler Damm",
+"Seegefelder Straße Klosterstraße"
+],
+"osm-n4258416529": [
+"Carl-Schurz-Straße Jüdenstraße",
+"Carl-Schurz Straße Rathaus"
+],
+"osm-n4258416537": [
+"Altstädter Ring Seegefelder Straße",
+"Münsinger Straße Amtsgericht",
+"Galenstraße"
+],
+"osm-n429771087": [
+"Rhinstraße"
+],
+"osm-n4362429243": [
+"Hanne-Sobek-Platz",
+"Bellermannstraße"
+],
+"osm-n4406891348-n4406891346": [
+"Washingtonplatz Bahnhofsgebäude"
+],
+"osm-n4406891356-n4406891354": [
+"Ella-Trebe-Straße nördliche",
+"Europaplatz Bahnhofsgebäude"
+],
+"osm-n4592441060-n14412722883": [
+"1 Hermannstraße",
+"Hermannstraße Siegfriedstraße"
+],
+"osm-n4598293396": [
+"1 Bülowstraße"
+],
+"osm-n4598293397": [
+"2 Bülowstraße"
+],
+"osm-n4598319047": [
+"1 Am Tierpark Otto-Schmirgal-Straße"
+],
+"osm-n4605994294": [
+"Karl-Marx-Straße Schönstedtstraße"
+],
+"osm-n465206645": [
+"1 Chausseestraße Habersaathstraße"
+],
+"osm-n4674774852": [
+"1 Alfred-Kowalke-Straße Zachertstraße"
+],
+"osm-n4713549233": [
+"Eichstraße an Technische Hochschule",
+"Karl-Marx-Straße"
+],
+"osm-n4714615170": [
+"Kottbusser Tor (A)",
+"1 Kottbusser Tor",
+"K Admiralstraße"
+],
+"osm-n4786372842": [
+"1 Frankfurter Allee Samariterstraße Colbestraße"
+],
+"osm-n4913262476": [
+"Eastgate Einkaufszentrum"
+],
+"osm-n5055414965": [
+"Wilhelmstraße"
+],
+"osm-n5130119176-n5130119176": [
+"1 Mehringplatz"
+],
+"osm-n5151134239": [
+"Bundesallee Rheinstraße (C)",
+"Walther-Schreiber-Platz Bornstraße (D)",
+"1 Walther-Schreiber-Platz Bornstraße"
+],
+"osm-n5178978916": [
+"Altonaer Straße Bartningallee"
+],
+"osm-n5188264644": [
+"Am Juliusturm Zitadellenweg"
+],
+"osm-n5188264715": [
+"Am Juliusturm"
+],
+"osm-n5188542853": [
+"Ferdinand-Friedensburg-Platz",
+"Am Juliusturm/Gartenfelder Straße",
+"Am Juliusturm/Lagerweg"
+],
+"osm-n5203803461": [
+"Hohenzollerndamm"
+],
+"osm-n5239269598": [
+"Paul-Löbe-Allee (D)",
+"1 Paul-Löbe-Allee",
+"Konrad-Adenauer-Straße Paul-Löbe-Allee (C)"
+],
+"osm-n523963343-w1244853945": [
+"Zobtener Straße"
+],
+"osm-n5296193815": [
+"Kurt-Schumacher-Platz Scharnweberstraße",
+"Kurt-Schumacher-Platz Kapweg",
+"Kurt-Schumacher-Damm"
+],
+"osm-n5715593865": [
+"Alexanderstraße",
+"Brückenstraße Märkisches Ufer",
+"Holzmarktstraße"
+],
+"osm-n5878336853": [
+"Eichborndamm Taldorfer Weg"
+],
+"osm-n5984698443": [
+"Karl-Liebknecht-Straße"
+],
+"osm-n6012809878": [
+"Bahnhofsgebäude Parchimer Allee",
+"Fritz-Reuter-Allee"
+],
+"osm-n6049635176": [
+"Brandenburgische Straße Blissestraße",
+"Brandenburgische Straße (A)",
+"Blissestraße (C)"
+],
+"osm-n6073064404": [
+"Clayallee Argentinische Allee Garystraße"
+],
+"osm-n6301645484-n6301645484": [
+"Friedrich-Wilhelm-Platz Niedstraße"
+],
+"osm-n6338148517-n6338148517": [
+"Im Dol"
+],
+"osm-n6402092739": [
+"Kurfürstendamm vor Fasanenstraße"
+],
+"osm-n6402092740": [
+"Lewishamstraße Kurfürstendamm",
+"Kurfürstendamm Xantener Straße",
+"Kurfürstendamm Wilmersdorferstraße"
+],
+"osm-n655162838": [
+"Nennhauser Damm"
+],
+"osm-n6592938210": [
+"Wiesbadener Straße Rüdesheimer Platz"
+],
+"osm-n6724944348": [
+"Hönower Straße"
+],
+"osm-n6749767042": [
+"Kurt-Schumacher-Damm Klausingring"
+],
+"osm-n6987883039": [
+"Karl-Marx-Straße Herrnhuter Weg"
+],
+"osm-n7018239910-n7018239910": [
+"Motzstraße"
+],
+"osm-n769071647": [
+"Friedrich-Engels-Straße",
+"Babelsberger Straße/Landtag",
+"Lange Brücke"
+],
+"osm-n769071648": [
+"Babelsberger Straße/Landtag",
+"Friedrich-Engels-Straße",
+"Lange Brücke"
+],
+"osm-n769071650": [
+"Friedrich-Engels-Straße",
+"Babelsberger Straße/Landtag",
+"Lange Brücke"
+],
+"osm-n8060643408": [
+"Willy-Brandt-Platz"
+],
+"osm-n8196202075": [
+"1 Unter den Linden Friedrichstraße"
+],
+"osm-n8196202076": [
+"2 Unter den Linden Friedrichstraße"
+],
+"osm-n8196659439-n8196659439": [
+"Jüdenstraße Neptunbrunnen (B)",
+"1 Rathausstraße Neptunbrunnen"
+],
+"osm-n8196659440-n8196659440": [
+"Rathausstraße Jüdenstraße (C)",
+"2 Rathausstraße Jüdenstraße"
+],
+"osm-n8676765525-n8676765525": [
+"Schulstraße",
+"Reinickendorfer Straße"
+],
+"osm-n906425361": [
+"Sterndamm"
+],
+"osm-n906425365": [
+"Michael-Brückner-Straße/Cajamarcaplatz",
+"Sterndamm"
+],
+"osm-n906425371": [
+"Sterndamm"
+],
+"osm-n9094383907": [
+"Bahnstraße",
+"Ladestraße"
+],
+"osm-n9094383908": [
+"Bahnstraße",
+"Ladestraße"
+],
+"osm-n9098311684": [
+"Yorckstraße"
+],
+"osm-n9353662197": [
+"Tamara-Danz-Straße",
+"Warschauer Platz Rudolfstraße am Bogen 1"
+],
+"osm-n9370294653": [
+"Hasenheide Körtestraße"
+],
+"osm-n9611180098": [
+"Kreisbahnstraße",
+"Parkplatz Bahnstraße"
+],
+"osm-n9694574032-n9694574032": [
+"Grunewaldstraße"
+],
+"osm-n9731043006": [
+"Wilhelmshavener Straße"
+],
+"osm-w1005601581": [
+"Albert-Kiekebusch-Straße"
+],
+"osm-w101427689": [
+"Gehweg an der Bahn Bahnsteig Gleis 1"
+],
+"osm-w1015158658-w1584052448-w1584052449": [
+"Hermannstraße (A)",
+"Hermannstraße Nogatstraße (B)"
+],
+"osm-w1021649380": [
+"Babelsberger Straße/Landtag",
+"Friedrich-Engels-Straße",
+"Lange Brücke"
+],
+"osm-w1021649384": [
+"Lange Brücke"
+],
+"osm-w1021649387": [
+"Friedrich-Engels-Straße",
+"Babelsberger Straße/Landtag",
+"Lange Brücke"
+],
+"osm-w1021649388": [
+"Friedrich-Engels-Straße",
+"Babelsberger Straße/Landtag",
+"Lange Brücke"
+],
+"osm-w102532550": [
+"Kopenhagener Straße",
+"Hauptstraße"
+],
+"osm-w1042255927": [
+"Wilhelmshavener Straße"
+],
+"osm-w1083576176": [
+"Park and Ride Märkische Allee",
+"Leunaer Straße/Wolfener Straße",
+"Mehrower Allee/Märkische Allee"
+],
+"osm-w111453954": [
+"Am Mühlenberg Bahnsteig Gleis 2"
+],
+"osm-w1149115475": [
+"K Hardenbergplatz",
+"L Hardenbergplatz",
+"M Hardenbergplatz"
+],
+"osm-w1156831381-w1156831379": [
+"Holzmarktstraße"
+],
+"osm-w1159694635": [
+"Kuhligkshofstraße",
+"Berlinickestraße"
+],
+"osm-w1159694641": [
+"Kuhligkshofstraße",
+"Berlinickestraße"
+],
+"osm-w1160111786": [
+"Ernst-Grube-Straße"
+],
+"osm-w1161115942": [
+"Lessingstraße"
+],
+"osm-w1169204826": [
+"Unter den Linden Schadowstraße (D)"
+],
+"osm-w122676012": [
+"Rigaer Straße (A)"
+],
+"osm-w126701099": [
+"am Busbahnhof"
+],
+"osm-w126705480-w126712515": [
+"Bahnstraße",
+"Finkenkruger Straße"
+],
+"osm-w127574045": [
+"Finkenkruger Straße"
+],
+"osm-w128976633": [
+"Auerbacher Ring Carola-Neher-Straße (D)",
+"Hellersdorfer Straße (C)",
+"Spremberger Straße Cottbusser Platz (A)"
+],
+"osm-w1290700870": [
+"Schönhauser Allee Arcaden",
+"Greifenhagener Brücke bei der Wichertstraße",
+"Greifenhagener Brücke bei der Gethsemanestraße"
+],
+"osm-w1299505941-w54470592": [
+"Heinrich-Mann-Allee Bahnsteig Gleis 2"
+],
+"osm-w1299821538": [
+"Pfarrer-Lütkehaus-Platz"
+],
+"osm-w130633737": [
+"Osthalle am Parkhaus"
+],
+"osm-w1338928127-w1338928128": [
+"zum Terminal"
+],
+"osm-w1338928130-w1338928129": [
+"zum Terminal"
+],
+"osm-w1338928131-w1338928132": [
+"zum Terminal"
+],
+"osm-w1340167247-w1499097325-w1499097327": [
+"Nonnedammallee",
+"Nonnendammallee Rohrdamm"
+],
+"osm-w1340560535-w1340560536": [
+"K Admiralstraße",
+"J Reichenberger Straße",
+"Dresdener Straße Adalbertstraße (E)"
+],
+"osm-w1355193469": [
+"Karl-Marx-Straße"
+],
+"osm-w1355194979": [
+"Karl-Marx-Straße/Parkhaus"
+],
+"osm-w139350146": [
+"Skalitzer Straße Wiener Straße"
+],
+"osm-w1395266044": [
+"August-Bebel-Straße Richtung",
+"Heinrich-Heine-Allee"
+],
+"osm-w1395785390-w1395785391": [
+"Bundesallee",
+"Varziner Straße Südwestkorso (G)",
+"Detmolder Straße (A)"
+],
+"osm-w1395785393": [
+"Bundesallee"
+],
+"osm-w1395785398-w1395785400": [
+"Bundesallee",
+"Varziner Straße (H)",
+"Varziner Straße Südwestkorso (G)"
+],
+"osm-w140162594-w140162604-w140162598": [
+"Rudower Chaussee"
+],
+"osm-w140162599-w140162597": [
+"Rudower Chaussee"
+],
+"osm-w140163058": [
+"Glanzstraße",
+"Baumschulenstraße"
+],
+"osm-w1437070429-w1437070439": [
+"Gitschiner Straße/Mehringplatz (B)"
+],
+"osm-w144132124": [
+"Bahnhofshalle Bornholmer Straße"
+],
+"osm-w144132127": [
+"Überführung Bornholmer Straße"
+],
+"osm-w144132129": [
+"Überführung Bornholmer Straße"
+],
+"osm-w144132136": [
+"Bahnhofshalle Bornholmer Straße"
+],
+"osm-w144135164-w896066202": [
+"Frohnauer Brücke",
+"Ludolfingerplatz"
+],
+"osm-w148761226": [
+"Parkplatz Lieselotte-Hermann-Straße",
+"Ahlener Platz"
+],
+"osm-w1499097336-w1499097338-w1499097337": [
+"Nonnendammallee"
+],
+"osm-w1506219799": [
+"Bahnhofstraße"
+],
+"osm-w152321901": [
+"Am Mühlenberg Bahnsteig Gleis 1"
+],
+"osm-w152369126": [
+"Eingangshalle Amtsgericht/Postbank Berlin/Hallesches Ufer"
+],
+"osm-w1530712877": [
+"Invalidenstraße"
+],
+"osm-w153260773": [
+"Ewaldstraße Germanenstraße",
+"Am Seegraben"
+],
+"osm-w1535811032": [
+"Invalidenstraße"
+],
+"osm-w1578988892": [
+"Potsdamer Straße Willmanndamm",
+"Hauptstraße Langenscheidtstraße",
+"Hauptstraße Grunewaldstraße"
+],
+"osm-w162054789": [
+"Berliner Straße Kissingenstraße"
+],
+"osm-w166494018": [
+"Tempelhofer Ufer/Möckernstraße"
+],
+"osm-w166725135": [
+"Bahnhofstraße"
+],
+"osm-w166818984": [
+"Bahnhofstraße Eingang"
+],
+"osm-w166818989": [
+"Bahnhofstraße"
+],
+"osm-w170062886": [
+"Neue Promenade",
+"Henriette Herz Platz"
+],
+"osm-w172093542": [
+"Weitlingstraße/Bahnhofsvorplatz (E)",
+"Weitlingstraße/Bahnhofsvorplatz (D)",
+"Weitlingstraße/Bahnhofsvorplatz Tür 1"
+],
+"osm-w175744678": [
+"Einbecker Straße Robert-Uhrig-Straße (A)"
+],
+"osm-w175744679": [
+"Alfred-Kowalke-Straße Zachertstraße (B)"
+],
+"osm-w176458649": [
+"Hellersdorfer Straße Cecilienstraße Bansiner Straße (B)"
+],
+"osm-w176917314": [
+"Argentinische Allee/Riemeisterstraße/Wilskistraße"
+],
+"osm-w177161410": [
+"Hellersdorfer Straße (C)",
+"Erich Kästner Straße",
+"Hellersdorfer Straße/Feldberger Ring (C)"
+],
+"osm-w177292213": [
+"Egon-Erwin-Kisch-Straße",
+"Ribnitzer Straße"
+],
+"osm-w180403399-w438768582": [
+"Spandauer Damm Süd"
+],
+"osm-w187242398": [
+"Baumschulenstraße"
+],
+"osm-w190241902": [
+"Greifswalder Straße"
+],
+"osm-w190241904": [
+"Greifswalder Straße"
+],
+"osm-w198853705": [
+"Europaplatz",
+"Invalidenstraße",
+"Ella-Trebe-Straße nördliche"
+],
+"osm-w199847257": [
+"Mohrenstraße Friedrichstraße (C)"
+],
+"osm-w199847275-w199847263": [
+"Friedrichstraße Kronenstraße (G)",
+"Friedrichstraße Kronenstraße (F)"
+],
+"osm-w213889684": [
+"Saalestraße"
+],
+"osm-w217663792-w437456743": [
+"Neue Kantstraße"
+],
+"osm-w217673566": [
+"Hönower Straße Süd"
+],
+"osm-w225199015": [
+"Ginsterstraße Bahnsteig Gleis 1"
+],
+"osm-w225398537": [
+"bei den Bushaltn"
+],
+"osm-w225400582": [
+"Oranienburger Straße/Tucholskystraße"
+],
+"osm-w225400596": [
+"Oranienburger Straße/Tucholskystraße"
+],
+"osm-w227334767-w227334774": [
+"Bahnhofshalle Bornholmer Straße"
+],
+"osm-w227334769-w227334771": [
+"Bahnhofshalle Bornholmer Straße"
+],
+"osm-w227357869-w438501275": [
+"Hanne-Sobek-Platz",
+"Brunnenstraße (C)",
+"Badstraße (A)"
+],
+"osm-w227357873-w438501425": [
+"Brunnenstraße (C)",
+"Badstraße (A)",
+"Behmstraße (B)"
+],
+"osm-w227357878-w438501446": [
+"Brunnenstraße (C)",
+"Badstraße (A)",
+"Behmstraße (B)"
+],
+"osm-w228849027-w228849026-w228849025": [
+"Hanne-Sobek-Platz"
+],
+"osm-w228849030-w228849029-w228849034": [
+"Brunnenstraße (C)",
+"Badstraße (A)",
+"Behmstraße (B)"
+],
+"osm-w228849031-w228849036-w228849035": [
+"Brunnenstraße (C)",
+"Badstraße (A)",
+"Behmstraße (B)"
+],
+"osm-w228960193-w228960196-w228960189": [
+"Hanne-Sobek-Platz"
+],
+"osm-w228966787": [
+"Hanne-Sobek-Platz",
+"Bellermannstraße"
+],
+"osm-w229028126-w228849038-w228849039": [
+"Brunnenstraße (C)",
+"Badstraße (A)",
+"Behmstraße (B)"
+],
+"osm-w229119546": [
+"Hochstraße"
+],
+"osm-w231716565": [
+"Unter den Linden Pariser Platz (B)",
+"Pariser Platz Wilhelmstraße (C)",
+"Unter den Linden Wilhelmstraße (A)"
+],
+"osm-w232560302": [
+"Hohenzollerndamm Düsseldorfer Straße"
+],
+"osm-w233949499": [
+"Falkenberger Chaussee"
+],
+"osm-w235969676": [
+"Bahnhofshalle Weitlingstraße",
+"Weitlingstraße/Eitelstraße",
+"Weitlingstraße/Irenenstraße"
+],
+"osm-w235969678": [
+"Bahnhofshalle Weitlingstraße",
+"Weitlingstraße/Eitelstraße",
+"Weitlingstraße/Irenenstraße"
+],
+"osm-w236544351": [
+"Frankfurter Allee (F)",
+"Frankfurter Allee (G)",
+"Frankfurter Allee/Gurdrunstraße (H)"
+],
+"osm-w236544354": [
+"Frankfurter Allee (F)",
+"Frankfurter Allee (G)",
+"Frankfurter Allee/Gurdrunstraße (H)"
+],
+"osm-w236544361": [
+"Weitlingstraße/Bahnhofsvorplatz (E)",
+"Weitlingstraße/Bahnhofsvorplatz (D)",
+"Weitlingstraße/Bahnhofsvorplatz Tür 1"
+],
+"osm-w236544372": [
+"Frankfurter Allee Ruschestraße (B)",
+"Frankfurter Allee Schulze-Boysen-Straße (A)"
+],
+"osm-w237522576": [
+"Georgenstraße Eingang"
+],
+"osm-w237526519": [
+"Leipziger Platz",
+"Potsdamer Straße/Ebertstraße"
+],
+"osm-w237526527-w237526537": [
+"Stresemannstraße/Gabriele-Tergit-Promenade",
+"Stresemann-/Linkstraße",
+"Alte Potsdamer Straße"
+],
+"osm-w237526533": [
+"Leipziger Platz",
+"Potsdamer Straße/Ebertstraße"
+],
+"osm-w237526540-w237526528": [
+"Stresemannstraße",
+"Alte Potsdamer Straße"
+],
+"osm-w237526543-w237526549": [
+"Leipziger Platz",
+"Potsdamer Straße/Ebertstraße"
+],
+"osm-w237526544-w237751555": [
+"Potsdamer Straße/Ebertstraße"
+],
+"osm-w237526547-w237526526": [
+"Potsdamer Straße/Ebertstraße",
+"Alte Potsdamer-/Linkstraße"
+],
+"osm-w237543024": [
+"Lindenthaler Allee",
+"Mexikoplatz"
+],
+"osm-w237683327-w241573899-w237683345-w237683331": [
+"Alte Potsdamer Straße",
+"Stresemann-/Linkstraße",
+"Stresemannstraße/Gabriele-Tergit-Promenade"
+],
+"osm-w237683328-w237683339-w237683336-w241621804": [
+"Potsdamer Straße/Ebertstraße",
+"Leipziger Platz",
+"Stresemannstraße"
+],
+"osm-w237683330-w237683341-w237683338-w241621789": [
+"Potsdamer Straße/Ebertstraße",
+"Leipziger Platz",
+"Voßstraße/Ebertstraße"
+],
+"osm-w237683337-w241621805-w237683335-w237683342": [
+"Alte Potsdamer Straße",
+"Stresemannstraße/Gabriele-Tergit-Promenade"
+],
+"osm-w237695515-w237695512-w237695518-w241621800": [
+"Stresemann-/Linkstraße",
+"Stresemannstraße/Gabriele-Tergit-Promenade"
+],
+"osm-w237695520-w237695522-w237695524-w241621808": [
+"Stresemannstraße/Gabriele-Tergit-Promenade"
+],
+"osm-w238192709-w238192707": [
+"Schönebergerstraße",
+"Askanischer Platz",
+"Stresemannstraße"
+],
+"osm-w238192710-w238192701": [
+"Schönebergerstraße",
+"Askanischer Platz",
+"Stresemannstraße"
+],
+"osm-w238457806": [
+"zur Kolonnenstraße Nordseite und Bahnsteig Gleis 2",
+"zum Kolonnenstraße Nordseite und Bahnsteig Gleis 2"
+],
+"osm-w238457809": [
+"zum Kolonnenstraße Nordseite und Bahnsteig Gleis 1"
+],
+"osm-w238718241": [
+"Drakestraße Knesebeckstraße",
+"Drakestraße Hans-Sachs-Straße Curtiusstraße"
+],
+"osm-w241573898": [
+"Stresemann-/Linkstraße",
+"Stresemannstraße/Gabriele-Tergit-Promenade",
+"Voßstraße/Ebertstraße"
+],
+"osm-w241621797": [
+"Potsdamer Straße/Ebertstraße",
+"Leipziger Platz",
+"Voßstraße/Ebertstraße"
+],
+"osm-w241621809": [
+"Stresemann-/Linkstraße",
+"Stresemannstraße/Gabriele-Tergit-Promenade"
+],
+"osm-w241621811": [
+"Stresemannstraße/Gabriele-Tergit-Promenade"
+],
+"osm-w241621812": [
+"Alte Potsdamer Straße",
+"Stresemannstraße/Gabriele-Tergit-Promenade"
+],
+"osm-w241621816": [
+"Potsdamer Straße/Ebertstraße",
+"Leipziger Platz",
+"Stresemannstraße"
+],
+"osm-w241883326": [
+"Müllerstraße Petersallee (D)",
+"Müllerstraße Londoner Straße (C)"
+],
+"osm-w241883327": [
+"Müllerstraße Afrikanische Straße (A)",
+"Müllerstraße (B)",
+"1 Müllerstraße Afrikanische Straße"
+],
+"osm-w241884012": [
+"Müllerstraße (A)",
+"Müllerstraße Friedhof (B)"
+],
+"osm-w241884341": [
+"Müllerstraße Brüsseler Straße"
+],
+"osm-w241884344": [
+"Müllerstraße Seestraße"
+],
+"osm-w242094102": [
+"Lindower Straße",
+"Parkplatz Müllerstraße"
+],
+"osm-w242094103": [
+"Kurt-Schumacher-Platz Scharnweberstraße",
+"Kurt-Schumacher-Platz Kapweg",
+"Kurt-Schumacher-Damm"
+],
+"osm-w242094109": [
+"Kurt-Schumacher-Damm Straße 462",
+"Kurt-SchumacherPlatz Scharnweberstraße"
+],
+"osm-w242650417-w242650419": [
+"Müllerstraße Sellerstraße"
+],
+"osm-w254339569-w254339584": [
+"Georgenstraße",
+"Friedrichstraße",
+"Tränenpalast Eingang Ost"
+],
+"osm-w254339574-w254339586": [
+"Friedrichstraße",
+"Tränenpalast Eingang Ost",
+"Georgenstraße"
+],
+"osm-w254339579-w254339583": [
+"Tränenpalast Eingang West",
+"Georgenstraße Eingang"
+],
+"osm-w254523866-w254523889-w254523865": [
+"Georgenstraße Eingang"
+],
+"osm-w254523876-w254523886": [
+"Friedrichstraße",
+"Georgenstraße",
+"Tränenpalast Eingang Ost"
+],
+"osm-w254523882": [
+"Georgenstraße"
+],
+"osm-w254924580": [
+"Skalitzer Straße Wiener Straße"
+],
+"osm-w255641734": [
+"Barnetstraße"
+],
+"osm-w255641738": [
+"Barnetstraße"
+],
+"osm-w255641742": [
+"Kettinger Straße"
+],
+"osm-w25704266": [
+"Müllerstraße Otawistraße (D)",
+"1 Müllerstraße Schöningstraße Otawistraße",
+"Müllerstraße Schöningstraße (C)"
+],
+"osm-w257731636": [
+"Steglitzer Damm/Crailsheimer Straße",
+"Steglitzer Damm/Buhrowstraße"
+],
+"osm-w258881005": [
+"Provinzstraße"
+],
+"osm-w26005545": [
+"Westfalenring"
+],
+"osm-w26321261": [
+"Johanna-Tesch-Straße",
+"Bruno-Bürgel-Weg"
+],
+"osm-w26321593": [
+"Oberfeldstraße/Wuhlgartenweg"
+],
+"osm-w26321616": [
+"Stadtpark Biesdorf",
+"Oberfeldstraße/Wuhlgartenweg"
+],
+"osm-w268633034-w268633041-w268633029": [
+"Washingtonplatz Bahnhofsgebäude"
+],
+"osm-w268633046-w268633031-w268633039": [
+"Washingtonplatz Bahnhofsgebäude"
+],
+"osm-w269338644-w269338603-w269338602": [
+"Europaplatz Bahnhofsgebäude"
+],
+"osm-w269338650-w269338633-w269338556": [
+"Europaplatz Bahnhofsgebäude"
+],
+"osm-w269400470-w269400481-w269400520": [
+"Washingtonplatz",
+"Ella-Trebe-Straße südliche",
+"Ella-Trebe-Straße nördliche"
+],
+"osm-w269400473-w59804714-w269400471": [
+"Europaplatz"
+],
+"osm-w269400497-w269400465-w59804717": [
+"Ella-Trebe-Straße nördliche",
+"Europaplatz Bahnhofsgebäude"
+],
+"osm-w269400536-w269400548-w269400486": [
+"Europaplatz",
+"Friedrich-List-Ufer"
+],
+"osm-w27108125": [
+"Brückenstraße",
+"Paulstraße",
+"Schönfließer Straße"
+],
+"osm-w272757262-w272757312": [
+"Alexanderplatz Memhardstraße Karl-Liebknecht-Straße Galeria Kaufhof",
+"Alexanderstraße Grunerstraße"
+],
+"osm-w272757266-w272757297": [
+"Rathaustraße Gontardstraße Berliner Rathaus",
+"Dirksenstraße Alexanderplatz",
+"Grunerstraße Weltzeituhr"
+],
+"osm-w272757286": [
+"Gontardstraße/Tram",
+"Dircksen-/Rathausstraße",
+"Grunerstraße Dircksenstraße Alexanderstraße"
+],
+"osm-w272757287-w272757280": [
+"Gontard-/Panoramastraße/Fernsehturm",
+"Dircksen-/Karl-Liebknecht-Straße",
+"Alexanderstraße Grunerstraße"
+],
+"osm-w272757301": [
+"Gontardstraße/Tram",
+"Dircksen-/Rathausstraße",
+"Grunerstraße Dircksenstraße Alexanderstraße"
+],
+"osm-w272757307": [
+"Gontardstraße/Fernsehturm",
+"Alexanderplatz Alexanderstraße",
+"Alexanderplatz Memhardstraße Karl-Liebknecht-Straße Galeria Kaufhof"
+],
+"osm-w272757308-w272757259": [
+"Gontardstraße/Fernsehturm",
+"Dircksenstraße",
+"Alexanderplatz Berolinahaus Alexanderplatz Nr.1"
+],
+"osm-w272757311-w272757274": [
+"Dircksen-/Rathausstraße",
+"Grunerstraße Dircksenstraße Alexanderstraße",
+"Rathaustraße Gontardstraße Berliner Rathaus"
+],
+"osm-w272780734-w272780732-w272780740-w272780730": [
+"Alexanderplatz",
+"Dircksenstraße",
+"Gontardstraße/Fernsehturm"
+],
+"osm-w272780737-w272780736": [
+"Grunerstraße Dircksenstraße Alexanderstraße",
+"Rathaustraße Gontardstraße Berliner Rathaus",
+"Alexanderplatz"
+],
+"osm-w272780741-w346229513": [
+"Grunerstraße Dircksenstraße Alexanderstraße",
+"Alexanderplatz",
+"Rathaustraße Gontardstraße Berliner Rathaus"
+],
+"osm-w272780742-w272780723-w272780735-w272780726": [
+"Alexanderplatz",
+"Rathaustraße Gontardstraße Berliner Rathaus",
+"Dircksen-/Rathausstraße"
+],
+"osm-w272795479": [
+"Alexanderplatz Dircksenstraße",
+"Alexanderplatz Berolinahaus Alexanderplatz Nr.1",
+"Gontard-/Panoramastraße/Fernsehturm"
+],
+"osm-w272795483": [
+"Alexanderplatz Memhardstraße Karl-Liebknecht-Straße Galeria Kaufhof"
+],
+"osm-w272810804-w199426766-w272810805": [
+"Alexanderplatz Alexanderstraße"
+],
+"osm-w272810808-w272810802-w272810806": [
+"Alexanderplatz Alexanderstraße"
+],
+"osm-w273265040-w273265047": [
+"Durchgang Hardenbergplatz"
+],
+"osm-w273265055-w273265072": [
+"Bahnhofshalle Hardenbergplatz/Bus-Bahnhof",
+"Bahnhofshalle Jebensstraße"
+],
+"osm-w273265057-w273265052-w273265061": [
+"Bahnhofshalle Jebensstraße/Hardenbergstraße",
+"Bahnhofshalle Hardenbergplatz",
+"Bahnhofshalle Jebensstraße/Bundesverwaltungsgericht"
+],
+"osm-w273265067-w273265031": [
+"Durchgang Jebensstraße/Hertzallee"
+],
+"osm-w273265071-w273265044": [
+"Durchgang Jebensstraße/Hertzallee"
+],
+"osm-w273265079-w273265032": [
+"Durchgang Hardenbergplatz"
+],
+"osm-w274269229-w373401862-w373401859": [
+"N Hardenbergplatz",
+"Bahnhofshalle Hardenbergplatz",
+"O Hardenbergplatz"
+],
+"osm-w274513544": [
+"Friedrichstraße",
+"Georgenstraße",
+"Tränenpalast Eingang Ost"
+],
+"osm-w274513552": [
+"Friedrichstraße",
+"Georgenstraße",
+"Tränenpalast Eingang Ost"
+],
+"osm-w274524370-w1455496568": [
+"Friedrichstraße West",
+"Friedrichstraße Ost"
+],
+"osm-w274524372": [
+"Friedrichstraße Ost",
+"Friedrichstraße West",
+"Georgenstraße"
+],
+"osm-w276205115": [
+"Dominicusstraße/Sachsendamm"
+],
+"osm-w276233849": [
+"Kuhligkshofstraße Albrechtstraße",
+"Berlinickestraße Albrechtstraße"
+],
+"osm-w27765443": [
+"Seegefelder Weg"
+],
+"osm-w27765445": [
+"Straße 339"
+],
+"osm-w27765634-w1378623486": [
+"Seegefelder Straße"
+],
+"osm-w27765635-w1378623487": [
+"Straße der Einheit"
+],
+"osm-w279531440-w279531467": [
+"Erich-Steinfurth-Straße",
+"Stralauer Platz Haupteingang West"
+],
+"osm-w279531442": [
+"Stralauer Platz Nebeneingang West",
+"Stralauer Platz Nebeneingang Ost",
+"Koppenstraße"
+],
+"osm-w279531468-w279531493": [
+"Erich-Steinfurth-Straße",
+"Stralauer Platz Nebeneingang West",
+"Stralauer Platz Nebeneingang Ost"
+],
+"osm-w279531471": [
+"Erich-Steinfurth-Straße",
+"Stralauer Platz Haupteingang West"
+],
+"osm-w279531475-w279531461": [
+"Erich-Steinfurth-Straße",
+"Stralauer Platz Nebeneingang West",
+"Stralauer Platz Nebeneingang Ost"
+],
+"osm-w279531490": [
+"Erich-Steinfurth-Straße"
+],
+"osm-w279531499-w279531448": [
+"Erich-Steinfurth-Straße"
+],
+"osm-w286787845": [
+"Wutzkyallee Horst-Caspar-Steig"
+],
+"osm-w288102881": [
+"Albert-Kiekebusch-Straße"
+],
+"osm-w288200098": [
+"Frankfurter Allee Magdalenenstraße Alfredstraße (C)",
+"Frankfurter Allee Alfred-Hößler-Straße (D)"
+],
+"osm-w293293613": [
+"Friedrichstraße Leipziger Straße Krausenstraße"
+],
+"osm-w298385771": [
+"Gülzower Straße (C)"
+],
+"osm-w30147538": [
+"Kiepertplatz/Marienfelder Allee"
+],
+"osm-w30212845": [
+"Hildburghauser Straße"
+],
+"osm-w30212954": [
+"Kaulbachstraße/Leonorenstraße",
+"Charlottenstraße/Leonorenstraße"
+],
+"osm-w303084353": [
+"Wilhelmstraße"
+],
+"osm-w303084356": [
+"Glinkastraße"
+],
+"osm-w304641560-w304641561-n1015531676": [
+"An der Bahn"
+],
+"osm-w304662796-w144134111": [
+"Max-Beckmann.Platz/Heinestraße",
+"Bahnhofsplatz"
+],
+"osm-w304682685": [
+"Willhelmsruher Damm",
+"Wilhelmsruher Damm",
+"Oranienburger Straße Wittenauer Straße"
+],
+"osm-w304682700-n3092579828": [
+"Willhelmsruher Damm",
+"Wilhelmsruher Damm",
+"Oranienburger Straße Wittenauer Straße"
+],
+"osm-w304779705-n3093801248": [
+"Kopenhagener Straße",
+"Hauptstraße"
+],
+"osm-w305068737": [
+"Tempelhofer Damm Rathaus Tempelhof Polizei"
+],
+"osm-w30737130": [
+"S-Bahn Quitzowstraße/An der Putlitzbrücke/vor Ellen-Epstein-Straße",
+"Westhafenstraße/An der Putlitzbrücke"
+],
+"osm-w30737141": [
+"S-Bahn Quitzowstraße/An der Putlitzbrücke/hinter Ellen-Epstein-Straße"
+],
+"osm-w30737166": [
+"S-Bahn Quitzowstraße/An der Putlitzbrücke/vor Ellen-Epstein-Straße",
+"Westhafenstraße/An der Putlitzbrücke"
+],
+"osm-w30737272-w29913310": [
+"Buddestraße",
+"Eschachstraße"
+],
+"osm-w308750183": [
+"Adlergestell",
+"Benno-König-Straße"
+],
+"osm-w31306707": [
+"Bölschestraße/Schöneicher Straße"
+],
+"osm-w31610566": [
+"FEZ Wuhlheide/Parkeisenbahn"
+],
+"osm-w317769267": [
+"Neue Weber Straße Lebuser Straße DRK (C)",
+"Karl-Marx-Allee Andreasstraße (E)",
+"Karl-Marx-Allee Lebuser Straße (D)"
+],
+"osm-w317769276": [
+"Strausberger Platz Neue Weberstraße (B)",
+"Strausberger Platz Lichtenberger Straße (A)"
+],
+"osm-w32014876": [
+"Löhleinstraße/Im Schwarzen Grund/Brümmerstraße"
+],
+"osm-w32635102": [
+"Stolzenfelsstrasse",
+"Bahnhofsplatz"
+],
+"osm-w334318146": [
+"Am Seegraben",
+"Rudower Chaussee"
+],
+"osm-w335043659": [
+"Friedrichstraße Eingang",
+"Georgenstraße Treppenstufe"
+],
+"osm-w335527250-w180403398": [
+"Spandauer Damm Nord"
+],
+"osm-w335540542-w437456756": [
+"Dresselstraße",
+"Rognitzstraße"
+],
+"osm-w337147278-w254339570": [
+"Tränenpalast Eingang West",
+"Georgenstraße Eingang"
+],
+"osm-w33847732": [
+"Bahnhofshalle Seegefelder Straße/Altstädter Ring",
+"Bahnhofshalle Klosterstraße/Spandau Arcaden"
+],
+"osm-w35215377": [
+"Treskowallee/Stolzenfelsstraße",
+"Treskowallee/Trabrennbahn Karlshorst"
+],
+"osm-w357816412": [
+"Bachstraße"
+],
+"osm-w363627438": [
+"Durchgang Spandau Arcaden"
+],
+"osm-w363627439": [
+"Bahnhofshalle Klosterstraße/Spandau Arcaden",
+"Bahnhofshalle Seegefelder Straße/Altstädter Ring",
+"Stabholzgarten am Rathaus"
+],
+"osm-w363627440": [
+"Bahnhofshalle Klosterstraße/Spandau Arcaden",
+"Bahnhofshalle Seegefelder Straße/Altstädter Ring",
+"Stabholzgarten am Rathaus"
+],
+"osm-w36918988": [
+"Schwalbenweg"
+],
+"osm-w369223473": [
+"Rosa-Luxemburg-Straße Volksbühne (B)"
+],
+"osm-w369223477": [
+"Torstraße Rosa-Luxemburg-Platz (A)"
+],
+"osm-w36936020": [
+"Goethestraße",
+"Miersdorfer Chaussee",
+"Spitzbubenweg"
+],
+"osm-w36942353": [
+"Richterstraße/Bunzelstraße"
+],
+"osm-w36942360": [
+"Adlergestell/Richterstraße"
+],
+"osm-w36942450": [
+"Adlergestell Park+Ride"
+],
+"osm-w36961264": [
+"Geraer Ring",
+"Havemannstraße"
+],
+"osm-w370440921": [
+"Straße des 17 Juni",
+"Bachstraße"
+],
+"osm-w372223631": [
+"Teltower Damm/Rathaus Zehlendorf",
+"Teltower Damm/Machnower Straße"
+],
+"osm-w373368331-n2892710505": [
+"Rossiter Weg"
+],
+"osm-w373368332-n2892712156": [
+"Rossiter Platz",
+"Rossiter Weg"
+],
+"osm-w373869529-w373869526": [
+"Luxemburger Straße"
+],
+"osm-w373869530-w373869531": [
+"Föhrer Straße Fehmarner Straße",
+"Amrumer Straße Torfstraße",
+"Augustenburger Platz Föhrer Straße"
+],
+"osm-w374258869": [
+"Landsberger Allee Nordseite",
+"Landsberger Allee Brücke Nordseite",
+"Landsberger Allee Südseite"
+],
+"osm-w374302126": [
+"Eisenstraße/Puschkinallee"
+],
+"osm-w374312109": [
+"Saalestraße/Schudomastraße"
+],
+"osm-w374421947": [
+"Tempelhofer Damm Hoeppnerstraße (A)",
+"Tempelhofer Damm Ringbahnstraße (B)",
+"1 Tempelhofer Damm"
+],
+"osm-w374546993-w374546997": [
+"Wexstraße (C)"
+],
+"osm-w374546998-w374546994": [
+"Detmolder Straße (A)",
+"Bundesplatz Detmolder Straße (B)"
+],
+"osm-w37489628": [
+"Kleingartenanlage Erpetal",
+"Am Wiesenrain"
+],
+"osm-w374919451": [
+"Bernhardstraße",
+"Varziner Platz"
+],
+"osm-w374919452": [
+"Varziner Straße (H)",
+"Bernhardstraße",
+"Varziner Platz"
+],
+"osm-w374919456": [
+"Varziner Straße Südwestkorso (G)"
+],
+"osm-w374919459": [
+"Bundesallee",
+"Varziner Straße (H)",
+"Varziner Straße Südwestkorso (G)"
+],
+"osm-w374924834-w374924829": [
+"Rudolstädter Straße (C)",
+"Detmolderstraße (E)",
+"Mecklenburgische Straße (D)"
+],
+"osm-w374934717-w47907733": [
+"Hohenzollerndamm"
+],
+"osm-w375128168": [
+"Hermannplatz (F)",
+"Karl-Marx-Straße Hobrechtstraße (E)",
+"Karl-Marx-Straße Mainzer Straße (G)"
+],
+"osm-w375128169": [
+"Hasenheide Wißmannstraße Volkspark Hasenheide (C)",
+"Hasenheide (D)"
+],
+"osm-w375128174": [
+"Hermannplatz Hasenheide"
+],
+"osm-w375131552": [
+"Hermannstraße Sonnenallee (A)"
+],
+"osm-w375386241": [
+"Schönhauser Allee Arcaden",
+"Greifenhagener Brücke bei der Gethsemanestraße"
+],
+"osm-w375386242": [
+"Schönhauser Allee Arcaden",
+"Greifenhagener Brücke bei der Wichertstraße",
+"Greifenhagener Brücke bei der Gethsemanestraße"
+],
+"osm-w375522063": [
+"Lahnstraße"
+],
+"osm-w375892516": [
+"Kaiserdamm Stülpnagelstraße"
+],
+"osm-w375903465": [
+"Tempelhofer Damm Germaniastraße (C)",
+"Tempelhofer Damm Manteuffelstraße (D)"
+],
+"osm-w375935986": [
+"Voßbergstraße Innsbrucker Straße"
+],
+"osm-w376033756-w376033753": [
+"Wilmersdorfer Straße Zillestraße"
+],
+"osm-w376520570": [
+"Frankfurter Allee Pettenkoferstraße (C)",
+"1 Frankfurter Allee Ringcenter 1",
+"Frankfurter Allee Jessnerstraße (D)"
+],
+"osm-w376961887": [
+"Bartningallee Nebeneingang"
+],
+"osm-w377110615": [
+"Neue Promenade",
+"Henriette Herz Platz"
+],
+"osm-w377456627-w440321019": [
+"Stuttgarter Platz bei der Wilmersdorfer Straße"
+],
+"osm-w377456628": [
+"Gervinusstraße",
+"Stuttgarter Platz an der Kaiser-Friedrich-Straße",
+"Stuttgarter Platz bei der Wilmersdorfer Straße"
+],
+"osm-w377456630": [
+"Stuttgarter Platz an der Kaiser-Friedrich-Straße",
+"Stuttgarter Platz bei der Wilmersdorfer Straße"
+],
+"osm-w378473532": [
+"Lessingstraße",
+"Parkplatz Giebelseehalle"
+],
+"osm-w378664941": [
+"Chausseestraße Invalidenstraße (C)"
+],
+"osm-w378664942": [
+"Chausseestraße Habersaathstraße (A)",
+"1 Chausseestraße Habersaathstraße"
+],
+"osm-w378664945": [
+"Chausseestraße Invalidenstraße (C)",
+"Chausseestraße Invalidenstraße (B)"
+],
+"osm-w378955764": [
+"Alexanderstraße",
+"Schicklerstraße"
+],
+"osm-w378955770": [
+"Holzmarktstraße",
+"Brückenstraße Märkisches Ufer",
+"Alexanderstraße"
+],
+"osm-w378955777": [
+"Holzmarktstraße Lichtenberger Straße"
+],
+"osm-w378955785": [
+"Alexanderstraße",
+"Brückenstraße Märkisches Ufer",
+"Holzmarktstraße"
+],
+"osm-w379339111": [
+"Warschauer Straße"
+],
+"osm-w37937151": [
+"Hauptstraße",
+"Innsbrucker Platz"
+],
+"osm-w37974195": [
+"Miethepfad"
+],
+"osm-w379873077": [
+"Schillerplatz"
+],
+"osm-w380091991-w380091997-w160069988": [
+"Hauptstraße"
+],
+"osm-w380365952": [
+"Rosenthaler Straße (A)"
+],
+"osm-w380365962": [
+"Münzstraße Neue Schönhauser Straße (D)",
+"Münzstraße Alte Schönhauser Straße (C)"
+],
+"osm-w380548415": [
+"Greifenhagener Brücke bei der Wichertstraße",
+"Greifenhagener Brücke bei der Gethsemanestraße"
+],
+"osm-w380548417": [
+"Schönhauser Allee Arcaden"
+],
+"osm-w380967345-w380967347": [
+"Westhafenstraße/An der Putlitzbrücke"
+],
+"osm-w381209270": [
+"Oranienstraße",
+"Moritzplatz Ritterstraße",
+"Ritterstraße Moritzplatz"
+],
+"osm-w381209271": [
+"Sebastianstraße Moritzplatz",
+"Oranienstraße"
+],
+"osm-w381214617": [
+"Schinkestraße",
+"Kottbusser Damm"
+],
+"osm-w381214620-w381214614": [
+"Schönleinstraße Böckhstraße",
+"Kottbusser Damm Bürknerstraße"
+],
+"osm-w381240777-w130633743-w130633739": [
+"Westhalle am Hildegard-Knef-Platz"
+],
+"osm-w381240812-w381240803": [
+"Osthalle am Parkhaus"
+],
+"osm-w381418972": [
+"Stralauer Platz Haupteingang Ost"
+],
+"osm-w381418974": [
+"Stralauer Platz Haupteingang Ost"
+],
+"osm-w381418975-w381418979": [
+"Stralauer Platz Haupteingang West"
+],
+"osm-w381418977-w381418980": [
+"Erich-Steinfurth-Straße",
+"Stralauer Platz Haupteingang West"
+],
+"osm-w381418978": [
+"Stralauer Platz Haupteingang West"
+],
+"osm-w381418981": [
+"Erich-Steinfurth-Straße"
+],
+"osm-w381418987-w381418989": [
+"Erich-Steinfurth-Straße"
+],
+"osm-w381445442": [
+"Hermannstraße"
+],
+"osm-w381445443": [
+"Hermannstraße Okerstraße",
+"Hermannstraße Leykestraße"
+],
+"osm-w381456400": [
+"Stralauer Platz Nebeneingang Ost",
+"Koppenstraße"
+],
+"osm-w381456402": [
+"Erich-Steinfurth-Straße"
+],
+"osm-w381457373-w416157919": [
+"Stralauer Platz Haupteingang Ost"
+],
+"osm-w381458384-w416157918": [
+"Erich-Steinfurth-Straße",
+"Stralauer Platz Haupteingang Ost"
+],
+"osm-w381462968": [
+"Stralauer Platz Haupteingang West"
+],
+"osm-w381471699": [
+"Gubener Straße Hildegard-Jadamowitz-Straße (D)",
+"Karl-Marx-Allee (C)"
+],
+"osm-w381471702": [
+"Karl-Marx-Allee Straße der Pariser Kommune (B)",
+"Marchlewskistraße (A)"
+],
+"osm-w381527094": [
+"Stralauer Platz Haupteingang West"
+],
+"osm-w382265029-w382265043": [
+"Hallesches Ufer/Waterlooufer (C)",
+"Schalterhalle Blücherplatz (D)"
+],
+"osm-w382265038-w382265030": [
+"Hallesches Ufer/Waterlooufer (C)",
+"Schalterhalle Blücherplatz (D)"
+],
+"osm-w382455311-w491755940": [
+"Groß-Ziethener Chaussee",
+"Neuköllner Straße",
+"Neudecker Weg Alt-Rudow"
+],
+"osm-w383293583": [
+"Baumschulenstraße"
+],
+"osm-w383293594": [
+"Glanzstraße"
+],
+"osm-w383301605": [
+"Köpenicker Landstraße/Am Plänterwald"
+],
+"osm-w383317078": [
+"Emser Straße Karl-Marx-Straße",
+"Saalestraße Karl-Marx-Straße"
+],
+"osm-w383405305": [
+"Straße an den Treptowers"
+],
+"osm-w383405309": [
+"Treptower Park Nord"
+],
+"osm-w383405310": [
+"Treptower Park/Puschkinallee",
+"Eisenstraße/Puschkinallee"
+],
+"osm-w383960627": [
+"Storkower Straße",
+"Landsberger Allee",
+"Paul-Heyse-Straße"
+],
+"osm-w383989520-w383989524": [
+"Hermannstraße Siegfriedstraße"
+],
+"osm-w384186824-w238555004": [
+"Baumeisterstraße/Bahnhofstraße",
+"Rembrandtstraße"
+],
+"osm-w384294426": [
+"Fischerinsel Wallstraße Inselstraße (A)"
+],
+"osm-w384309029-w344595599": [
+"1 Klosterstraße Grunerstraße",
+"Klosterstraße Grunerstraße Amtsgericht"
+],
+"osm-w384320721": [
+"Karl-Marx-Allee Otto-Braun-Straße (A)"
+],
+"osm-w384320725": [
+"Karl-Marx-Allee Rathaus Mitte (B)",
+"Schillingstraße (C)"
+],
+"osm-w384333006": [
+"Karl-Marx-Allee Petersburger Straße Bersarinplatz (B)",
+"Karl-Marx-Allee Petersburger Straße Bersarinplatz (A)",
+"Karl-Marx-Allee (C)"
+],
+"osm-w385250929": [
+"Nöldnerstraße",
+"Hauptstraße"
+],
+"osm-w385393654": [
+"Seddiner Straße"
+],
+"osm-w385393660": [
+"Seddiner Straße"
+],
+"osm-w385406104": [
+"Helene-Weigel-Platz"
+],
+"osm-w385422026-w1298213109": [
+"Fußgängerunterführung",
+"Michael-Brückner-Straße/Cajamarcaplatz",
+"Sterndamm"
+],
+"osm-w386161738-w386161733-w386161735": [
+"Lindauer Allee Romannshorner Weg"
+],
+"osm-w386161747-w386161750-w386161743": [
+"Roedernallee Alt-Reinickendorf",
+"Lindauer Allee",
+"Teichstraße"
+],
+"osm-w386161767-n320769628": [
+"Lindauer Allee"
+],
+"osm-w386178021-w386178030-w386178014": [
+"Emmentaler Straße Residenzstraße"
+],
+"osm-w386196781-w386196774-w386196797": [
+"Simmelstraße (B)",
+"Residenzstraße (A)"
+],
+"osm-w386468293-w386468295": [
+"Tempelhofer Damm Albrechtstraße AOK",
+"Tempelhofer Damm Albrechtstraße Rathaus"
+],
+"osm-w386468303": [
+"Tempelhofer Damm Kaiserin-Augusta-Straße",
+"Kaiserin-Augusta-Straße Krankenhaus"
+],
+"osm-w386496540-w386496532": [
+"Mariendorfer Damm Königsstraße",
+"Mariendorfer Damm Eisenacher Straße"
+],
+"osm-w386496541-w386496538": [
+"Mariendorfer Damm Westphalweg",
+"Mariendorfer Damm Kaiserstraße"
+],
+"osm-w38666369": [
+"Zeppelinstaße Bahnsteig Gleis 1",
+"Zeppelinstraße Bahnsteig Gleis 2"
+],
+"osm-w386702819": [
+"Bismarckstraße Krummestraße"
+],
+"osm-w386822751": [
+"Viktoria-Luise-Platz Münchener Straße"
+],
+"osm-w386822756": [
+"Aschaffenburger Straße",
+"Heilbronner Straße",
+"Grunewaldstraße"
+],
+"osm-w386822758": [
+"Münchener Straße",
+"Berchtesgardener Straße"
+],
+"osm-w386822759": [
+"Innsbrucker Straße Freiherr-vom-Stein-Straße (A)",
+"1 Innsbrucker Straße Freiherr-vom-Stein-Straße"
+],
+"osm-w386822764": [
+"Aschaffenburger Straße",
+"Heilbronner Straße",
+"Salzburger Straße"
+],
+"osm-w387118478": [
+"Friedrichstraße Puttkamerstraße"
+],
+"osm-w387329038": [
+"Eislebener Straße"
+],
+"osm-w387329040": [
+"Augsburger Straße Würzburger Straße"
+],
+"osm-w387329042": [
+"Augsburger Straße"
+],
+"osm-w387370677": [
+"Chausseestraße Schwartzkopffstraße"
+],
+"osm-w388478107-w388478111": [
+"Johannisthaler Chaussee"
+],
+"osm-w388478109-w388478119": [
+"Höltermannsteig Otto-Wels-Ring"
+],
+"osm-w388478115-w388478103": [
+"Johannisthaler Chaussee"
+],
+"osm-w388478120": [
+"Johannisthaler Chaussee"
+],
+"osm-w388689208-w388689204-w388689205": [
+"Konstanzer Straße Pommersche Straße"
+],
+"osm-w388689209": [
+"Ballenstedter Straße Wittelsbacher Straße"
+],
+"osm-w388706079": [
+"Karl-Marx-Straße Herrnhuter Weg"
+],
+"osm-w388706080": [
+"Karl-Marx-Straße Kienitzer Straße"
+],
+"osm-w390034359-w390034361": [
+"Kurfürstendamm Xantener Straße",
+"Kurfürstendamm Wilmersdorferstraße",
+"Kurfürstendamm Eisenzahnstraße"
+],
+"osm-w390034364-w390034366": [
+"Kurfürstendamm Xantener Straße",
+"Kurfürstendamm Wilmersdorferstraße",
+"Kurfürstendamm Eisenzahnstraße"
+],
+"osm-w390194964-w390194962": [
+"Reinickendorfer Straße"
+],
+"osm-w390194965": [
+"Reinickendorfer Straße"
+],
+"osm-w390211468": [
+"Kaiserdamm Messedamm",
+"Königin-Elisabeth-Straße Kaiserdamm"
+],
+"osm-w390211469": [
+"Kaiserdamm Messedamm",
+"Königin-Elisabeth-Straße Kaiserdamm"
+],
+"osm-w391385385": [
+"Steinmetzstraße/Dennewitzplatz"
+],
+"osm-w391385387": [
+"Potsdamer Straße/Frobenstraße/Finanzamt"
+],
+"osm-w391385389": [
+"Steinmetzstraße/Dennewitzplatz"
+],
+"osm-w391385390": [
+"Potsdamer Straße/Frobenstraße/Finanzamt"
+],
+"osm-w391866694": [
+"Am Tierpark Sewanstraße Otto-Schmirgal-Straße (E)"
+],
+"osm-w391866701": [
+"Am Tierpark Otto-Schmirgal-Straße (A)",
+"Am Tierpark Otto-Schmirgal-Straße (B)",
+"Am Tierpark (C)"
+],
+"osm-w392577198-w271846981-w392577199": [
+"Altonaer Straße Bartningallee"
+],
+"osm-w392577200-w360103050-w392577196": [
+"Händelallee Klopstockstraße Altonaer Straße"
+],
+"osm-w392621999": [
+"Lipschitzallee"
+],
+"osm-w392622002-w392622004": [
+"Lipschitzallee"
+],
+"osm-w392733180": [
+"Birkenstraße Bredowstraße",
+"Birkenstraße Stromstraße"
+],
+"osm-w392733184": [
+"Birkenstraße Bredowstraße",
+"Birkenstraße Stromstraße"
+],
+"osm-w392754057-w392754058": [
+"Bahnhofsgebäude Blaschkoallee"
+],
+"osm-w392754062-w392754061": [
+"Bahnhofsgebäude Teterower Straße"
+],
+"osm-w392773519-w392773517": [
+"Brandenburgische Straße Blissestraße",
+"Brandenburgische Straße (A)",
+"Blissestraße (C)"
+],
+"osm-w392773521-w392773522": [
+"Uhlandstraße (D)",
+"Berliner Straße Fechnerstraße (E)"
+],
+"osm-w392799663": [
+"Dillenburger Straße/Schildhornstraße"
+],
+"osm-w394374267": [
+"Berliner Straße"
+],
+"osm-w394382602-w48588876": [
+"Clayallee Argentinische Allee Garystraße"
+],
+"osm-w396032536": [
+"Bahnhofshalle Kronprinzessinnenweg",
+"Kronprinzessinnenweg von der",
+"Reichsbahnstraße"
+],
+"osm-w396459306": [
+"Elisabeth-Schwarzhaupt-Platz",
+"Julie-Wolfthorn-Straße"
+],
+"osm-w396459314": [
+"Elisabeth-Schwarzhaupt-Platz",
+"Julie-Wolfthorn-Straße"
+],
+"osm-w396459315": [
+"Elisabeth-Schwarzhaupt-Platz",
+"Julie-Wolfthorn-Straße",
+"Gartenstraße/Bernauer Straße"
+],
+"osm-w396459318": [
+"Elisabeth-Schwarzhaupt-Platz",
+"Julie-Wolfthorn-Straße",
+"Gartenstraße/Bernauer Straße"
+],
+"osm-w396530977": [
+"Wiesenbrücke"
+],
+"osm-w397025616": [
+"zur Kolonnenstraße Südseite und Bahnsteig Gleis 1"
+],
+"osm-w397025617": [
+"zur Kolonnenstraße Südseite und Bahnsteig Gleis 1"
+],
+"osm-w397064981-n3998913012": [
+"Oberfeldstraße/Wuhlgartenweg"
+],
+"osm-w397125061": [
+"Sonnenallee/Krebsgang",
+"Sonnenallee/Planetenstraße"
+],
+"osm-w397799112-w397799111": [
+"Hardenbergstraße",
+"T Breitscheidplatz"
+],
+"osm-w398956071": [
+"Tucholskystraße"
+],
+"osm-w399008971": [
+"Schönower Straße"
+],
+"osm-w399009290": [
+"Heinestraße/Max-Lenk-Straße",
+"Bahnhofstraße/Ahornallee"
+],
+"osm-w399044498": [
+"Wuhletal Dorfstraße (A)"
+],
+"osm-w399413657-n4021619181": [
+"Ingeborg-Hunzinger-Straße",
+"Alter Fischerweg"
+],
+"osm-w399895881-n4017478606": [
+"Schönower Straße"
+],
+"osm-w399990777-n3498714242": [
+"Bahnhofsplatz"
+],
+"osm-w399990780-n3498714241": [
+"Bahnhofsplatz"
+],
+"osm-w40162659": [
+"Sterndamm"
+],
+"osm-w40162662": [
+"Sterndamm"
+],
+"osm-w40162663": [
+"Sterndamm"
+],
+"osm-w403614739-w24408294": [
+"Jafféstraße"
+],
+"osm-w403614743": [
+"Messedamm"
+],
+"osm-w403614749-n3833432977": [
+"Waldschulallee",
+"Jafféstraße"
+],
+"osm-w404401919": [
+"Poelchaustraße/Märkische Allee",
+"Dahmeweg"
+],
+"osm-w405315279-w405315280-n2468796158": [
+"Lindenthaler Allee",
+"Mexikoplatz"
+],
+"osm-w405326559-n3988256392": [
+"Am Schlachtensee",
+"Altvaterstraße/Breisgauer Straße/Matterhornstraße"
+],
+"osm-w407270388-w407270383": [
+"Friedrich-List-Ufer"
+],
+"osm-w407270401-w407270436": [
+"Friedrich-List-Ufer"
+],
+"osm-w410233668": [
+"Durchgang Seegefelder Straße"
+],
+"osm-w410233670-w424058350": [
+"Durchgang Seegefelder Straße",
+"Durchgang Spandau Arcaden"
+],
+"osm-w416099552-w268565341": [
+"Karl-Marx-Straße",
+"Lahnstraße"
+],
+"osm-w416174751-w231716555": [
+"an der Russischen Botschaft",
+"Schadowstraße/Unter den Linden"
+],
+"osm-w416174752-w416174750-w237221896": [
+"Unter den Linden Pariser Platz (B)",
+"Unter den Linden Wilhelmstraße (A)",
+"1 Unter den Linden Pariser Platz"
+],
+"osm-w417970887-w279531500": [
+"Koppenstraße"
+],
+"osm-w417970888-w279531451": [
+"Erich-Steinfurth-Straße"
+],
+"osm-w420761423-w420761429": [
+"Bahnhofshalle Hardenbergplatz/Taxistand",
+"Bahnhofshalle Jebensstraße/Bundesverwaltungsgericht",
+"Bahnhofshalle Jebensstraße/Hardenbergstraße"
+],
+"osm-w420761425-w420761434": [
+"Bahnhofshalle Hardenbergplatz/Taxistand",
+"Bahnhofshalle Jebensstraße/Bundesverwaltungsgericht",
+"Bahnhofshalle Jebensstraße/Hardenbergstraße"
+],
+"osm-w420761426": [
+"Bahnhofshalle Hardenbergplatz/Taxistand",
+"Bahnhofshalle Jebensstraße/Bundesverwaltungsgericht",
+"Bahnhofshalle Jebensstraße/Hardenbergstraße"
+],
+"osm-w420761433": [
+"Bahnhofshalle Hardenbergplatz/Taxistand",
+"Bahnhofshalle Jebensstraße/Bundesverwaltungsgericht",
+"Bahnhofshalle Jebensstraße/Hardenbergstraße"
+],
+"osm-w420761437": [
+"Bahnhofshalle Hardenbergplatz/Taxistand",
+"Bahnhofshalle Jebensstraße/Bundesverwaltungsgericht",
+"Bahnhofshalle Hardenbergplatz/Bus-Bahnhof"
+],
+"osm-w421613555": [
+"Dudenstraße",
+"Columbiadamm Mehringdamm",
+"Tempelhofer Damm Polizei"
+],
+"osm-w421618244": [
+"Paul-Löbe-Allee (D)",
+"1 Paul-Löbe-Allee",
+"Konrad-Adenauer-Straße Paul-Löbe-Allee (C)"
+],
+"osm-w421618246": [
+"Otto-von-Bismarck-Allee Willy-Brandt-Straße (A)",
+"Otto-von-Bismarck-Allee Konrad-Adenauer-Straße (B)"
+],
+"osm-w422976855-w43632360": [
+"Weitlingstraße/Bahnhofsvorplatz (E)",
+"Weitlingstraße/Bahnhofsvorplatz (D)",
+"Weitlingstraße/Bahnhofsvorplatz Tür 1"
+],
+"osm-w426297586": [
+"Skalitzer Straße Dresdener Straße (H)"
+],
+"osm-w426297588": [
+"K Admiralstraße",
+"J Reichenberger Straße",
+"Dresdener Straße Adalbertstraße (E)"
+],
+"osm-w426552992-w426553004": [
+"Seegefelder Straße Altstädter Ring"
+],
+"osm-w426552993-w426552995": [
+"Carl-Schurz-Straße Jüdenstraße",
+"Carl-Schurz Straße Rathaus"
+],
+"osm-w426552994": [
+"Stabholzgarten Rathaus"
+],
+"osm-w426552999-w426553005": [
+"Altstädter Ring Seegefelder Straße",
+"Münsinger Straße Amtsgericht",
+"Galenstraße"
+],
+"osm-w426553002": [
+"Klosterstraße Brunsbütteler Damm",
+"Seegefelder Straße Klosterstraße"
+],
+"osm-w428486923-w254339573": [
+"Georgenstraße Eingang"
+],
+"osm-w42874356": [
+"Rigaer Straße (B)"
+],
+"osm-w430955120": [
+"Bahnhofshalle Weitlingstraße",
+"Weitlingstraße/Eitelstraße",
+"Weitlingstraße/Irenenstraße"
+],
+"osm-w430955148": [
+"Frankfurter Allee (F)",
+"Frankfurter Allee (G)",
+"Frankfurter Allee/Gurdrunstraße (H)"
+],
+"osm-w430955174-n4226929591": [
+"Frankfurter Allee/Gudrunstraße (H)"
+],
+"osm-w432343088": [
+"Falkenberger Chaussee"
+],
+"osm-w432343089": [
+"Falkenberger Chaussee an der Ampel"
+],
+"osm-w432343090": [
+"Falkenberger Chaussee"
+],
+"osm-w432785726": [
+"Hauptstraße"
+],
+"osm-w432785729": [
+"Hauptstraße"
+],
+"osm-w43596970": [
+"Lückstraße/Nöldnerplatz",
+"Kaskelstraße/Türrschmidtstraße"
+],
+"osm-w437595034": [
+"Nettelbeckplatz"
+],
+"osm-w437595045": [
+"Müllerstraße Lynarstraße"
+],
+"osm-w437955276-n3804874167": [
+"Bleibtreustraße"
+],
+"osm-w437984494": [
+"Messedamm/Halenseestraße"
+],
+"osm-w437984502": [
+"Messedamm/Halenseestraße"
+],
+"osm-w438501254": [
+"Bellermannstraße"
+],
+"osm-w438501365": [
+"Hanne-Sobek-Platz",
+"Bellermannstraße"
+],
+"osm-w438501382": [
+"Hanne-Sobek-Platz",
+"Bellermannstraße"
+],
+"osm-w438501465": [
+"Hanne-Sobek-Platz",
+"Bellermannstraße"
+],
+"osm-w438501479": [
+"Bellermannstraße"
+],
+"osm-w443030684": [
+"Fürstenstraße",
+"Réaumurstraße"
+],
+"osm-w443043301": [
+"Osdorfer Straße Nord"
+],
+"osm-w44504871": [
+"Flatowallee"
+],
+"osm-w44504902": [
+"Rossiter Platz",
+"Rossiter Weg"
+],
+"osm-w44504905": [
+"Rossiter Platz",
+"Rossiter Weg"
+],
+"osm-w447915708": [
+"Turmstraße (A)"
+],
+"osm-w447915710": [
+"Alt-Moabit Stromstraße (C)"
+],
+"osm-w454849466": [
+"Wuhletal Krankenhaus (B)",
+"Wuhletal Dorfstraße (A)"
+],
+"osm-w458254196-w458254200": [
+"Bahnhofsgebäude Parchimer Allee"
+],
+"osm-w458254203-w458254205": [
+"Bahnhofsgebäude Gielower Straße"
+],
+"osm-w458887399": [
+"Rudolf-Breitscheid-Straße"
+],
+"osm-w463222225-w463222224": [
+"Kurt-Schumacher-Damm Klausingring",
+"Kurt-Schumacher-Damm Heilmannring"
+],
+"osm-w463222226": [
+"Kurt-Schumacher-Damm Klausingring",
+"Kurt-Schumacher-Damm Heilmannring"
+],
+"osm-w463255853-w463255854": [
+"Halemweg (C)",
+"Halemweg (B)"
+],
+"osm-w463255856": [
+"Halemweg (B)"
+],
+"osm-w463682911-w463682913": [
+"Wilmersdorfer-/Krumme Straße",
+"Wilmersdorfer Straße/Stuttgarter Platz"
+],
+"osm-w464720587": [
+"Potsdamer Platz",
+"Mendelssohn-Bartholdy-Park"
+],
+"osm-w464720588": [
+"Potsdamer Platz",
+"Mendelssohn-Bartholdy-Park"
+],
+"osm-w464749152": [
+"Bülowstraße- Mackensenstraße (D)",
+"Bülowstraße- Maaßenstraße (E)"
+],
+"osm-w464749153": [
+"Bülowstraße- Mackensenstraße (D)",
+"Bülowstraße- Maaßenstraße (E)"
+],
+"osm-w464749178": [
+"Else-Lasker-Schüler-Straße (C)"
+],
+"osm-w464762804": [
+"Bismarckstraße Weimarer Straße"
+],
+"osm-w464762805": [
+"Bismarckstraße Weimarer Straße"
+],
+"osm-w464762807": [
+"Bismarckstraße Krummestraße"
+],
+"osm-w464904277-w464904299": [
+"Voßstraße/Ebertstraße/Hans-von-Bülow-Straße"
+],
+"osm-w464904278-w464904302": [
+"Voßstraße/Ebertstraße/Hans-von-Bülow-Straße"
+],
+"osm-w465605362": [
+"Beruner Straße (B)",
+"Schackelsterstraße (C)",
+"Beruner Straße Debenzer Strasse (A)"
+],
+"osm-w465605363": [
+"Beruner Straße Debenzer Strasse (B)",
+"Beruner Straße (B)",
+"Schackelsterstraße (C)"
+],
+"osm-w465669919-w375131554": [
+"Karl-Marx-Straße Hasenheide Hermannstraße (B)",
+"Karl-Marx-Straße Hermannstraße Hasenheide (B)"
+],
+"osm-w465683465": [
+"Obentrautstraße Finanzamt",
+"Blücherstraße"
+],
+"osm-w465683466": [
+"Obentrautstraße Finanzamt",
+"Blücherstraße"
+],
+"osm-w465683483-w1207382573": [
+"Gneisenaustraße Baruther Straße",
+"Yorckstraße"
+],
+"osm-w465683484-w1207382571": [
+"Gneisenaustraße Baruther Straße",
+"Yorckstraße"
+],
+"osm-w467202139-w467202140": [
+"Karl-Marx-Straße Hasenheide Hermannstraße (B)",
+"Karl-Marx-Straße Hermannstraße Hasenheide (B)"
+],
+"osm-w46872308-w228960191": [
+"Bellermannstraße"
+],
+"osm-w47288853": [
+"Jungfernstieg"
+],
+"osm-w47288854": [
+"Lankwitzer Straße"
+],
+"osm-w478085252-w478085269": [
+"1 Hermannstraße",
+"Hermannstraße Siegfriedstraße"
+],
+"osm-w478085263": [
+"1 Hermannstraße"
+],
+"osm-w478085272": [
+"1 Hermannstraße"
+],
+"osm-w478093153": [
+"Hermannstraße Siegfriedstraße"
+],
+"osm-w478100149": [
+"Eichstraße an Technische Hochschule",
+"Karl-Marx-Straße"
+],
+"osm-w478218185": [
+"Kottbusser Tor (A)",
+"1 Kottbusser Tor",
+"K Admiralstraße"
+],
+"osm-w478218223-w478218266": [
+"K Admiralstraße",
+"Adalbertstraße Dresdener Straße (F)",
+"Skalitzer Straße Reichenberger Straße (G)"
+],
+"osm-w478218249": [
+"Reichenberger Straße (D)",
+"Reichenberger Straße (C)"
+],
+"osm-w478218268": [
+"Kottbusser Tor (A)",
+"1 Kottbusser Tor",
+"K Admiralstraße"
+],
+"osm-w47888223": [
+"Jungfernstieg",
+"Lankwitzer Straße"
+],
+"osm-w47888228": [
+"Prellerweg/Priesterweg"
+],
+"osm-w47888229": [
+"Naturpark Schöneberger Südgelände"
+],
+"osm-w47888231": [
+"Priesterweg"
+],
+"osm-w47888235": [
+"Yorckstraße S2 S25 S26"
+],
+"osm-w47888527": [
+"Moltkestraße",
+"Enzianstraße"
+],
+"osm-w47888750": [
+"Am Schlachtensee",
+"Altvaterstraße/Breisgauer Straße/Matterhornstraße"
+],
+"osm-w47906507": [
+"Eichkampstraße/Königsweg",
+"Trabener Straße/Fontanestraße"
+],
+"osm-w47907730": [
+"Trabener Straße/Fontanestraße"
+],
+"osm-w47907737": [
+"Kurfürstendamm"
+],
+"osm-w47907962": [
+"Mecklenburgische Straße Süd"
+],
+"osm-w47907966": [
+"Mecklenburgische Straße Nord"
+],
+"osm-w479477636-w479477638-w479477650": [
+"Hermannstraße Silbersteinstraße (H)",
+"Hermannstraße (F)",
+"Hermannstraße Silbersteinstraße (G)"
+],
+"osm-w479559485": [
+"Hermannstraße Siegfriedstraße"
+],
+"osm-w47972901": [
+"Mahlower Straße"
+],
+"osm-w47973184": [
+"Heinrich-Grüber-Straße"
+],
+"osm-w47973206": [
+"Hönower Straße"
+],
+"osm-w47975601": [
+"Mahlsdorfer Straße/Stellingdamm",
+"Bahnhofstraße/Elcknerplatz"
+],
+"osm-w47976116": [
+"Ingeborg-Hunzinger-Straße",
+"Alter Fischerweg"
+],
+"osm-w47976185": [
+"Schönblicker Straße"
+],
+"osm-w47976598": [
+"Gehrenseestraße"
+],
+"osm-w47987487": [
+"Schlüterstraße"
+],
+"osm-w47987488": [
+"Else-Ury-Bogen"
+],
+"osm-w48038097": [
+"Boyenallee",
+"Heerstraße"
+],
+"osm-w48038130": [
+"Angerburger Allee Elsa-Rendschmidt-Weg",
+"Sarkauer Allee",
+"Glockenturmstraße Waldbühne"
+],
+"osm-w48038132": [
+"Schirwindter Allee"
+],
+"osm-w48038665": [
+"Grenadierstraße"
+],
+"osm-w48041103": [
+"An der Bahn"
+],
+"osm-w48043070": [
+"Roedernallee/Alt-Reinickendorf",
+"Flottenstraße"
+],
+"osm-w48043456": [
+"Saalmannstraße"
+],
+"osm-w48044092": [
+"Erich-Anger-Weg/Diakoniezentrum Heiligensee",
+"Dambockstraße/Am Bärensprung/Diakoniezentrum"
+],
+"osm-w48059069": [
+"Ruppiner Chaussee"
+],
+"osm-w48060762": [
+"zur S-Bahnhofshalle Florastraße",
+"Berliner Straße Hadlichstraße",
+"Berliner Straße Kissingenstraße"
+],
+"osm-w48063404": [
+"Damerowstraße/Pasewalker Straße"
+],
+"osm-w48117543": [
+"Pankgrafenstraße/Boenkestraße"
+],
+"osm-w48117549": [
+"Wiltbergstraße/Alt-Buch",
+"Wiltbergstraße/Helios-Klinikum"
+],
+"osm-w48122481": [
+"Bahnhofsplatz"
+],
+"osm-w48122483": [
+"Bahnhofsplatz"
+],
+"osm-w48174331": [
+"August Lindemann Straße",
+"Storkower Straße",
+"Franz Jacob Straße"
+],
+"osm-w48213499": [
+"Rudolf-Breitscheid-Straße",
+"Prof.-Dr.-Helmert-Straße"
+],
+"osm-w48213653": [
+"Karl-Liebknecht-Straße"
+],
+"osm-w48213655": [
+"Rudolf-Breitscheid-Straße",
+"Wattstraße"
+],
+"osm-w483636413": [
+"Oranienburger Straße"
+],
+"osm-w483636416": [
+"Oranienburger Straße"
+],
+"osm-w48588666": [
+"Argentinische Allee/Fischerhüttenstraße"
+],
+"osm-w48590110": [
+"Königin-Luise-Straße"
+],
+"osm-w48591700": [
+"Schorlemerallee/Archivstraße/Im Dol"
+],
+"osm-w48811589": [
+"Attilastraße/Steglitzer Damm",
+"Attilastraße/Ringstraße"
+],
+"osm-w495469360": [
+"Köpenicker Straße"
+],
+"osm-w495469363": [
+"Schmidstraße",
+"Heinrich-Heine-Straße"
+],
+"osm-w505312216-w505312218-w505312217": [
+"Richard-Wagner-Straße"
+],
+"osm-w505312237-w505312239-w505312238": [
+"Otto-Suhr-Allee Schustehrusstraße",
+"Otto-Suhr-Allee Alt-Lietzow",
+"Otto-Suhr-Allee Richard-Wagner-Straße"
+],
+"osm-w50738706": [
+"zur Bahnhofshalle Gutschmidtstraße Fritz-Reuter-Allee Krankenhaus"
+],
+"osm-w50738710": [
+"Fritz-Reuter-Allee Bruno-Taut-Ring"
+],
+"osm-w50759343": [
+"Prenzlauer Allee West",
+"Prenzlauer Allee Ost"
+],
+"osm-w508966698": [
+"Hempelsteig"
+],
+"osm-w510959347": [
+"Am Kleinbahnhof",
+"Am Güterbahnhof"
+],
+"osm-w516635746-w516635747-w516635748": [
+"Kaiserin-Augusta-Allee Mierendorffplatz (C)",
+"Kaiserin-Augusta-Allee Sömmeringstraße (D)"
+],
+"osm-w517641304-w653877771": [
+"Tamara-Danz-Straße",
+"Warschauer Straße Seiteneingang",
+"Warschauer Platz Rudolfstraße am Bogen 1"
+],
+"osm-w518302750": [
+"Fischerinsel Wallstraße Neue Roßstraße (B)"
+],
+"osm-w520220511-w242650422": [
+"Müllerstraße Reinickendorfer Straße"
+],
+"osm-w521231220": [
+"1 Tempelhofer Damm",
+"Tempelhofer Damm Ringbahnstraße (B)",
+"Tempelhofer Damm Hoeppnerstraße (A)"
+],
+"osm-w52160288": [
+"Großgörschenstraße"
+],
+"osm-w52160291": [
+"Yorckstraße"
+],
+"osm-w523653721": [
+"Hasenheide"
+],
+"osm-w523653725": [
+"Hasenheide"
+],
+"osm-w523653786": [
+"Mittenwalder Straße"
+],
+"osm-w523678809-w523678803": [
+"Popitzweg (D)",
+"Jungfernheideweg (C)",
+"Siemensdamm Hefnersteig (A)"
+],
+"osm-w523678811-w523678806": [
+"Popitzweg (D)",
+"Jungfernheideweg (C)",
+"Siemensdamm Hefnersteig (A)"
+],
+"osm-w523730557": [
+"Yorckstraße Bautzener Straße"
+],
+"osm-w523730565": [
+"Yorckstraße"
+],
+"osm-w523986444-w523986437": [
+"Hauptstraße Grunewaldstraße",
+"Potsdamer Straße Willmanndamm",
+"Hauptstraße Langenscheidtstraße"
+],
+"osm-w523986453-w523986461": [
+"Potsdamer Straße Willmanndamm",
+"Hauptstraße Langenscheidtstraße",
+"Hauptstraße Grunewaldstraße"
+],
+"osm-w524032293-w524032298": [
+"Grunewaldstraße Akazienstraße (D)",
+"Grunewaldstraße Schwäbische Straße (C)"
+],
+"osm-w524032302-w524032291": [
+"Grunewaldstraße Eisenacher Straße (B)",
+"Grunewaldstraße Eisenacher Straße (A)"
+],
+"osm-w526451224": [
+"Riesaer Straße Stendaler Straße (D)"
+],
+"osm-w527299842-w527299845-w86875983": [
+"Berliner Straße Hadlichstraße",
+"Florastraße"
+],
+"osm-w528042874-w344595598": [
+"Stralauerstraße Klosterstraße Senatsverwaltung für Inneres"
+],
+"osm-w528124785": [
+"Hohenzollerndamm (E)",
+"Hohenzollerndamm Fehrbelliner Platz"
+],
+"osm-w52960870": [
+"Chausseestraße"
+],
+"osm-w530232606": [
+"Rüdesheimer Straße Homburger Straße (A)"
+],
+"osm-w530232607": [
+"Rüdesheimer Straße Wiesbadener Straße (B)"
+],
+"osm-w530328717": [
+"Bundesallee Fröaufstraße (A)",
+"Bundesallee (B)"
+],
+"osm-w530328722": [
+"Bundesallee Rheinstraße (C)",
+"Walther-Schreiber-Platz Bornstraße (D)",
+"1 Walther-Schreiber-Platz Bornstraße"
+],
+"osm-w531937723": [
+"Hohenzollerndamm Uhlandstraße"
+],
+"osm-w535167361-w477738272-w535167360": [
+"Carl-Schurz-Straße"
+],
+"osm-w535193677": [
+"Am Juliusturm Zitadellenweg"
+],
+"osm-w535193700": [
+"Am Juliusturm"
+],
+"osm-w535238080-w535238064": [
+"Ferdinand-Friedensburg-Platz",
+"Am Juliusturm/Gartenfelder Straße",
+"Am Juliusturm/Lagerweg"
+],
+"osm-w535238148-w535238161": [
+"Nonnendammallee/Finanzamt",
+"Nonnendammallee/Gorgasring"
+],
+"osm-w535255394-w535255392": [
+"Nonnendammallee"
+],
+"osm-w535255395-w535255396": [
+"Nonnendammallee"
+],
+"osm-w536932519-w536932518-w785235676": [
+"Bundesallee Schmiljanstraße",
+"Bundesallee Schmargendorfer Straße",
+"Bundesallee Wiesbadener Straße"
+],
+"osm-w536939572-w536939571": [
+"Bundesallee Sarrazinstraße",
+"Bundesallee Görrestraße"
+],
+"osm-w541320658-w1169204814": [
+"Unter den Linden Schadowstraße (D)"
+],
+"osm-w541320666": [
+"Unter den Linden Schadowstraße (D)"
+],
+"osm-w564284471": [
+"Argentinische Allee/Onkel-Tom-Straße/Wilskistraße"
+],
+"osm-w58873679-w396032537": [
+"Reichsbahnstraße",
+"Kronprinzessinnenweg"
+],
+"osm-w58873680": [
+"Reichsbahnstraße",
+"Bahnhofshalle Kronprinzessinnenweg",
+"Kronprinzessinnenweg von der"
+],
+"osm-w59259740": [
+"Schönhauser Allee Arcaden"
+],
+"osm-w59463801": [
+"Doktor-Albert-Schweitzer-Straße"
+],
+"osm-w59470542": [
+"Wolfener Straße",
+"Park+Ride Märkische Allee",
+"Raoul-Wallenberg-Straße"
+],
+"osm-w59529943-w269400479-w269400456": [
+"Ella-Trebe-Straße nördliche",
+"Washingtonplatz",
+"Ella-Trebe-Straße südliche"
+],
+"osm-w59733868-w269400463-w269400496": [
+"Friedrich-List-Ufer",
+"Washingtonplatz Bahnhofsgebäude",
+"Europaplatz"
+],
+"osm-w60439759-w60439763-w393241752": [
+"Landsberger Allee",
+"Paul-Heyse-Straße",
+"Hermann-Blankenstein-Straße"
+],
+"osm-w622317894-w622317900-w622317899": [
+"Eichborndamm Taldorfer Weg",
+"Eichborndamm Rathaus Reinickendorf"
+],
+"osm-w622317895": [
+"Am Nordgraben Finanzamt"
+],
+"osm-w62359299": [
+"Siemensstraße/Beusselstraße"
+],
+"osm-w62359301": [
+"Sickingenstraße/Beusselstraße"
+],
+"osm-w645476446": [
+"Hauptstraße unter der Kynastbrücke"
+],
+"osm-w659124265": [
+"Tamara-Danz-Straße",
+"Warschauer Straße Seiteneingang",
+"Warschauer Platz Rudolfstraße am Bogen 1"
+],
+"osm-w659124266-w517641305": [
+"Tamara-Danz-Straße",
+"Warschauer Straße Seiteneingang",
+"Warschauer Platz Rudolfstraße am Bogen 1"
+],
+"osm-w659124267": [
+"Tamara-Danz-Straße",
+"Warschauer Straße Seiteneingang",
+"Warschauer Platz Rudolfstraße am Bogen 1"
+],
+"osm-w660510098": [
+"Alexanderplatz Alexanderstraße"
+],
+"osm-w71229139": [
+"Arthur-Scheunert-Allee Bahnsteig Gleis 1"
+],
+"osm-w71324135": [
+"Fahrländer Straße"
+],
+"osm-w71324136": [
+"Fahrländer Allee"
+],
+"osm-w715561891": [
+"Hönower Straße"
+],
+"osm-w718875349": [
+"Kurt-Schumacher-Damm Goerdelerdamm Klausingring"
+],
+"osm-w737306888": [
+"Straße Willy-Brandt-Platz",
+"Bahnhofshalle"
+],
+"osm-w737306889": [
+"Straße Willy-Brandt-Platz",
+"Bahnhofshalle"
+],
+"osm-w749235648": [
+"Löhleinstraße/Brümmerstraße"
+],
+"osm-w766705565-w766705564": [
+"Badstraße"
+],
+"osm-w766705570-w766705569": [
+"Badstraße Prinzenallee"
+],
+"osm-w767953646-w767953648": [
+"Keplerstraße (B)",
+"Brahestraße (A)"
+],
+"osm-w76964142-w1298213111": [
+"Fußgängerunterführung",
+"Michael-Brückner-Straße/Cajamarcaplatz",
+"Sterndamm"
+],
+"osm-w76964144": [
+"Fußgängerunterführung",
+"Sterndamm"
+],
+"osm-w82168031": [
+"Reichstagufer",
+"Schiffbauerdamm"
+],
+"osm-w83519789": [
+"Frankfurter Allee Gürtelstraße (F)",
+"Möllendorffstraße (E)"
+],
+"osm-w83604026": [
+"Frankfurter Allee Kinzigstraße (D)",
+"Frankfurter Allee Voigtstraße (C)"
+],
+"osm-w83604028": [
+"Frankfurter Allee Gabelsberger Straße VHS (B)",
+"Frankfurter Allee (A)"
+],
+"osm-w86379630": [
+"Invalidenstraße",
+"Europaplatz Bahnhofsgebäude",
+"Ella-Trebe-Straße nördliche"
+],
+"osm-w86380101": [
+"Washingtonplatz Bahnhofsgebäude",
+"Friedrich-List-Ufer",
+"Ella-Trebe-Straße nördliche"
+],
+"osm-w86380102": [
+"Europaplatz Bahnhofsgebäude",
+"Ella-Trebe-Straße nördliche",
+"Washingtonplatz"
+],
+"osm-w86494853": [
+"Hubertusdamm/Boenkestraße"
+],
+"osm-w86501596": [
+"Wiltbergstraße/Alt-Buch",
+"Wiltbergstraße/Helios-Klinikum"
+],
+"osm-w881606906": [
+"Friedrichstraße Behrenstraße (E)",
+"Friedrichstraße Behrenstraße (D)"
+],
+"osm-w881606908": [
+"Friedrichstraße Behrenstraße (E)",
+"Friedrichstraße Behrenstraße (D)"
+],
+"osm-w881611350-w882389500-w881611351": [
+"Unter den Linden Friedrichstraße (B)"
+],
+"osm-w881611351-w882389500-w881611350": [
+"Unter den Linden Friedrichstraße (B)"
+],
+"osm-w882389489-w882389488-w882389487": [
+"Unter den Linden Charlottenstraße (C)"
+],
+"osm-w882389492-w882389491-w882389490": [
+"Unter den Linden Friedrichstraße (A)",
+"1 Unter den Linden Friedrichstraße"
+],
+"osm-w882671341-w882671342": [
+"Rathausstraße Jüdenstraße (C)",
+"2 Rathausstraße Jüdenstraße"
+],
+"osm-w95933755": [
+"Böhlener Straße (A)"
+],
+"osm-w96388802": [
+"Bahnhofstraße",
+"Brückensstraße"
+],
+"osm-w964267490": [
+"Spreeufer",
+"Humboldtforum"
+],
+"osm-w97390938": [
+"an der Autobahnbrücke Richtung Norden"
+],
+"osm-w97810188": [
+"Borussenstraße/Strandbad Wannsee"
+],
+"osm-w97810192": [
+"Hohenzollernplatz/Alemannenstraße"
+],
+"osm-w9931085": [
+"Parkplatz Märkische Allee",
+"Wiesenburger Weg",
+"Einkaufszentrum Eastgate auf der Fußgängerbrücke"
+],
+"osm-w996596939-w237519484": [
+"Georgenstraße"
+],
+"rs-mid-escalator": [
+"Kuhligkshofstraße"
+],
+"rs-mid-stairs": [
+"Kuhligkshofstraße"
+]
+}
+}
