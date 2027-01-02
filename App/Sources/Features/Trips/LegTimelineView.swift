@@ -18,6 +18,8 @@ struct LegTimelineView<Extra: View>: View {
     var stopChange: StopChange?
     /// The platform that change starts from, so a missing exit can be added.
     var changePlatform: PlatformExitInfo?
+    /// For a walk: opens it on the map.
+    var showOnMap: (() -> Void)?
     @State private var addingExit = false
     @ViewBuilder var extra: () -> Extra
     @Environment(WalkingStore.self) private var walking
@@ -53,6 +55,11 @@ struct LegTimelineView<Extra: View>: View {
                                 Button("I walked this") { timing = true }
                                     .font(.caption)
                                     .accessibilityIdentifier("timeWalkButton")
+                            }
+                            if let showOnMap, let distance = leg.distance, distance > 0 {
+                                Button("Map", action: showOnMap)
+                                    .font(.caption.weight(.semibold))
+                                    .accessibilityIdentifier("walkOnMap")
                             }
                         }
                         .sheet(isPresented: $timing) { WalkCalibrationView(distance: leg.distance) }

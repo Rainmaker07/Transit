@@ -65,6 +65,13 @@ struct JourneyDetailView: View {
 
     @State private var pulls = 0
 
+    /// The full map, on one part of the way when `leg` is set.
+    private struct MapRequest: Identifiable {
+        var leg: Int?
+        var id: Int { leg ?? -1 }
+    }
+    @State private var map: MapRequest?
+
     var body: some View {
         let work = worked()
         let advice = work.advice
@@ -78,7 +85,8 @@ struct JourneyDetailView: View {
                 Color.clear
                     .frame(height: JourneyMap.height)
                     .overlay(alignment: .bottom) {
-                        JourneyMap(legs: journey.legs, reachesUp: true).frame(height: JourneyMap.height + JourneyMap.overhang)
+                        JourneyMap(legs: journey.legs, reachesUp: true, onOpen: { map = MapRequest() })
+                            .frame(height: JourneyMap.height + JourneyMap.overhang)
                     }
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -172,7 +180,8 @@ struct JourneyDetailView: View {
                                             stopPoint: work.stopPoints[index],
                                             stopSide: work.stopSides[index],
                                             stopChange: stopChanges[index],
-                                            changePlatform: changePlatform(for: index, advice: advice)) {
+                                            changePlatform: changePlatform(for: index, advice: advice),
+                                            showOnMap: leg.walking ? { map = MapRequest(leg: index) } : nil) {
                                 if let legAdvice = advice[index] {
                                     BoardingAdviceView(advice: legAdvice, arrivalStation: leg.destination.name,
                                                        remarks: journey.legs.dropFirst(index).prefix(3).flatMap { $0.remarks ?? [] },
@@ -213,6 +222,9 @@ struct JourneyDetailView: View {
         .task { await loader.loadShapes(client: client) }
         .task { await loader.keepCurrent(client: client, liveTrip: liveTrip) { walking.speed } }
         .onChange(of: liveTrip.updated) { _, _ in loader.take(from: liveTrip) }
+        .fullScreenCover(item: $map) { request in
+            ConnectionMapView(legs: journey.legs, selected: request.leg)
+        }
         .background(GlassBackdrop())
         .ignoresSafeArea(edges: .top)
         .navigationTitle("")

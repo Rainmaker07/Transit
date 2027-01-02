@@ -7,6 +7,8 @@ struct JourneyMap: View {
     let legs: [Leg]
     /// At the top of a page that can be pulled down, `height + overhang` tall.
     var reachesUp = false
+    /// When set, the map is a picture to tap: this opens the one to look around in.
+    var onOpen: (() -> Void)?
     /// The part seen at the top of the page.
     static let height: CGFloat = 260
     /// How far it reaches above the screen, unseen until the page is pulled down.
@@ -30,7 +32,7 @@ struct JourneyMap: View {
 
     /// The whole route in the part that is seen, between the status bar and the card.
     private func view(width: CGFloat) -> Visible? {
-        let points = legs.flatMap(route).map { MKMapPoint($0) }
+        let points = legs.flatMap(Self.route).map { MKMapPoint($0) }
         guard reachesUp, width > 100, let left = points.map(\.x).min(), let right = points.map(\.x).max(),
               let top = points.map(\.y).min(), let bottom = points.map(\.y).max(), let middle = points.first else { return nil }
         let side = 45.0, above = 64.0, below = 36.0
@@ -44,9 +46,9 @@ struct JourneyMap: View {
     }
 
     private var map: some View {
-        Map(position: $camera) {
+        Map(position: $camera, interactionModes: onOpen == nil ? .all : []) {
             ForEach(Array(legs.enumerated()), id: \.offset) { _, leg in
-                let points = route(for: leg)
+                let points = Self.route(for: leg)
                 if points.count > 1 {
                     if leg.walking {
                         MapPolyline(coordinates: points)
@@ -67,6 +69,26 @@ struct JourneyMap: View {
             }
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll, showsTraffic: false))
+        .overlay {
+            if let onOpen {
+                Color.clear.contentShape(Rectangle()).onTapGesture(perform: onOpen)
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            if let onOpen {
+                Button(action: onOpen) {
+                    Label("Full map", systemImage: "arrow.up.left.and.arrow.down.right")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .glassCapsule()
+                }
+                .buttonStyle(.plain)
+                .padding(8)
+                // The card underneath reaches up over the map.
+                .padding(.bottom, reachesUp ? 30 : 0)
+                .accessibilityIdentifier("openFullMap")
+            }
+        }
         .overlay(alignment: .bottomTrailing) {
             if let end = legs.last?.destination.coordinate {
                 Button {
@@ -79,12 +101,13 @@ struct JourneyMap: View {
                 }
                 .buttonStyle(.plain)
                 .padding(8)
+                .padding(.bottom, reachesUp ? 30 : 0)
                 .accessibilityIdentifier("openInMaps")
             }
         }
     }
 
-    private func route(for leg: Leg) -> [CLLocationCoordinate2D] {
+    static func route(for leg: Leg) -> [CLLocationCoordinate2D] {
         if let polyline = leg.polyline, polyline.count > 1 { return polyline.map(\.cl) }
         if let stopovers = leg.stopovers {
             let points = stopovers.compactMap(\.stop.coordinate).map(\.cl)
